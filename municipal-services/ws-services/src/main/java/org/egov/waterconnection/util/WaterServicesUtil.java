@@ -31,7 +31,7 @@ public class WaterServicesUtil {
 
 	@Autowired
 	private ObjectMapper objectMapper;
-	
+
 	@Autowired
 	private WSConfiguration config;
 
@@ -45,7 +45,7 @@ public class WaterServicesUtil {
 
 	@Value("${egov.property.searchendpoint}")
 	private String searchPropertyEndPoint;
-	
+
 
 	@Autowired
 	public WaterServicesUtil(ServiceRequestRepository serviceRequestRepository) {
@@ -54,7 +54,7 @@ public class WaterServicesUtil {
 	}
 	@Autowired
 	private WorkflowService workflowService;
-	
+
 	private String tenantId = "tenantId=";
 	private String mobileNumber = "mobileNumber=";
 	private String propertyIds = "propertyIds=";
@@ -64,7 +64,7 @@ public class WaterServicesUtil {
 	private String localityCode = "locality";
 	private String doorNo = "doorNo=";
 	private String name = "name=";
-	
+
 
 	/**
      * Method to return auditDetails for create/update flows
@@ -80,9 +80,9 @@ public class WaterServicesUtil {
         else
             return AuditDetails.builder().lastModifiedBy(by).lastModifiedTime(time).build();
     }
-    
+
 	/**
-	 * 
+	 *
 	 * @param waterConnectionRequest
 	 *            WaterConnectionRequest containing property
 	 * @return List of Property
@@ -131,9 +131,9 @@ public class WaterServicesUtil {
 		}
 		return propertyList;
 	}
-	
+
 	/**
-	 * 
+	 *
 	 * @param waterConnectionSearchCriteria
 	 *            WaterConnectionSearchCriteria containing search criteria on
 	 *            water connection
@@ -172,7 +172,7 @@ public class WaterServicesUtil {
 		return getPropertyDetails(serviceRequestRepository.fetchResult(getPropertyURL(propertyCriteria),
 				RequestInfoWrapper.builder().requestInfo(requestInfo).build()));
 	}
-	
+
 	/**
 	 *
 	 * @param criteria PropertyCriteria object with Search params
@@ -183,9 +183,9 @@ public class WaterServicesUtil {
 		return getPropertyDetails(serviceRequestRepository.fetchResult(getPropertyURL(criteria),
 				RequestInfoWrapper.builder().requestInfo(requestInfo).build()));
 	}
-	
+
 	/**
-	 * 
+	 *
 	 * @param result
 	 *            Response object from property service call
 	 * @return List of property
@@ -222,7 +222,7 @@ public class WaterServicesUtil {
 	}
 
 	/**
-	 * 
+	 *
 	 * @param criteria
 	 * @return property URL
 	 */
@@ -272,8 +272,8 @@ public class WaterServicesUtil {
 		url.append("skipWaterConnection=true");
 		return url;
 	}
-	
-	
+
+
 	/**
 	 *
 	 * @param businessService BusinessService Object
@@ -284,42 +284,48 @@ public class WaterServicesUtil {
 		return workflowService.isStateUpdatable(applicationStatus, businessService);
 	}
 	/**
-	 * 
+	 *
 	 * @return URL of calculator service
 	 */
 	public StringBuilder getCalculatorURL() {
 		StringBuilder builder = new StringBuilder();
 		return builder.append(config.getCalculatorHost()).append(config.getCalculateEndpoint());
 	}
-	
+
 	/**
-	 * 
+	 *
 	 * @return URL of estimation service
 	 */
 	public StringBuilder getEstimationURL() {
 		StringBuilder builder = new StringBuilder();
 		return builder.append(config.getCalculatorHost()).append(config.getEstimationEndpoint());
 	}
-	
-	
+
+
 	/**
-	 * 
+	 *
 	 * @return URL for create meterreading
 	 */
 	public StringBuilder getMeterReadingCreateURL() {
 		StringBuilder builder = new StringBuilder();
 		return builder.append(config.getCalculatorHost()).append(config.getCreateMeterReadingEndpoint());
 	}
-	
+
+    /** URL for idempotent independent Meter Account registration in ws-calculator. */
+    public StringBuilder getMeterAccountRegisterURL() {
+        StringBuilder builder = new StringBuilder();
+        return builder.append(config.getCalculatorHost()).append(config.getRegisterMeterAccountEndpoint());
+    }
+
 	public String getShortnerURL(String actualURL) {
 		JSONObject obj = new JSONObject();
 		obj.put(URL, actualURL);
 		String url = config.getUrlShortnerHost() + config.getShortenerURL();
-		
+
 		Object response = serviceRequestRepository.getShorteningURL(new StringBuilder(url), obj);
 		return response.toString();
 	}
-	
+
 	public boolean isMutationConnectionRequest(WaterConnectionRequest waterConnectionRequest) {
 		if (waterConnectionRequest.getWaterConnection().getApplicationType() != null
 				&& waterConnectionRequest.getWaterConnection().getApplicationType().equalsIgnoreCase(WCConstants.MUTATION_WATER_CONNECTION)) {
@@ -352,7 +358,7 @@ public class WaterServicesUtil {
 
 		return false;
 	}
-	
+
 	public StringBuilder getcollectionURL() {
 		StringBuilder builder = new StringBuilder();
 		return builder.append(config.getCollectionHost()).append(config.getPaymentSearch());
@@ -426,7 +432,7 @@ public class WaterServicesUtil {
 			}
 
 			Object response = serviceRequestRepository.fetchResult(url, RequestInfoWrapper.builder().requestInfo(requestInfo).build());
-			
+
 			// Fallback: If search by UUID returns no employees, try searching by employee code (userName)
 			if (response == null || isEmployeesListEmpty(response)) {
 				if (!StringUtils.isEmpty(userInfo.getUserName())) {
