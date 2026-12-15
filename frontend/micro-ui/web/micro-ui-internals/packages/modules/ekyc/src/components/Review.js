@@ -180,7 +180,7 @@ const Review = () => {
 
   const userRoles = Digit.SessionStorage.get("User")?.info?.roles?.map((ele) => ele.code) || [];
   const isZRO = userRoles.includes("EKYC_ZRO") || userRoles.includes("ZRO");
-  const isSupervisorOrSurveyorOrVendor = userRoles.includes("EKYC_SURVEYOR") || userRoles.includes("EKYC_VENDOR");
+  const isSupervisorOrSurveyorOrVendor = userRoles.includes("EKYC_SURVEYOR") || userRoles.includes("EKYC_VENDOR") || userRoles.includes("CITIZEN");
 
   const hideEditButton = (isSupervisorOrSurveyorOrVendor && !isZRO);
 

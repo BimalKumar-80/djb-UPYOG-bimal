@@ -11,6 +11,7 @@
 
 .ekyc-employee-container {
   width: 100%;
+
   .inbox-main-container {
     flex: 1;
     padding-right: 0px;
@@ -574,52 +575,13 @@
     }
   }
 
-  .status-panel {
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 14px;
-    padding: 20px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-  }
-
-  /* Header */
-
-  .panel-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-  }
-
-  .panel-title {
-    font-size: 16px;
-    font-weight: 600;
-    color: #111827;
-  }
-
-  .panel-subtitle {
-    margin-top: 4px;
-    font-size: 12px;
-    color: #9ca3af;
-  }
-
-  .completion-badge {
-    padding: 6px 10px;
-    border-radius: 20px;
-    background: #ecfdf5;
-    color: #059669;
-    font-size: 11px;
-    font-weight: 600;
-  }
-
-  /* Content */
-
   .status-breakdown-content {
     display: grid;
     grid-template-columns: 220px 1fr;
     gap: 28px;
     align-items: center;
     margin-top: 22px;
-    
+
     @media (max-width: 767px) {
       grid-template-columns: 1fr;
       gap: 20px;
@@ -711,6 +673,13 @@
   }
 
   /* StatusCards Styles */
+  .status-panel {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
 
   .status-cards-header {
     display: flex;
@@ -726,107 +695,12 @@
       align-items: center;
     }
 
-    .eyebrow {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.6875rem;
-      font-weight: 700;
-      color: #185fa5;
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
-
-      .eyebrow-dot {
-        width: 12px;
-        height: 12px;
-        background: #185fa5;
-        border-radius: 3px;
-        flex-shrink: 0;
-      }
-    }
-
     .status-cards-h1 {
       font-size: 1.625rem;
       font-weight: 800;
       color: #0c2a52;
       line-height: 1.2;
       margin: 0;
-    }
-
-    .status-cards-subtitle {
-      font-size: 0.8125rem;
-      color: #5a7a9e;
-      max-width: 380px;
-    }
-
-    .total-applications-card {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      background: #0c2a52;
-      border-radius: 12px;
-      padding: 8px 16px;
-
-      .total-label {
-        font-size: 0.625rem;
-        font-weight: 700;
-        letter-spacing: 1.2px;
-        color: #7db4e8;
-        text-transform: uppercase;
-      }
-
-      .total-number {
-        font-size: 1.25rem;
-        font-weight: 800;
-        color: #fff;
-        line-height: 1;
-      }
-
-      .total-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        background: rgba(255, 255, 255, 0.12);
-        border-radius: 6px;
-        padding: 4px 10px;
-        margin-top: 10px;
-        font-size: 0.6875rem;
-        font-weight: 700;
-        color: #7dd3b2;
-      }
-
-      .download-excel-btn {
-        display: flex !important;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        padding: 8px 16px;
-        background-color: #10b981;
-        color: #ffffff;
-        border: none;
-        border-radius: 8px;
-        font-weight: 700;
-        font-size: 0.8125rem;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        width: 100%;
-        box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2);
-
-        &:hover {
-          background-color: #059669;
-          box-shadow: 0 4px 8px rgba(5, 150, 105, 0.3);
-        }
-
-        &:disabled {
-          background-color: #a7f3d0;
-          cursor: not-allowed;
-          box-shadow: none;
-        }
-
-        svg {
-          font-size: 0.875rem;
-        }
-      }
     }
   }
 
@@ -837,16 +711,6 @@
       flex-direction: column;
       align-items: stretch;
       gap: 16px;
-
-      .status-cards-subtitle {
-        max-width: 100%;
-      }
-
-      .total-applications-card {
-        margin-top: 0;
-        width: 100%;
-        min-width: unset;
-      }
     }
   }
 
@@ -854,6 +718,152 @@
     .status-cards-header {
       .status-cards-h1 {
         font-size: 1.25rem;
+      }
+    }
+  }
+}
+
+/* eKYC Data Report */
+.dashboard-data {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+
+  .status-panel {
+    width: 100%;
+    min-width: 0;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    box-sizing: border-box;
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column;
+
+    .basetable {
+      flex: 1;
+    }
+
+    .basetable.is-table-scrollable {
+      .table-content-wrapper {
+        flex: 1 !important;
+        max-height: none !important;
+      }
+    }
+  }
+
+  .status-cards-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+
+    .status-card-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .status-cards-h1 {
+      font-size: clamp(1.25rem, 2.5vw, 1.625rem);
+      font-weight: 800;
+      color: #0c2a52;
+      line-height: 1.3;
+      margin: 0;
+    }
+  }
+
+  .report-download {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    min-width: 0;
+
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      min-height: 40px;
+    }
+  }
+
+  /* Table responsiveness */
+  .table-container {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  /* Tablet */
+  @media (max-width: 768px) {
+    .status-panel {
+      padding: 16px;
+      border-radius: 12px;
+    }
+
+    .status-cards-header {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 16px;
+      margin-bottom: 20px;
+
+      .status-card-title {
+        width: 100%;
+      }
+    }
+
+    .report-download {
+      width: 100%;
+      flex-direction: column;
+      align-items: stretch;
+
+      .download-btn {
+        width: 100%;
+      }
+    }
+  }
+
+  /* Mobile */
+  @media (max-width: 480px) {
+    .status-panel {
+      padding: 12px;
+      border-radius: 10px;
+    }
+
+    .status-cards-header {
+      gap: 12px;
+      margin-bottom: 16px;
+
+      .status-card-title {
+        align-items: flex-start;
+        gap: 8px;
+      }
+
+      .status-cards-h1 {
+        font-size: 1.125rem;
+      }
+    }
+  }
+
+  /* Small mobile */
+  @media (max-width: 360px) {
+    .status-panel {
+      padding: 10px;
+    }
+
+    .status-cards-header {
+      .status-cards-h1 {
+        font-size: 1rem;
       }
     }
   }
@@ -922,12 +932,10 @@
     position: absolute;
     inset: 0;
     transform: translateX(-100%);
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(255, 255, 255, 0.6),
-      transparent
-    );
+    background: linear-gradient(90deg,
+        transparent,
+        rgba(255, 255, 255, 0.6),
+        transparent);
     animation: ekyc-skel-loading 1.5s infinite;
   }
 }
@@ -982,25 +990,30 @@
 }
 
 .status-search-composer-wrapper {
+  width: 100%;
   .inbox-container {
-    padding: 0;
-    margin: 0;
-    background: transparent;
+    padding: 12px;
+    border-radius: 10px;
+    background: #fff;
   }
+
   .employee-form-content {
     padding: 0;
     margin: 0;
     background: transparent;
-    > *:not(#search-form) {
+
+    >*:not(#search-form) {
       display: none !important;
     }
   }
+
   #search-form {
     background: transparent;
     padding: 0;
     box-shadow: none;
     border: none;
   }
+
   .search-complaint-container {
     padding: 0;
     background: transparent;

@@ -1,13 +1,9 @@
-import { EKYC_PERMISSIONS, ROLE_PERMISSIONS } from "../config/accessControl";
+import { ROLE_PERMISSIONS } from "../config/accessControl";
 
 export const getUserRoles = () => {
   const user = Digit.SessionStorage.get("User");
 
   return user?.info?.roles?.map((role) => role.code) || [];
-};
-
-export const hasRole = (role) => {
-  return getUserRoles().includes(role);
 };
 
 export const getUserPermissions = () => {
@@ -22,15 +18,6 @@ export const getUserPermissions = () => {
 
 export const hasPermission = (permission) => {
   if (!permission) return false;
-
-  const roles = getUserRoles();
-
-  if (permission === EKYC_PERMISSIONS.APPLICATION_STATUS_VIEW) {
-    return roles.includes("CITIZEN") &&
-      !roles.some((role) =>
-        ["EKYC_SURVEYOR", "EKYC_SUPERVISOR", "EKYC_VENDOR"].includes(role)
-      );
-  }
 
   return getUserPermissions().includes(permission);
 };

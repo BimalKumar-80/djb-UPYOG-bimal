@@ -124,12 +124,12 @@ const CitizenApp = () => {
           />
 
           <PrivateRoute
-            path={`${path}/status/:applicationId`}
+            path={`${path}/status`}
             exact
             component={() => (
-              <PermissionGuard allowedRoles={["CITIZEN"]} permissions={[EKYC_PERMISSIONS.APPLICATION_STATUS_VIEW]}>
-                <LayoutWrapper layoutClass="normal">
-                  <Review />
+              <PermissionGuard permissions={[EKYC_PERMISSIONS.APPLICATION_STATUS_VIEW]}>
+                <LayoutWrapper layoutClass="action">
+                  <EkycStatus />
                 </LayoutWrapper>
               </PermissionGuard>
             )}
