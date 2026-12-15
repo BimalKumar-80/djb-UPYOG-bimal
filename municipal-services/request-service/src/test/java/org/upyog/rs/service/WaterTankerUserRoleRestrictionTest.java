@@ -3,6 +3,7 @@ package org.upyog.rs.service;
 import org.egov.common.contract.request.RequestInfo;
 import org.egov.common.contract.request.Role;
 import org.egov.common.contract.request.User;
+import org.egov.tracer.model.CustomException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -434,23 +435,25 @@ public class WaterTankerUserRoleRestrictionTest {
     }
 
     @Test
-    @DisplayName("EDGE 1: Null RequestInfo is handled safely without NullPointerException")
+    @DisplayName("EDGE 1: Null RequestInfo throws UNAUTHORIZED CustomException")
     void testNullRequestInfoHandledSafely() {
         WaterTankerBookingSearchCriteria criteria = WaterTankerBookingSearchCriteria.builder().tenantId("dl.djb").build();
-        assertDoesNotThrow(() -> {
+        CustomException ex = assertThrows(CustomException.class, () -> {
             ReflectionTestUtils.invokeMethod(waterTankerService, "applyUserRoleRestrictions", null, criteria);
         });
+        assertEquals("UNAUTHORIZED", ex.getCode());
         assertNull(criteria.getCreatedBy());
     }
 
     @Test
-    @DisplayName("EDGE 2: RequestInfo with null UserInfo is handled safely")
+    @DisplayName("EDGE 2: RequestInfo with null UserInfo throws UNAUTHORIZED CustomException")
     void testNullUserInfoHandledSafely() {
         RequestInfo requestInfo = RequestInfo.builder().userInfo(null).build();
         WaterTankerBookingSearchCriteria criteria = WaterTankerBookingSearchCriteria.builder().tenantId("dl.djb").build();
-        assertDoesNotThrow(() -> {
+        CustomException ex = assertThrows(CustomException.class, () -> {
             ReflectionTestUtils.invokeMethod(waterTankerService, "applyUserRoleRestrictions", requestInfo, criteria);
         });
+        assertEquals("UNAUTHORIZED", ex.getCode());
         assertNull(criteria.getCreatedBy());
     }
 
