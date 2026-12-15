@@ -180,6 +180,9 @@ public class WSConfiguration {
     @Value("${ws.meterreading.create.endpoint}")
     private String createMeterReadingEndpoint;
 
+    @Value("${ws.meteraccount.register.endpoint}")
+    private String registerMeterAccountEndpoint;
+
     @Value("${ws.mseva.app.link}")
     private String mSevaAppLink;
 
@@ -245,7 +248,7 @@ public class WSConfiguration {
 
     @Value("${egov.collection.host}")
     private String collectionHost;
-    
+
 	@Value("${reconnection.ws.workflow.name}")
 	private String wsWorkflowReconnectionName;
 
@@ -264,7 +267,7 @@ public class WSConfiguration {
 
     @Value("${egov.mdms.search.endpoint}")
     private String mdmsUrl;
-    
+
 //	@Value("${mdms.v2.host}")
 //    private String mdmsHost;
 //
@@ -276,22 +279,22 @@ public class WSConfiguration {
 
     @Value("${egov.reconnect.businessservice}")
     private String reconnectBusinessServiceName;
-    
+
     @Value("${egov.idgen.wdcid.name}")
     private String waterDisconnectionIdGenName;
 
     @Value("${egov.idgen.wdcid.format}")
     private String waterDisconnectionIdGenFormat;
-    
+
     @Value("${egov.receipt.disconnection.businessservice.topic}")
     private String receiptDisconnectionBusinessservice;
 
     @Value("${egov.receipt.reconnection.businessservice.topic}")
     private String receiptReconnectionBusinessservice;
-    
+
 	/*
 	 * @Value("${egov.idgen.wrcid.name}") private String waterReconnectionIdGenName;
-	 * 
+	 *
 	 * @Value("${egov.idgen.wrcid.format}") private String
 	 * waterResconnectionIdGenFormat;
 	 */

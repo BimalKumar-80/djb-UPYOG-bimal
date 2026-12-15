@@ -136,9 +136,7 @@ public class DJBShadowMeterBillingService {
 		if (reading == null || !"dl.djb".equalsIgnoreCase(reading.getTenantId()) || !StringUtils.hasText(reading.getReadingQualityCode())) {
 			return;
 		}
-
-		DJBReadingQualityCode rqc = masterProvider.findReadingQualityCode(
-				requestInfo, reading.getTenantId(), reading.getReadingQualityCode());
+		DJBReadingQualityCode rqc = masterProvider.findReadingQualityCode(requestInfo, reading.getTenantId(), reading.getReadingQualityCode());
 
 		if (rqc == null || !"AVERAGE".equalsIgnoreCase(rqc.getBillingTreatment())) {
 			return;

@@ -5,6 +5,7 @@ import java.util.HashMap;
 import org.egov.waterconnection.constants.WCConstants;
 import org.egov.waterconnection.web.models.WaterConnectionRequest;
 import org.egov.waterconnection.service.MeterReadingService;
+import org.egov.waterconnection.service.MeterAccountRegistrationException;
 import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -31,7 +32,7 @@ public class MeterReadingConsumer {
 
 	/**
 	 * Water connection object
-	 * 
+	 *
 	 * @param record
 	 * @param topic
 	 */
@@ -54,6 +55,12 @@ public class MeterReadingConsumer {
 			StringBuilder builder = new StringBuilder("Error while listening to value: ").append(record)
 					.append("on topic: ").append(topic);
 			log.error(builder.toString(), ex);
-		}
+            if (ex instanceof MeterAccountRegistrationException) {
+                // Allow the Kafka listener container's configured error handling to retry registration.
+                throw (MeterAccountRegistrationException) ex;
+            }
+		} finally {
+            MDC.remove(TENANTID_MDC_STRING);
+        }
 	}
 }
