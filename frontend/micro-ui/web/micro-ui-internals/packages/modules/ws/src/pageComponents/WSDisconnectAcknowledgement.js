@@ -64,7 +64,7 @@ const WSDisconnectAcknowledgement = () => {
       </CardText>
 
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "16px", marginTop: "16px", marginBottom: "16px" }}>
-        <SubmitBar label={t("WS_DOWNLOAD_ACK_FORM")} onSubmit={handleDownloadPdf} />
+        {/* <SubmitBar label={t("WS_DOWNLOAD_ACK_FORM")} onSubmit={handleDownloadPdf} /> */}
         <Link to={getPaymentUrl()} style={{ textDecoration: "none" }}>
           <SubmitBar label={t("COMMON_MAKE_PAYMENT")} />
         </Link>
