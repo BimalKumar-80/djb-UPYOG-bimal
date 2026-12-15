@@ -57,7 +57,7 @@ public class NotificationDispatcherServiceTest {
     @Test
     public void testChannelSmsOnly_SkipsWhatsApp() {
         Sms sms = Sms.builder()
-                .mobileNumber("9857346587")
+                .mobileNumber("9999999999")
                 .message("OTP is 123456")
                 .category(Category.OTP)
                 .channel(NotificationChannel.SMS)
@@ -76,7 +76,7 @@ public class NotificationDispatcherServiceTest {
     @Test
     public void testChannelWhatsAppOnly_SkipsSms() {
         Sms sms = Sms.builder()
-                .mobileNumber("9857346587")
+                .mobileNumber("9999999999")
                 .message("OTP is 123456")
                 .category(Category.OTP)
                 .channel(NotificationChannel.WHATSAPP)
@@ -95,7 +95,7 @@ public class NotificationDispatcherServiceTest {
     @Test
     public void testChannelBoth_DispatchesBoth() {
         Sms sms = Sms.builder()
-                .mobileNumber("9857346587")
+                .mobileNumber("9999999999")
                 .message("OTP is 123456")
                 .category(Category.OTP)
                 .channel(NotificationChannel.BOTH)
@@ -113,7 +113,7 @@ public class NotificationDispatcherServiceTest {
     @Test
     public void testExpiredNotification_NotDispatchedForAnyCategory() {
         Sms sms = Sms.builder()
-                .mobileNumber("9857346587")
+                .mobileNumber("9999999999")
                 .message("Time-sensitive alert")
                 .category(Category.TRANSACTION)
                 .expiryTime(System.currentTimeMillis() - 1000L)
@@ -147,7 +147,7 @@ public class NotificationDispatcherServiceTest {
         List<Sms> batch = new ArrayList<>();
         for (int i = 0; i < 20; i++) {
             batch.add(Sms.builder()
-                    .mobileNumber("98573465" + String.format("%02d", i))
+                    .mobileNumber("9999999999" + String.format("%02d", i))
                     .message("Message " + i)
                     .category(Category.OTHERS)
                     .channel(NotificationChannel.BOTH)
@@ -171,7 +171,7 @@ public class NotificationDispatcherServiceTest {
         ReflectionTestUtils.setField(dispatcherService, "templateProperties", props);
 
         Sms sms = Sms.builder()
-                .mobileNumber("9857346587")
+                .mobileNumber("9999999999")
                 .message("Alert")
                 .templateKey("waOnlyTemplate")
                 .category(Category.OTHERS)
@@ -192,7 +192,7 @@ public class NotificationDispatcherServiceTest {
         ReflectionTestUtils.setField(dispatcherService, "templateProperties", props);
 
         Sms sms = Sms.builder()
-                .mobileNumber("9857346587")
+                .mobileNumber("9999999999")
                 .message("eKYC Pending")
                 .templateId("1777179257591859804")
                 .category(Category.NOTIFICATION)

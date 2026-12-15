@@ -45,7 +45,7 @@ public class WhatsAppServiceTest {
         ReflectionTestUtils.setField(whatsAppService, "secureRestTemplate", secureRestTemplate);
         ReflectionTestUtils.setField(whatsAppService, "env", env);
         ReflectionTestUtils.setField(whatsAppService, "smsProperties", smsProperties);
-        ReflectionTestUtils.setField(whatsAppService, "whatsappUrl", "https://partnersv1.pinbot.ai/v3/1232341649968357/messages");
+        ReflectionTestUtils.setField(whatsAppService, "whatsappUrl", "https://partnersv221.pinbot.ai/v3/1232341649968357/messages");
         ReflectionTestUtils.setField(whatsAppService, "whatsappApikey", "TEST_KEY");
         ReflectionTestUtils.setField(whatsAppService, "defaultWhatsAppTemplate", "djb_portal_otp_verification");
 
@@ -63,7 +63,7 @@ public class WhatsAppServiceTest {
                 .thenReturn(new ResponseEntity<>("{\"status\":\"success\"}", HttpStatus.OK));
 
         Sms sms = new Sms(
-                "9857346587",
+                "9999999999",
                 "Dear Consumer,\nYour confirmation number for DJB eKYC is 791840.",
                 Category.OTP,
                 null,
@@ -75,7 +75,7 @@ public class WhatsAppServiceTest {
 
         ArgumentCaptor<HttpEntity> captor = ArgumentCaptor.forClass(HttpEntity.class);
         verify(secureRestTemplate, times(1)).exchange(
-                eq("https://partnersv1.pinbot.ai/v3/1232341649968357/messages"),
+                eq("https://partnersv11.pinbot.ai/v3/1232341649968357/messages"),
                 eq(HttpMethod.POST),
                 captor.capture(),
                 eq(String.class)
@@ -86,7 +86,7 @@ public class WhatsAppServiceTest {
 
         assertEquals("whatsapp", body.get("messaging_product"));
         assertEquals("template", body.get("type"));
-        assertEquals("9857346587", body.get("to"));
+        assertEquals("9999999999", body.get("to"));
 
         Map<String, Object> template = (Map<String, Object>) body.get("template");
         assertEquals("update_template_24sept", template.get("name"));
@@ -97,7 +97,7 @@ public class WhatsAppServiceTest {
 
         List<Map<String, Object>> params = (List<Map<String, Object>>) components.get(0).get("parameters");
         assertEquals(4, params.size());
-        assertEquals("*Devendra*", params.get(0).get("text"));
+        assertEquals("*Dev*", params.get(0).get("text"));
         assertEquals("confirmation number for DJB eKYC", params.get(1).get("text"));
         assertEquals("*791840*", params.get(2).get("text"));
     }
@@ -107,7 +107,7 @@ public class WhatsAppServiceTest {
         when(secureRestTemplate.exchange(anyString(), eq(HttpMethod.POST), any(HttpEntity.class), eq(String.class)))
                 .thenReturn(new ResponseEntity<>("{\"status\":\"success\"}", HttpStatus.OK));
 
-        Sms sms = new Sms("9857346587", "Your OTP for login to Delhi Jal Board portal is 2026.", Category.OTP, null, null, null);
+        Sms sms = new Sms("9999999999", "Your OTP for login to Delhi Jal Board portal is 2026.", Category.OTP, null, null, null);
 
         whatsAppService.sendWhatsApp(sms);
 
@@ -128,7 +128,7 @@ public class WhatsAppServiceTest {
     public void testBlacklistedNumber_NotSent() {
         when(smsProperties.isNumberBlacklisted("9857346587")).thenReturn(true);
 
-        Sms sms = new Sms("9857346587", "OTP is 123456", Category.OTP, null, null, null);
+        Sms sms = new Sms("9999999999", "OTP is 123456", Category.OTP, null, null, null);
 
         whatsAppService.sendWhatsApp(sms);
 
@@ -139,7 +139,7 @@ public class WhatsAppServiceTest {
     public void testEmptyUrl_NotSent() {
         ReflectionTestUtils.setField(whatsAppService, "whatsappUrl", "");
 
-        Sms sms = new Sms("9857346587", "OTP is 123456", Category.OTP, null, null, null);
+        Sms sms = new Sms("9999999999", "OTP is 123456", Category.OTP, null, null, null);
 
         whatsAppService.sendWhatsApp(sms);
 

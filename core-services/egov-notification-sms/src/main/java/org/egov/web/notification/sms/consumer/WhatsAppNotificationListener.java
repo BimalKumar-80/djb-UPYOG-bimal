@@ -14,6 +14,8 @@ import org.egov.web.notification.sms.service.WhatsAppService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.kafka.support.KafkaHeaders;
+import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -45,12 +47,18 @@ public class WhatsAppNotificationListener {
     @Value("${kafka.topics.error.sms:}")
     private String errorTopic;
 
+    @Value("${whatsapp.message.max-age-ms:86400000}")
+    private long maxMessageAgeMs = 86400000L;
+
     @KafkaListener(
             id = "whatsapp-notification-listener",
+            groupId = "${spring.kafka.consumer.group-id:sms}",
             topics = "${kafka.topics.notification.whatsapp.name}",
             concurrency = "${kafka.listener.whatsapp.concurrency:10}"
     )
-    public void process(HashMap<String, Object> consumerRecord) {
+    public void process(
+            HashMap<String, Object> consumerRecord,
+            @Header(name = KafkaHeaders.RECEIVED_TIMESTAMP, required = false) Long receivedTimestamp) {
         RequestContext.setId(UUID.randomUUID().toString());
         WhatsAppRequest request = null;
         try {
@@ -62,6 +70,16 @@ public class WhatsAppNotificationListener {
             if (!Boolean.TRUE.equals(whatsappEnabled) && request.getChannel() == NotificationChannel.WHATSAPP) {
                 log.info("WhatsApp service is disabled. Set whatsapp.enabled=true to enable it.");
                 return;
+            }
+
+            if (maxMessageAgeMs > 0 && receivedTimestamp != null) {
+                long ageMs = System.currentTimeMillis() - receivedTimestamp;
+                if (ageMs > maxMessageAgeMs) {
+                    log.warn("Skipping stale WhatsApp message (ageMs={}, maxAgeMs={}) for mobile {}, template {}",
+                            ageMs, maxMessageAgeMs, request.getMobileNumber(),
+                            request.getTemplateName() != null ? request.getTemplateName() : request.getTemplateKey());
+                    return;
+                }
             }
 
             log.info("Received WhatsApp request for mobile {}, template {}, channel {}",
@@ -94,5 +112,9 @@ public class WhatsAppNotificationListener {
                 kafkaTemplate.send(errorTopic, request);
             }
         }
+    }
+
+    public void process(HashMap<String, Object> consumerRecord) {
+        process(consumerRecord, null);
     }
 }

@@ -31,13 +31,27 @@ public class DriverTripController {
 
     @PostMapping("/trip/_update")
     public ResponseEntity<DriverTripResponse> updateTrip(@Valid @RequestBody DriverTripRequest request) {
+        if (request == null || request.getRequestInfo() == null
+                || request.getRequestInfo().getUserInfo() == null
+                || request.getRequestInfo().getUserInfo().getUuid() == null
+                || request.getRequestInfo().getUserInfo().getUuid().isBlank()) {
+            throw new CustomException("UNAUTHORIZED", "Authentication is required to update driver trip");
+        }
 
-        boolean isDriver = request.getRequestInfo().getUserInfo().getRoles()
+        boolean isDriver = request.getRequestInfo().getUserInfo().getRoles() != null
+                && request.getRequestInfo().getUserInfo().getRoles()
                 .stream()
                 .anyMatch(role -> ROLE_DRIVER.equalsIgnoreCase(role.getCode()));
         DriverTrip result;
 
         if (isDriver) {
+            String userUuid = request.getRequestInfo().getUserInfo().getUuid();
+            if (request.getDriverTrip() != null
+                    && request.getDriverTrip().getDriverId() != null
+                    && !request.getDriverTrip().getDriverId().isBlank()
+                    && !userUuid.equals(request.getDriverTrip().getDriverId())) {
+                throw new CustomException("UNAUTHORIZED", "Driver is not authorized to update another driver's trip");
+            }
             result = handleDriverAction(request);
         } else {
             result = driverTripService.updateTripByNonDriver(request);

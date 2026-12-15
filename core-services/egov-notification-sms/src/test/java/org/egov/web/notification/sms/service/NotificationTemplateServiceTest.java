@@ -59,10 +59,10 @@ public class NotificationTemplateServiceTest {
         named.put("dueDate", "2026-12-31");
 
         Sms sms = Sms.builder()
-                .mobileNumber("9857346587")
+                .mobileNumber("9999999999")
                 .templateKey("billAlert")
                 .category(Category.TRANSACTION)
-                .parameters(Arrays.asList("Devendra", "450"))
+                .parameters(Arrays.asList("Dev", "450"))
                 .namedParameters(named)
                 .build();
 
@@ -70,7 +70,7 @@ public class NotificationTemplateServiceTest {
 
         assertEquals("1777000111222333", resolved.getTemplateId());
         assertEquals("PM", resolved.getMessageType());
-        assertEquals("Dear Devendra, your DJB water bill of Rs.450 is due on 2026-12-31.", resolved.getMessage());
+        assertEquals("Dear Dev, your DJB water bill of Rs.450 is due on 2026-12-31.", resolved.getMessage());
     }
 
     @Test
@@ -80,7 +80,7 @@ public class NotificationTemplateServiceTest {
         named.put("dueDate", "2026-12-31");
 
         Sms sms = Sms.builder()
-                .mobileNumber("9857346587")
+                .mobileNumber("9999999999")
                 .templateKey("billAlert")
                 .category(Category.TRANSACTION)
                 .parameters(Arrays.asList("Devendra", "450"))
@@ -96,7 +96,7 @@ public class NotificationTemplateServiceTest {
         List<Map<String, Object>> components = (List<Map<String, Object>>) template.get("components");
         assertEquals(1, components.size());
         List<Map<String, Object>> params = (List<Map<String, Object>>) components.get(0).get("parameters");
-        assertEquals("Devendra", params.get(0).get("text"));
+        assertEquals("Dev", params.get(0).get("text"));
         assertEquals("Rs.450", params.get(1).get("text"));
         assertEquals("2026-12-31", params.get(2).get("text"));
     }
@@ -105,7 +105,7 @@ public class NotificationTemplateServiceTest {
     @SuppressWarnings("unchecked")
     public void testExplicitWhatsAppTemplateNameOverride() {
         Sms sms = Sms.builder()
-                .mobileNumber("9857346587")
+                .mobileNumber("9999999999")
                 .whatsappTemplateName("custom_promo_template")
                 .language("hi")
                 .parameters(Collections.singletonList("Namaste"))
@@ -125,7 +125,7 @@ public class NotificationTemplateServiceTest {
         when(smsProperties.getPinnacleDefaultTemplateId()).thenReturn("9999");
 
         Sms sms = Sms.builder()
-                .mobileNumber("9857346587")
+                .mobileNumber("9999999999")
                 .message("प्रिय उपभोक्ता, आपका बिल तैयार है।")
                 .category(Category.OTHERS)
                 .build();

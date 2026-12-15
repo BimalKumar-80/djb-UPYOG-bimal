@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import javax.validation.Valid;
 
 import org.apache.commons.lang3.ObjectUtils;
+import org.egov.common.contract.request.RequestInfo;
 import org.egov.tracer.model.CustomException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -70,11 +71,20 @@ public class RequestServiceController {
 		this.cancellationService=cancellationService;
     }
 
+    private void requireAuthenticatedUser(RequestInfo requestInfo) {
+        if (requestInfo == null || requestInfo.getUserInfo() == null
+                || requestInfo.getUserInfo().getUuid() == null
+                || requestInfo.getUserInfo().getUuid().isBlank()) {
+            throw new CustomException("UNAUTHORIZED", "Authentication is required");
+        }
+    }
+
     @PostMapping("/water-tanker/v1/_create")
 	public ResponseEntity<WaterTankerBookingResponse> createWaterTankerBooking(
 			@Schema(description = "Details for the water tanker booking time, payment and documents", required = true)
 			@RequestBody WaterTankerBookingRequest waterTankerbookingRequest) {
 		log.info("waterTankerbookingRequest : {}" , waterTankerbookingRequest);
+        requireAuthenticatedUser(waterTankerbookingRequest != null ? waterTankerbookingRequest.getRequestInfo() : null);
         validatorService.validateRequest(waterTankerbookingRequest);
 		WaterTankerBookingDetail waterTankerDetail = waterTankerService.createNewWaterTankerBookingRequest(waterTankerbookingRequest);
 		ResponseInfo info = RequestServiceUtil.createReponseInfo(waterTankerbookingRequest.getRequestInfo(),
@@ -90,6 +100,7 @@ public class RequestServiceController {
 	public ResponseEntity<WaterTankerFixedPointResponse> createWaterTankerBookingFixedPOint(
 			@RequestBody WaterTankerFixedPointRequest waterTankerFixedPointRequest) {
 		log.info("waterTankerbookingRequest : {}" , waterTankerFixedPointRequest);
+		requireAuthenticatedUser(waterTankerFixedPointRequest != null ? waterTankerFixedPointRequest.getRequestInfo() : null);
 		WaterTankerFixedPointDetail waterTankerFixedPointDetail = waterTankerService.createFixedPointWaterTankerBookingRequest(waterTankerFixedPointRequest);
 		ResponseInfo info = RequestServiceUtil.createReponseInfo(waterTankerFixedPointRequest.getRequestInfo(),
 				RequestServiceConstants.FIXED_POINT_CREATED, StatusEnum.SUCCESSFUL);

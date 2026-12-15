@@ -12,6 +12,9 @@ public class TariffSlabCharge {
     private BigDecimal from;
     private BigDecimal to;
     private BigDecimal units;
+    private BigDecimal monthlyEquivalentUnits;
     private BigDecimal ratePerKl;
     private BigDecimal charge;
+    private BigDecimal monthlyEquivalentCharge;
+    private String explanation;
 }

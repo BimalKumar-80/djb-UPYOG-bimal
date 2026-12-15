@@ -19,6 +19,11 @@ public class TariffCalculationResult {
     private BigDecimal billingPeriodMonths;
     private BigDecimal waterVolumetricCharge;
     private BigDecimal serviceCharge;
+    /** Monthly fixed service-charge rate selected from the normalized monthly-consumption slab. */
+    private BigDecimal monthlyServiceChargeRate;
+    private BigDecimal serviceChargeSlabFrom;
+    private BigDecimal serviceChargeSlabTo;
+    private String serviceChargeExplanation;
     private BigDecimal totalWaterCharge;
 
     private List<TariffSlabCharge> slabCharges;
