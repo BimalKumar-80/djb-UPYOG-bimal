@@ -21,6 +21,7 @@ import org.egov.pg.web.models.TransactionCriteria;
 import org.egov.pg.web.models.TransactionRequest;
 import org.egov.tracer.model.CustomException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import lombok.extern.slf4j.Slf4j;
@@ -33,6 +34,9 @@ public class TransactionValidator {
     private TransactionRepository transactionRepository;
     private PaymentsService paymentsService;
     private AppProperties props;
+
+    @Value("${npci.sandbox:false}")
+    private boolean npciSandbox;
 
 
     @Autowired
@@ -141,7 +145,11 @@ public class TransactionValidator {
 
         for (Transaction curr : existingTxnsForBill) {
             if (curr.getTxnStatus().equals(Transaction.TxnStatusEnum.PENDING)) {
-                errorMap.put("TXN_ABRUPTLY_DISCARDED", 
+                if (npciSandbox && "NPCI".equalsIgnoreCase(curr.getGateway())) {
+                    log.info("Skipping pending block for NPCI sandbox txnId={}", curr.getTxnId());
+                    continue;
+                }
+                errorMap.put("TXN_ABRUPTLY_DISCARDED",
                 		"A transaction for this bill has been abruptly discarded, please retry after "+(props.getEarlyReconcileJobRunInterval() * 2)+" mins");
             }
             if(curr.getTxnStatus().equals(Transaction.TxnStatusEnum.SUCCESS)) {

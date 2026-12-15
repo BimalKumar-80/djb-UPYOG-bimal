@@ -183,7 +183,7 @@ public class NpciGateway implements Gateway {
 
         if (SANDBOX) {
             String mockStatus = MOCK_STATUSES.remove(currentStatus.getTxnId());
-            if (mockStatus == null) mockStatus = "SUCCESS";
+            if (mockStatus == null) mockStatus = "FAILURE";
 
             Map<String, Object> mockResponse = new HashMap<>();
             mockResponse.put("status", mockStatus);

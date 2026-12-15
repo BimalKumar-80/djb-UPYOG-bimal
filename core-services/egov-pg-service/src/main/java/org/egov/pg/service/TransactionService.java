@@ -17,6 +17,7 @@ import org.egov.pg.web.models.TransactionCriteria;
 import org.egov.pg.web.models.TransactionRequest;
 import org.egov.tracer.model.CustomException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 
@@ -36,6 +37,9 @@ public class TransactionService {
     private AppProperties appProperties;
     private TransactionRepository transactionRepository;
     private PaymentsService paymentsService;
+
+    @Value("${npci.sandbox:false}")
+    private boolean npciSandbox;
 
 
 
@@ -69,6 +73,8 @@ public class TransactionService {
     public Transaction initiateTransaction(TransactionRequest transactionRequest) {
         validator.validateCreateTxn(transactionRequest);
 
+        failPendingNpciSandboxTxns(transactionRequest);
+
         // Enrich transaction by generating txnid, audit details, default status
         enrichmentService.enrichCreateTransaction(transactionRequest);
 
@@ -99,6 +105,26 @@ public class TransactionService {
         return transaction;
     }
 
+
+    private void failPendingNpciSandboxTxns(TransactionRequest transactionRequest) {
+        if (!npciSandbox || !"NPCI".equalsIgnoreCase(transactionRequest.getTransaction().getGateway())) {
+            return;
+        }
+        TransactionCriteria criteria = TransactionCriteria.builder()
+                .billId(transactionRequest.getTransaction().getBillId())
+                .build();
+        List<Transaction> existingTxns = transactionRepository.fetchTransactions(criteria);
+        for (Transaction curr : existingTxns) {
+            if (curr.getTxnStatus() == Transaction.TxnStatusEnum.PENDING && "NPCI".equalsIgnoreCase(curr.getGateway())) {
+                log.info("Marking unapproved NPCI sandbox PENDING txnId={} as FAILURE for instant retry", curr.getTxnId());
+                Transaction failedTxn = gatewayService.getLiveStatus(curr, Collections.emptyMap());
+                enrichmentService.enrichUpdateTransaction(
+                        new TransactionRequest(transactionRequest.getRequestInfo(), curr), failedTxn);
+                producer.push(appProperties.getUpdateTxnTopic(),
+                        new org.egov.pg.models.TransactionRequest(transactionRequest.getRequestInfo(), failedTxn));
+            }
+        }
+    }
 
     /**
      * Fetches a list of transactions matching the current criteria
