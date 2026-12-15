@@ -1,5 +1,5 @@
 
-FROM upyogio/alpine-maven-builder-jdk-8:1-master-NA-6036091e AS build
+FROM maven:3.9-eclipse-temurin-17-alpine AS build
 # FROM ghcr.io/egovernments/alpine-maven-builder-jdk-8:1-master-na-6036091e AS build
 ARG WORK_DIR
 WORKDIR /app
@@ -16,7 +16,7 @@ RUN mvn -B -f /app/pom.xml package
 
 
 # Create runtime image
-FROM upyogio/8-openjdk-alpine
+FROM eclipse-temurin:17-jre-alpine
 #FROM ghcr.io/egovernments/8-openjdk-alpine:latest
 
 
