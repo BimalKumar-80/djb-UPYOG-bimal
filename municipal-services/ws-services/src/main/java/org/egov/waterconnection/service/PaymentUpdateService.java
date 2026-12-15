@@ -116,8 +116,33 @@ public class PaymentUpdateService {
 			}
 			if (!isServiceMatched)
 				return;
-			paymentRequest.getRequestInfo().setUserInfo(fetchUser(
-					paymentRequest.getRequestInfo().getUserInfo().getUuid(), paymentRequest.getRequestInfo()));
+			User requestUser = paymentRequest.getRequestInfo().getUserInfo();
+			String userUuid = requestUser != null ? requestUser.getUuid() : null;
+			User resolvedUser = null;
+			if (!StringUtils.isEmpty(userUuid)) {
+				try {
+					resolvedUser = fetchUser(userUuid, paymentRequest.getRequestInfo());
+				} catch (CustomException ex) {
+					log.warn("Failed to fetch user for uuid {}: {}. Falling back to internal microservice user.", userUuid, ex.getMessage());
+				}
+			}
+			if (resolvedUser == null && !StringUtils.isEmpty(config.getEgovInternalMicroserviceUserUuid())
+					&& !config.getEgovInternalMicroserviceUserUuid().equals(userUuid)) {
+				try {
+					resolvedUser = fetchUser(config.getEgovInternalMicroserviceUserUuid(), paymentRequest.getRequestInfo());
+				} catch (CustomException ex) {
+					log.warn("Failed to fetch fallback internal microservice user {}: {}", config.getEgovInternalMicroserviceUserUuid(), ex.getMessage());
+				}
+			}
+			if (resolvedUser != null) {
+				paymentRequest.getRequestInfo().setUserInfo(resolvedUser);
+			} else if (requestUser == null) {
+				paymentRequest.getRequestInfo().setUserInfo(User.builder()
+						.uuid(config.getEgovInternalMicroserviceUserUuid())
+						.type("SYSTEM")
+						.roles(new ArrayList<>())
+						.build());
+			}
 			for (PaymentDetail paymentDetail : paymentRequest.getPayment().getPaymentDetails()) {
 				log.info("Consuming Business Service : {}" , paymentDetail.getBusinessService());
 				SearchCriteria criteria = new SearchCriteria();
@@ -145,6 +170,11 @@ public class PaymentUpdateService {
 
 				Property property = validateProperty.getOrValidateProperty(waterConnectionRequest);
 				RequestInfo requestInfo = waterConnectionRequest.getRequestInfo();
+				if (requestInfo.getUserInfo().getRoles() == null) {
+					requestInfo.getUserInfo().setRoles(new ArrayList<>());
+				} else {
+					requestInfo.getUserInfo().setRoles(new ArrayList<>(requestInfo.getUserInfo().getRoles()));
+				}
 				Role role = Role.builder().code("SYSTEM_PAYMENT").tenantId(property.getTenantId()).build();
 				requestInfo.getUserInfo().getRoles().add(role);
 

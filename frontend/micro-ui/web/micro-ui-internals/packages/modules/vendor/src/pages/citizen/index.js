@@ -7,10 +7,11 @@ import {
   CitizenHomeCard,
   PropertyHouse,
   LayoutWrapper,
+  NotFound
 } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { Redirect, Switch, useRouteMatch, useLocation } from "react-router-dom";
+import { Redirect, Switch, useRouteMatch, useLocation, Route } from "react-router-dom";
 import AddSurveyor from "../../components/RegisterSurveyor/AddSurveyor";
 import EditSurveyor from "../../components/RegisterSurveyor/EditSurveyor";
 import SurveyorDetails from "../../components/RegisterSurveyor/SurveyorDetails";
@@ -20,7 +21,9 @@ import SupervisorDetails from "../../components/RegisterSupervisor/SupervisorDet
 import SearchVendor from "../../components/SearchVendor/Index";
 import VENDORCreate from "../../components/Create";
 import VendorDetails from "../../components/RegisterVendor/VendorDetails";
-import EditVendor from "../../components/RegisterVendor/EditVendor";
+import PermissionGuard from "../../config/PermissionGuard";
+import { VENDOR_PERMISSIONS } from "../../config/accessControl";
+// import EditVendor from "../../components/RegisterVendor/EditVendor";
 
 // Main Routing Page used for routing accorss the Water Tanker Module
 const CitizenVendorApp = () => {
@@ -101,10 +104,10 @@ const CitizenVendorApp = () => {
         match: "/registry/new-driver",
         label: "ES_FSM_REGISTRY_TITLE_NEW_DRIVER",
       },
-      {
-        match: ["/registry/vendor-details", "/registry/modify-vendor/"],
-        label: "VENDOR_VENDOR_DETAILS",
-      },
+      // {
+      //   match: ["/registry/vendor-details", "/registry/modify-vendor/"],
+      //   label: "VENDOR_VENDOR_DETAILS",
+      // },
       {
         match: ["/registry/vehicle-details", "/registry/modify-vehicle/"],
         label: "VENDOR_VEHICLE_DETAILS",
@@ -164,44 +167,48 @@ const CitizenVendorApp = () => {
   const EditVehicle = Digit.ComponentRegistryService.getComponent("EditVehicle");
 
   return (
-    <Switch>
-      <AppContainer>
-        <div className="ground-container employee-app-container form-container">
-          <ModuleHeader
-            leftContent={
-              <React.Fragment>
-                <ArrowLeft className="icon" />
-                {t("CS_COMMON_BACK")}
-              </React.Fragment>
-            }
-            onLeftClick={() => window.history.back()}
-            breadcrumbs={getDynamicBreadcrumbs()}
-          />
+    <AppContainer>
+      <div className="ground-container employee-app-container form-container">
+        <ModuleHeader
+          leftContent={
+            <React.Fragment>
+              <ArrowLeft className="icon" />
+              {t("CS_COMMON_BACK")}
+            </React.Fragment>
+          }
+          onLeftClick={() => window.history.back()}
+          breadcrumbs={getDynamicBreadcrumbs()}
+        />
+        <Switch>
           <PrivateRoute
             path={`${path}/search-vendor`}
             component={(props) => (
-              <LayoutWrapper layoutClass="normal">
-                <SearchVendor {...props} parentRoute={path} />
-              </LayoutWrapper>
+              <PermissionGuard permissions={[VENDOR_PERMISSIONS.SEARCH_VENDOR]}>
+                <LayoutWrapper layoutClass="normal">
+                  <SearchVendor {...props} parentRoute={path} />
+                </LayoutWrapper>
+              </PermissionGuard>
             )}
             exact
           />
           <PrivateRoute
             path={`${path}/registry/vendor-details/:id`}
             component={(props) => (
-              <LayoutWrapper layoutClass="action">
-                <VendorDetails {...props} parentRoute={path} />
-              </LayoutWrapper>
+              <PermissionGuard permissions={[VENDOR_PERMISSIONS.VENDOR_DETAILS_VIEW]}>
+                <LayoutWrapper layoutClass="normal">
+                  <VendorDetails {...props} parentRoute={path} />
+                </LayoutWrapper>
+              </PermissionGuard>
             )}
           />
-          <PrivateRoute
+          {/* <PrivateRoute
             path={`${path}/registry/modify-vendor/:id`}
             component={(props) => (
               <LayoutWrapper layoutClass="action">
                 <EditVendor {...props} parentRoute={path} />
               </LayoutWrapper>
             )}
-          />
+          /> */}
           <PrivateRoute
             path={`${path}/registry/driver-details/:id`}
             component={(props) => (
@@ -253,9 +260,11 @@ const CitizenVendorApp = () => {
           <PrivateRoute
             path={`${path}/registry/new-supervisor`}
             component={(props) => (
-              <LayoutWrapper layoutClass="action">
-                <AddSupervisor {...props} parentRoute={path} />
-              </LayoutWrapper>
+              <PermissionGuard permissions={[VENDOR_PERMISSIONS.ADD_SUPERVISOR]}>
+                <LayoutWrapper layoutClass="action">
+                  <AddSupervisor {...props} parentRoute={path} />
+                </LayoutWrapper>
+              </PermissionGuard>
             )}
           />
 
@@ -265,9 +274,11 @@ const CitizenVendorApp = () => {
               const isInfoPage = props.location.pathname.includes("/info");
 
               return (
-                <LayoutWrapper layoutClass={isInfoPage ? "action" : "normal"}>
-                  <VENDORCreate {...props} parentRoute={path} />
-                </LayoutWrapper>
+                <PermissionGuard permissions={[VENDOR_PERMISSIONS.ADDITIONAL_DETAILS]}>
+                  <LayoutWrapper layoutClass={isInfoPage ? "action" : "normal"}>
+                    <VENDORCreate {...props} parentRoute={path} />
+                  </LayoutWrapper>
+                </PermissionGuard>
               );
             }}
           />
@@ -275,43 +286,52 @@ const CitizenVendorApp = () => {
           <PrivateRoute
             path={`${path}/registry/supervisor-details/:id`}
             component={(props) => (
-              <LayoutWrapper layoutClass="action">
-                <SupervisorDetails {...props} parentRoute={path} />
-              </LayoutWrapper>
+              <PermissionGuard permissions={[VENDOR_PERMISSIONS.SUPERVISOR_DETAILS_VIEW]}>
+                <LayoutWrapper layoutClass="action">
+                  <SupervisorDetails {...props} parentRoute={path} />
+                </LayoutWrapper>
+              </PermissionGuard>
+            )}
+          />
+          <PrivateRoute
+            path={`${path}/registry/modify-supervisor/:id`}
+            component={(props) => (
+              <PermissionGuard permissions={[VENDOR_PERMISSIONS.ADD_SUPERVISOR]}>
+                <LayoutWrapper layoutClass="action">
+                  <EditSupervisor {...props} parentRoute={path} />
+                </LayoutWrapper>
+              </PermissionGuard>
             )}
           />
 
           <PrivateRoute
             path={`${path}/registry/new-surveyor`}
             component={(props) => (
-              <LayoutWrapper layoutClass="action">
-                <AddSurveyor {...props} parentRoute={path} />
-              </LayoutWrapper>
+              <PermissionGuard permissions={[VENDOR_PERMISSIONS.ADD_SURVEYOR]}>
+                <LayoutWrapper layoutClass="action">
+                  <AddSurveyor {...props} parentRoute={path} />
+                </LayoutWrapper>
+              </PermissionGuard>
             )}
           />
           <PrivateRoute
             path={`${path}/registry/modify-surveyor/:id`}
             component={(props) => (
-              <LayoutWrapper layoutClass="action">
-                <EditSurveyor {...props} parentRoute={path} />
-              </LayoutWrapper>
+              <PermissionGuard permissions={[VENDOR_PERMISSIONS.ADD_SURVEYOR]}>
+                <LayoutWrapper layoutClass="action">
+                  <EditSurveyor {...props} parentRoute={path} />
+                </LayoutWrapper>
+              </PermissionGuard>
             )}
           />
-          <PrivateRoute
-            path={`${path}/registry/modify-supervisor/:id`}
-            component={(props) => (
-              <LayoutWrapper layoutClass="action">
-                <EditSupervisor {...props} parentRoute={path} />
-              </LayoutWrapper>
-            )}
-          />
-
           <PrivateRoute
             path={`${path}/registry/surveyor-details/:id`}
             component={(props) => (
-              <LayoutWrapper layoutClass="action">
-                <SurveyorDetails {...props} parentRoute={path} />
-              </LayoutWrapper>
+              <PermissionGuard permissions={[VENDOR_PERMISSIONS.SURVEYOR_DETAILS_VIEW]}>
+                <LayoutWrapper layoutClass="action">
+                  <SurveyorDetails {...props} parentRoute={path} />
+                </LayoutWrapper>
+              </PermissionGuard>
             )}
           />
           <PrivateRoute
@@ -336,9 +356,10 @@ const CitizenVendorApp = () => {
             }
             exact
           />
-        </div>
-      </AppContainer>
-    </Switch>
+          <Route component={NotFound} />
+        </Switch>
+      </div>
+    </AppContainer>
   );
 };
 

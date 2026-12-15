@@ -16,12 +16,11 @@ const FstpOperations = () => {
       link: "/digit-ui/employee/fsm/fstp-add-vehicle",
       icon: <AddNewIcon />
     },
-    {
-      name: "ES_FSM_VIEW_REPORTS_BUTTON",
-      link: "/employee/report/fsm/FSMFSTPPlantWithVehicleLogReport",
-      hyperlink: true,
-      icon: <ViewReportIcon />
-    },
+    // {
+    //   name: "ES_FSM_VIEW_REPORTS_BUTTON",
+    //   link: `/${window?.contextPath || "digit-ui"}/employee/reports/search/fsm/FSMFSTPPlantWithVehicleLogReport`,
+    //   icon: <ViewReportIcon />
+    // },
     {
       name: "ES_COMMON_INBOX",
       link: "/digit-ui/employee/fsm/fstp-inbox",

@@ -359,7 +359,7 @@ const SupervisorDetails = (props) => {
           duration={15000}
         />
       )}
-      <ActionBar style={{ zIndex: "19" }}>
+      {!userInfo?.roles?.map((ele) => ele.code).includes("EMPLOYEE")&&<ActionBar style={{ zIndex: "19" }}>
         {displayMenu ? (
           <Menu
             localeKeyPrefix={"ES_VENDOR_ACTION"}
@@ -373,7 +373,7 @@ const SupervisorDetails = (props) => {
           />
         ) : null}
         <SubmitBar label={t("ES_COMMON_TAKE_ACTION")} onSubmit={() => setDisplayMenu(!displayMenu)} />
-      </ActionBar>
+      </ActionBar>}
     </React.Fragment>
   );
 };

@@ -145,7 +145,7 @@ const EditSupervisor = () => {
         queryClient.invalidateQueries("SUPERVISOR_SEARCH");
 
         history.push({
-          pathname: `/digit-ui/${userType}/vendor/registry/supervisor-details/${supervisorId}`,
+          pathname: `/digit-ui/${userType.toLowerCase()}/vendor/registry/supervisor-details/${supervisorId}`,
           state: {
             showSuccessToast: true,
             message: { key: "success", action: "UPDATE_SUPERVISOR" },

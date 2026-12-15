@@ -1,5 +1,6 @@
 package org.egov.user.domain.service.utils;
 
+import org.egov.user.domain.service.TokenRevocationService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.core.OAuth2Error;
@@ -9,17 +10,24 @@ import org.springframework.security.oauth2.jwt.*;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Map;
 
 @Component
 public class KeycloakTokenValidator {
 
+    private static final String BACKCHANNEL_LOGOUT_EVENT = "http://schemas.openid.net/event/backchannel-logout";
+
     private final JwtDecoder decoder;
+    private final JwtDecoder logoutTokenDecoder;
+    private final TokenRevocationService tokenRevocationService;
 
     public KeycloakTokenValidator(
             @Value("${keycloak.jwks-url}") String jwksUrl,
             @Value("${keycloak.issuer}") String issuer,
-            @Value("${keycloak.audience:}") String audience // optional
+            @Value("${keycloak.audience:}") String audience, // optional
+            TokenRevocationService tokenRevocationService
     ) {
+        this.tokenRevocationService = tokenRevocationService;
         NimbusJwtDecoder nimbus = NimbusJwtDecoder.withJwkSetUri(jwksUrl).build();
 
         OAuth2TokenValidator<Jwt> withIssuer = JwtValidators.createDefaultWithIssuer(issuer);
@@ -32,10 +40,38 @@ public class KeycloakTokenValidator {
         }
 
         this.decoder = nimbus;
+
+        // Logout tokens use client_id as aud rather than "account", so validate signature + issuer only
+        NimbusJwtDecoder logoutNimbus = NimbusJwtDecoder.withJwkSetUri(jwksUrl).build();
+        logoutNimbus.setJwtValidator(withIssuer);
+        this.logoutTokenDecoder = logoutNimbus;
     }
 
     public Jwt validate(String token) throws JwtException {
+        Jwt jwt = decoder.decode(token);
+        if (tokenRevocationService.isRevoked(jwt)) {
+            throw new JwtException("Token has been revoked");
+        }
+        return jwt;
+    }
+
+    /**
+     * Decodes a Keycloak JWT without checking revocation status (used during logout).
+     */
+    public Jwt decodeWithoutRevocationCheck(String token) throws JwtException {
         return decoder.decode(token);
+    }
+
+    /**
+     * Validates a Keycloak backchannel logout_token JWT.
+     */
+    public Jwt validateLogoutToken(String logoutToken) throws JwtException {
+        Jwt jwt = logoutTokenDecoder.decode(logoutToken);
+        Map<String, Object> events = jwt.getClaim("events");
+        if (events == null || !events.containsKey(BACKCHANNEL_LOGOUT_EVENT)) {
+            throw new JwtException("Missing backchannel-logout event claim");
+        }
+        return jwt;
     }
 
     static class AudienceValidator implements OAuth2TokenValidator<Jwt> {

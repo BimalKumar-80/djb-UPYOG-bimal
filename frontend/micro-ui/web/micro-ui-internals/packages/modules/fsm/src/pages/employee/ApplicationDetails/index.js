@@ -22,6 +22,7 @@ import { useQueryClient } from "react-query";
 import { Link, useHistory, useParams } from "react-router-dom";
 import { ViewImages } from "../../../components/ViewImages";
 import WorkflowTimeline from "../../../components/WorkflowTimeline";
+import { getFSMRolePermissions } from "../../../utils";
 
 const ApplicationDetails = (props) => {
   const tenantId = Digit.ULBService.getCurrentTenantId();
@@ -38,6 +39,7 @@ const ApplicationDetails = (props) => {
   const [hideTimeline, setHideTimeline] = useState(typeof window !== "undefined" ? window.innerWidth < 768 : false);
 
   const userType = props.userType || "EMPLOYEE";
+  const { canTakeApplicationAction } = getFSMRolePermissions();
 
   const { isLoading, data: applicationDetails } = Digit.Hooks.fsm.useApplicationDetail(t, tenantId, applicationNumber, {}, userType);
   const { isLoading: isDataLoading, data: applicationData } = Digit.Hooks.fsm.useSearch(
@@ -276,7 +278,8 @@ const ApplicationDetails = (props) => {
               onClose={closeToast}
             />
           )}
-          {!workflowDetails?.isLoading &&
+          {canTakeApplicationAction &&
+            !workflowDetails?.isLoading &&
             workflowDetails?.data?.nextActions?.length === 1 &&
             workflowDetails?.data?.nextActions?.[0]?.action !== "RATE" && (
               <ActionBar style={{ zIndex: "19" }}>
@@ -286,7 +289,7 @@ const ApplicationDetails = (props) => {
                 />
               </ActionBar>
             )}
-          {!workflowDetails?.isLoading && workflowDetails?.data?.nextActions?.length > 1 && (
+          {canTakeApplicationAction && !workflowDetails?.isLoading && workflowDetails?.data?.nextActions?.length > 1 && (
             <ActionBar style={{ zIndex: "19" }}>
               {displayMenu && workflowDetails?.data?.nextActions ? (
                 <Menu

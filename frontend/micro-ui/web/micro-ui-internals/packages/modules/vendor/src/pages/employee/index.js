@@ -1,19 +1,19 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { Switch, useLocation } from "react-router-dom";
-import { PrivateRoute, AppContainer, ModuleHeader, ArrowLeft, HomeIcon, LayoutWrapper } from "@djb25/digit-ui-react-components";
-import AddSurveyor from "../../components/RegisterSurveyor/AddSurveyor";
+import { Switch, useLocation, Route } from "react-router-dom";
+import { PrivateRoute, AppContainer, ModuleHeader, ArrowLeft, HomeIcon, LayoutWrapper, NotFound } from "@djb25/digit-ui-react-components";
 import SearchVendor from "../../components/SearchVendor/Index";
 import SupervisorDetails from "../../components/RegisterSupervisor/SupervisorDetails";
-import AddSupervisor from "../../components/RegisterSupervisor/AddSupervisor";
 import SurveyorDetails from "../../components/RegisterSurveyor/SurveyorDetails";
 import VendorDetails from "../../components/RegisterVendor/VendorDetails";
 import AddVendor from "../../components/RegisterVendor/AddVendor";
 import SearchApp from "./SearchApp";
-import EditSupervisor from "../../components/RegisterSupervisor/EditSupervisor";
-import EditSurveyor from "../../components/RegisterSurveyor/EditSurveyor";
 import VENDORCreate from "../../components/Create/index";
 import EditVendor from "../../components/RegisterVendor/EditVendor";
+// import AddSurveyor from "../../components/RegisterSurveyor/AddSurveyor";
+// import AddSupervisor from "../../components/RegisterSupervisor/AddSupervisor";
+// import EditSupervisor from "../../components/RegisterSupervisor/EditSupervisor";
+// import EditSurveyor from "../../components/RegisterSurveyor/EditSurveyor";
 // import RoleManagement from "../../components/RoleManagement";
 
 const EmployeeApp = ({ path, url, userType }) => {
@@ -86,8 +86,8 @@ const EmployeeApp = ({ path, url, userType }) => {
       crumbs.push({ label: t("VENDOR_ADDITIONAL_DETAILS") });
     } else if (pathname.includes("/registry/new-supervisor")) {
       crumbs.push({ label: t("ES_FSM_REGISTRY_TITLE_NEW_SUPERVISOR") });
-    } else if (pathname.includes("/registry/supervisor-details") || pathname.includes("/registry/modify-supervisor/")) {
-      crumbs.push({ label: t("VENDOR_SUPERVISOR_DETAILS") });
+    // } else if (pathname.includes("/registry/supervisor-details") || pathname.includes("/registry/modify-supervisor/")) {
+    //   crumbs.push({ label: t("VENDOR_SUPERVISOR_DETAILS") });
     } else if (pathname.includes("/registry/new-surveyor")) {
       crumbs.push({ label: t("ES_FSM_REGISTRY_TITLE_NEW_SURVEYOR") });
     } else if (pathname.includes("/registry/surveyor-details") || pathname.includes("/registry/modify-surveyor/")) {
@@ -100,22 +100,22 @@ const EmployeeApp = ({ path, url, userType }) => {
 
     return crumbs;
   };
-
+  
   return (
-    <Switch>
-      <AppContainer>
-        <React.Fragment>
-          <div className="ground-container employee-app-container form-container">
-            <ModuleHeader
-              leftContent={
-                <React.Fragment>
-                  <ArrowLeft className="icon" />
-                  Back
-                </React.Fragment>
-              }
-              onLeftClick={() => window.history.back()}
-              breadcrumbs={getDynamicBreadcrumbs()}
-            />
+    <AppContainer>
+      <React.Fragment>
+        <div className="ground-container employee-app-container form-container">
+          <ModuleHeader
+            leftContent={
+              <React.Fragment>
+                <ArrowLeft className="icon" />
+                Back
+              </React.Fragment>
+            }
+            onLeftClick={() => window.history.back()}
+            breadcrumbs={getDynamicBreadcrumbs()}
+          />
+          <Switch>
             {/* {!isRes ?
                 <div style={isNewRegistration ? { marginLeft: "12px", display: "flex", alignItems: "center" } : { marginLeft: "-4px", display: "flex", alignItems: "center" }}>
                   <BackButton location={location} />
@@ -238,59 +238,59 @@ const EmployeeApp = ({ path, url, userType }) => {
               )}
             />
 
-            <PrivateRoute
+            {/* <PrivateRoute
               path={`${path}/registry/new-supervisor`}
               component={(props) => (
                 <LayoutWrapper layoutClass="action">
                   <AddSupervisor {...props} parentRoute={path} />
                 </LayoutWrapper>
               )}
-            />
+            /> */}
 
             <PrivateRoute
               path={`${path}/registry/supervisor-details/:id`}
               component={(props) => (
-                <LayoutWrapper layoutClass="action">
+                <LayoutWrapper layoutClass="normal">
                   <SupervisorDetails {...props} parentRoute={path} />
                 </LayoutWrapper>
               )}
             />
 
-            <PrivateRoute
+            {/* <PrivateRoute
               path={`${path}/registry/modify-supervisor/:id`}
               component={(props) => (
                 <LayoutWrapper layoutClass="action">
                   <EditSupervisor {...props} parentRoute={path} />
                 </LayoutWrapper>
               )}
-            />
+            /> */}
 
-            <PrivateRoute
+            {/* <PrivateRoute
               path={`${path}/registry/new-surveyor`}
               component={(props) => (
                 <LayoutWrapper layoutClass="action">
                   <AddSurveyor {...props} parentRoute={path} />
                 </LayoutWrapper>
               )}
-            />
+            /> */}
 
             <PrivateRoute
               path={`${path}/registry/surveyor-details/:id`}
               component={(props) => (
-                <LayoutWrapper layoutClass="action">
+                <LayoutWrapper layoutClass="normal">
                   <SurveyorDetails {...props} parentRoute={path} />
                 </LayoutWrapper>
               )}
             />
 
-            <PrivateRoute
+            {/* <PrivateRoute
               path={`${path}/registry/modify-surveyor/:id`}
               component={(props) => (
                 <LayoutWrapper layoutClass="action">
                   <EditSurveyor {...props} parentRoute={path} />
                 </LayoutWrapper>
               )}
-            />
+            /> */}
 
             {/* <PrivateRoute
               path={`${path}/role-management`}
@@ -300,10 +300,11 @@ const EmployeeApp = ({ path, url, userType }) => {
                 </LayoutWrapper>
               )}
             /> */}
-          </div>
-        </React.Fragment>
-      </AppContainer>
-    </Switch>
+            <Route component={NotFound} />
+          </Switch>
+        </div>
+      </React.Fragment>
+    </AppContainer>
   );
 };
 

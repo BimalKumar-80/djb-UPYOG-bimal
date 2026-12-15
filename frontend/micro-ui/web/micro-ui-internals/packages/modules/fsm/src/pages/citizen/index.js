@@ -7,9 +7,10 @@ import {
   ArrowLeft,
   HomeIcon,
   AppContainer,
+  NotFound,
 } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
-import { Redirect, Switch, useLocation } from "react-router-dom";
+import { Redirect, Route, Switch, useLocation } from "react-router-dom";
 
 import NewApplicationCitizenComp from "./NewApplication/index";
 import { MyApplications as MyApplicationsComp } from "./MyApplications";
@@ -261,6 +262,8 @@ const CitizenApp = ({ path }) => {
                 )}
               />
               <Redirect to="/digit-ui/citizen" />
+              {/* Fallback for all invalid FSM routes */}
+              <Route component={NotFound} />
             </Switch>
           </div>
         </div>

@@ -60,8 +60,11 @@ import PlusMinusInput from "./pageComponents/PlusMinusInput";
 import ConfirmationBox from "./components/Confirmation";
 import SelectLocalityOrGramPanchayat from "./pageComponents/SelectLocalityOrGramPanchayat";
 import AddVendor from "../../vendor/src/components/RegisterVendor/AddVendor";
+import VendorDetails from "../../vendor/src/components/RegisterVendor/VendorDetails";
+import EditVendor from "../../vendor/src/components/RegisterVendor/EditVendor";
 import SelectServiceType from "../../vendor/src/pageComponents/SelectServiceType";
 import SelectEkycDropdown from "../../vendor/src/pageComponents/SelectEkycDropdown";
+import { getFSMRolePermissions } from "./utils";
 
 const FSMModule = ({ stateCode, userType, tenants }) => {
   const moduleCode = "FSM";
@@ -132,17 +135,16 @@ const FSMLinks = ({ matchPath, userType }) => {
 
     return <CitizenHomeCard header={t("CS_HOME_FSM_SERVICES")} links={links} Icon={CitizenTruck} />;
   } else {
-    const isSuperUser = Digit.UserService.hasAccess(["SUPERUSER", "ADMIN"]) || false;
-    const isFsmAdmin = Digit.UserService.hasAccess(["FSM_ADMIN", "ES_FSM_ADMIN", "FSM_CEMP"]) || isSuperUser;
-    const isCreator = Digit.UserService.hasAccess(["FSM_CREATOR_EMP", "FSM_CEMP"]) || isSuperUser;
-    const isEditor = Digit.UserService.hasAccess(["FSM_EDITOR_EMP"]) || isSuperUser;
-    const isViewer = Digit.UserService.hasAccess(["FSM_VIEW_EMP"]) || isSuperUser;
-    const isFSTPOperator = Digit.UserService.hasAccess(["FSM_EMP_FSTPO"]) || isSuperUser;
-    const isReportViewer = Digit.UserService.hasAccess(["FSM_REPORT_VIEWER"]) || isSuperUser;
-    const DSO = Digit.UserService.hasAccess(["FSM_DSO"]) || false;
-    const COLLECTOR = Digit.UserService.hasAccess(["FSM_COLLECTOR"]) || false;
-    const isGenericEmployee =
-      !isFSTPOperator && !isCreator && !isEditor && !isViewer && !isReportViewer && !COLLECTOR && !DSO && !isFsmAdmin;
+    const {
+      isDso,
+      canViewInbox,
+      canCreateApplication,
+      canSearchApplications,
+      canAccessRegistry,
+      canAccessFstp,
+      canViewReports,
+      canViewFstpReports,
+    } = getFSMRolePermissions();
 
     return (
       <div className="employee-app-container">
@@ -162,40 +164,49 @@ const FSMLinks = ({ matchPath, userType }) => {
                 <span className="text">{t("ES_TITLE_FSM")}</span>
               </div>
               <div className="body">
-                <span className="link">
-                  <Link to={`${matchPath}/inbox`}>{t("ES_TITLE_INBOX")}</Link>
-                </span>
-                {(isCreator || isFsmAdmin || isGenericEmployee || !isFSTPOperator) && (
+                {canViewInbox && (
+                  <span className="link">
+                    <Link to={`${matchPath}/inbox`}>{t("ES_TITLE_INBOX")}</Link>
+                  </span>
+                )}
+                {canCreateApplication && (
                   <span className="link">
                     <Link to={`${matchPath}/new-application/`}>{t("ES_TITLE_NEW_DESULDGING_APPLICATION")}</Link>
                   </span>
                 )}
-                <span className="link">
-                  <Link to={`${matchPath}/search`}>{t("ES_TITILE_SEARCH_APPLICATION")}</Link>
-                </span>
-                {(isFsmAdmin || isGenericEmployee || DSO) && (
+                {canSearchApplications && (
                   <span className="link">
-                    <Link to={`${matchPath}/registry?selectedTabs=${DSO ? "VEHICLE" : "VENDOR"}`}>{t("ES_TITLE_FSM_REGISTRY")}</Link>
+                    <Link to={`${matchPath}/search`}>{t("ES_TITILE_SEARCH_APPLICATION")}</Link>
                   </span>
                 )}
-                {(isFSTPOperator || isGenericEmployee) && (
+                {canAccessRegistry && (
+                  <span className="link">
+                    <Link to={`${matchPath}/registry?selectedTabs=${isDso ? "VEHICLE" : "VENDOR"}`}>{t("ES_TITLE_FSM_REGISTRY")}</Link>
+                  </span>
+                )}
+                {canAccessFstp && (
                   <span className="link">
                     <Link to={`${matchPath}/fstp-inbox`}>{t("ES_TITLE_VEHICLE_LOG")}</Link>
                   </span>
                 )}
-                {(isFSTPOperator || isGenericEmployee) && (
+                {canAccessFstp && (
                   <span className="link">
                     <Link to={`${matchPath}/fstp-operations`}>{t("ES_COMMON_FSTP_OPERATION")}</Link>
                   </span>
                 )}
-                {(isFSTPOperator || isGenericEmployee) && (
+                {canAccessFstp && (
                   <span className="link">
                     <Link to={`${matchPath}/fstp-add-vehicle`}>{t("ES_FSM_ADD_NEW_BUTTON")}</Link>
                   </span>
                 )}
-                {(isReportViewer || isSuperUser || isGenericEmployee) && (
+                {canViewReports && (
                   <span className="link">
-                    <a href="/employee/report/fsm/FSMDailyDesludingReport">{t("ES_TITLE_REPORTS")}</a>
+                    <a href={`/${window?.contextPath || "digit-ui"}/employee/reports/search/fsm/FSMDailyDesludingReport`}>{t("ES_TITLE_REPORTS")}</a>
+                  </span>
+                )}
+                {canViewFstpReports && (
+                  <span className="link">
+                    <a href={`/${window?.contextPath || "digit-ui"}/employee/reports/search/fsm/FSMFSTPPlantWithVehicleLogReport`}>{t("ES_FSM_VIEW_REPORTS_BUTTON")}</a>
                   </span>
                 )}
               </div>
@@ -252,6 +263,8 @@ const componentsToRegister = {
   FSMDsoDashboard: DsoDashboard,
   FSMRegistry,
   AddVendor,
+  VendorDetails,
+  EditVendor,
   SelectServiceType,
   SelectEkycDropdown,
   VehicleDetails,

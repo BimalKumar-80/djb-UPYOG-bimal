@@ -110,7 +110,7 @@ const SelectRating = ({ parentRoute }) => {
     }
   };
 
-  const inputs = checklistData?.FSM?.CheckList.map((item) => ({
+  const inputs = (checklistData?.FSM?.CheckList || []).map((item) => ({
     type: getType(item.type),
     checkLabels: getOption(item.type, item.options),
     onSelect: item.type === "SINGLE_SELECT" || item.type === "DROP_DOWN" ? handleSelect(item.type, item.code) : null,
@@ -144,7 +144,7 @@ const SelectRating = ({ parentRoute }) => {
   };
   return (
     <div className="fsm-citizen-rating-wrapper">
-      <RatingCard config={config} t={t} onSelect={handleSubmit} />{" "}
+      <RatingCard config={config} t={t} onSelect={handleSubmit} />
     </div>
   );
 };

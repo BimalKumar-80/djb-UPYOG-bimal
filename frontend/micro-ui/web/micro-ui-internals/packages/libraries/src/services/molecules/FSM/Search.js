@@ -51,11 +51,15 @@ export const Search = {
     const response = await Search.application(tenantId, filter);
     let receivedPayment = response?.additionalDetails?.receivedPayment;
     if (response?.dsoId) {
-      const dsoFilters = { ids: response.dsoId, vehicleIds: response?.vehicleId };
-      [dsoDetails] = await DsoDetails(tenantId, dsoFilters);
+      try {
+        const dsoResult = await DsoDetails(tenantId, { ids: response.dsoId });
+        dsoDetails = dsoResult?.[0] || {};
 
-      if (response?.vehicleId) {
-        vehicle = dsoDetails.vehicles.find((vehicle) => vehicle.id === response.vehicleId);
+        if (response?.vehicleId && Array.isArray(dsoDetails?.vehicles)) {
+          vehicle = dsoDetails.vehicles.find((veh) => veh.id === response.vehicleId) || {};
+        }
+      } catch (err) {
+        console.warn("Failed to load DSO details:", err);
       }
     }
 

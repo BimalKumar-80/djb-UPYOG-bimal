@@ -427,6 +427,18 @@ export const convertToPropertyLightWeight = (data = {}) => {
           data.waterConnection?.mixedOccupancyDetails ||
           data.mixedOccupancyDetails ||
           [],
+        isInfraChargesPaid:
+          data.waterConnection?.useDetails?.isInfraChargesPaid ||
+          data.useDetails?.isInfraChargesPaid ||
+          data.waterConnection?.isInfraChargesPaid ||
+          data.isInfraChargesPaid ||
+          null,
+        isPreviousWaterConnectionExist:
+          data.waterConnection?.useDetails?.isPreviousWaterConnectionExist ||
+          data.useDetails?.isPreviousWaterConnectionExist ||
+          data.waterConnection?.isPreviousWaterConnectionExist ||
+          data.isPreviousWaterConnectionExist ||
+          null,
         owners: [
           ...(data.owners || []).map((owner, index) => {
             const computedName =
@@ -597,6 +609,18 @@ export const convertToUpdatePropertyLightWeight = (data = {}) => {
           data.waterConnection?.mixedOccupancyDetails ||
           data.mixedOccupancyDetails ||
           [],
+        isInfraChargesPaid:
+          data.waterConnection?.useDetails?.isInfraChargesPaid ||
+          data.useDetails?.isInfraChargesPaid ||
+          data.waterConnection?.isInfraChargesPaid ||
+          data.isInfraChargesPaid ||
+          null,
+        isPreviousWaterConnectionExist:
+          data.waterConnection?.useDetails?.isPreviousWaterConnectionExist ||
+          data.useDetails?.isPreviousWaterConnectionExist ||
+          data.waterConnection?.isPreviousWaterConnectionExist ||
+          data.isPreviousWaterConnectionExist ||
+          null,
         owners: [
           ...data.owners.map((owner, index) => {
             const computedName =

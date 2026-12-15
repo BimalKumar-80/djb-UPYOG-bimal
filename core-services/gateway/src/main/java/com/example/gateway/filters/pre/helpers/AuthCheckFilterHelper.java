@@ -41,11 +41,14 @@ public class AuthCheckFilterHelper implements RewriteFunction<Map, Map> {
             requestInfo.setUserInfo(userUtils.getUser(requestInfo.getAuthToken()));
             body.put(REQUEST_INFO_FIELD_NAME_PASCAL_CASE, requestInfo);
             return Mono.just(body);
+        } catch (CustomException cex) {
+            log.error("Authentication/validation error in AuthCheckFilterHelper: {}", cex.getMessage());
+            throw cex;
         } catch (Exception ex) {
-            log.error("An error occured while transforming the request body in class RequestBodyRewrite. {}", ex);
+            log.error("An error occured while transforming the request body in class RequestBodyRewrite.", ex);
 
-            // Throw a custom exception
-            throw new CustomException("AUTHENTICATION_ERROR", ex.getMessage());
+            // Throw a sanitized custom exception without leaking internal class/field details
+            throw new CustomException("AUTHENTICATION_ERROR", "Authentication or request validation failed");
         }
     }
 

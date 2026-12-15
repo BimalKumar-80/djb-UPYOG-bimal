@@ -414,7 +414,8 @@ public class FSMService {
 			fsmRequest.getWorkflow().setAssignes(uuids);
 		}
 
-		if (fsmRequest.getFsm().getAdvanceAmount() == null && fsmRequest.getFsm().getPaymentPreference() != null
+		//if (fsmRequest.getFsm().getAdvanceAmount() == null && fsmRequest.getFsm().getPaymentPreference() != null
+		if (fsmRequest.getFsm().getPaymentPreference() != null
 
 				&& !(FSMConstants.FSM_PAYMENT_PREFERENCE_POST_PAY
 						.equalsIgnoreCase(fsmRequest.getFsm().getPaymentPreference()))) {

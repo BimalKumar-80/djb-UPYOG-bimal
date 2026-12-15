@@ -328,6 +328,7 @@ const WSFeeEstimation = ({ wsAdditionalDetails, workflowDetails, onlyDisconnecti
                   },
                 ],
           isconnectionCalculation: false,
+          isDisconnectionRequest: Boolean(isDisconnection),
         };
 
         let businessService = wsAdditionalDetails?.additionalDetails?.appDetails?.service == "WATER" ? "WS" : "SW";

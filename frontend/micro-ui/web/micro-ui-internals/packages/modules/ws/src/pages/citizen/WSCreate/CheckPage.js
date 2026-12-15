@@ -711,6 +711,27 @@ const CheckPage = ({ onSubmit, value }) => {
                   .replace(/\b\w/g, (c) => c.toUpperCase());
           return <Row key={`question_${idx}`} label={displayLabel} text={`${t(checkForNA(aText))}`} />;
         })}
+        {(useDetails?.isInfraChargesPaid || cpt?.additionalDetails?.isInfraChargesPaid) && (
+          <Row
+            label={t("WS_INFRA_CHARGES_PREVIOUSLY_PAID")}
+            text={
+              (useDetails?.isInfraChargesPaid || cpt?.additionalDetails?.isInfraChargesPaid) === "YES"
+                ? t("CS_COMMON_YES") || "Yes"
+                : t("CS_COMMON_NO") || "No"
+            }
+          />
+        )}
+        {(useDetails?.isInfraChargesPaid || cpt?.additionalDetails?.isInfraChargesPaid) === "NO" &&
+          (useDetails?.isPreviousWaterConnectionExist || cpt?.additionalDetails?.isPreviousWaterConnectionExist) && (
+            <Row
+              label={t("WS_PREVIOUS_WATER_CONNECTION_EXIST")}
+              text={
+                (useDetails?.isPreviousWaterConnectionExist || cpt?.additionalDetails?.isPreviousWaterConnectionExist) === "YES"
+                  ? t("CS_COMMON_YES") || "Yes"
+                  : t("CS_COMMON_NO") || "No"
+              }
+            />
+          )}
       </StatusTable>
 
       {/* Mixed Occupancy Details Table - Only shown for Institutional property when mixed occupancy rows exist */}

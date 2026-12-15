@@ -292,6 +292,73 @@ const WSDocumentsEmployee = ({
 
   const { isLoading, data: wsDocs } = Digit.Hooks.ws.WSSearchMdmsTypes.useWSServicesNewMasters(tenantId, wsDocsData);
 
+  const stateId = Digit.ULBService.getStateId() || tenantId?.split(".")[0] || "dl";
+  const { data: preExistingDocsMdms } = Digit.Hooks.ws.useMDMS(
+    stateId,
+    "ws-services-masters",
+    ["PreExistingConstructionDocuments"]
+  );
+
+  const preExistingDocOptions = React.useMemo(() => {
+    const rawList =
+      preExistingDocsMdms?.["ws-services-masters"]?.PreExistingConstructionDocuments ||
+      preExistingDocsMdms?.MdmsRes?.["ws-services-masters"]?.PreExistingConstructionDocuments;
+    if (Array.isArray(rawList) && rawList.length > 0) {
+      const activeParent = rawList.filter((item) => item?.active === true || String(item?.active).toLowerCase() === "true");
+      const opts = [];
+      activeParent.forEach((item) => {
+        if (Array.isArray(item?.dropdownData)) {
+          item.dropdownData
+            .filter((d) => d?.active === true || String(d?.active).toLowerCase() === "true")
+            .forEach((d) => {
+              opts.push({
+                code: d.code,
+                name: d.code,
+                i18nKey: d.code,
+                active: d.active,
+              });
+            });
+        }
+      });
+      if (opts.length > 0) return opts;
+    }
+    return [];
+  }, [preExistingDocsMdms, t]);
+
+  const urlPropertyId =
+    new URLSearchParams(window.location.search).get("propertyId") ||
+    formData?.cpt?.details?.propertyId ||
+    formData?.cpt?.id ||
+    "";
+  const { data: searchedPropertyData } = Digit.Hooks.pt.usePropertySearch(
+    { filters: { propertyIds: urlPropertyId }, tenantId },
+    {
+      filters: { propertyIds: urlPropertyId },
+      tenantId,
+      enabled: Boolean(urlPropertyId && !formData?.cpt?.details?.additionalDetails?.isInfraChargesPaid),
+    }
+  );
+  const searchedProp = searchedPropertyData?.Properties?.[0];
+
+  const propAddDet =
+    formData?.waterConnection?.useDetails?.isInfraChargesPaid
+      ? formData?.waterConnection?.useDetails
+      : formData?.cpt?.details?.additionalDetails ||
+        searchedProp?.additionalDetails ||
+        formData?.waterConnection?.useDetails ||
+        formData?.additionalDetails ||
+        {};
+  const isInfraChargesPaid =
+    propAddDet?.isInfraChargesPaid ||
+    formData?.cpt?.details?.isInfraChargesPaid ||
+    searchedProp?.isInfraChargesPaid ||
+    null;
+  const isPreviousWaterConnectionExist =
+    propAddDet?.isPreviousWaterConnectionExist ||
+    formData?.cpt?.details?.isPreviousWaterConnectionExist ||
+    searchedProp?.isPreviousWaterConnectionExist ||
+    null;
+
   const hasDjbEmployeeDoc = (documents || []).some(
     (d) => (d?.documentType === "OWNER.DJB_EMPLOYEE_ID" || d?.documentType?.includes("DJB_EMPLOYEE_ID")) && (d?.fileStoreId || d?.file)
   );
@@ -534,6 +601,58 @@ const WSDocumentsEmployee = ({
           formData={formData}
           formSetValue={formSetValue}
           tenantId={tenantId}
+        />
+      )}
+      {isInfraChargesPaid === "YES" && (
+        <PropertyConditionDocumentUpload
+          t={t}
+          documents={documents}
+          setDocuments={setDocuments}
+          tenantId={tenantId}
+          inputId="infra-receipt-doc-upload"
+          dropdownLabel={
+            t("WS_INFRA_RECEIPT_DOC_TYPE") && t("WS_INFRA_RECEIPT_DOC_TYPE") !== "WS_INFRA_RECEIPT_DOC_TYPE"
+              ? t("WS_INFRA_RECEIPT_DOC_TYPE")
+              : "Receipt for Infra Document"
+          }
+          docNumberLabel={
+            t("WS_INFRA_RECEIPT_DOC_NO") && t("WS_INFRA_RECEIPT_DOC_NO") !== "WS_INFRA_RECEIPT_DOC_NO"
+              ? t("WS_INFRA_RECEIPT_DOC_NO")
+              : "Infra Receipt Number"
+          }
+          uploadLabel={
+            t("WS_UPLOAD_INFRA_RECEIPT") && t("WS_UPLOAD_INFRA_RECEIPT") !== "WS_UPLOAD_INFRA_RECEIPT"
+              ? t("WS_UPLOAD_INFRA_RECEIPT")
+              : "Upload Receipt for Infra Document"
+          }
+          infoText={t("WS_INFRA_RECEIPT_INFO_MSG")}
+          options={preExistingDocOptions}
+        />
+      )}
+      {isInfraChargesPaid === "NO" && isPreviousWaterConnectionExist === "YES" && (
+        <PropertyConditionDocumentUpload
+          t={t}
+          documents={documents}
+          setDocuments={setDocuments}
+          tenantId={tenantId}
+          inputId="prev-conn-proof-doc-upload"
+          dropdownLabel={
+            t("WS_PREEXISTENCE_PROOF_DOC_TYPE") && t("WS_PREEXISTENCE_PROOF_DOC_TYPE") !== "WS_PREEXISTENCE_PROOF_DOC_TYPE"
+              ? t("WS_PREEXISTENCE_PROOF_DOC_TYPE")
+              : "Document Proving Property Pre-existed at Time of Connection"
+          }
+          docNumberLabel={
+            t("WS_PREEXISTENCE_PROOF_DOC_NO") && t("WS_PREEXISTENCE_PROOF_DOC_NO") !== "WS_PREEXISTENCE_PROOF_DOC_NO"
+              ? t("WS_PREEXISTENCE_PROOF_DOC_NO")
+              : "Document Number"
+          }
+          uploadLabel={
+            t("WS_UPLOAD_PREEXISTENCE_PROOF") && t("WS_UPLOAD_PREEXISTENCE_PROOF") !== "WS_UPLOAD_PREEXISTENCE_PROOF"
+              ? t("WS_UPLOAD_PREEXISTENCE_PROOF")
+              : "Upload Pre-existence Proof Document"
+          }
+          infoText={t("WS_PREEXISTENCE_PROOF_INFO_MSG")}
+          options={preExistingDocOptions}
         />
       )}
     </div>
@@ -2308,6 +2427,283 @@ function SelectDocument({
 }
 
 export default WSDocumentsEmployee;
+
+function PropertyConditionDocumentUpload({
+  t,
+  documents,
+  setDocuments,
+  tenantId,
+  inputId,
+  dropdownLabel,
+  docNumberLabel,
+  uploadLabel,
+  infoText,
+  options = [],
+}) {
+  const optionCodes = options.map((o) => o.code);
+  const existingDoc = documents?.find((d) => optionCodes.includes(d?.documentType));
+
+  const [selectedDocType, setSelectedDocType] = useState(() => {
+    if (existingDoc?.documentType) {
+      return options.find((o) => o.code === existingDoc.documentType) || options[0] || null;
+    }
+    return options.length === 1 ? options[0] : null;
+  });
+
+  useEffect(() => {
+    if (existingDoc?.documentType) {
+      const matched = options.find((o) => o.code === existingDoc.documentType);
+      if (matched) setSelectedDocType(matched);
+      if (existingDoc?.documentUid && !documentNumber) {
+        setDocumentNumber(existingDoc.documentUid);
+      } else if (existingDoc?.documentNumber && !documentNumber) {
+        setDocumentNumber(existingDoc.documentNumber);
+      }
+      if (existingDoc?.fileStoreId && !uploadedFile) {
+        setUploadedFile(existingDoc.fileStoreId);
+        setFileName(existingDoc.fileName || "");
+      }
+    } else if (options.length === 1 && !selectedDocType) {
+      setSelectedDocType(options[0]);
+    }
+  }, [options, existingDoc?.documentType, existingDoc?.documentUid, existingDoc?.fileStoreId]);
+  const [documentNumber, setDocumentNumber] = useState(existingDoc?.documentUid || "");
+  const [showUnmasked, setShowUnmasked] = useState(false);
+  const [file, setFile] = useState(null);
+  const [uploadedFile, setUploadedFile] = useState(existingDoc?.fileStoreId || null);
+  const [fileName, setFileName] = useState(existingDoc?.fileName || "");
+  const [errorUpload, setErrorUpload] = useState(null);
+
+  const specs = {
+    maxSize: 5 * 1024 * 1024,
+    allowedExtensions: ["pdf", "jpg", "jpeg", "png"],
+    allowedMimeTypes: ["application/pdf", "image/jpeg", "image/jpg", "image/png"],
+    accept: ".pdf, application/pdf, image/jpeg, image/png, .jpg, .jpeg, .png",
+    uiMessage: "Allowed formats: PDF, JPEG, PNG | Max file size: 5MB",
+  };
+
+  useEffect(() => {
+    if (!file) return;
+    (async () => {
+      setErrorUpload(null);
+      const ext = (file.name || "").split(".").pop().toLowerCase();
+      if (!specs.allowedExtensions.includes(ext) && !specs.allowedMimeTypes.includes(file.type)) {
+        setErrorUpload("Only PDF, JPEG, and PNG formats are allowed");
+        setFile(null);
+        return;
+      }
+      if (file.size > specs.maxSize) {
+        setErrorUpload("File size should not exceed 5MB");
+        setFile(null);
+        return;
+      }
+      try {
+        const stateOrTenantId = tenantId?.split(".")[0] || Digit.ULBService.getStateId();
+        const response = await Digit.UploadServices.Filestorage("WS", file, stateOrTenantId);
+        if (response?.data?.files?.length > 0) {
+          const fileId = response.data.files[0].fileStoreId;
+          const nameOfFile = file.name || uploadLabel;
+          const docCode = selectedDocType?.code || options[0]?.code;
+          setUploadedFile(fileId);
+          setFileName(nameOfFile);
+          setDocuments((prevDocs) => {
+            const filtered = (prevDocs || []).filter((d) => !optionCodes.includes(d?.documentType));
+            return [
+              ...filtered,
+              {
+                documentType: docCode,
+                fileStoreId: fileId,
+                fileName: nameOfFile,
+                documentUid: documentNumber || "",
+                documentNumber: documentNumber || "",
+                status: "ACTIVE",
+              },
+            ];
+          });
+        } else {
+          setErrorUpload(t("CS_FILE_UPLOAD_ERROR") || "File Upload Error");
+        }
+      } catch (err) {
+        setErrorUpload(t("CS_FILE_UPLOAD_ERROR") || "File Upload Error");
+      }
+    })();
+  }, [file]);
+
+  const handleDocNumberChange = (val) => {
+    setDocumentNumber(val);
+    if (uploadedFile) {
+      setDocuments((prevDocs) =>
+        (prevDocs || []).map((d) =>
+          optionCodes.includes(d?.documentType) ? { ...d, documentUid: val, documentNumber: val } : d
+        )
+      );
+    }
+  };
+
+  const handleDocTypeSelect = (opt) => {
+    setSelectedDocType(opt);
+    if (uploadedFile) {
+      setDocuments((prevDocs) =>
+        (prevDocs || []).map((d) => (optionCodes.includes(d?.documentType) ? { ...d, documentType: opt?.code } : d))
+      );
+    }
+  };
+
+  const handleDelete = () => {
+    setUploadedFile(null);
+    setFile(null);
+    setFileName("");
+    setErrorUpload(null);
+    const fileInput = document.getElementById(inputId);
+    if (fileInput) fileInput.value = "";
+    setDocuments((prevDocs) => (prevDocs || []).filter((d) => !optionCodes.includes(d?.documentType)));
+  };
+
+  const handleView = async (fileStoreId) => {
+    try {
+      const id = typeof fileStoreId === "object" ? fileStoreId?.fileStoreId : fileStoreId;
+      if (!id) return;
+      const stateOrTenantId = tenantId?.split(".")[0] || Digit.ULBService.getStateId();
+      const response = await Digit.UploadServices.Filefetch([id], stateOrTenantId);
+      const url = response?.data?.fileStoreIds?.[0]?.url;
+      if (url) {
+        const links = url.split(",");
+        const fileURL = links.find((l) => l && !l.includes("large") && !l.includes("medium") && !l.includes("small")) || links[0];
+        window.open(fileURL, "_blank");
+      }
+    } catch (err) {
+      console.error("Error fetching file URL:", err);
+    }
+  };
+
+  return (
+    <div
+      className="djb-responsive-grid-2"
+      style={{
+        gridColumn: "span 2",
+        display: "grid",
+        gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+        gap: "20px",
+        width: "100%",
+        marginBottom: "20px",
+      }}
+    >
+      <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+        <FieldLabelWithTooltip style={{ margin: 0 }} label={dropdownLabel} isMandatory={true} infoText={infoText} />
+        <Dropdown
+          t={t}
+          option={options}
+          optionKey="name"
+          selected={selectedDocType}
+          select={handleDocTypeSelect}
+          placeholder={t("WS_SELECT_DOCUMENT") || "Select Document"}
+        />
+      </div>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+        <FieldLabelWithTooltip
+          style={{ margin: 0 }}
+          label={docNumberLabel}
+          isMandatory={false}
+          infoText={infoText}
+        />
+        <div className="field" style={{ position: "relative" }}>
+          <TextInput
+            t={t}
+            type="text"
+            value={showUnmasked ? documentNumber : maskDocNumber(documentNumber)}
+            placeholder={t("WS_ENTER_DOCUMENT_NUMBER") || "Enter Document Number"}
+            style={{ paddingRight: documentNumber ? "36px" : "12px" }}
+            onChange={(e) => {
+              const nextVal = resolveUnmaskedInput(e.target.value, documentNumber, !showUnmasked);
+              handleDocNumberChange(nextVal);
+            }}
+          />
+          {documentNumber && (
+            <span
+              onClick={() => setShowUnmasked((prev) => !prev)}
+              title={showUnmasked ? "Hide" : "Show"}
+              style={{
+                position: "absolute",
+                right: "10px",
+                top: "50%",
+                transform: "translateY(-50%)",
+                cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+                color: "#505A5F",
+                userSelect: "none",
+              }}
+            >
+              {showUnmasked ? (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              ) : (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              )}
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: "8px", gridColumn: "span 1" }}>
+        <FieldLabelWithTooltip style={{ margin: 0 }} label={uploadLabel} isMandatory={true} infoText={infoText} />
+        <div style={{ fontSize: "12px", color: "#555", marginTop: "-2px", marginBottom: "4px" }}>{specs.uiMessage}</div>
+        <div className="field" style={{ display: "flex", gap: "10px", alignItems: "flex-start", width: "100%" }}>
+          <div style={{ flex: 1 }}>
+            <UploadFile
+              id={inputId}
+              extraStyleName={"propertyCreate"}
+              placeholder={uploadLabel}
+              accept={specs.accept}
+              onUpload={(e) => {
+                if (e.target.files?.[0]) setFile(e.target.files[0]);
+              }}
+              onDelete={handleDelete}
+              removeTargetedFile={handleDelete}
+              message={uploadedFile ? `1 ${t("CS_ACTION_FILEUPLOADED")}` : t("ES_NO_FILE_SELECTED_LABEL")}
+              error={errorUpload}
+              uploadedFiles={
+                uploadedFile && !file ? [[fileName || uploadLabel, { fileStoreId: uploadedFile }]] : undefined
+              }
+            />
+          </div>
+        </div>
+        {errorUpload && <div style={{ fontSize: "12px", color: "#d32f2f", marginTop: "4px" }}>{errorUpload}</div>}
+        {uploadedFile && (
+          <div style={{ display: "flex", alignItems: "center", gap: "12px", marginTop: "4px", color: "#00497e" }}>
+            <span style={{ fontWeight: "bold" }}>
+              {uploadLabel}
+              {fileName ? ` - ${fileName}` : ""}
+            </span>
+            {documentNumber && <span>{maskDocNumber(documentNumber)}</span>}
+            <button
+              type="button"
+              onClick={() => handleView(uploadedFile)}
+              title={t("WS_VIEW_DOCUMENT") || "View Document"}
+              style={{ border: "none", background: "transparent", color: "#00497e", cursor: "pointer", padding: 0 }}
+            >
+              <ViewsIcon />
+            </button>
+            <button
+              type="button"
+              onClick={handleDelete}
+              title="Remove Document"
+              style={{ border: "none", background: "transparent", color: "#d32f2f", cursor: "pointer", padding: 0, fontSize: "18px" }}
+            >
+              <RemoveIcon />
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
 
 const CameraCaptureModal = ({ onCapture, onClose, t }) => {
   const videoRef = useRef(null);

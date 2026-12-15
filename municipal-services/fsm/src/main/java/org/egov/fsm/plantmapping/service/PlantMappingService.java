@@ -7,7 +7,9 @@ import javax.validation.Valid;
 
 import org.egov.common.contract.request.RequestInfo;
 import org.egov.fsm.plantmapping.repository.PlantMappingRepository;
-import org.egov.fsm.plantmapping.validator.PlantMDMSValidator;
+//import org.egov.fsm.plantmapping.validator.PlantMDMSValidator;
+//Update for mdms-v2->v1 Change 001
+import org.egov.fsm.validator.MDMSValidator;
 import org.egov.fsm.plantmapping.validator.PlantMappingValidator;
 import org.egov.fsm.plantmapping.web.model.PlantMapping;
 import org.egov.fsm.plantmapping.web.model.PlantMappingRequest;
@@ -33,19 +35,23 @@ public class PlantMappingService {
 	private PlantMappingEnrichmentService enrichmentService;
 	
 	 @Autowired
-	  private PlantMDMSValidator mdmsValidator;
+	 //private PlantMDMSValidator mdmsValidator;
+	 //Update for mdms-v2->v1 Change 002
+	 private MDMSValidator mdmsValidator;
 
 	@Autowired
 	private PlantMappingRepository repository;
 
 	public PlantMapping create(@Valid PlantMappingRequest request) {
 		RequestInfo requestInfo = request.getRequestInfo();
-		mdmsValidator.validateMdmsData(request);
+		//Code commented for mdms-v2->v1 Change 003
+		//mdmsValidator.validateMdmsData(request);
 		if (request.getPlantMapping().getTenantId().split("\\.").length == 1) {
 			throw new CustomException(FSMErrorConstants.INVALID_TENANT,
 					"Application Request cannot be create at StateLevel");
 		}
-
+		//Code added for mdms-v2->v1 Change 004
+		validatePlantFromMdms(requestInfo, request.getPlantMapping());
 		validaor.validateCreateOrUpdate(request);
 		validaor.validatePlantMappingExists(request);
 		enrichmentService.enrichCreateRequest(request);
@@ -57,7 +63,10 @@ public class PlantMappingService {
 		RequestInfo requestInfo = request.getRequestInfo();
 
 		PlantMapping plantMap = request.getPlantMapping();
-		mdmsValidator.validateMdmsData(request);
+		//mdmsValidator.validateMdmsData(request);
+		//Update for mdms-v2->v1 Change 005
+		validatePlantFromMdms(requestInfo, plantMap);
+
 		if (plantMap.getId() == null) {
 			throw new CustomException(FSMErrorConstants.UPDATE_ERROR,
 					"FSTP employee map not found in the System" + plantMap.getId());
@@ -85,6 +94,13 @@ public class PlantMappingService {
 
 	public PlantMappingResponse search(@Valid PlantMappingSearchCriteria criteria) {
 		return repository.getPlantMappingData(criteria);
+	}
+
+	//Added validator for mdms-v2->v1 Change 006
+	private void validatePlantFromMdms(RequestInfo requestInfo, PlantMapping plantMap) {
+		Object mdmsData = util.mDMSCall(requestInfo, plantMap.getTenantId());
+		mdmsValidator.validateMdmsData(mdmsData);
+		mdmsValidator.validateFSTPPlantInfo(plantMap.getPlantCode(), plantMap.getTenantId());
 	}
 
 }

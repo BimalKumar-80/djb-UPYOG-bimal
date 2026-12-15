@@ -17,11 +17,19 @@ const RatingCard = ({ config, onSelect, t }) => {
   const { register, watch, handleSubmit } = useForm();
   const [comments, setComments] = useState("");
   const [rating, setRating] = useState(0);
+  const [checkedValues, setCheckedValues] = useState({});
   // const [textInput, setTextInput] = useState(0);
 
   const onSubmit = (data) => {
-    data.rating = rating;
-    onSelect(data);
+    onSelect({ ...data, ...checkedValues, rating });
+  };
+
+  const handleCheckboxChange = (fieldKey, value) => {
+    setCheckedValues((prev) => {
+      const current = prev[fieldKey] || [];
+      const updated = current.includes(value) ? current.filter((item) => item !== value) : [...current, value];
+      return { ...prev, [fieldKey]: updated };
+    });
   };
 
   const feedback = (e, ref, index) => {
@@ -40,12 +48,24 @@ const RatingCard = ({ config, onSelect, t }) => {
     }
 
     if (input.type === "checkbox") {
+      const fieldKey = input.name || input.label;
+      const selectedList = checkedValues[fieldKey] || [];
       return (
         <React.Fragment key={index}>
           <CardLabel>{t(input.label)}</CardLabel>
           {input?.error}
           {input.checkLabels &&
-            input.checkLabels.map((label, index) => <CheckBox style={{ marginBottom: "16px", paddingTop:"10px" }} key={index} name={input.label} label={t(label)} value={label} inputRef={register} />)}
+            input.checkLabels.map((label, idx) => (
+              <CheckBox
+                style={{ marginBottom: "16px", paddingTop: "10px" }}
+                key={idx}
+                name={fieldKey}
+                label={t(label)}
+                value={label}
+                checked={selectedList.includes(label)}
+                onChange={() => handleCheckboxChange(fieldKey, label)}
+              />
+            ))}
         </React.Fragment>
       );
     }
@@ -80,20 +100,11 @@ const RatingCard = ({ config, onSelect, t }) => {
             select={input.onSelect}
             t={t}
             disable={false}
-            autoFocus={false} />
+            autoFocus={false}
+          />
         </React.Fragment>
       );
-      
     }
-    /*if (input.type === "text") {
-      return (
-        <React.Fragment key={index}>
-          <CardLabel>{t(input.label)}</CardLabel>
-          <TextInput name={input.name} value={textInput} onChange={(e) => setTextInput(e.target.value)}></TextInput>
-        </React.Fragment>
-      );
-      
-    } */
   });
   return (
     <form onSubmit={handleSubmit(onSubmit)}>

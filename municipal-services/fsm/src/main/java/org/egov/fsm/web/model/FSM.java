@@ -185,4 +185,10 @@ private ProcessInstance processInstance;
  // @JsonProperty("receivedPayment")
  // private String receivedPayment;
 
+  @JsonProperty("dsoName")
+  private String dsoName ;
+
+  @JsonProperty("vehicleNumber")
+  private String vehicleNumber ;
+
 }

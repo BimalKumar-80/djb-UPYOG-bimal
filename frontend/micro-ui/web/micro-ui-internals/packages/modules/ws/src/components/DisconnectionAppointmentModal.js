@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { Modal } from "@djb25/digit-ui-react-components";
 
 const TIME_SLOTS = [
@@ -26,32 +26,69 @@ const detectSlotId = (startEpoch) => {
   return matched ? matched.id : "09_12";
 };
 
+const extractZoneName = (application) => {
+  const rawZone =
+    application?.additionalDetails?.zro ||
+    application?.additionalDetails?.actualZone ||
+    application?.additionalDetails?.zone ||
+    application?.property?.address?.zone?.name ||
+    application?.property?.address?.zone?.code ||
+    application?.property?.address?.zone ||
+    "";
+  if (typeof rawZone === "object") {
+    return rawZone?.name || rawZone?.code || "";
+  }
+  return String(rawZone || "").trim();
+};
+
 const DisconnectionAppointmentModal = ({ application, t, onClose, onSuccess }) => {
   const existingAppointment = application?.additionalDetails?.disconnectionAppointment;
   const hasExisting = Boolean(existingAppointment?.status === "SCHEDULED" || existingAppointment?.isConfirmed);
+
+  const isSewerage = application?.applicationNo?.includes("SW") || application?.serviceType === "SEWERAGE";
+  const businessService =
+    application?.processInstance?.businessService || (isSewerage ? "SW.DISCONNECTION" : "WS.DISCONNECTION");
+
+  const { data: workflowData } = Digit.Hooks.useWorkflowDetails({
+    tenantId: application?.tenantId || "dl.djb",
+    id: application?.applicationNo,
+    moduleCode: businessService,
+    config: { enabled: Boolean(application?.applicationNo) },
+  });
+
+  const zroApprover = useMemo(() => {
+    const instances = workflowData?.processInstances || workflowData?.timeline || [];
+    const disconnectionTransition = instances.find(
+      (pi) =>
+        (pi?.state?.applicationStatus === "PENDING_FOR_DISCONNECTION_EXECUTION" ||
+          pi?.state?.state === "PENDING_FOR_DISCONNECTION_EXECUTION") &&
+        pi?.assigner?.name
+    );
+    if (disconnectionTransition?.assigner) return disconnectionTransition.assigner;
+
+    const zroStep = instances.find((pi) =>
+      pi?.assigner?.roles?.some((role) => String(role?.code || "").toUpperCase().includes("ZRO"))
+    );
+    if (zroStep?.assigner) return zroStep.assigner;
+
+    return null;
+  }, [workflowData]);
+
+  const zroName = zroApprover?.name || existingAppointment?.zroName || "";
+  const zroMobileNumber = zroApprover?.mobileNumber || existingAppointment?.zroMobileNumber || "";
+  const zone = existingAppointment?.zone || extractZoneName(application);
 
   const [requestType, setRequestType] = useState(hasExisting ? "RESCHEDULE" : "SCHEDULE");
   const [selectedDate, setSelectedDate] = useState(hasExisting ? formatDateInput(existingAppointment?.slotStartEpoch) : "");
   const [selectedSlotId, setSelectedSlotId] = useState(hasExisting ? detectSlotId(existingAppointment?.slotStartEpoch) : "09_12");
   const [remarks, setRemarks] = useState(existingAppointment?.remarks || "");
-  const [plumberName, setPlumberName] = useState(existingAppointment?.plumberName || "");
-  const [licenseNumber, setLicenseNumber] = useState(existingAppointment?.licenseNumber || "");
-  const [mobileNumber, setMobileNumber] = useState(existingAppointment?.mobileNumber || "");
-  const [whatsappNumber, setWhatsappNumber] = useState(existingAppointment?.whatsappNumber || "");
-  const [sameAsMobile, setSameAsMobile] = useState(
-    Boolean(
-      existingAppointment?.mobileNumber &&
-        existingAppointment?.whatsappNumber &&
-        existingAppointment.mobileNumber === existingAppointment.whatsappNumber
-    )
-  );
   const [isConfirmed, setIsConfirmed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
   useEffect(() => {
     setErrorMsg("");
-  }, [requestType, selectedDate, selectedSlotId, plumberName, licenseNumber, mobileNumber, whatsappNumber, sameAsMobile, isConfirmed]);
+  }, [requestType, selectedDate, selectedSlotId, isConfirmed]);
 
   const todayStr = getTodayDateString();
 
@@ -72,23 +109,6 @@ const DisconnectionAppointmentModal = ({ application, t, onClose, onSuccess }) =
       setErrorMsg(t("Please select a preferred time slot."));
       return;
     }
-    if (!plumberName.trim()) {
-      setErrorMsg(t("Please enter plumber name."));
-      return;
-    }
-    if (!licenseNumber.trim()) {
-      setErrorMsg(t("Please enter plumber license number."));
-      return;
-    }
-    if (!/^[6-9]\d{9}$/.test(mobileNumber.trim())) {
-      setErrorMsg(t("Please enter a valid 10-digit mobile number."));
-      return;
-    }
-    const effectiveWhatsapp = (sameAsMobile ? mobileNumber : whatsappNumber).trim();
-    if (!/^[6-9]\d{9}$/.test(effectiveWhatsapp)) {
-      setErrorMsg(t("Please enter a valid 10-digit WhatsApp number."));
-      return;
-    }
     if (!isConfirmed) {
       setErrorMsg(t("Please confirm the declaration before submitting."));
       return;
@@ -101,7 +121,6 @@ const DisconnectionAppointmentModal = ({ application, t, onClose, onSuccess }) =
     const user = Digit.UserService.getUser();
     const userUuid = user?.info?.uuid || "";
 
-    const isSewerage = application?.applicationNo?.includes("SW") || application?.serviceType === "SEWERAGE";
     const resolvedAppType =
       application?.applicationType || (isSewerage ? "DISCONNECT_SEWERAGE_CONNECTION" : "DISCONNECT_WATER_CONNECTION");
 
@@ -121,10 +140,9 @@ const DisconnectionAppointmentModal = ({ application, t, onClose, onSuccess }) =
             slotStartEpoch,
             slotEndEpoch,
             remarks: remarks.trim(),
-            plumberName: plumberName.trim(),
-            licenseNumber: licenseNumber.trim(),
-            mobileNumber: mobileNumber.trim(),
-            whatsappNumber: effectiveWhatsapp,
+            zroName,
+            zroMobileNumber,
+            zone,
             isConfirmed: true,
             status: "SCHEDULED",
             rescheduleCount,
@@ -187,6 +205,19 @@ const DisconnectionAppointmentModal = ({ application, t, onClose, onSuccess }) =
     fontWeight: "600",
     color: "#374151",
     marginBottom: "8px",
+  };
+
+  const readOnlyInputStyle = {
+    width: "100%",
+    padding: "9px 12px",
+    borderRadius: "8px",
+    border: "1px solid #D1D5DB",
+    fontSize: "14px",
+    color: "#111827",
+    backgroundColor: "#F3F4F6",
+    cursor: "not-allowed",
+    boxSizing: "border-box",
+    outline: "none",
   };
 
   return (
@@ -324,130 +355,51 @@ const DisconnectionAppointmentModal = ({ application, t, onClose, onSuccess }) =
         </div>
 
         <div style={{ borderTop: "1px solid #E5E7EB", paddingTop: "14px", display: "flex", flexDirection: "column", gap: "12px" }}>
-          <span style={{ fontSize: "14px", fontWeight: "700", color: "#111827" }}>{t("Plumber Details")}</span>
+          <span style={{ fontSize: "14px", fontWeight: "700", color: "#111827" }}>{t("ZRO Details")}</span>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
             <div>
-              <label htmlFor="plumber-name-input" style={labelStyle}>
-                {t("Plumber Name")} <span style={{ color: "#DC2626" }}>*</span>
+              <label htmlFor="zro-name-input" style={labelStyle}>
+                {t("ZRO Name")}
               </label>
               <input
-                id="plumber-name-input"
+                id="zro-name-input"
                 type="text"
-                value={plumberName}
-                onChange={(e) => setPlumberName(e.target.value)}
-                placeholder={t("Enter plumber name")}
-                style={{
-                  width: "100%",
-                  padding: "9px 12px",
-                  borderRadius: "8px",
-                  border: "1px solid #D1D5DB",
-                  fontSize: "14px",
-                  color: "#111827",
-                  boxSizing: "border-box",
-                  outline: "none",
-                }}
+                value={zroName || t("NA")}
+                readOnly
+                disabled
+                style={readOnlyInputStyle}
               />
             </div>
 
             <div>
-              <label htmlFor="plumber-license-input" style={labelStyle}>
-                {t("License Number")} <span style={{ color: "#DC2626" }}>*</span>
+              <label htmlFor="zro-mobile-input" style={labelStyle}>
+                {t("ZRO Mobile Number")}
               </label>
               <input
-                id="plumber-license-input"
+                id="zro-mobile-input"
                 type="text"
-                value={licenseNumber}
-                onChange={(e) => setLicenseNumber(e.target.value)}
-                placeholder={t("Enter license number")}
-                style={{
-                  width: "100%",
-                  padding: "9px 12px",
-                  borderRadius: "8px",
-                  border: "1px solid #D1D5DB",
-                  fontSize: "14px",
-                  color: "#111827",
-                  boxSizing: "border-box",
-                  outline: "none",
-                }}
+                value={zroMobileNumber || t("NA")}
+                readOnly
+                disabled
+                style={readOnlyInputStyle}
               />
             </div>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
-            <div>
-              <label htmlFor="plumber-mobile-input" style={labelStyle}>
-                {t("Mobile Number")} <span style={{ color: "#DC2626" }}>*</span>
-              </label>
-              <input
-                id="plumber-mobile-input"
-                type="tel"
-                maxLength={10}
-                value={mobileNumber}
-                onChange={(e) => {
-                  const val = e.target.value.replace(/\D/g, "").slice(0, 10);
-                  setMobileNumber(val);
-                  if (sameAsMobile) {
-                    setWhatsappNumber(val);
-                  }
-                }}
-                placeholder={t("Enter 10-digit mobile number")}
-                style={{
-                  width: "100%",
-                  padding: "9px 12px",
-                  borderRadius: "8px",
-                  border: "1px solid #D1D5DB",
-                  fontSize: "14px",
-                  color: "#111827",
-                  boxSizing: "border-box",
-                  outline: "none",
-                }}
-              />
-            </div>
-
-            <div>
-              <label htmlFor="plumber-whatsapp-input" style={labelStyle}>
-                {t("WhatsApp Number")} <span style={{ color: "#DC2626" }}>*</span>
-              </label>
-              <input
-                id="plumber-whatsapp-input"
-                type="tel"
-                maxLength={10}
-                value={sameAsMobile ? mobileNumber : whatsappNumber}
-                disabled={sameAsMobile}
-                onChange={(e) => setWhatsappNumber(e.target.value.replace(/\D/g, "").slice(0, 10))}
-                placeholder={t("Enter 10-digit WhatsApp number")}
-                style={{
-                  width: "100%",
-                  padding: "9px 12px",
-                  borderRadius: "8px",
-                  border: "1px solid #D1D5DB",
-                  fontSize: "14px",
-                  color: "#111827",
-                  backgroundColor: sameAsMobile ? "#F3F4F6" : "#FFFFFF",
-                  cursor: sameAsMobile ? "not-allowed" : "text",
-                  boxSizing: "border-box",
-                  outline: "none",
-                }}
-              />
-            </div>
-          </div>
-
-          <label style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", fontSize: "13px", color: "#374151" }}>
+          <div>
+            <label htmlFor="zro-zone-input" style={labelStyle}>
+              {t("Zone")}
+            </label>
             <input
-              type="checkbox"
-              checked={sameAsMobile}
-              onChange={(e) => {
-                const checked = e.target.checked;
-                setSameAsMobile(checked);
-                if (checked) {
-                  setWhatsappNumber(mobileNumber);
-                }
-              }}
-              style={{ accentColor: "#111827", width: "15px", height: "15px", cursor: "pointer" }}
+              id="zro-zone-input"
+              type="text"
+              value={zone || t("NA")}
+              readOnly
+              disabled
+              style={readOnlyInputStyle}
             />
-            <span>{t("Same as Mobile Number")}</span>
-          </label>
+          </div>
         </div>
 
         <div style={{ borderTop: "1px solid #E5E7EB", paddingTop: "14px" }}>

@@ -113,7 +113,7 @@ const SurveyorDetails = (props) => {
       case nextStatus.status:
         return setShowModal(true);
       case "EDIT":
-        return history.push(`/digit-ui/${userType}/vendor/registry/modify-surveyor/${surveyorId}`);
+        return history.push(`/digit-ui/${userType.toLowerCase()}/vendor/registry/modify-surveyor/${surveyorId}`);
       default:
         break;
     }
@@ -140,7 +140,7 @@ const SurveyorDetails = (props) => {
       onSuccess: () => {
         queryClient.invalidateQueries("SURVEYOR_SEARCH");
         history.push({
-          pathname: `/digit-ui/${userType}/vendor/search-vendor`,
+          pathname: `/digit-ui/${userType.toLowerCase()}/vendor/search-vendor`,
           state: {
             showSuccessToast: true,
             message: { key: "success", action: t("ES_VENDOR_DELETE_SURVEYOR_SUCCESS") },
@@ -240,7 +240,7 @@ const SurveyorDetails = (props) => {
           onClose={closeToast}
         />
       )}
-      <ActionBar style={{ zIndex: "19" }}>
+      {!userInfo?.roles?.map((ele) => ele.code).includes("EMPLOYEE")&&<ActionBar style={{ zIndex: "19" }}>
         {displayMenu ? (
           <Menu
             localeKeyPrefix={"ES_VENDOR_ACTION"}
@@ -254,7 +254,7 @@ const SurveyorDetails = (props) => {
           />
         ) : null}
         <SubmitBar label={t("ES_COMMON_TAKE_ACTION")} onSubmit={() => setDisplayMenu(!displayMenu)} />
-      </ActionBar>
+      </ActionBar>}
     </React.Fragment>
   );
 };

@@ -31,14 +31,14 @@ const ApplicationLinks = ({ linkPrefix }) => {
       text: t("ES_FSM_ADD_NEW_BUTTON"),
       link: `/digit-ui/employee/fsm/fstp-add-vehicle`,
     },
-    {
-      text: t("ES_TITLE_REPORTS"),
-      link: `/employee/report/fsm/FSMDailyDesludingReport`,
-    },
-    {
-      text: t("ES_FSM_VIEW_REPORTS_BUTTON"),
-      link: `/employee/report/fsm/FSMFSTPPlantWithVehicleLogReport`,
-    },
+    // {
+    //   text: t("ES_TITLE_REPORTS"),
+    //   link: `/${window?.contextPath || "digit-ui"}/employee/reports/search/fsm/FSMDailyDesludingReport`,
+    // },
+    // {
+    //   text: t("ES_FSM_VIEW_REPORTS_BUTTON"),
+    //   link: `/${window?.contextPath || "digit-ui"}/employee/reports/search/fsm/FSMFSTPPlantWithVehicleLogReport`,
+    // },
   ];
 
   const [links, setLinks] = useState([]);

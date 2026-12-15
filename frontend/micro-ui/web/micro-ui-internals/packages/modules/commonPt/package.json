@@ -1,6 +1,6 @@
 {
   "name": "@djb25/digit-ui-module-commonpt",
-  "version": "1.0.60",
+  "version": "1.0.61",
   "license": "MIT",
   "description": "Digit PT Light weight Module",
   "main": "dist/index.js",

@@ -1,21 +1,6 @@
 package org.egov.web.notification.sms.service;
 
 import lombok.extern.slf4j.Slf4j;
-import org.egov.web.notification.sms.models.Sms;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
-import org.egov.web.notification.sms.config.SMSProperties;
-import javax.net.ssl.SSLContext;
-import javax.net.ssl.TrustManager;
-import javax.net.ssl.X509TrustManager;
-import java.security.cert.X509Certificate;
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.config.RegistryBuilder;
 import org.apache.http.conn.socket.ConnectionSocketFactory;
@@ -25,10 +10,26 @@ import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.impl.conn.PoolingHttpClientConnectionManager;
+import org.egov.web.notification.sms.config.SMSProperties;
+import org.egov.web.notification.sms.consumer.contract.WhatsAppRequest;
+import org.egov.web.notification.sms.models.Sms;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
-import javax.annotation.PostConstruct;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
-import java.util.HashMap;
+import javax.annotation.PostConstruct;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.TrustManager;
+import javax.net.ssl.X509TrustManager;
+import java.security.cert.X509Certificate;
 import java.util.Map;
 
 @Service
@@ -39,7 +40,7 @@ public class WhatsAppService {
     private RestTemplate restTemplate;
 
     @Autowired
-    private org.springframework.core.env.Environment env;
+    private Environment env;
 
     @Value("${whatsapp.url:}")
     private String whatsappUrl;
@@ -58,6 +59,9 @@ public class WhatsAppService {
 
     @Autowired
     private SMSProperties smsProperties;
+
+    @Autowired(required = false)
+    private NotificationTemplateService templateService;
 
     private RestTemplate secureRestTemplate;
 
@@ -120,77 +124,12 @@ public class WhatsAppService {
         }
     }
 
-    public void sendWhatsAppTemplate(org.egov.web.notification.sms.consumer.contract.WhatsAppRequest request) {
-        if (whatsappUrl == null || whatsappUrl.isEmpty()) {
-            log.warn("WhatsApp URL is not configured. Skipping WhatsApp message.");
+    public void sendWhatsAppTemplate(WhatsAppRequest request) {
+        if (request == null) {
+            log.error("WhatsAppRequest is null");
             return;
         }
-
-        if (request.getMobileNumber() == null || request.getMobileNumber().isEmpty()) {
-            log.error("WhatsApp message mobile number is missing");
-            return;
-        }
-
-        if (smsProperties.isNumberBlacklisted(request.getMobileNumber())) {
-            log.error(String.format("WhatsApp to %s is blacklisted", request.getMobileNumber()));
-            return;
-        }
-
-        if (!smsProperties.isNumberWhitelisted(request.getMobileNumber())) {
-            log.error(String.format("WhatsApp to %s is not in whitelist", request.getMobileNumber()));
-            return;
-        }
-        
-        log.info("Sending WhatsApp template {} to {}", request.getTemplateName(), request.getMobileNumber());
-        try {
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_JSON);
-            headers.set("apikey", whatsappApikey);
-
-            Map<String, Object> requestBody = new HashMap<>();
-            requestBody.put("messaging_product", "whatsapp");
-            requestBody.put("recipient_type", "individual");
-            requestBody.put("to", request.getMobileNumber());
-            requestBody.put("type", "template");
-
-            Map<String, Object> templateBody = new HashMap<>();
-            templateBody.put("name", request.getTemplateName());
-            
-            Map<String, Object> language = new HashMap<>();
-            language.put("code", request.getLanguage() != null && !request.getLanguage().isEmpty() ? request.getLanguage() : "en");
-            templateBody.put("language", language);
-
-            if (request.getParameters() != null && !request.getParameters().isEmpty()) {
-                java.util.List<Map<String, Object>> paramList = new java.util.ArrayList<>();
-                for (String paramValue : request.getParameters()) {
-                    Map<String, Object> param = new HashMap<>();
-                    param.put("type", "text");
-                    param.put("text", paramValue);
-                    paramList.add(param);
-                }
-                
-                Map<String, Object> component = new HashMap<>();
-                component.put("type", "BODY");
-                component.put("parameters", paramList);
-                
-                templateBody.put("components", java.util.Collections.singletonList(component));
-            }
-
-            requestBody.put("template", templateBody);
-
-            HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
-
-            ResponseEntity<String> response = secureRestTemplate.exchange(
-                    whatsappUrl,
-                    HttpMethod.POST,
-                    entity,
-                    String.class
-            );
-
-            log.info("WhatsApp API response status: {}, body: {}", response.getStatusCode(), response.getBody());
-        } catch (Exception e) {
-            log.error("Error occurred while sending WhatsApp template message: ", e);
-        }
+        sendWhatsApp(request.toDomain());
     }
 
     public void sendWhatsApp(Sms sms) {
@@ -199,8 +138,13 @@ public class WhatsAppService {
             return;
         }
 
-        if (!sms.isValid()) {
+        if (sms == null || !sms.isValid()) {
             log.error(String.format("WhatsApp message %s is not valid", sms));
+            return;
+        }
+
+        if (sms.isExpired()) {
+            log.info("WhatsApp message to {} is expired (expiryTime={}), skipping.", sms.getMobileNumber(), sms.getExpiryTime());
             return;
         }
 
@@ -213,126 +157,20 @@ public class WhatsAppService {
             log.error(String.format("WhatsApp to %s is not in whitelist", sms.getMobileNumber()));
             return;
         }
-        
+
         log.info("Sending WhatsApp message to {}", sms.getMobileNumber());
         try {
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
             headers.set("apikey", whatsappApikey);
 
-            Map<String, Object> requestBody = new HashMap<>();
-            requestBody.put("messaging_product", "whatsapp");
-            requestBody.put("recipient_type", "individual");
-            requestBody.put("to", sms.getMobileNumber());
-            // Format message for WhatsApp
-            String message = sms.getMessage();
-            if (message != null) {
-                java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("(?<!\\d)(\\d{6})(?!\\d)").matcher(message);
-                if (matcher.find() && sms.getCategory() != null && sms.getCategory().name().equals("OTP")) {
-                    String otp = matcher.group(1);
-                    
-                    requestBody.put("type", "template");
-                    Map<String, Object> templateBody = new HashMap<>();
-                    String templateKey = null;
-                    String[] incomingTemplateParts = sms.getUsers();
-                    if (incomingTemplateParts != null && incomingTemplateParts.length > 0) {
-                        templateKey = incomingTemplateParts[0].trim();
-                    }
-
-                    String templateName = defaultWhatsAppTemplate;
-                    if (templateKey != null) {
-                        String mappedTemplate = env.getProperty("whatsapp.template.mapping." + templateKey);
-                        if (mappedTemplate != null && !mappedTemplate.trim().isEmpty()) {
-                            templateName = mappedTemplate.trim();
-                        }
-                    }
-                    templateBody.put("name", templateName);
-                    
-                    Map<String, Object> language = new HashMap<>();
-                    language.put("code", "en");
-                    templateBody.put("language", language);
-                      
-                    java.util.List<Map<String, Object>> components = new java.util.ArrayList<>();
-                    
-                    String customParamsStr = null;
-                    if (templateKey != null) {
-                        customParamsStr = env.getProperty("whatsapp.template.params." + templateKey);
-                    }
-
-                    if (customParamsStr != null && !customParamsStr.isEmpty()) {
-                        Map<String, Object> bodyComponent = new HashMap<>();
-                        bodyComponent.put("type", "body");
-                        java.util.List<Map<String, Object>> paramsList = new java.util.ArrayList<>();
-                        
-                        String[] paramParts = customParamsStr.split("\\|");
-                        for (String part : paramParts) {
-                            Map<String, Object> param = new HashMap<>();
-                            param.put("type", "text");
-                            String val = part;
-                            
-                            // Replace {otp} case-insensitively
-                            if (val.toLowerCase().contains("{otp}")) {
-                                val = val.replaceAll("(?i)\\{otp\\}", otp != null ? otp : "");
-                            }
-                            
-                            // Replace positional {1}, {2}, etc.
-                            if (incomingTemplateParts != null && val.contains("{")) {
-                                for (int i = 1; i < incomingTemplateParts.length; i++) {
-                                    String token = "{" + i + "}";
-                                    if (val.contains(token)) {
-                                        val = val.replace(token, incomingTemplateParts[i]);
-                                    }
-                                }
-                            }
-                            
-                            param.put("text", val);
-                            paramsList.add(param);
-                        }
-                        bodyComponent.put("parameters", paramsList);
-                        components.add(bodyComponent);
-                    } else {
-                        // Body component (Default logic)
-                        Map<String, Object> bodyComponent = new HashMap<>();
-                        bodyComponent.put("type", "body");
-                        Map<String, Object> bodyParam = new HashMap<>();
-                        bodyParam.put("type", "text");
-                        bodyParam.put("text", otp);
-                        bodyComponent.put("parameters", java.util.Collections.singletonList(bodyParam));
-                        components.add(bodyComponent);
-                        
-                        // Button component
-                        Map<String, Object> buttonComponent = new HashMap<>();
-                        buttonComponent.put("type", "button");
-                        buttonComponent.put("sub_type", "url");
-                        buttonComponent.put("index", "0");
-                        Map<String, Object> buttonParam = new HashMap<>();
-                        buttonParam.put("type", "text");
-                        buttonParam.put("text", otp);
-                        buttonComponent.put("parameters", java.util.Collections.singletonList(buttonParam));
-                        components.add(buttonComponent);
-                    }
-                    
-                    templateBody.put("components", components);
-                    requestBody.put("template", templateBody);
-                    
-                } else {
-                    requestBody.put("type", "text");
-                    Map<String, String> textBody = new HashMap<>();
-                    // Fallback to bolding the 6 digits if it's not the primary OTP category
-                    message = message.replaceAll("(?<!\\d)(\\d{6})(?!\\d)", "*$1*");
-                    textBody.put("body", message);
-                    requestBody.put("text", textBody);
-                }
-            } else {
-                requestBody.put("type", "text");
-                Map<String, String> textBody = new HashMap<>();
-                textBody.put("body", "");
-                requestBody.put("text", textBody);
-            }
+            NotificationTemplateService resolver = getOrCreateTemplateService();
+            Map<String, Object> requestBody = resolver.buildWhatsAppPayload(sms);
 
             HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
+            RestTemplate client = secureRestTemplate != null ? secureRestTemplate : restTemplate;
 
-            ResponseEntity<String> response = secureRestTemplate.exchange(
+            ResponseEntity<String> response = client.exchange(
                     whatsappUrl,
                     HttpMethod.POST,
                     entity,
@@ -340,8 +178,19 @@ public class WhatsAppService {
             );
 
             log.info("WhatsApp API response status: {}, body: {}", response.getStatusCode(), response.getBody());
+            if (!response.getStatusCode().is2xxSuccessful()) {
+                throw new RuntimeException("WhatsApp gateway returned non-2xx status: " + response.getStatusCode());
+            }
         } catch (Exception e) {
-            log.error("Error occurred while sending WhatsApp message: ", e);
+            log.error("Error occurred while sending WhatsApp message to {}: {}", sms.getMobileNumber(), e.getMessage(), e);
+            throw new RuntimeException("WhatsApp dispatch failed: " + e.getMessage(), e);
         }
+    }
+
+    private NotificationTemplateService getOrCreateTemplateService() {
+        if (this.templateService != null) {
+            return this.templateService;
+        }
+        return new NotificationTemplateService(this.env, this.smsProperties, this.defaultWhatsAppTemplate);
     }
 }

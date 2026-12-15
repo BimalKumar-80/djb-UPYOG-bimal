@@ -72,7 +72,7 @@ public class SmsNotificationListenerTest {
         }).when(whatsAppService).sendWhatsApp(any(Sms.class));
 
         HashMap<String, Object> record = new HashMap<>();
-        record.put("mobileNumber", "9857346587");
+        record.put("mobileNumber", "9999999999");
         record.put("message", "Dear Consumer, OTP is 123456");
         record.put("category", "OTP");
         record.put("expiryTime", System.currentTimeMillis() + 60000L);
@@ -105,7 +105,7 @@ public class SmsNotificationListenerTest {
         }).when(whatsAppService).sendWhatsApp(any(Sms.class));
 
         HashMap<String, Object> record = new HashMap<>();
-        record.put("mobileNumber", "9857346587");
+        record.put("mobileNumber", "9999999999");
         record.put("message", "Dear Consumer, OTP is 123456");
         record.put("category", "OTP");
         record.put("expiryTime", System.currentTimeMillis() + 60000L);
@@ -130,7 +130,7 @@ public class SmsNotificationListenerTest {
         }).when(whatsAppService).sendWhatsApp(any(Sms.class));
 
         HashMap<String, Object> record = new HashMap<>();
-        record.put("mobileNumber", "9857346587");
+        record.put("mobileNumber", "9999999999");
         record.put("message", "Dear Consumer, OTP is 123456");
         record.put("category", "OTP");
         record.put("expiryTime", System.currentTimeMillis() + 60000L);
@@ -151,7 +151,7 @@ public class SmsNotificationListenerTest {
         doThrow(new RuntimeException("Pinbot 500 Internal Error")).when(whatsAppService).sendWhatsApp(any(Sms.class));
 
         HashMap<String, Object> record = new HashMap<>();
-        record.put("mobileNumber", "9857346587");
+        record.put("mobileNumber", "9999999999");
         record.put("message", "Dear Consumer, OTP is 123456");
         record.put("category", "OTP");
         record.put("expiryTime", System.currentTimeMillis() + 60000L);
@@ -172,7 +172,7 @@ public class SmsNotificationListenerTest {
         }).when(smsService).sendSMS(any(Sms.class));
 
         HashMap<String, Object> record = new HashMap<>();
-        record.put("mobileNumber", "9857346587");
+        record.put("mobileNumber", "9999999999");
         record.put("message", "Dear Consumer, OTP is 123456");
         record.put("category", "OTP");
         record.put("expiryTime", System.currentTimeMillis() + 60000L);
@@ -186,7 +186,7 @@ public class SmsNotificationListenerTest {
     @Test
     public void testOtpExpired_NotDispatchedToGateway() {
         HashMap<String, Object> record = new HashMap<>();
-        record.put("mobileNumber", "9857346587");
+        record.put("mobileNumber", "9999999999");
         record.put("message", "Dear Consumer, OTP is 123456");
         record.put("category", "OTP");
         // Expired in past
@@ -204,7 +204,7 @@ public class SmsNotificationListenerTest {
         ReflectionTestUtils.setField(listener, "smsEnable", false);
 
         HashMap<String, Object> record = new HashMap<>();
-        record.put("mobileNumber", "9857346587");
+        record.put("mobileNumber", "9999999999");
         record.put("message", "Dear Consumer, OTP is 123456");
         record.put("category", "OTP");
 
@@ -213,5 +213,35 @@ public class SmsNotificationListenerTest {
         verify(smsService, never()).sendSMS(any(Sms.class));
         verify(whatsAppService, never()).sendWhatsApp(any(Sms.class));
     }
+    @Test
+    public void testProcessOtp_DispatchesSmsAndWhatsApp() {
+        AtomicBoolean smsCalled = new AtomicBoolean(false);
+        AtomicBoolean waCalled = new AtomicBoolean(false);
+
+        doAnswer(invocation -> {
+            smsCalled.set(true);
+            return null;
+        }).when(smsService).sendSMS(any(Sms.class));
+
+        doAnswer(invocation -> {
+            waCalled.set(true);
+            return null;
+        }).when(whatsAppService).sendWhatsApp(any(Sms.class));
+
+        HashMap<String, Object> record = new HashMap<>();
+        record.put("mobileNumber", "9999999999");
+        record.put("message", "Dear Consumer, Your confirmation number for DJB eKYC is 123456.");
+        record.put("category", "OTP");
+        record.put("expiryTime", System.currentTimeMillis() + 60000L);
+
+        listener.processOtp(record);
+
+        assertTrue("SMS service should have been called for OTP", smsCalled.get());
+        assertTrue("WhatsApp service should have been called for OTP", waCalled.get());
+        verify(smsService, times(1)).sendSMS(any(Sms.class));
+        verify(whatsAppService, times(1)).sendWhatsApp(any(Sms.class));
+    }
 }
+
+
 

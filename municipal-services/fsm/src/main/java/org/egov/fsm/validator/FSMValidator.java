@@ -336,7 +336,11 @@ public class FSMValidator {
 	private void validations(FSMRequest fsmRequest, List<FSM> searchResult, Object mdmsData, FSM fsm) {
 		validateUpdatableParams(fsmRequest, searchResult, mdmsData);
 		validateAllIds(searchResult, fsm);
-		validateVehicleCapacity(fsmRequest);
+		//validateVehicleCapacity(fsmRequest);
+		if (fsmRequest.getWorkflow() == null
+				|| !FSMConstants.WF_ACTION_SUBMIT_FEEDBACK.equalsIgnoreCase(fsmRequest.getWorkflow().getAction())) {
+			validateVehicleCapacity(fsmRequest);
+		}
 
 		if (!StringUtils.isEmpty(fsm.getSource())) {
 			mdmsValidator.validateApplicationChannel(fsm.getSource());

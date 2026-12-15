@@ -72,9 +72,12 @@ public class AuthPreCheckFilterHelper implements RewriteFunction<Map, Map> {
                 } 
             }
             
+        } catch (CustomException cex) {
+            log.error("AuthPreCheckFilterHelper error: {}", cex.getMessage());
+            throw cex;
         } catch (Exception e) {
             log.error(AUTH_TOKEN_RETRIEVE_FAILURE_MESSAGE, e);
-            throw new CustomException(AUTH_TOKEN_RETRIEVE_FAILURE_MESSAGE, e.getMessage());
+            throw new CustomException("INVALID_REQUEST", "Invalid request payload");
         }
 
         if (ObjectUtils.isEmpty(authToken)) {

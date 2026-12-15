@@ -246,7 +246,7 @@ const AddSurveyor = ({ parentUrl, heading }) => {
       await mutateAsync(formData);
       queryClient.invalidateQueries("SURVEYOR_SEARCH");
       history.push({
-        pathname: `/digit-ui/${userType}/vendor/search-vendor`,
+        pathname: `/digit-ui/${userType.toLowerCase()}/vendor/search-vendor`,
         state: {
           showSuccessToast: true,
           message: { key: "success", action: t("ES_VENDOR_ADD_SURVEYOR_SUCCESS") },

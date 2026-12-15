@@ -659,6 +659,39 @@ const OLDApplication = () => {
       return;
     }
 
+    const propAddDet = combinedData?.cpt?.details?.additionalDetails || combinedData?.additionalDetails || {};
+    if (propAddDet?.isInfraChargesPaid === "YES") {
+      const hasInfraReceipt = allSubmitDocs.some(
+        (d) =>
+          (d?.documentType === "INFRA_CHARGES_RECEIPT" || d?.documentType?.includes("PRE_EXISTING_CONSTRUCTION")) &&
+          (d?.fileStoreId || d?.file)
+      );
+      if (!hasInfraReceipt) {
+        setShowToast({ key: "error", message: t("WS_INFRA_RECEIPT_MANDATORY") || "Please upload Receipt for Infra Document" });
+        return;
+      }
+    } else if (propAddDet?.isInfraChargesPaid === "NO" && propAddDet?.isPreviousWaterConnectionExist === "YES") {
+      const prevProofTypes = [
+        "PREV_WATER_CONN_BILL",
+        "PROPERTY_TAX_RECEIPT",
+        "ELECTRICITY_BILL",
+        "SALE_DEED_REGISTRY",
+        "OTHER_PREEXISTENCE_PROOF",
+      ];
+      const hasPrevProof = allSubmitDocs.some(
+        (d) =>
+          (d?.documentType?.includes("PRE_EXISTING_CONSTRUCTION") || prevProofTypes.includes(d?.documentType)) &&
+          (d?.fileStoreId || d?.file)
+      );
+      if (!hasPrevProof) {
+        setShowToast({
+          key: "error",
+          message: t("WS_PREEXISTENCE_PROOF_MANDATORY") || "Please upload proof of property pre-existence",
+        });
+        return;
+      }
+    }
+
     if (combinedData?.bankDetails) {
       combinedData.bankDetails = {
         ...combinedData.bankDetails,
@@ -929,6 +962,28 @@ const OLDApplication = () => {
     if (!data?.cpt?.details) {
       data.cpt = {
         details: propertyDetails?.Properties?.[0],
+      };
+    }
+
+    const infraPaidVal =
+      data?.waterConnection?.useDetails?.isInfraChargesPaid ||
+      data?.waterConnection?.isInfraChargesPaid ||
+      data?.cpt?.details?.additionalDetails?.isInfraChargesPaid ||
+      propertyDetails?.Properties?.[0]?.additionalDetails?.isInfraChargesPaid ||
+      null;
+    const prevWaterConnVal =
+      infraPaidVal === "NO"
+        ? data?.waterConnection?.useDetails?.isPreviousWaterConnectionExist ||
+          data?.waterConnection?.isPreviousWaterConnectionExist ||
+          data?.cpt?.details?.additionalDetails?.isPreviousWaterConnectionExist ||
+          propertyDetails?.Properties?.[0]?.additionalDetails?.isPreviousWaterConnectionExist ||
+          null
+        : null;
+    if (infraPaidVal !== null) {
+      data.additionalDetails = {
+        ...data.additionalDetails,
+        isInfraChargesPaid: infraPaidVal,
+        isPreviousWaterConnectionExist: prevWaterConnVal,
       };
     }
     data.channel = Digit.UserService.getType()?.toUpperCase() === "CITIZEN" ? "CITIZEN" : "CFC_COUNTER";

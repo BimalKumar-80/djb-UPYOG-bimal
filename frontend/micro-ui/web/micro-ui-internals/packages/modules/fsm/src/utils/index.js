@@ -227,3 +227,59 @@ export const cleanup = (payload) => {
   }
 };
 
+/**
+ * Computes role flags and screen capabilities for the currently logged-in FSM user.
+ */
+export const getFSMRolePermissions = () => {
+  const digitObj = typeof Digit !== "undefined" ? Digit : window?.Digit;
+  const hasAccess = (roles) => Boolean(digitObj?.UserService?.hasAccess?.(roles));
+
+  const isSuperUser = hasAccess(["SUPERUSER", "ADMIN"]);
+  const isFsmAdmin = hasAccess(["FSM_ADMIN", "ES_FSM_ADMIN", "FSM_CEMP"]) || isSuperUser;
+  const isCreator = hasAccess(["FSM_CREATOR_EMP", "FSM_CEMP"]) || isSuperUser;
+  const isEditor = hasAccess(["FSM_EDITOR_EMP"]) || isSuperUser;
+  const isViewer = hasAccess(["FSM_VIEW_EMP"]) || isSuperUser;
+  const isCollector = hasAccess(["FSM_COLLECTOR"]) || isSuperUser;
+  const isDso = hasAccess(["FSM_DSO"]);
+  const isFstpOperator = hasAccess(["FSM_EMP_FSTPO"]);
+  const isReportViewer = hasAccess(["FSM_REPORT_VIEWER"]) || isSuperUser;
+  const isDriver = hasAccess(["FSM_DRIVER"]);
+
+  // Legacy fallback only when an employee account carries no granular FSM roles
+  const isGenericEmployee =
+    !isFstpOperator &&
+    !isCreator &&
+    !isEditor &&
+    !isViewer &&
+    !isReportViewer &&
+    !isCollector &&
+    !isDso &&
+    !isFsmAdmin &&
+    !isDriver;
+
+  return {
+    isSuperUser,
+    isFsmAdmin,
+    isCreator,
+    isEditor,
+    isViewer,
+    isCollector,
+    isDso,
+    isFstpOperator,
+    isReportViewer,
+    isDriver,
+    isGenericEmployee,
+    canViewInbox: isCreator || isEditor || isViewer || isCollector || isDso || isFsmAdmin || isGenericEmployee,
+    canSearchApplications: isCreator || isEditor || isViewer || isCollector || isDso || isFsmAdmin || isGenericEmployee,
+    canCreateApplication: isCreator || isFsmAdmin || isGenericEmployee,
+    canEditApplication: isEditor || isFsmAdmin || isGenericEmployee,
+    canViewApplication: isCreator || isEditor || isViewer || isCollector || isDso || isFsmAdmin || isGenericEmployee,
+    canAccessDso: isDso || isFsmAdmin || isGenericEmployee,
+    canAccessRegistry: isFsmAdmin || isDso || isGenericEmployee,
+    canAccessFstp: isFstpOperator || isSuperUser || isGenericEmployee,
+    canViewReports: isReportViewer || isFsmAdmin || isSuperUser || isGenericEmployee,
+    canViewFstpReports: isReportViewer || isFstpOperator || isFsmAdmin || isSuperUser || isGenericEmployee,
+    canTakeApplicationAction: isCreator || isEditor || isCollector || isDso || isFsmAdmin || isGenericEmployee,
+  };
+};
+

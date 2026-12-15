@@ -167,13 +167,11 @@ const ActivateConnection = () => {
 
   const plumberPrefCode =
     state?.data?.additionalDetails?.detailsProvidedBy ||
-    (state?.data?.plumberInfo?.[0]?.name ? "Self" : "");
+    (state?.data?.plumberInfo?.[0]?.name ? "Self" : "Self");
   const defaultPlumberPref =
     plumberPrefCode === "DJB" || plumberPrefCode === "ULB"
       ? { name: "DJB", code: "DJB", i18nKey: "WS_PLUMBER_DJB" }
-      : plumberPrefCode === "Self"
-      ? { name: "Self", code: "Self", i18nKey: "WS_PLUMBER_SELF" }
-      : null;
+      : { name: "Self", code: "Self", i18nKey: "WS_PLUMBER_SELF" };
 
   const plumberDetails = [
     {
@@ -331,7 +329,7 @@ const ActivateConnection = () => {
       formData?.plumberDetails?.[0]?.detailsProvidedBy?.code ||
       formData?.plumberDetails?.[0]?.detailsProvidedBy?.name ||
       formData?.plumberDetails?.[0]?.detailsProvidedBy ||
-      "";
+      "Self";
     const isDJB =
       plumberPref === "DJB" ||
       plumberPref === "ULB" ||
@@ -475,7 +473,7 @@ const ActivateConnection = () => {
         data?.plumberDetails?.[0]?.detailsProvidedBy?.code ||
         data?.plumberDetails?.[0]?.detailsProvidedBy?.name ||
         data?.plumberDetails?.[0]?.detailsProvidedBy ||
-        "";
+        "Self";
       const isDJB =
         plumberPref === "DJB" ||
         plumberPref === "ULB" ||

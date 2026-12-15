@@ -50,8 +50,8 @@ public class ExceptionUtils {
                     exceptionName.equalsIgnoreCase("ResourceAccessException")) {
                 return _setExceptionBody(exchange,HttpStatus.BAD_GATEWAY, getErrorInfoObject(exceptionName, "The backend service is unreachable", null));
             } else if (exceptionName.equalsIgnoreCase("NullPointerException")) {
-                e.printStackTrace();
-                return _setExceptionBody(exchange,HttpStatus.INTERNAL_SERVER_ERROR, getErrorInfoObject(exceptionName, exceptionMessage, exceptionMessage));
+                logger.error("NullPointerException in gateway", e);
+                return _setExceptionBody(exchange,HttpStatus.INTERNAL_SERVER_ERROR, getErrorInfoObject(exceptionName, "An unexpected internal error occurred", null));
             } else if (exceptionName.equalsIgnoreCase("HttpClientErrorException")) {
                 String existingResponse = ((HttpClientErrorException) e).getResponseBodyAsString();
                 if (existingResponse.contains("InvalidAccessTokenException"))
@@ -69,7 +69,8 @@ public class ExceptionUtils {
 //                HttpStatus.valueOf(ce.getCode());
                 return _setExceptionBody(exchange,HttpStatus.valueOf(401), getErrorInfoObject(exceptionName, exceptionMessage, exceptionMessage));
             } else {
-                return _setExceptionBody(exchange,HttpStatus.INTERNAL_SERVER_ERROR, getErrorInfoObject(exceptionName, exceptionMessage, exceptionMessage));
+                logger.error("Unhandled exception in gateway: {}", exceptionName, e);
+                return _setExceptionBody(exchange,HttpStatus.INTERNAL_SERVER_ERROR, getErrorInfoObject(exceptionName, "An unexpected internal error occurred", null));
             }
         } catch (Exception e1) {
             logger.error("Exception while raising error filter exception: " + e1.getMessage());

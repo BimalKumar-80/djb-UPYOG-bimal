@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowRightInbox, ShippingTruck, EmployeeModuleCard, AddNewIcon, ViewReportIcon, InboxIcon } from "@djb25/digit-ui-react-components";
-import { checkForEmployee } from "../utils";
+import { checkForEmployee, getFSMRolePermissions } from "../utils";
 const ArrowRight = ({ to }) => (
   <Link to={to}>
     <ArrowRightInbox />
@@ -11,12 +11,25 @@ const ArrowRight = ({ to }) => (
 
 const FSMCard = () => {
   const { t } = useTranslation();
-  const DSO = Digit.UserService.hasAccess(["FSM_DSO"]) || false;
-  const COLLECTOR = Digit.UserService.hasAccess("FSM_COLLECTOR") || false;
-  const FSM_ADMIN = Digit.UserService.hasAccess(["FSM_ADMIN", "FSM_CEMP", "ADMIN", "SUPERUSER", "ES_FSM_ADMIN"]) || false;
-  const FSM_EDITOR = Digit.UserService.hasAccess("FSM_EDITOR_EMP") || false;
-  const FSM_CREATOR = Digit.UserService.hasAccess("FSM_CREATOR_EMP") || false;
-  const isFSTPOperator = Digit.UserService.hasAccess("FSM_EMP_FSTPO") || false;
+  const permissions = getFSMRolePermissions();
+  const {
+    isSuperUser,
+    isFsmAdmin,
+    isCreator,
+    isEditor,
+    isViewer,
+    isCollector,
+    isDso,
+    isFstpOperator,
+    isGenericEmployee,
+    canViewInbox,
+    canSearchApplications,
+    canCreateApplication,
+    canAccessRegistry,
+    canAccessFstp,
+    canViewReports,
+    canViewFstpReports,
+  } = permissions;
 
   const [total, setTotal] = useState("-");
 
@@ -31,7 +44,7 @@ const FSMCard = () => {
   }
 
   const config = {
-    enabled: isFSTPOperator ? true : false,
+    enabled: isFstpOperator ? true : false,
     select: (data) => {
       const info = data.vehicleTrip.reduce(
         (info, trip) => {
@@ -59,16 +72,19 @@ const FSMCard = () => {
   };
 
   const getUUIDFilter = () => {
-    if (FSM_EDITOR || FSM_CREATOR || COLLECTOR || FSM_ADMIN) return { uuid: { code: "ASSIGNED_TO_ALL", name: t("ES_INBOX_ASSIGNED_TO_ALL") } };
-    else return { uuid: { code: "ASSIGNED_TO_ME", name: t("ES_INBOX_ASSIGNED_TO_ME") } };
+    if (isEditor || isCreator || isViewer || isCollector || isFsmAdmin || isGenericEmployee) {
+      return { uuid: { code: "ASSIGNED_TO_ALL", name: t("ES_INBOX_ASSIGNED_TO_ALL") } };
+    }
+    return { uuid: { code: "ASSIGNED_TO_ME", name: t("ES_INBOX_ASSIGNED_TO_ME") } };
   };
 
   const { data: inbox, isFetching: pendingApprovalRefetching } = Digit.Hooks.fsm.useInbox(
     tenantId,
     { ...filters, limit: 10, offset: 0, ...getUUIDFilter() },
     {
-      enabled: !isFSTPOperator ? true : false,
-    }
+      enabled: canViewInbox,
+    },
+    isDso
   );
 
   useEffect(() => {
@@ -78,60 +94,52 @@ const FSMCard = () => {
     }
   }, [inbox]);
 
-  const isSuperUser = Digit.UserService.hasAccess(["SUPERUSER", "ADMIN"]) || false;
-  const isFsmAdmin = Digit.UserService.hasAccess(["FSM_ADMIN", "ES_FSM_ADMIN", "FSM_CEMP"]) || isSuperUser;
-  const isCreator = Digit.UserService.hasAccess(["FSM_CREATOR_EMP", "FSM_CEMP"]) || isSuperUser;
-  const isEditor = Digit.UserService.hasAccess(["FSM_EDITOR_EMP"]) || isSuperUser;
-  const isViewer = Digit.UserService.hasAccess(["FSM_VIEW_EMP"]) || isSuperUser;
-  const isReportViewer = Digit.UserService.hasAccess(["FSM_REPORT_VIEWER"]) || isSuperUser;
-  const isGenericEmployee = !isFSTPOperator && !isCreator && !isEditor && !isViewer && !isReportViewer && !COLLECTOR && !DSO && !isFsmAdmin;
-
   const allFSMLinks = [
-    {
+    canViewInbox && {
       count: total,
       label: t("ES_COMMON_INBOX"),
       link: `/digit-ui/employee/fsm/inbox`,
     },
-    (isCreator || isFsmAdmin || isGenericEmployee || !isFSTPOperator) && {
+    canCreateApplication && {
       label: t("ES_TITLE_NEW_DESULDGING_APPLICATION"),
       link: `/digit-ui/employee/fsm/new-application`,
     },
-    {
+    canSearchApplications && {
       label: t("ES_TITILE_SEARCH_APPLICATION"),
       link: `/digit-ui/employee/fsm/search`,
     },
-    (isFsmAdmin || isGenericEmployee) && {
+    canAccessRegistry && {
       label: t("ES_TITLE_FSM_REGISTRY"),
-      link: `/digit-ui/employee/fsm/registry?selectedTabs=VENDOR`,
+      link: `/digit-ui/employee/fsm/registry?selectedTabs=${isDso ? "VEHICLE" : "VENDOR"}`,
     },
-    (isFSTPOperator || isSuperUser || isGenericEmployee) && {
+    canAccessFstp && {
       label: t("ES_TITLE_VEHICLE_LOG"),
       link: `/digit-ui/employee/fsm/fstp-inbox`,
     },
-    (isFSTPOperator || isSuperUser || isGenericEmployee) && {
+    canAccessFstp && {
       label: t("ES_COMMON_FSTP_OPERATION"),
       link: `/digit-ui/employee/fsm/fstp-operations`,
     },
-    (isFSTPOperator || isSuperUser || isGenericEmployee) && {
+    canAccessFstp && {
       label: t("ES_FSM_ADD_NEW_BUTTON"),
       link: `/digit-ui/employee/fsm/fstp-add-vehicle`,
     },
-    (isReportViewer || isSuperUser || isGenericEmployee) && {
-      label: t("ES_TITLE_REPORTS"),
-      link: `/employee/report/fsm/FSMDailyDesludingReport`,
-      hyperlink: true,
-    },
-    (isReportViewer || isFSTPOperator || isGenericEmployee) && {
-      label: t("ES_FSM_VIEW_REPORTS_BUTTON"),
-      link: `/employee/report/fsm/FSMFSTPPlantWithVehicleLogReport`,
-      hyperlink: true,
-    },
+    // canViewReports && {
+    //   label: t("ES_TITLE_REPORTS"),
+    //   link: `/${window?.contextPath || "digit-ui"}/employee/reports/search/fsm/FSMDailyDesludingReport`,
+    // },
+    // canViewFstpReports && {
+    //   label: t("ES_FSM_VIEW_REPORTS_BUTTON"),
+    //   link: `/${window?.contextPath || "digit-ui"}/employee/reports/search/fsm/FSMFSTPPlantWithVehicleLogReport`,
+    // },
   ].filter(Boolean);
 
-  const propsForModuleCard = {
-    Icon: <ShippingTruck />,
-    moduleName: isFSTPOperator && !isFsmAdmin && !isCreator && !isEditor ? t("ES_TITLE_VEHICLE_LOG") : t("ES_TITLE_FAECAL_SLUDGE_MGMT"),
-    kpis: [
+  if (allFSMLinks.length === 0) {
+    return null;
+  }
+
+  const kpis = canViewInbox
+    ? [
       {
         count: total,
         label: t("TOTAL_FSM"),
@@ -141,7 +149,21 @@ const FSMCard = () => {
         label: t("TOTAL_NEARING_SLA"),
         link: `/digit-ui/employee/fsm/inbox`,
       },
-    ],
+    ]
+    : isFstpOperator
+      ? [
+        {
+          count: info?.[t("ES_READY_FOR_DISPOSAL")] || "-",
+          label: t("ES_TITLE_VEHICLE_LOG"),
+          link: `/digit-ui/employee/fsm/fstp-inbox`,
+        },
+      ]
+      : [];
+
+  const propsForModuleCard = {
+    Icon: <ShippingTruck />,
+    moduleName: isFstpOperator && !isFsmAdmin && !isCreator && !isEditor ? t("ES_TITLE_VEHICLE_LOG") : t("ES_TITLE_FAECAL_SLUDGE_MGMT"),
+    kpis,
     links: allFSMLinks,
   };
 

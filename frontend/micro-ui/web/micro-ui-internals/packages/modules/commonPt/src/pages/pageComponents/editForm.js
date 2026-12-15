@@ -56,6 +56,8 @@ const mapPropertyToFormData = (property = {}) => {
     questions: addDet.questions || addDet.questionAnswers || addDet.propertyQuestions || [],
     isMixedOccupancy: addDet.isMixedOccupancy || null,
     mixedOccupancyDetails: Array.isArray(addDet.mixedOccupancyDetails) ? addDet.mixedOccupancyDetails : [],
+    isInfraChargesPaid: addDet.isInfraChargesPaid || null,
+    isPreviousWaterConnectionExist: addDet.isPreviousWaterConnectionExist || null,
   };
 
   const mappedOwners = (property.owners || []).map((owner) => {
@@ -414,6 +416,23 @@ const EditPropertyForm = ({ config, onSelect, userType }) => {
           questions: useDetails?.questions || useDetails?.questionAnswers || rawProperty.additionalDetails?.questions || rawProperty.additionalDetails?.questionAnswers || [],
           isMixedOccupancy: isMixedOcc,
           mixedOccupancyDetails: isMixedOcc === "YES" ? mixedRows : [],
+          isInfraChargesPaid:
+            useDetails?.isInfraChargesPaid ||
+            latestFormValue?.waterConnection?.isInfraChargesPaid ||
+            latestFormValue?.isInfraChargesPaid ||
+            rawProperty.additionalDetails?.isInfraChargesPaid ||
+            null,
+          isPreviousWaterConnectionExist:
+            (useDetails?.isInfraChargesPaid ||
+              latestFormValue?.waterConnection?.isInfraChargesPaid ||
+              latestFormValue?.isInfraChargesPaid ||
+              rawProperty.additionalDetails?.isInfraChargesPaid) === "NO"
+              ? useDetails?.isPreviousWaterConnectionExist ||
+                latestFormValue?.waterConnection?.isPreviousWaterConnectionExist ||
+                latestFormValue?.isPreviousWaterConnectionExist ||
+                rawProperty.additionalDetails?.isPreviousWaterConnectionExist ||
+                null
+              : null,
           owners: additionalOwners,
         },
       },

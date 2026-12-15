@@ -21,10 +21,13 @@ public class FSMQueryBuilder {
 			+ "  fsm.lastmodifiedby as fsm_lastmodifiedby, fsm.createdtime as fsm_createdtime, fsm.lastmodifiedtime as fsm_lastmodifiedtime,"
 			+ "	 fsm.additionaldetails,fsm_address.id as fsm_address_id, fsm_address.additionaldetails as addressAdditionalDetails, fsm_geo.id as fsm_geo_id,"
 			+ "	 fsm_pit.id as fsm_pit_id, fsm_pit.additionalDetails as fsm_pit_additionalDetails"
+			+ "  , vendor.name as dso_name, vehicle.registrationnumber as vehicle_number"
 			+ "	 FROM eg_fsm_application fsm"
 			+ "	 INNER JOIN   eg_fsm_address fsm_address on fsm_address.fsm_id = fsm.id"
 			+ "	 LEFT OUTER JOIN  eg_fsm_geolocation fsm_geo on fsm_geo.address_id = fsm_address.id"
-			+ "	 LEFT OUTER JOIN  eg_fsm_pit_detail fsm_pit on fsm_pit.fsm_id = fsm.id";
+			+ "	 LEFT OUTER JOIN  eg_fsm_pit_detail fsm_pit on fsm_pit.fsm_id = fsm.id"
+			+ "  LEFT OUTER JOIN  eg_vendor vendor on vendor.id = fsm.dso_id"
+			+ "  LEFT OUTER JOIN  eg_vehicle vehicle on vehicle.id = fsm.vehicle_id";
 
 	private static final String PAGINATION_WRAPPER = "{} {orderby} {pagination}";
 

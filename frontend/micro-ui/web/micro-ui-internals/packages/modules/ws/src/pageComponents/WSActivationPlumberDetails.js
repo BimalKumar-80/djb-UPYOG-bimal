@@ -32,7 +32,7 @@ const createPlumberDetails = (formData) => {
   const appPlumber = getAppPlumberInfo(formData);
   const existingPref = formData?.formDetails?.applicationData?.additionalDetails?.detailsProvidedBy || formData?.additionalDetails?.detailsProvidedBy;
 
-  let defaultPref = null;
+  let defaultPref = options[0];
   if (existingPref === "DJB" || existingPref === "ULB" || existingPref === "Delhi Jal Board") {
     defaultPref = options[1];
   } else if (existingPref === "Self" || appPlumber?.name) {
@@ -135,9 +135,7 @@ const PlumberDetails = (_props) => {
     plumberDetail?.detailsProvidedBy?.code === "ULB" ||
     plumberDetail?.detailsProvidedBy?.name === "Delhi Jal Board"
       ? options[1]
-      : plumberDetail?.detailsProvidedBy?.code === "Self" || appPlumber?.name
-      ? options[0]
-      : plumberDetail?.detailsProvidedBy || null;
+      : plumberDetail?.detailsProvidedBy || options[0];
 
   const { control, formState: localFormState, watch, setError: setLocalError, clearErrors: clearLocalErrors, setValue, getValues } = useForm(
     {
@@ -269,7 +267,7 @@ const PlumberDetails = (_props) => {
 
   return (
     <React.Fragment>
-      <LabelFieldPair>
+      {/* <LabelFieldPair>
         <FieldLabelWithTooltip
           style={{ margin: 0 }}
           label={t("WS_ADDN_DETAILS_PLUMBER_PROVIDED_BY")}
@@ -338,7 +336,7 @@ const PlumberDetails = (_props) => {
         {showDetailsProvidedByError ? (
           <CardLabelError style={errorStyle}> {activeErrors.detailsProvidedBy?.message || t("REQUIRED_FIELD")}</CardLabelError>
         ) : null}
-      </LabelFieldPair>
+      </LabelFieldPair> */}
 
       {/* If DJB is selected: Plumber details are NOT required, instead Name of JE / Name of Firm is shown */}
       {isDJB ? (

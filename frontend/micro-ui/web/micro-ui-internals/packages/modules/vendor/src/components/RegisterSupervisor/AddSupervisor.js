@@ -196,7 +196,7 @@ const AddSupervisor = ({ parentUrl, heading }) => {
       setShowToast({ key: "success", action: "ADD_SUPERVISOR" });
       queryClient.invalidateQueries("SUPERVISOR_SEARCH");
       history.push({
-        pathname: `/digit-ui/${userType}/vendor/search-vendor`,
+        pathname: `/digit-ui/${userType.toLowerCase()}/vendor/search-vendor`,
         state: {
           showSuccessToast: true,
           message: { key: "success", action: t("ES_VENDOR_ADD_SUPERVISOR_SUCCESS") },

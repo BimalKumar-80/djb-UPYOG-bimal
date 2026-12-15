@@ -64,7 +64,7 @@ public class SecurityConfig {
                 // Password Controller endpoints
                 .requestMatchers("/password/_update", "/password/nologin/_update").permitAll()
                 // Logout Controller endpoints
-                .requestMatchers("/_logout").permitAll()
+                .requestMatchers("/_logout", "/_keycloak-backchannel-logout").permitAll()
                 .anyRequest().authenticated()
             )
             .build();

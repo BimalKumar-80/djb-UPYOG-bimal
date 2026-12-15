@@ -230,6 +230,9 @@ export const WSSearch = {
     //   wsData[0].additionalDetails = data;
     // }
 
+    // Set dedicated disconnection business service for disconnection flow; retain existing logic for other services
+    const isDisconnection = Boolean(wsData?.[0]?.applicationType?.includes("DISCONNECT"));
+
     const data = {
       CalculationCriteria:
         serviceType == "WATER"
@@ -248,11 +251,10 @@ export const WSSearch = {
             },
           ],
       isconnectionCalculation: false,
+      isDisconnectionRequest: isDisconnection,
     };
 
     tenantId = wsData?.[0]?.tenantId ? wsData?.[0]?.tenantId : tenantId;
-    // Set dedicated disconnection business service for disconnection flow; retain existing logic for other services
-    const isDisconnection = wsData?.[0]?.applicationType?.includes("DISCONNECT");
     const isMutationApplication = Boolean(
       wsData?.[0]?.applicationType?.includes("MUTATION") ||
       wsData?.[0]?.applicationStatus?.includes("MUTATION") ||
@@ -1082,6 +1084,27 @@ export const WSSearch = {
       });
     }
 
+    const isInfraChargesPaidVal =
+      propertyDataDetails?.additionalDetails?.isInfraChargesPaid ||
+      wsDataDetails?.property?.additionalDetails?.isInfraChargesPaid ||
+      wsDataDetails?.additionalDetails?.isInfraChargesPaid;
+    const isPrevConnExistVal =
+      propertyDataDetails?.additionalDetails?.isPreviousWaterConnectionExist ||
+      wsDataDetails?.property?.additionalDetails?.isPreviousWaterConnectionExist ||
+      wsDataDetails?.additionalDetails?.isPreviousWaterConnectionExist;
+    if (isInfraChargesPaidVal) {
+      propertyWaterConnectionUseDetails.values.push({
+        title: "WS_INFRA_CHARGES_PREVIOUSLY_PAID",
+        value: isInfraChargesPaidVal === "YES" ? t("CS_COMMON_YES") || "Yes" : t("CS_COMMON_NO") || "No",
+      });
+    }
+    if (isInfraChargesPaidVal === "NO" && isPrevConnExistVal) {
+      propertyWaterConnectionUseDetails.values.push({
+        title: "WS_PREVIOUS_WATER_CONNECTION_EXIST",
+        value: isPrevConnExistVal === "YES" ? t("CS_COMMON_YES") || "Yes" : t("CS_COMMON_NO") || "No",
+      });
+    }
+
     const propCatCode = String(
       propertyDataDetails?.additionalDetails?.propertyCategory?.code ||
         propertyDataDetails?.additionalDetails?.propertyCategory?.name ||
@@ -1425,28 +1448,38 @@ export const WSSearch = {
     };
 
     const otherDocsValues = unmappedDocs.map(d => {
-      const isStp = d?.documentType?.includes("SEWER") || d?.documentType?.includes("STP");
-      const isRwh = d?.documentType?.includes("RAIN") || d?.documentType?.includes("HARVEST");
-      const isOtherDoc = d?.documentType?.includes("OTHER_DOCUMENTS") || d?.documentType?.includes("OTHERDOCUMENTS") || d?.documentType?.includes("OTHER");
+      const isPreExistingDoc = d?.documentType?.includes("PRE_EXISTING_CONSTRUCTION") || d?.documentType === "INFRA_CHARGES_RECEIPT";
+      const isInfraPaidDoc =
+        (propertyDataDetails?.additionalDetails?.isInfraChargesPaid ||
+          wsDataDetails?.property?.additionalDetails?.isInfraChargesPaid ||
+          wsDataDetails?.additionalDetails?.isInfraChargesPaid) === "YES";
+      const isStp = !isPreExistingDoc && (d?.documentType?.includes("SEWER") || d?.documentType?.includes("STP"));
+      const isRwh = !isPreExistingDoc && (d?.documentType?.includes("RAIN") || d?.documentType?.includes("HARVEST"));
+      const isOtherDoc = !isPreExistingDoc && (d?.documentType?.includes("OTHER_DOCUMENTS") || d?.documentType?.includes("OTHERDOCUMENTS") || d?.documentType?.includes("OTHER"));
       const cleanNum = getCleanDocNumber([
         d?.documentUid,
         d?.documentNumber,
+        (isPreExistingDoc ? wsDataDetails?.additionalDetails?.infraReceiptNumber || wsDataDetails?.additionalDetails?.preExistenceProofNumber : null),
         (isOtherDoc || isStp ? wsDataDetails?.additionalDetails?.otherDocumentNumber || wsDataDetails?.additionalDetails?.otherDocumentRemark : null)
       ], d);
       return {
-        title: d?.documentType?.includes("ELECTRICITY") ? "WS_ELECTRICITY_BILL" : 
+        title: isPreExistingDoc
+               ? (isInfraPaidDoc ? "WS_INFRA_RECEIPT_DOC_TYPE" : "WS_PREEXISTENCE_PROOF_DOC_TYPE") :
+               d?.documentType?.includes("ELECTRICITY") ? "WS_ELECTRICITY_BILL" : 
                d?.documentType?.includes("PLUMBER") ? "WS_PLUMBER_REPORT" :
                d?.documentType?.includes("BUILDING") ? "WS_BUILDING_PLAN" :
                d?.documentType?.includes("TAX") ? "WS_PROPERTY_TAX" : 
                isStp ? "WS_SEWER_TREATMENT_PLANT_CERTIFICATE" :
                isRwh ? "WS_RAIN_WATER_HARVESTING_CERTIFICATE" : "WS_OTHER_DOCUMENTS",
-        categoryLabel: isStp ? "Sewer Treatment Plant (STP) Certificate" :
+        categoryLabel: isPreExistingDoc
+                       ? (isInfraPaidDoc ? "Receipt for Infra Document" : "Document Proving Property Pre-existed at Time of Connection") :
+                       isStp ? "Sewer Treatment Plant (STP) Certificate" :
                        isRwh ? "Rain Water Harvesting Certificate" : "Other Documents",
         documentType: d?.documentType,
-        documentUid: "",
-        documentNumber: "",
+        documentUid: isPreExistingDoc ? cleanNum : "",
+        documentNumber: isPreExistingDoc ? cleanNum : "",
         fileStoreId: d?.fileStoreId,
-        numberLabel: "",
+        numberLabel: isPreExistingDoc ? (isInfraPaidDoc ? "Infra Receipt Number" : "Document Number") : "",
         originalDoc: d,
       };
     });
@@ -1766,12 +1799,12 @@ export const WSSearch = {
         plumberDetails:
           wsDataDetails?.additionalDetails?.detailsProvidedBy === "ULB"
             ? [
-              {
-                title: "WS_ADDN_DETAILS_PLUMBER_PROVIDED_BY",
-                value: wsDataDetails?.additionalDetails?.detailsProvidedBy
-                  ? t(`WS_PLUMBER_${wsDataDetails?.additionalDetails?.detailsProvidedBy?.toUpperCase()}`)
-                  : t("NA"),
-              },
+              // {
+              //   title: "WS_ADDN_DETAILS_PLUMBER_PROVIDED_BY",
+              //   value: wsDataDetails?.additionalDetails?.detailsProvidedBy
+              //     ? t(`WS_PLUMBER_${wsDataDetails?.additionalDetails?.detailsProvidedBy?.toUpperCase()}`)
+              //     : t("NA"),
+              // },
               { title: "WS_ADDN_DETAILS_PLUMBER_LICENCE_NO_LABEL", value: wsDataDetails?.plumberInfo?.[0]?.licenseNo || t("NA") },
               { title: "WS_ADDN_DETAILS_PLUMBER_NAME_LABEL", value: wsDataDetails?.plumberInfo?.[0]?.name || t("NA") },
               {
@@ -1797,12 +1830,12 @@ export const WSSearch = {
               },
             ]
             : [
-              {
-                title: "WS_ADDN_DETAILS_PLUMBER_PROVIDED_BY",
-                value: wsDataDetails?.additionalDetails?.detailsProvidedBy
-                  ? t(`WS_PLUMBER_${wsDataDetails?.additionalDetails?.detailsProvidedBy?.toUpperCase()}`)
-                  : t("NA"),
-              },
+              // {
+              //   title: "WS_ADDN_DETAILS_PLUMBER_PROVIDED_BY",
+              //   value: wsDataDetails?.additionalDetails?.detailsProvidedBy
+              //     ? t(`WS_PLUMBER_${wsDataDetails?.additionalDetails?.detailsProvidedBy?.toUpperCase()}`)
+              //     : t("NA"),
+              // },
             ],
         roadCuttingDetails: wsDataDetails?.roadCuttingInfo
           ? wsDataDetails?.roadCuttingInfo
@@ -2185,12 +2218,12 @@ export const WSSearch = {
               : wsDataDetails?.connectionType
             : "Metered",
         },
-        {
-          title: "WS_ADDN_DETAILS_PLUMBER_PROVIDED_BY",
-          value: isULBPlumber
-            ? (t("WS_PLUMBER_DJB") && t("WS_PLUMBER_DJB") !== "WS_PLUMBER_DJB" ? t("WS_PLUMBER_DJB") : "Delhi Jal Board")
-            : (t("WS_PLUMBER_SELF") && t("WS_PLUMBER_SELF") !== "WS_PLUMBER_SELF" ? t("WS_PLUMBER_SELF") : "Self"),
-        },
+        // {
+        //   title: "WS_ADDN_DETAILS_PLUMBER_PROVIDED_BY",
+        //   value: isULBPlumber
+        //     ? (t("WS_PLUMBER_DJB") && t("WS_PLUMBER_DJB") !== "WS_PLUMBER_DJB" ? t("WS_PLUMBER_DJB") : "Delhi Jal Board")
+        //     : (t("WS_PLUMBER_SELF") && t("WS_PLUMBER_SELF") !== "WS_PLUMBER_SELF" ? t("WS_PLUMBER_SELF") : "Self"),
+        // },
         ...(isSelfPlumber
           ? [
               {
@@ -4478,12 +4511,12 @@ export const WSSearch = {
       values:
         wsDataDetails?.additionalDetails?.detailsProvidedBy === "ULB"
           ? [
-            {
-              title: "WS_ADDN_DETAILS_PLUMBER_PROVIDED_BY",
-              value: wsDataDetails?.additionalDetails?.detailsProvidedBy
-                ? t(`WS_PLUMBER_${wsDataDetails?.additionalDetails?.detailsProvidedBy?.toUpperCase()}`)
-                : t("NA"),
-            },
+            // {
+            //   title: "WS_ADDN_DETAILS_PLUMBER_PROVIDED_BY",
+            //   value: wsDataDetails?.additionalDetails?.detailsProvidedBy
+            //     ? t(`WS_PLUMBER_${wsDataDetails?.additionalDetails?.detailsProvidedBy?.toUpperCase()}`)
+            //     : t("NA"),
+            // },
             { title: "WS_ADDN_DETAILS_PLUMBER_LICENCE_NO_LABEL", value: wsDataDetails?.plumberInfo?.[0]?.licenseNo || t("NA") },
             { title: "WS_ADDN_DETAILS_PLUMBER_NAME_LABEL", value: wsDataDetails?.plumberInfo?.[0]?.name || t("NA") },
             {
@@ -4508,12 +4541,12 @@ export const WSSearch = {
             },
           ]
           : [
-            {
-              title: "WS_ADDN_DETAILS_PLUMBER_PROVIDED_BY",
-              value: wsDataDetails?.additionalDetails?.detailsProvidedBy
-                ? t(`WS_PLUMBER_${wsDataDetails?.additionalDetails?.detailsProvidedBy?.toUpperCase()}`)
-                : t("NA"),
-            },
+            // {
+            //   title: "WS_ADDN_DETAILS_PLUMBER_PROVIDED_BY",
+            //   value: wsDataDetails?.additionalDetails?.detailsProvidedBy
+            //     ? t(`WS_PLUMBER_${wsDataDetails?.additionalDetails?.detailsProvidedBy?.toUpperCase()}`)
+            //     : t("NA"),
+            // },
           ],
     };
 

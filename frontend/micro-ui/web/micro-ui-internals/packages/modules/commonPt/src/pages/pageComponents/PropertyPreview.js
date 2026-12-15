@@ -321,6 +321,31 @@ const PropertyPreview = ({ onSelect, redirectUrl, userType, onSuccess }) => {
               {useDetails?.numberOfStudents ? (
                 <Row label={t("WS_NUMBER_OF_STUDENTS")} text={getText(useDetails?.numberOfStudents)} />
               ) : null} */}
+              {(useDetails?.isInfraChargesPaid || previewData?.waterConnection?.isInfraChargesPaid || previewData?.isInfraChargesPaid) && (
+                <Row
+                  label={t("WS_INFRA_CHARGES_PREVIOUSLY_PAID")}
+                  text={
+                    (useDetails?.isInfraChargesPaid || previewData?.waterConnection?.isInfraChargesPaid || previewData?.isInfraChargesPaid) === "YES"
+                      ? t("CS_COMMON_YES") || "Yes"
+                      : t("CS_COMMON_NO") || "No"
+                  }
+                />
+              )}
+              {(useDetails?.isInfraChargesPaid || previewData?.waterConnection?.isInfraChargesPaid || previewData?.isInfraChargesPaid) === "NO" &&
+                (useDetails?.isPreviousWaterConnectionExist ||
+                  previewData?.waterConnection?.isPreviousWaterConnectionExist ||
+                  previewData?.isPreviousWaterConnectionExist) && (
+                  <Row
+                    label={t("WS_PREVIOUS_WATER_CONNECTION_EXIST")}
+                    text={
+                      (useDetails?.isPreviousWaterConnectionExist ||
+                        previewData?.waterConnection?.isPreviousWaterConnectionExist ||
+                        previewData?.isPreviousWaterConnectionExist) === "YES"
+                        ? t("CS_COMMON_YES") || "Yes"
+                        : t("CS_COMMON_NO") || "No"
+                    }
+                  />
+                )}
             </StatusTable>
 
             {/* Section 3: Owner details */}
@@ -358,12 +383,12 @@ const PropertyPreview = ({ onSelect, redirectUrl, userType, onSuccess }) => {
                   {owner?.lastName ? <Row label={t("CORE_COMMON_LAST_NAME")} text={getText(owner?.lastName)} /> : null}
                   {owner?.emailId || owner?.email ? <Row label={t("CORE_COMMON_EMAIL_ID")} text={getText(owner?.emailId || owner?.email)} /> : null}
                   <Row label={t("PT_FORM3_GENDER")} text={getLocalizedText(owner?.gender, t)} />
-                </StatusTable>
+            </StatusTable>
               ))
             ) : (
               <StatusTable>
                 <Row label={t("PT_OWNER_DETAILS")} text={"NA"} />
-              </StatusTable>
+            </StatusTable>
             )}
           </Card>
         </div>

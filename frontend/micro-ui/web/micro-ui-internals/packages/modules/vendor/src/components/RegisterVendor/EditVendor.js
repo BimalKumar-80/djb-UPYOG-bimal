@@ -323,7 +323,7 @@ const EditVendor = () => {
           action: "ES_VENDOR_UPDATE_VENDOR",
         });
 
-        history.push(`/digit-ui/${userType}/vendor/search-vendor`);
+        history.push(`/digit-ui/${userType.toLowerCase()}/vendor/search-vendor`);
       },
     });
   };

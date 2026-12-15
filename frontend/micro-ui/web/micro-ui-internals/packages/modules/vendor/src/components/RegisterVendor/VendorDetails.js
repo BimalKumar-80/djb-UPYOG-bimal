@@ -551,7 +551,7 @@ const VendorDetails = () => {
                     t={t}
                   />
 
-                  {isEkycVendor && (
+                  {!userRoles.includes("EMPLOYEE") && isEkycVendor && (
                     <div
                       className="add-details-link hover-button"
                       onClick={() => history.push(`/digit-ui/${userType}/vendor/registry/new-supervisor?vendorId=${dsoId || vendorId}`)}
@@ -572,14 +572,14 @@ const VendorDetails = () => {
                     pageSizeLimit={10}
                     t={t}
                   />
-                  {isEkycVendor && (
+                  {/* {isEkycVendor && (
                     <div
                       className="add-details-link hover-button"
                       onClick={() => history.push(`/digit-ui/${userType}/vendor/registry/new-surveyor?vendorId=${dsoId || vendorId}`)}
                     >
                       {t(`ES_VENDOR_ADD_SURVEYOR`)}
                     </div>
-                  )}
+                  )} */}
                 </div>
               </React.Fragment>
             )}
@@ -614,12 +614,14 @@ const VendorDetails = () => {
               onClose={closeToast}
             />
           )}
-          <ActionBar style={{ zIndex: "19" }}>
-            {displayMenu ? (
-              <Menu localeKeyPrefix={"ES_FSM_REGISTRY_ACTION"} options={["EDIT", "DELETE", "HOME"]} t={t} onSelect={onActionSelect} />
-            ) : null}
-            <SubmitBar label={t("ES_COMMON_TAKE_ACTION")} onSubmit={() => setDisplayMenu(!displayMenu)} />
-          </ActionBar>
+          {userRoles.includes("EMPLOYEE") && (
+            <ActionBar style={{ zIndex: "19" }}>
+              {displayMenu ? (
+                <Menu localeKeyPrefix={"ES_FSM_REGISTRY_ACTION"} options={["EDIT", "DELETE", "HOME"]} t={t} onSelect={onActionSelect} />
+              ) : null}
+              <SubmitBar label={t("ES_COMMON_TAKE_ACTION")} onSubmit={() => setDisplayMenu(!displayMenu)} />
+            </ActionBar>
+          )}
         </React.Fragment>
       ) : (
         <Loader />

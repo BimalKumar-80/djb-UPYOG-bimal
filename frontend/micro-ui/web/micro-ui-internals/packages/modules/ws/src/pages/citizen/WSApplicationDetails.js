@@ -29,12 +29,19 @@ import { stringReplaceAll, convertEpochToDate } from "../../utils";
 import WSInfoLabel from "../../pageComponents/WSInfoLabel";
 import { getAddress, formatPropertyAddress, getServiceTypeDisplay } from "../../utils";
 import DisconnectionAppointmentModal from "../../components/DisconnectionAppointmentModal";
+import ConnectionAppointmentModal from "../../components/ConnectionAppointmentModal";
 import _ from "lodash";
 import WSFeeEstimation from "../../../../templates/ApplicationDetails/components/WSFeeEstimation";
 import ViewBreakup from "../../../../templates/ApplicationDetails/components/ViewBreakup";
 
 const checkForNA = (value) => {
   return value ? value : "CS_NA";
+};
+
+const isBulkConnection = (app) => {
+  const usage = app?.additionalDetails?.WaterConnectionUsageType;
+  const usageVal = typeof usage === "string" ? usage : usage?.code || usage?.value || usage?.name;
+  return String(usageVal || "").toUpperCase() === "BULK";
 };
 
 const maskDocNumber = (val) => {
@@ -147,8 +154,10 @@ const WSApplicationDetails = () => {
     { filters: filter1, privacy: Digit.Utils.getPrivacyObject() }
   );
   const [showDisconnectionModal, setShowDisconnectionModal] = useState(false);
+  const [showConnectionModal, setShowConnectionModal] = useState(false);
   const [appointmentToast, setAppointmentToast] = useState(null);
   const [localAppointment, setLocalAppointment] = useState(null);
+  const [localConnectionAppointment, setLocalConnectionAppointment] = useState(null);
 
   const closeModal = () => {
     setShowOptions(false);
@@ -925,11 +934,15 @@ const WSApplicationDetails = () => {
               )}
 
               {(() => {
-                const disconnectionApp = data?.WaterConnection?.[0] || data?.SewerageConnections?.[0];
-                const appt = disconnectionApp?.additionalDetails?.disconnectionAppointment || localAppointment;
+                const targetApp = data?.WaterConnection?.[0] || data?.SewerageConnections?.[0];
                 const isDisconnectionApp =
-                  disconnectionApp?.applicationType?.includes("DISCONNECT") || disconnectionApp?.applicationNo?.includes("DC");
-                if (!isDisconnectionApp || !appt) return null;
+                  targetApp?.applicationType?.includes("DISCONNECT") || targetApp?.applicationNo?.includes("DC");
+                const appt = isDisconnectionApp
+                  ? targetApp?.additionalDetails?.disconnectionAppointment || localAppointment
+                  : isBulkConnection(targetApp)
+                    ? targetApp?.additionalDetails?.connectionAppointment || localConnectionAppointment
+                    : null;
+                if (!appt) return null;
 
                 const formatTimeSlot = (startEpoch, endEpoch) => {
                   if (!startEpoch || !endEpoch) return t("NA");
@@ -946,19 +959,19 @@ const WSApplicationDetails = () => {
                   appt.requestType === "RESCHEDULE"
                     ? t("Reschedule Existing Appointment")
                     : appt.requestType === "SCHEDULE"
-                      ? t("Schedule New Disconnection")
+                      ? t(isDisconnectionApp ? "Schedule New Disconnection" : "Schedule New Connection")
                       : appt.requestType || t("NA");
 
                 return (
                   <React.Fragment>
                     <CardHeader styles={{ fontSize: "28px", marginTop: "20px" }}>
-                      {t("Disconnection Appointment Details")}
+                      {t(isDisconnectionApp ? "Disconnection Appointment Details" : "Connection Appointment Details")}
                     </CardHeader>
                     <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
                       <Row label={t("Request Type")} text={requestTypeLabel} textStyle={{ wordBreak: "break-word" }} />
                       <Row label={t("Appointment Status")} text={appt.status || t("NA")} textStyle={{ wordBreak: "break-word" }} />
                       <Row
-                        label={t("Preferred Disconnection Date")}
+                        label={t(isDisconnectionApp ? "Preferred Disconnection Date" : "Preferred Connection Date")}
                         text={appt.slotStartEpoch ? convertEpochToDate(appt.slotStartEpoch) : t("NA")}
                         textStyle={{ wordBreak: "break-word" }}
                       />
@@ -967,17 +980,14 @@ const WSApplicationDetails = () => {
                         text={formatTimeSlot(appt.slotStartEpoch, appt.slotEndEpoch)}
                         textStyle={{ wordBreak: "break-word" }}
                       />
-                      {appt.plumberName && (
-                        <Row label={t("Plumber Name")} text={appt.plumberName} textStyle={{ wordBreak: "break-word" }} />
+                      {appt.zroName && (
+                        <Row label={t("ZRO Name")} text={appt.zroName} textStyle={{ wordBreak: "break-word" }} />
                       )}
-                      {appt.licenseNumber && (
-                        <Row label={t("Plumber License Number")} text={appt.licenseNumber} textStyle={{ wordBreak: "break-word" }} />
+                      {appt.zroMobileNumber && (
+                        <Row label={t("ZRO Mobile Number")} text={appt.zroMobileNumber} textStyle={{ wordBreak: "break-word" }} />
                       )}
-                      {appt.mobileNumber && (
-                        <Row label={t("Plumber Mobile Number")} text={appt.mobileNumber} textStyle={{ wordBreak: "break-word" }} />
-                      )}
-                      {appt.whatsappNumber && (
-                        <Row label={t("Plumber WhatsApp Number")} text={appt.whatsappNumber} textStyle={{ wordBreak: "break-word" }} />
+                      {appt.zone && (
+                        <Row label={t("Zone")} text={appt.zone} textStyle={{ wordBreak: "break-word" }} />
                       )}
                       {appt.remarks && (
                         <Row label={t("Additional Remarks")} text={appt.remarks} textStyle={{ wordBreak: "break-word" }} />
@@ -1826,6 +1836,36 @@ const WSApplicationDetails = () => {
                           .replace(/\b\w/g, (c) => c.toUpperCase());
                   return <Row key={`question_${idx}`} label={displayLabel} text={`${t(checkForNA(aText))}`} />;
                 })}
+                {(() => {
+                  const isInfraPaid =
+                    propertyAdditionalDetails?.isInfraChargesPaid ||
+                    PTData?.Properties?.[0]?.additionalDetails?.isInfraChargesPaid ||
+                    useDetails?.isInfraChargesPaid ||
+                    applicationData?.additionalDetails?.isInfraChargesPaid ||
+                    applicationData?.property?.additionalDetails?.isInfraChargesPaid;
+                  const isPrevConn =
+                    propertyAdditionalDetails?.isPreviousWaterConnectionExist ||
+                    PTData?.Properties?.[0]?.additionalDetails?.isPreviousWaterConnectionExist ||
+                    useDetails?.isPreviousWaterConnectionExist ||
+                    applicationData?.additionalDetails?.isPreviousWaterConnectionExist ||
+                    applicationData?.property?.additionalDetails?.isPreviousWaterConnectionExist;
+                  return (
+                    <React.Fragment>
+                      {isInfraPaid && (
+                        <Row
+                          label={t("WS_INFRA_CHARGES_PREVIOUSLY_PAID")}
+                          text={isInfraPaid === "YES" ? t("CS_COMMON_YES") || "Yes" : t("CS_COMMON_NO") || "No"}
+                        />
+                      )}
+                      {isInfraPaid === "NO" && isPrevConn && (
+                        <Row
+                          label={t("WS_PREVIOUS_WATER_CONNECTION_EXIST")}
+                          text={isPrevConn === "YES" ? t("CS_COMMON_YES") || "Yes" : t("CS_COMMON_NO") || "No"}
+                        />
+                      )}
+                    </React.Fragment>
+                  );
+                })()}
               </StatusTable>
 
               {/* Mixed Occupancy Details Table - Only shown for Institutional property when mixed occupancy rows exist */}
@@ -2272,7 +2312,7 @@ const WSApplicationDetails = () => {
                           : "Metered"
                       }
                     />
-                    <Row
+                    {/* <Row
                       label={t("WS_ADDN_DETAILS_PLUMBER_PROVIDED_BY")}
                       text={
                         (() => {
@@ -2287,7 +2327,7 @@ const WSApplicationDetails = () => {
                             : (t("WS_PLUMBER_SELF") && t("WS_PLUMBER_SELF") !== "WS_PLUMBER_SELF" ? t("WS_PLUMBER_SELF") : "Self");
                         })()
                       }
-                    />
+                    /> */}
                     {(() => {
                       const pPref = connData?.additionalDetails?.detailsProvidedBy || connData?.additionalDetails?.plumberProvidedBy;
                       const isUlb =
@@ -2807,6 +2847,69 @@ const WSApplicationDetails = () => {
                 </Link>
               ) : null}
               {(() => {
+                const targetApp = data?.WaterConnection?.[0] || data?.SewerageConnections?.[0];
+                const isDisconnectionApp =
+                  targetApp?.applicationType?.includes("DISCONNECT") || targetApp?.applicationNo?.includes("DC");
+                const appt = isDisconnectionApp
+                  ? targetApp?.additionalDetails?.disconnectionAppointment || localAppointment
+                  : isBulkConnection(targetApp)
+                    ? targetApp?.additionalDetails?.connectionAppointment || localConnectionAppointment
+                    : null;
+                if (!appt || (appt.status !== "SCHEDULED" && !appt.isConfirmed)) return null;
+
+                const fmt = (ep) =>
+                  new Date(ep).toLocaleTimeString("en-IN", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: true,
+                  });
+                const slotText =
+                  appt.slotStartEpoch && appt.slotEndEpoch ? `${fmt(appt.slotStartEpoch)} – ${fmt(appt.slotEndEpoch)}` : t("NA");
+                const dateText = appt.slotStartEpoch ? convertEpochToDate(appt.slotStartEpoch) : t("NA");
+
+                return (
+                  <div
+                    style={{
+                      backgroundColor: "#ECFDF5",
+                      border: "1px solid #6EE7B7",
+                      borderLeft: "4px solid #059669",
+                      borderRadius: "6px",
+                      padding: "12px 16px",
+                      marginTop: "12px",
+                      marginBottom: "16px",
+                      width: "fit-content",
+                      maxWidth: "100%",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "4px",
+                    }}
+                  >
+                    <div style={{ fontSize: "14px", fontWeight: "700", color: "#065F46" }}>
+                      {t(isDisconnectionApp ? "Disconnection Appointment Scheduled" : "Connection Appointment Scheduled")}
+                    </div>
+                    <div style={{ fontSize: "13px", color: "#047857" }}>
+                      <strong>{t("Date")}:</strong> {dateText} &nbsp;|&nbsp; <strong>{t("Time Slot")}:</strong> {slotText}
+                    </div>
+                    {(appt.zroName || appt.zone) && (
+                      <div style={{ fontSize: "12px", color: "#065F46" }}>
+                        {appt.zroName && (
+                          <span>
+                            <strong>{t("ZRO")}:</strong> {appt.zroName}
+                            {appt.zroMobileNumber ? ` (${appt.zroMobileNumber})` : ""}
+                          </span>
+                        )}
+                        {appt.zroName && appt.zone ? " | " : ""}
+                        {appt.zone && (
+                          <span>
+                            <strong>{t("Zone")}:</strong> {appt.zone}
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+              {(() => {
                 const disconnectionApp = data?.WaterConnection?.[0] || data?.SewerageConnections?.[0];
                 const isDisconnectionPending =
                   disconnectionApp?.applicationType?.includes("DISCONNECT") &&
@@ -2853,42 +2956,64 @@ const WSApplicationDetails = () => {
               {data?.WaterConnection?.[0]?.applicationStatus?.includes("PENDING_FOR_METER_INSTALLATION") ||
                 data?.SewerageConnections?.[0]?.applicationStatus?.includes("PENDING_FOR_METER_INSTALLATION") ||
                 data?.WaterConnection?.[0]?.applicationStatus?.includes("PENDING_FOR_RECONNECTION_EXECUTION") ||
-                data?.SewerageConnections?.[0]?.applicationStatus?.includes("PENDING_FOR_RECONNECTION_EXECUTION") ? (
-                <button
-                  type="button"
-                  style={{
-                    padding: "12px 24px",
-                    background: "#1f5fa8",
-                    color: "#ffffff",
-                    border: "none",
-                    borderRadius: "4px",
-                    fontWeight: 700,
-                    fontSize: "14px",
-                    letterSpacing: "0.04em",
-                    cursor: "pointer",
-                    display: "inline-block",
-                  }}
-                  onClick={() => {
-                    const isPendingMeter =
-                      data?.WaterConnection?.[0]?.applicationStatus?.includes("PENDING_FOR_METER_INSTALLATION") ||
-                      data?.SewerageConnections?.[0]?.applicationStatus?.includes("PENDING_FOR_METER_INSTALLATION");
-                    const currentAction = isPendingMeter ? "ENTER_METER_DETAILS" : "ACTIVATE_CONNECTION";
-                    history.push({
-                      pathname: `/digit-ui/citizen/ws/activate-connection`,
-                      search: `?applicationNumber=${data?.WaterConnection?.[0]?.applicationNo || data?.SewerageConnections?.[0]?.applicationNo}&service=${data?.WaterConnection?.[0] ? "WATER" : "SEWERAGE"}&action=${currentAction}`,
-                      state: {
-                        applicationData: data?.WaterConnection?.[0] || data?.SewerageConnections?.[0],
-                        action: currentAction,
-                      },
-                    });
-                  }}
-                >
-                  {data?.WaterConnection?.[0]?.applicationStatus?.includes("PENDING_FOR_METER_INSTALLATION") ||
-                  data?.SewerageConnections?.[0]?.applicationStatus?.includes("PENDING_FOR_METER_INSTALLATION")
-                    ? t("CS_PENDING_FOR_METER_INSTALLATION")
-                    : t("WS_ACTIVATE_CONNECTION")}
-                </button>
-              ) : null}
+                data?.SewerageConnections?.[0]?.applicationStatus?.includes("PENDING_FOR_RECONNECTION_EXECUTION") ? (() => {
+                const isPendingMeter =
+                  data?.WaterConnection?.[0]?.applicationStatus?.includes("PENDING_FOR_METER_INSTALLATION") ||
+                  data?.SewerageConnections?.[0]?.applicationStatus?.includes("PENDING_FOR_METER_INSTALLATION");
+                const targetApp = data?.WaterConnection?.[0] || data?.SewerageConnections?.[0];
+                const isBulkMeterPending = isPendingMeter && isBulkConnection(targetApp);
+                const connAppt = targetApp?.additionalDetails?.connectionAppointment || localConnectionAppointment;
+                const isConnAppointmentScheduled = Boolean(connAppt?.status === "SCHEDULED" || connAppt?.isConfirmed);
+                const isMeterDisabled = isBulkMeterPending && !isConnAppointmentScheduled;
+
+                return (
+                  <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", alignItems: "center" }}>
+                      {isBulkMeterPending && (
+                        <SubmitBar
+                          label={isConnAppointmentScheduled ? t("Reschedule Connection") : t("Schedule Connection")}
+                          onSubmit={() => setShowConnectionModal(true)}
+                        />
+                      )}
+                      <button
+                        type="button"
+                        disabled={isMeterDisabled}
+                        style={{
+                          padding: "12px 24px",
+                          background: isMeterDisabled ? "#9CA3AF" : "#1f5fa8",
+                          color: "#ffffff",
+                          border: "none",
+                          borderRadius: "4px",
+                          fontWeight: 700,
+                          fontSize: "14px",
+                          letterSpacing: "0.04em",
+                          cursor: isMeterDisabled ? "not-allowed" : "pointer",
+                          display: "inline-block",
+                        }}
+                        onClick={() => {
+                          if (isMeterDisabled) return;
+                          const currentAction = isPendingMeter ? "ENTER_METER_DETAILS" : "ACTIVATE_CONNECTION";
+                          history.push({
+                            pathname: `/digit-ui/citizen/ws/activate-connection`,
+                            search: `?applicationNumber=${data?.WaterConnection?.[0]?.applicationNo || data?.SewerageConnections?.[0]?.applicationNo}&service=${data?.WaterConnection?.[0] ? "WATER" : "SEWERAGE"}&action=${currentAction}`,
+                            state: {
+                              applicationData: data?.WaterConnection?.[0] || data?.SewerageConnections?.[0],
+                              action: currentAction,
+                            },
+                          });
+                        }}
+                      >
+                        {isPendingMeter ? t("CS_PENDING_FOR_METER_INSTALLATION") : t("WS_ACTIVATE_CONNECTION")}
+                      </button>
+                    </div>
+                    {isMeterDisabled && (
+                      <span style={{ fontSize: "13px", color: "#B45309", fontWeight: "500" }}>
+                        {t("Please schedule a connection appointment first to enable Meter Installation.")}
+                      </span>
+                    )}
+                  </div>
+                );
+              })() : null}
             </div>
           </Card>
         </div>
@@ -2933,6 +3058,19 @@ const WSApplicationDetails = () => {
           onSuccess={(successMsg, savedAppointment) => {
             setShowDisconnectionModal(false);
             setLocalAppointment(savedAppointment);
+            setAppointmentToast({ key: "success", message: successMsg });
+            if (typeof revalidate === "function") revalidate();
+          }}
+        />
+      )}
+      {showConnectionModal && (data?.WaterConnection?.[0] || data?.SewerageConnections?.[0]) && (
+        <ConnectionAppointmentModal
+          application={data?.WaterConnection?.[0] || data?.SewerageConnections?.[0]}
+          t={t}
+          onClose={() => setShowConnectionModal(false)}
+          onSuccess={(successMsg, savedAppointment) => {
+            setShowConnectionModal(false);
+            setLocalConnectionAppointment(savedAppointment);
             setAppointmentToast({ key: "success", message: successMsg });
             if (typeof revalidate === "function") revalidate();
           }}

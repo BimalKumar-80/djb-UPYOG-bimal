@@ -54,6 +54,8 @@ const PropertyWaterConnection = ({ t, config, onSelect, formData, formState, set
         categoryTypeSelectionAnswer: null,
         isMixedOccupancy: formData?.[config.key]?.useDetails?.isMixedOccupancy || null,
         mixedOccupancyDetails: formData?.[config.key]?.useDetails?.mixedOccupancyDetails || [],
+        isInfraChargesPaid: formData?.[config.key]?.useDetails?.isInfraChargesPaid || null,
+        isPreviousWaterConnectionExist: formData?.[config.key]?.useDetails?.isPreviousWaterConnectionExist || null,
       },
     },
   });
@@ -116,6 +118,15 @@ const PropertyWaterConnection = ({ t, config, onSelect, formData, formState, set
     builtUpArea: "",
     heightOfTheBuilding: "",
   });
+
+  // Infra Charges & Previous Water Connection State
+  const initialInfraPaid = formData?.[config.key]?.useDetails?.isInfraChargesPaid || formData?.[config.key]?.isInfraChargesPaid || null;
+  const initialPrevConn =
+    formData?.[config.key]?.useDetails?.isPreviousWaterConnectionExist ||
+    formData?.[config.key]?.isPreviousWaterConnectionExist ||
+    null;
+  const [isInfraChargesPaid, setIsInfraChargesPaid] = useState(initialInfraPaid);
+  const [isPreviousWaterConnectionExist, setIsPreviousWaterConnectionExist] = useState(initialPrevConn);
 
   useEffect(() => {
     if (showToast) {
@@ -868,15 +879,32 @@ const PropertyWaterConnection = ({ t, config, onSelect, formData, formState, set
         categoryTypeSelectionQuestionCode: categoryTypeRule?.questionCode || null,
         isMixedOccupancy: effectiveIsMixedOcc,
         mixedOccupancyDetails: effectiveIsMixedOcc === "YES" ? effectiveMixedDetails : [],
+        isInfraChargesPaid,
+        isPreviousWaterConnectionExist: isInfraChargesPaid === "NO" ? isPreviousWaterConnectionExist : null,
       },
       isMixedOccupancy: effectiveIsMixedOcc,
       mixedOccupancyDetails: effectiveIsMixedOcc === "YES" ? effectiveMixedDetails : [],
+      isInfraChargesPaid,
+      isPreviousWaterConnectionExist: isInfraChargesPaid === "NO" ? isPreviousWaterConnectionExist : null,
     };
     if (!_.isEqual(lastSentValue.current, payloadToSend)) {
       lastSentValue.current = _.cloneDeep(payloadToSend);
       onSelect(config.key, payloadToSend);
     }
-  }, [formValue, allQuestionsPayload, categoryTypeRule, ruleAnswer, isMixedOcc, mixedOccRows, mixedForm, isInstitutionalCategory, config.key, onSelect]);
+  }, [
+    formValue,
+    allQuestionsPayload,
+    categoryTypeRule,
+    ruleAnswer,
+    isMixedOcc,
+    mixedOccRows,
+    mixedForm,
+    isInstitutionalCategory,
+    isInfraChargesPaid,
+    isPreviousWaterConnectionExist,
+    config.key,
+    onSelect,
+  ]);
 
   useEffect(() => {
     if (!formData?.cpt?.details) {
@@ -977,6 +1005,17 @@ const PropertyWaterConnection = ({ t, config, onSelect, formData, formState, set
     if (Array.isArray(savedMixedDetails) && savedMixedDetails.length > 0) {
       setMixedOccRows(savedMixedDetails);
       setValue("useDetails.mixedOccupancyDetails", savedMixedDetails);
+    }
+
+    const savedInfraPaid = additionalDetails.isInfraChargesPaid || details?.isInfraChargesPaid || null;
+    const savedPrevConn = additionalDetails.isPreviousWaterConnectionExist || details?.isPreviousWaterConnectionExist || null;
+    if (savedInfraPaid) {
+      setIsInfraChargesPaid(savedInfraPaid);
+      setValue("useDetails.isInfraChargesPaid", savedInfraPaid);
+    }
+    if (savedPrevConn) {
+      setIsPreviousWaterConnectionExist(savedPrevConn);
+      setValue("useDetails.isPreviousWaterConnectionExist", savedPrevConn);
     }
   }, [formData?.cpt?.details, formData?.cpt, categoryOptions, propertyTypeOptions, usageTypeOptions, yearOptions, categoryTypeList, setValue]);
 
@@ -1942,6 +1981,113 @@ const PropertyWaterConnection = ({ t, config, onSelect, formData, formState, set
         </div>
       </CollapsibleCardPage>
       )}
+
+      {/* Infra Charges & Previous Water Connection Card (after Proposed Usage Details) */}
+      <CollapsibleCardPage
+        title={
+          t("WS_INFRA_AND_PREV_CONN_DETAILS") && t("WS_INFRA_AND_PREV_CONN_DETAILS") !== "WS_INFRA_AND_PREV_CONN_DETAILS"
+            ? t("WS_INFRA_AND_PREV_CONN_DETAILS")
+            : "Infrastructure & Previous Connection Details"
+        }
+        defaultOpen={config?.isAutomaticFill ? false : true}
+        style={{ marginTop: "24px", ...props.style }}
+      >
+        <div style={{ padding: "8px 0" }}>
+          <div style={{ marginBottom: isInfraChargesPaid === "NO" ? "20px" : "0px" }}>
+            <FieldLabelWithTooltip
+              label={t("WS_INFRA_CHARGES_PREVIOUSLY_PAID")}
+              isMandatory={false}
+              infoText={t("WS_INFRA_CHARGES_PREVIOUSLY_PAID_INFO_MSG")}
+              style={{ fontWeight: "600", fontSize: "16px", marginBottom: "8px" }}
+            />
+            <div style={{ display: "flex", alignItems: "center" }}>
+              <RadioButtons
+                t={t}
+                name="isInfraChargesPaidRadio"
+                disabled={isPropertyFound}
+                options={[
+                  { code: "YES", name: t("CS_COMMON_YES") && t("CS_COMMON_YES") !== "CS_COMMON_YES" ? t("CS_COMMON_YES") : "Yes" },
+                  { code: "NO", name: t("CS_COMMON_NO") && t("CS_COMMON_NO") !== "CS_COMMON_NO" ? t("CS_COMMON_NO") : "No" },
+                ]}
+                optionsKey="name"
+                isPTFlow={true}
+                selectedOption={
+                  isInfraChargesPaid
+                    ? {
+                        code: isInfraChargesPaid,
+                        name:
+                          isInfraChargesPaid === "YES"
+                            ? t("CS_COMMON_YES") && t("CS_COMMON_YES") !== "CS_COMMON_YES"
+                              ? t("CS_COMMON_YES")
+                              : "Yes"
+                            : t("CS_COMMON_NO") && t("CS_COMMON_NO") !== "CS_COMMON_NO"
+                            ? t("CS_COMMON_NO")
+                            : "No",
+                      }
+                    : null
+                }
+                onSelect={(option) => {
+                  if (isPropertyFound) return;
+                  const choice = typeof option === "object" ? option?.code : option;
+                  setIsInfraChargesPaid(choice);
+                  setValue("useDetails.isInfraChargesPaid", choice, { shouldDirty: true });
+                  if (choice === "YES") {
+                    setIsPreviousWaterConnectionExist(null);
+                    setValue("useDetails.isPreviousWaterConnectionExist", null, { shouldDirty: true });
+                  }
+                }}
+                style={{ display: "flex", gap: "24px", alignItems: "center", marginBottom: "0px" }}
+              />
+            </div>
+          </div>
+
+          {isInfraChargesPaid === "NO" && (
+            <div style={{ borderTop: "1px solid #e0e0e0", paddingTop: "16px" }}>
+              <FieldLabelWithTooltip
+                label={t("WS_PREVIOUS_WATER_CONNECTION_EXIST")}
+                isMandatory={false}
+                infoText={t("WS_PREVIOUS_WATER_CONNECTION_EXIST_INFO_MSG")}
+                style={{ fontWeight: "600", fontSize: "16px", marginBottom: "8px" }}
+              />
+              <div style={{ display: "flex", alignItems: "center" }}>
+                <RadioButtons
+                  t={t}
+                  name="isPreviousWaterConnectionExistRadio"
+                  disabled={isPropertyFound}
+                  options={[
+                    { code: "YES", name: t("CS_COMMON_YES") && t("CS_COMMON_YES") !== "CS_COMMON_YES" ? t("CS_COMMON_YES") : "Yes" },
+                    { code: "NO", name: t("CS_COMMON_NO") && t("CS_COMMON_NO") !== "CS_COMMON_NO" ? t("CS_COMMON_NO") : "No" },
+                  ]}
+                  optionsKey="name"
+                  isPTFlow={true}
+                  selectedOption={
+                    isPreviousWaterConnectionExist
+                      ? {
+                          code: isPreviousWaterConnectionExist,
+                          name:
+                            isPreviousWaterConnectionExist === "YES"
+                              ? t("CS_COMMON_YES") && t("CS_COMMON_YES") !== "CS_COMMON_YES"
+                                ? t("CS_COMMON_YES")
+                                : "Yes"
+                              : t("CS_COMMON_NO") && t("CS_COMMON_NO") !== "CS_COMMON_NO"
+                              ? t("CS_COMMON_NO")
+                              : "No",
+                        }
+                      : null
+                  }
+                  onSelect={(option) => {
+                    if (isPropertyFound) return;
+                    const choice = typeof option === "object" ? option?.code : option;
+                    setIsPreviousWaterConnectionExist(choice);
+                    setValue("useDetails.isPreviousWaterConnectionExist", choice, { shouldDirty: true });
+                  }}
+                  style={{ display: "flex", gap: "24px", alignItems: "center", marginBottom: "0px" }}
+                />
+              </div>
+            </div>
+          )}
+        </div>
+      </CollapsibleCardPage>
       {showToast && (
         <Toast
           error={showToast.key}

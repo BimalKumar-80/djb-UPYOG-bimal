@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { AppContainer, BreadCrumb, PrivateRoute, ModuleHeader, ArrowLeft, HomeIcon, LayoutWrapper } from "@djb25/digit-ui-react-components";
+import { AppContainer, BreadCrumb, PrivateRoute, ModuleHeader, ArrowLeft, HomeIcon, LayoutWrapper, NotFound } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
-import { Switch, useLocation } from "react-router-dom";
+import { Redirect, Route, Switch, useLocation } from "react-router-dom";
 import FstpAddVehicle from "./FstpAddVehicle";
 import FstpOperations from "./FstpOperations";
 import FstpServiceRequest from "./FstpServiceRequest";
+import { getFSMRolePermissions } from "../../utils";
 
 export const FsmBreadCrumb = ({ location }) => {
   const { t } = useTranslation();
@@ -192,6 +193,14 @@ const EmployeeApp = ({ path, url, userType }) => {
   const AddDriver = Digit.ComponentRegistryService.getComponent("AddDriver");
   const EditDriver = Digit.ComponentRegistryService.getComponent("EditDriver");
   const DsoDashboard = Digit.ComponentRegistryService.getComponent("FSMDsoDashboard");
+  const permissions = getFSMRolePermissions();
+  const defaultRedirect =
+    permissions.isFstpOperator && !permissions.canViewInbox
+      ? `${path}/fstp-inbox`
+      : permissions.canViewInbox
+      ? `${path}/inbox`
+      : "/digit-ui/employee";
+  const renderWithAccess = (allowed, element) => (allowed ? element : <Redirect to={defaultRedirect} />);
   // const BreadCrumbComp = Digit.ComponentRegistryService.getComponent("FsmBreadCrumb");
 
   // const locationCheck =
@@ -297,248 +306,323 @@ const EmployeeApp = ({ path, url, userType }) => {
 
           <PrivateRoute
             path={`${path}/inbox`}
-            component={(props) => <Inbox {...props} parentRoute={path} isInbox={true} />}
+            component={(props) => renderWithAccess(permissions.canViewInbox, <Inbox {...props} parentRoute={path} isInbox={true} />)}
           />
 
           <PrivateRoute
             path={`${path}/fstp-inbox`}
-            component={(props) => <FstpInbox {...props} parentRoute={path} />}
+            component={(props) => renderWithAccess(permissions.canAccessFstp, <FstpInbox {...props} parentRoute={path} />)}
           />
 
           <PrivateRoute
             path={`${path}/new-application`}
-            component={() => (
-              <LayoutWrapper layoutClass="action">
-                <NewApplication parentUrl={url} />
-              </LayoutWrapper>
-            )}
+            component={() =>
+              renderWithAccess(
+                permissions.canCreateApplication,
+                <LayoutWrapper layoutClass="action">
+                  <NewApplication parentUrl={url} />
+                </LayoutWrapper>
+              )
+            }
           />
 
           <PrivateRoute
             path={`${path}/modify-application/:id`}
-            component={() => (
-              <LayoutWrapper layoutClass="action">
-                <EditApplication />
-              </LayoutWrapper>
-            )}
+            component={() =>
+              renderWithAccess(
+                permissions.canEditApplication,
+                <LayoutWrapper layoutClass="action">
+                  <EditApplication />
+                </LayoutWrapper>
+              )
+            }
           />
 
           <PrivateRoute
             path={`${path}/application-details/:id`}
-            component={(props) => (
-              <LayoutWrapper layoutClass="action">
-                <EmployeeApplicationDetails {...props} parentRoute={path} userType="EMPLOYEE" />
-              </LayoutWrapper>
-            )}
+            component={(props) =>
+              renderWithAccess(
+                permissions.canViewApplication,
+                <LayoutWrapper layoutClass="action">
+                  <EmployeeApplicationDetails {...props} parentRoute={path} userType="EMPLOYEE" />
+                </LayoutWrapper>
+              )
+            }
           />
 
           <PrivateRoute
             path={`${path}/dso-application-details/:id`}
-            component={(props) => (
-              <LayoutWrapper layoutClass="action">
-                <EmployeeApplicationDetails {...props} parentRoute={path} userType="DSO" />
-              </LayoutWrapper>
-            )}
+            component={(props) =>
+              renderWithAccess(
+                permissions.canAccessDso,
+                <LayoutWrapper layoutClass="action">
+                  <EmployeeApplicationDetails {...props} parentRoute={path} userType="DSO" />
+                </LayoutWrapper>
+              )
+            }
           />
 
           <PrivateRoute
             path={`${path}/dso-dashboard`}
-            component={(props) => (
-              <LayoutWrapper layoutClass="normal">
-                {DsoDashboard ? <DsoDashboard {...props} parentRoute={path} /> : null}
-              </LayoutWrapper>
-            )}
+            component={(props) =>
+              renderWithAccess(
+                permissions.canAccessDso,
+                <LayoutWrapper layoutClass="normal">
+                  {DsoDashboard ? <DsoDashboard {...props} parentRoute={path} /> : null}
+                </LayoutWrapper>
+              )
+            }
           />
 
           <PrivateRoute
             path={`${path}/fstp-operator-details/:id`}
-            component={(props) => (
-              <LayoutWrapper layoutClass="normal">
-                <FstpOperatorDetails {...props} />
-              </LayoutWrapper>
-            )}
+            component={(props) =>
+              renderWithAccess(
+                permissions.canAccessFstp,
+                <LayoutWrapper layoutClass="normal">
+                  <FstpOperatorDetails {...props} />
+                </LayoutWrapper>
+              )
+            }
           />
 
           <PrivateRoute
             path={`${path}/response`}
-            component={(props) => (
-              <LayoutWrapper layoutClass="action">
-                <Response {...props} parentRoute={path} />
-              </LayoutWrapper>
-            )}
+            component={(props) =>
+              renderWithAccess(
+                permissions.canCreateApplication || permissions.canEditApplication || permissions.canViewApplication,
+                <LayoutWrapper layoutClass="action">
+                  <Response {...props} parentRoute={path} />
+                </LayoutWrapper>
+              )
+            }
           />
 
           <PrivateRoute
             path={`${path}/application-audit/:id`}
-            component={(props) => (
-              <LayoutWrapper layoutClass="normal">
-                <ApplicationAudit {...props} parentRoute={path} />
-              </LayoutWrapper>
-            )}
+            component={(props) =>
+              renderWithAccess(
+                permissions.canViewApplication || permissions.canAccessDso,
+                <LayoutWrapper layoutClass="normal">
+                  <ApplicationAudit {...props} parentRoute={path} />
+                </LayoutWrapper>
+              )
+            }
           />
 
           <PrivateRoute
             path={`${path}/search`}
-            component={(props) => (
-              <LayoutWrapper layoutClass="normal">
-                <Inbox {...props} parentRoute={path} isSearch={true} />
-              </LayoutWrapper>
-            )}
+            component={(props) =>
+              renderWithAccess(
+                permissions.canSearchApplications,
+                <LayoutWrapper layoutClass="normal">
+                  <Inbox {...props} parentRoute={path} isSearch={true} />
+                </LayoutWrapper>
+              )
+            }
           />
 
           <PrivateRoute
             path={`${path}/rate-view/:id`}
-            component={(props) => (
-              <LayoutWrapper layoutClass="normal">
-                <RateView {...props} parentRoute={path} />
-              </LayoutWrapper>
-            )}
+            component={(props) =>
+              renderWithAccess(
+                permissions.canViewApplication || permissions.canAccessDso,
+                <LayoutWrapper layoutClass="normal">
+                  <RateView {...props} parentRoute={path} />
+                </LayoutWrapper>
+              )
+            }
           />
 
           <PrivateRoute
             path={`${path}/mark-for-disposal`}
-            component={() => (
-              <LayoutWrapper layoutClass="normal">
-                <div />
-              </LayoutWrapper>
-            )}
+            component={() =>
+              renderWithAccess(
+                permissions.canAccessFstp,
+                <LayoutWrapper layoutClass="normal">
+                  <div />
+                </LayoutWrapper>
+              )
+            }
           />
 
           <PrivateRoute
             exact
             path={`${path}/registry`}
-            component={(props) => <FSMRegistry {...props} parentRoute={path} />}
+            component={(props) => renderWithAccess(permissions.canAccessRegistry, <FSMRegistry {...props} parentRoute={path} />)}
           />
 
           <PrivateRoute
             path={`${path}/registry/vendor-details/:id`}
-            component={(props) => (
-              <LayoutWrapper layoutClass="normal">
-                <VendorDetails {...props} parentRoute={path} />
-              </LayoutWrapper>
-            )}
+            component={(props) =>
+              renderWithAccess(
+                permissions.canAccessRegistry,
+                <LayoutWrapper layoutClass="normal">
+                  {VendorDetails ? <VendorDetails {...props} parentRoute={path} /> : null}
+                </LayoutWrapper>
+              )
+            }
           />
 
           <PrivateRoute
             path={`${path}/registry/new-vendor`}
-            component={(props) => (
-              <LayoutWrapper layoutClass="normal">
-                <AddVendor {...props} parentRoute={path} />
-              </LayoutWrapper>
-            )}
+            component={(props) =>
+              renderWithAccess(
+                permissions.canAccessRegistry,
+                <LayoutWrapper layoutClass="normal">
+                  {AddVendor ? <AddVendor {...props} parentRoute={path} /> : null}
+                </LayoutWrapper>
+              )
+            }
           />
 
           <PrivateRoute
             path={`${path}/registry/modify-vendor/:id`}
-            component={(props) => (
-              <LayoutWrapper layoutClass="action">
-                <EditVendor {...props} parentRoute={path} />
-              </LayoutWrapper>
-            )}
+            component={(props) =>
+              renderWithAccess(
+                permissions.canAccessRegistry,
+                <LayoutWrapper layoutClass="action">
+                  {EditVendor ? <EditVendor {...props} parentRoute={path} /> : null}
+                </LayoutWrapper>
+              )
+            }
           />
 
           <PrivateRoute
             path={`${path}/registry/vehicle-details/:id`}
-            component={(props) => (
-              <LayoutWrapper layoutClass="normal">
-                <VehicleDetails {...props} parentRoute={path} />
-              </LayoutWrapper>
-            )}
+            component={(props) =>
+              renderWithAccess(
+                permissions.canAccessRegistry,
+                <LayoutWrapper layoutClass="normal">
+                  <VehicleDetails {...props} parentRoute={path} />
+                </LayoutWrapper>
+              )
+            }
           />
 
           <PrivateRoute
             path={`${path}/registry/new-vehicle`}
-            component={(props) => (
-              <LayoutWrapper layoutClass="normal">
-                <AddVehicle {...props} parentRoute={path} />
-              </LayoutWrapper>
-            )}
+            component={(props) =>
+              renderWithAccess(
+                permissions.canAccessRegistry,
+                <LayoutWrapper layoutClass="normal">
+                  <AddVehicle {...props} parentRoute={path} />
+                </LayoutWrapper>
+              )
+            }
           />
 
           {/* 🔥 ACTION BAR ROUTE */}
           <PrivateRoute
             path={`${path}/registry/modify-vehicle/:id`}
-            component={(props) => (
-              <LayoutWrapper layoutClass="action">
-                <EditVehicle {...props} parentRoute={path} />
-              </LayoutWrapper>
-            )}
+            component={(props) =>
+              renderWithAccess(
+                permissions.canAccessRegistry,
+                <LayoutWrapper layoutClass="action">
+                  <EditVehicle {...props} parentRoute={path} />
+                </LayoutWrapper>
+              )
+            }
           />
 
           <PrivateRoute
             path={`${path}/registry/driver-details/:id`}
-            component={(props) => (
-              <LayoutWrapper layoutClass="normal">
-                <DriverDetails {...props} parentRoute={path} />
-              </LayoutWrapper>
-            )}
+            component={(props) =>
+              renderWithAccess(
+                permissions.canAccessRegistry,
+                <LayoutWrapper layoutClass="normal">
+                  <DriverDetails {...props} parentRoute={path} />
+                </LayoutWrapper>
+              )
+            }
           />
 
           <PrivateRoute
             path={`${path}/registry/new-driver`}
-            component={(props) => (
-              <LayoutWrapper layoutClass="normal">
-                <AddDriver {...props} parentRoute={path} />
-              </LayoutWrapper>
-            )}
+            component={(props) =>
+              renderWithAccess(
+                permissions.canAccessRegistry,
+                <LayoutWrapper layoutClass="normal">
+                  <AddDriver {...props} parentRoute={path} />
+                </LayoutWrapper>
+              )
+            }
           />
 
           <PrivateRoute
             path={`${path}/registry/modify-driver/:id`}
-            component={(props) => (
-              <LayoutWrapper layoutClass="action">
-                <EditDriver {...props} parentRoute={path} />
-              </LayoutWrapper>
-            )}
+            component={(props) =>
+              renderWithAccess(
+                permissions.canAccessRegistry,
+                <LayoutWrapper layoutClass="action">
+                  <EditDriver {...props} parentRoute={path} />
+                </LayoutWrapper>
+              )
+            }
           />
 
           <PrivateRoute
             exact
             path={`${path}/fstp-operations`}
-            component={(props) => <FstpOperations {...props} parentRoute={path} />}
+            component={(props) => renderWithAccess(permissions.canAccessFstp, <FstpOperations {...props} parentRoute={path} />)}
           />
 
           <PrivateRoute
             exact
             path={`${path}/fstp-add-vehicle`}
-            component={() => (
-              <LayoutWrapper layoutClass="normal">
-                <FstpAddVehicle />
-              </LayoutWrapper>
-            )}
+            component={() =>
+              renderWithAccess(
+                permissions.canAccessFstp,
+                <LayoutWrapper layoutClass="normal">
+                  <FstpAddVehicle />
+                </LayoutWrapper>
+              )
+            }
           />
 
           <PrivateRoute
             exact
             path={`${path}/fstp-fsm-request/:id`}
-            component={(props) => (
-              <LayoutWrapper layoutClass="normal">
-                <FstpServiceRequest {...props} />
-              </LayoutWrapper>
-            )}
+            component={(props) =>
+              renderWithAccess(
+                permissions.canAccessFstp,
+                <LayoutWrapper layoutClass="normal">
+                  <FstpServiceRequest {...props} />
+                </LayoutWrapper>
+              )
+            }
           />
 
           <PrivateRoute
             exact
             path={`${path}/fstp/new-vehicle-entry`}
-            component={(props) => (
-              <LayoutWrapper layoutClass="normal">
-                <FstpOperatorDetails {...props} />
-              </LayoutWrapper>
-            )}
+            component={(props) =>
+              renderWithAccess(
+                permissions.canAccessFstp,
+                <LayoutWrapper layoutClass="normal">
+                  <FstpOperatorDetails {...props} />
+                </LayoutWrapper>
+              )
+            }
           />
 
           <PrivateRoute
             exact
             path={`${path}/fstp/new-vehicle-entry/:id`}
-            component={(props) => (
-              <LayoutWrapper layoutClass="normal">
-                <FstpOperatorDetails {...props} />
-              </LayoutWrapper>
-            )}
+            component={(props) =>
+              renderWithAccess(
+                permissions.canAccessFstp,
+                <LayoutWrapper layoutClass="normal">
+                  <FstpOperatorDetails {...props} />
+                </LayoutWrapper>
+              )
+            }
           />
         </div>
       </AppContainer>
+
+      {/* Fallback for all invalid FSM routes */}
+      <Route component={NotFound} />
     </Switch>
   );
 };

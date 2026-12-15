@@ -305,7 +305,7 @@ const AddVendor = () => {
       },
       onSuccess: () => {
         history.push({
-          pathname: `/digit-ui/${userType}/vendor/search-vendor`,
+          pathname: `/digit-ui/${userType.toLowerCase()}/vendor/search-vendor`,
           state: {
             showSuccessToast: true,
             message: { key: "success", action: `ES_VENDOR_ADD_VENDOR` },

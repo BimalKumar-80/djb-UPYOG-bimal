@@ -60,8 +60,13 @@ abstract public class BaseSMSService implements SMSService, SMSBodyBuilder {
     @Override
     public void sendSMS(Sms sms) {
         log.info("sendSMS() start: "+sms);
-        if (!sms.isValid()) {
+        if (sms == null || !sms.isValid()) {
             log.error(String.format("Sms %s is not valid", sms));
+            return;
+        }
+
+        if (sms.isExpired()) {
+            log.info("Sms to {} is expired (expiryTime={}), skipping.", sms.getMobileNumber(), sms.getExpiryTime());
             return;
         }
 

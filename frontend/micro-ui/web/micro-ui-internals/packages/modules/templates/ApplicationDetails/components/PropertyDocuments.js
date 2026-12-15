@@ -338,6 +338,14 @@ function PropertyDocuments({
       typeLabel = "";
       numLabel = "";
       uploadLabel = "Upload Employee ID Document*";
+    } else if (value.title === "WS_INFRA_RECEIPT_DOC_TYPE" || value?.documentType === "INFRA_CHARGES_RECEIPT") {
+      typeLabel = `${t("WS_INFRA_RECEIPT_DOC_TYPE")}*`;
+      numLabel = t("WS_INFRA_RECEIPT_DOC_NO");
+      uploadLabel = `${t("WS_UPLOAD_INFRA_RECEIPT")}*`;
+    } else if (value.title === "WS_PREEXISTENCE_PROOF_DOC_TYPE" || value?.documentType?.includes("PRE_EXISTING_CONSTRUCTION")) {
+      typeLabel = `${t("WS_PREEXISTENCE_PROOF_DOC_TYPE")}*`;
+      numLabel = t("WS_PREEXISTENCE_PROOF_DOC_NO");
+      uploadLabel = `${t("WS_UPLOAD_PREEXISTENCE_PROOF")}*`;
     } else if (value.title === "WS_OTHER_DOCUMENTS") {
       typeLabel = "Other Documents*";
       numLabel = "Other Document Number";

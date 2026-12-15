@@ -47,22 +47,21 @@ public class UserUtils {
             log.info("Checking token: {}", authToken);
             jwt = this.tokenValidator.validate(authToken);
         } catch (JwtException var10) {
-            throw new CustomException("INVALID_TOKEN", var10.getMessage());
+            log.warn("SECURITY_AUDIT event=AUTH_FAILURE reason=invalid_or_revoked_token error={}", var10.getMessage());
+            throw new CustomException("INVALID_TOKEN", "Invalid or expired authentication token");
         }
 
         // Expiry check (optional if Spring already validates exp)
         Instant exp = jwt.getExpiresAt();
         if (exp != null && Instant.now().isAfter(exp)) {
-            log.warn("JWT expired. sub={}, exp={}", jwt.getSubject(), exp);
+            log.warn("SECURITY_AUDIT event=AUTH_FAILURE reason=token_expired sub={} exp={}", jwt.getSubject(), exp);
             throw new CredentialsExpiredException("JWT token expired");
         }
 
         String preferredUsername = jwt.getClaimAsString("preferred_username");
-        log.info("preferred_username: {}", preferredUsername);
-        String email = jwt.getClaimAsString("email");
-        log.info("email: {}", email);
         String sub = jwt.getSubject();
-        log.info("sub: {}", sub);
+        log.info("SECURITY_AUDIT event=AUTH_SUCCESS username={} sub={} sid={}", preferredUsername, sub,
+                jwt.getClaimAsString("sid"));
         String authURL = String.format("%s%s%s", this.applicationProperties.getAuthServiceHost(), this.applicationProperties.getAuthUri(), authToken);
 
         try {
@@ -70,7 +69,8 @@ public class UserUtils {
             log.info(user.toString());
             return user;
         } catch (Exception var9) {
-            throw new CustomException("Exception occurred while fetching user: ", var9.getMessage());
+            log.error("Exception occurred while fetching user: {}", var9.getMessage());
+            throw new CustomException("AUTHENTICATION_ERROR", "Unable to authenticate user");
         }
     }
 
