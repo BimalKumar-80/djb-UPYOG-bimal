@@ -28,24 +28,11 @@ const TopBarSideBar = ({
   };
   const handleOnSubmit = async () => {
     try {
-      // await Digit.UserService.logoutUser();
-      const kc = window.keycloak;
-
-      // 🔥 Important: clear FIRST
-      sessionStorage.clear();
-      localStorage.clear();
-
-      if (kc) {
-        await kc.logout({
-          // redirectUri: window.location.origin + "/digit-ui",
-          idTokenHint: kc.idToken,
-        });
-      }
+        await Digit.UserService.logout();
     } catch (e) {
       console.error("Logout failed", e);
       window.location.replace("/digit-ui/employee/user/login");
     }
-
     setShowDialog(false);
   };
   const handleOnCancel = () => {

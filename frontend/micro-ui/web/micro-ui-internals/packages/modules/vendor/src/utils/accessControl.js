@@ -6,10 +6,6 @@ export const getUserRoles = () => {
   return user?.info?.roles?.map((role) => role.code) || [];
 };
 
-export const hasRole = (role) => {
-  return getUserRoles().includes(role);
-};
-
 export const getUserPermissions = () => {
   const roles = getUserRoles();
   

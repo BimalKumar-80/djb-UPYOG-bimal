@@ -13,23 +13,18 @@ Axios.interceptors.request.use(
 
     //  If not authenticated → logout immediately (Exception for citizen routes)
     if (kc && !kc.authenticated && !window.location.pathname.includes("/digit-ui/citizen")) {
-      kc.logout({
-        idTokenHint: kc.idToken,
-      });
-      return Promise.reject("User not authenticated");
+      Digit.UserService.logout();
     }
 
     if (kc && kc.authenticated && kc.token) {
       try {
         await kc.updateToken(5);
+        config.headers = config.headers || {};
         config.headers.Authorization = `Bearer ${kc.token}`;
       } catch (error) {
-        console.error(error);
+        console.error("Keycloak token refresh failed:", error);
 
-        kc.logout({
-          // redirectUri: window.location.origin + "/digit-ui",
-          idTokenHint: kc.idToken,
-        });
+        Digit.UserService.logout();
         return Promise.reject(error);
       }
     }
@@ -46,16 +41,9 @@ Axios.interceptors.response.use(
     const kc = window.keycloak;
     if (err?.response?.data?.Errors) {
       for (const error of err.response.data.Errors) {
-        // console.error("🚀🚀🚀🚀 API ERROR:", error);
-
         if (error?.message?.includes("InvalidAccessTokenException")) {
-          localStorage.clear();
-          sessionStorage.clear();
-          if (kc) {
-            kc.logout({
-              // redirectUri: window.location.origin + "/digit-ui/employee/user/language-selection",
-              idTokenHint: kc.idToken,
-            });
+          if (kc?.authenticated) {
+            Digit.UserService.logout();
           } else {
             window.location.href =
               (isEmployee ? "/digit-ui/employee/user/login" : "/digit-ui/citizen/login") +

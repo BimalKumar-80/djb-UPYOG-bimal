@@ -109,7 +109,7 @@ export const EkycLinks = ({ matchPath, userType }) => {
   if (getUserRoles().length === 1 && getUserRoles().includes("CITIZEN")) {
     links.push({
       label: t("EKYC_STATUS"),
-      link: "/digit-ui/citizen/ekyc",
+      link: "/digit-ui/citizen/ekyc/status",
     });
   }
 
