@@ -32,9 +32,18 @@ export const WSMyApplications = () => {
 
   const userMobileNumber = user?.info?.userName?.match(/^[0-9]{10}$/) ? user?.info?.userName : user?.info?.mobileNumber;
 
-  let filter1 = !isNaN(parseInt(filter))
-    ? { tenantId: tenantId, mobileNumber: userMobileNumber }
-    : { tenantId: tenantId, mobileNumber: userMobileNumber };
+  const [pageOffset, setPageOffset] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
+  const [searchParams, setSearchParams] = useState(null);
+
+  let filter1 = {
+    tenantId: tenantId,
+    mobileNumber: userMobileNumber,
+    limit: pageSize,
+    offset: pageOffset,
+    ...(searchParams?.applicationNo?.trim() ? { applicationNumber: searchParams.applicationNo.trim() } : {}),
+    ...(searchParams?.status?.code ? { applicationStatus: searchParams.status.code } : {}),
+  };
 
   const { isLoading, isError, error, data, revalidate: revalidateWS } = Digit.Hooks.ws.useMyApplicationSearch({ filters: filter1 }, { filters: filter1 });
 
@@ -68,8 +77,8 @@ export const WSMyApplications = () => {
     data: userConnections,
     error: connectionsError,
   } = Digit.Hooks.ws.useMyApplicationSearch(
-    { filters: { tenantId, mobileNumber: userMobileNumber, searchType: "CONNECTION" } },
-    { filters: { tenantId, mobileNumber: userMobileNumber, searchType: "CONNECTION" }, enabled: userConnectionsEnabled }
+    { filters: { tenantId, mobileNumber: userMobileNumber, searchType: "CONNECTION", limit: pageSize, offset: pageOffset } },
+    { filters: { tenantId, mobileNumber: userMobileNumber, searchType: "CONNECTION", limit: pageSize, offset: pageOffset }, enabled: userConnectionsEnabled }
   );
 
   const {
@@ -77,8 +86,8 @@ export const WSMyApplications = () => {
     data: userSWConnections,
     error: swConnectionsError,
   } = Digit.Hooks.ws.useMyApplicationSearch(
-    { filters: { tenantId, mobileNumber: userMobileNumber, searchType: "CONNECTION" }, BusinessService: "SW" },
-    { filters: { tenantId, mobileNumber: userMobileNumber, searchType: "CONNECTION" }, enabled: userConnectionsEnabled }
+    { filters: { tenantId, mobileNumber: userMobileNumber, searchType: "CONNECTION", limit: pageSize, offset: pageOffset }, BusinessService: "SW" },
+    { filters: { tenantId, mobileNumber: userMobileNumber, searchType: "CONNECTION", limit: pageSize, offset: pageOffset }, enabled: userConnectionsEnabled }
   );
 
   // Active fetching flag: handles disabled state, errors, and prevents infinite loading
@@ -86,9 +95,6 @@ export const WSMyApplications = () => {
     userConnectionsEnabled &&
     ((isConnectionsLoading && !connectionsError) || (isSWConnectionsLoading && !swConnectionsError));
 
-  const [pageOffset, setPageOffset] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
-  const [searchParams, setSearchParams] = useState(null);
   const [billAmendments, setBillAmendments] = useState([]);
   const [isBillAmendLoading, setIsBillAmendLoading] = useState(false);
   const [selectedDisconnectionApp, setSelectedDisconnectionApp] = useState(null);
@@ -524,11 +530,18 @@ export const WSMyApplications = () => {
             return acc;
           }, {});
 
-          const waterCount = sortedApplications.filter((app) => app?.applicationNo?.includes("WS")).length;
-          const sewerageCount = sortedApplications.filter((app) => app?.applicationNo?.includes("SW")).length;
+          const waterCount = !searchParams && typeof data?.totalCount === "number"
+            ? data.totalCount
+            : sortedApplications.filter((app) => app?.applicationNo?.includes("WS")).length;
+          const sewerageCount = !searchParams && typeof SWdata?.totalCount === "number"
+            ? SWdata.totalCount
+            : sortedApplications.filter((app) => app?.applicationNo?.includes("SW")).length;
+          const totalApplicationsCount = !searchParams && (typeof data?.totalCount === "number" || typeof SWdata?.totalCount === "number")
+            ? (data?.totalCount || 0) + (SWdata?.totalCount || 0) + (billAmendApplications?.length || 0)
+            : sortedApplications?.length || 0;
 
           const cards = [
-            { label: "TOTAL_APPLICATIONS", count: sortedApplications?.length || 0, color: "#0B2559" },
+            { label: "TOTAL_APPLICATIONS", count: totalApplicationsCount, color: "#0B2559" },
             { label: "WATER", count: waterCount, color: "#3B82F6" },
             { label: "SEWERAGE", count: sewerageCount, color: "#F59E0B" },
             ...Object.entries(statusCounts).map(([status, count], idx) => {
@@ -642,13 +655,24 @@ export const WSMyApplications = () => {
           ) : (
             <Table
               t={t}
-              data={filteredApplications.slice(pageOffset, pageOffset + pageSize)}
-              totalRecords={filteredApplications.length}
+              data={
+                pageOffset === 0
+                  ? filteredApplications
+                  : filteredApplications.filter((app) => !app?.isBillAmendment)
+              }
+              totalRecords={
+                Math.max(data?.totalCount ?? 0, SWdata?.totalCount ?? 0) > 0
+                  ? Math.max(data?.totalCount ?? 0, SWdata?.totalCount ?? 0)
+                  : filteredApplications.length
+              }
               columns={columns}
-              onPageSizeChange={(e) => setPageSize(Number(e.target.value))}
+              onPageSizeChange={(e) => {
+                setPageSize(Number(e.target.value));
+                setPageOffset(0);
+              }}
               currentPage={Math.floor(pageOffset / pageSize)}
               onNextPage={() => setPageOffset(pageOffset + pageSize)}
-              onPrevPage={() => setPageOffset(pageOffset - pageSize)}
+              onPrevPage={() => setPageOffset(Math.max(0, pageOffset - pageSize))}
               pageSizeLimit={pageSize}
               disableSort={true}
               autoSort={false}
