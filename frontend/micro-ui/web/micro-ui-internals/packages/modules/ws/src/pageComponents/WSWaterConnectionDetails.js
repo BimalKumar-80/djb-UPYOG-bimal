@@ -155,9 +155,9 @@ const WSWaterConnectionDetails = ({ t, config, userType, onSelect, formData }) =
             onChange={setNumberOfProposedTaps}
             value={proposedTaps}
             {...(validation = {
-              isRequired: true,
+              // isRequired: true,
               pattern: "^[1-9]+[0-9]*$",
-              title: t("ERR_DEFAULT_INPUT_FIELD_MSG"),
+              // title: t("ERR_DEFAULT_INPUT_FIELD_MSG"),
               type: "text",
             })}
           />

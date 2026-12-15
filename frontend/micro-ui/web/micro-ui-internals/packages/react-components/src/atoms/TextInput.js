@@ -44,7 +44,7 @@ const TextInput = (props) => {
             pattern={props?.validation && props.ValidationRequired ? props?.validation?.pattern : props.pattern}
             min={props.min}
             readOnly={props.disabled}
-            title={props?.validation && props.ValidationRequired ? props?.validation?.title : props.title}
+            // title={props?.validation && props.ValidationRequired ? props?.validation?.title : props.title}
             step={props.step}
             autoFocus={props.autoFocus}
             onBlur={props.onBlur}
@@ -82,7 +82,7 @@ const TextInput = (props) => {
             pattern={props?.validation && props.ValidationRequired ? props?.validation?.pattern : props.pattern}
             min={props.min}
             readOnly={props.disabled}
-            title={props?.validation && props.ValidationRequired ? props?.validation?.title : props.title}
+            // title={props?.validation && props.ValidationRequired ? props?.validation?.title : props.title}
             step={props.step}
             autoFocus={props.autoFocus}
             onBlur={props.onBlur}

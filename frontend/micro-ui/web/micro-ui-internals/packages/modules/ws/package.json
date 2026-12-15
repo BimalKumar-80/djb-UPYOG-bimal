@@ -1,6 +1,6 @@
 {
   "name": "@djb25/digit-ui-module-ws",
-  "version": "1.0.139",
+  "version": "1.0.140",
   "description": "",
   "main": "dist/index.js",
   "module": "dist/index.modern.js",
