@@ -113,15 +113,28 @@ public class TariffCalculationService {
 
             BigDecimal rate = slab.getRatePerKl();
             BigDecimal slabCharge = slabUnits.multiply(rate).setScale(MONEY_SCALE, RoundingMode.HALF_UP);
+            BigDecimal monthlyEquivalentUnits = slabUnits.divide(billingPeriodMonths,
+                    CALCULATION_SCALE, RoundingMode.HALF_UP);
+            BigDecimal monthlyEquivalentCharge = monthlyEquivalentUnits.multiply(rate)
+                    .setScale(MONEY_SCALE, RoundingMode.HALF_UP);
+            BigDecimal displayedPeriodUnits = slabUnits.setScale(CONSUMPTION_SCALE, RoundingMode.HALF_UP);
+            BigDecimal displayedMonthlyUnits = monthlyEquivalentUnits.setScale(CONSUMPTION_SCALE, RoundingMode.HALF_UP);
             totalAllocatedUnits = totalAllocatedUnits.add(slabUnits);
             totalVolumetricCharge = totalVolumetricCharge.add(slabCharge);
 
             slabCharges.add(TariffSlabCharge.builder()
                     .from(zeroIfNull(slab.getFrom()))
                     .to(slab.getTo())
-                    .units(slabUnits.setScale(CONSUMPTION_SCALE, RoundingMode.HALF_UP))
+                    .units(displayedPeriodUnits)
+                    .monthlyEquivalentUnits(displayedMonthlyUnits)
                     .ratePerKl(rate)
                     .charge(slabCharge)
+                    .monthlyEquivalentCharge(monthlyEquivalentCharge)
+                    .explanation(displayedPeriodUnits + " KL period units (" + displayedMonthlyUnits
+                            + " KL/month equivalent) x Rs." + rate.toPlainString() + "/KL = Rs."
+                            + slabCharge.toPlainString() + " period charge; monthly-equivalent amount Rs."
+                            + monthlyEquivalentCharge.toPlainString() + " [30-day period factor: "
+                            + billingPeriodMonths.stripTrailingZeros().toPlainString() + "]")
                     .build());
         }
 
@@ -152,6 +165,17 @@ public class TariffCalculationService {
                 .billingPeriodMonths(billingPeriodMonths.stripTrailingZeros())
                 .waterVolumetricCharge(totalVolumetricCharge)
                 .serviceCharge(serviceCharge)
+                .monthlyServiceChargeRate(monthlyServiceCharge)
+                .serviceChargeSlabFrom(serviceChargeSlab == null ? null : zeroIfNull(serviceChargeSlab.getFrom()))
+                .serviceChargeSlabTo(serviceChargeSlab == null ? null : serviceChargeSlab.getTo())
+                .serviceChargeExplanation(serviceChargeSlab == null
+                        ? "No service-charge slab matched monthly consumption"
+                        : "Monthly service charge Rs." + monthlyServiceCharge.toPlainString()
+                                + " for monthly-consumption slab "
+                                + zeroIfNull(serviceChargeSlab.getFrom()).toPlainString() + " to "
+                                + (serviceChargeSlab.getTo() == null ? "above" : serviceChargeSlab.getTo().toPlainString())
+                                + " KL x " + billingPeriodMonths.stripTrailingZeros().toPlainString()
+                                + " months = Rs." + serviceCharge.toPlainString())
                 .totalWaterCharge(totalWaterCharge)
                 .slabCharges(slabCharges)
                 .build();

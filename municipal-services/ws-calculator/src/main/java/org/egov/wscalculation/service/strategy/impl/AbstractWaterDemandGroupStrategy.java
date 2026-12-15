@@ -68,8 +68,8 @@ public abstract class AbstractWaterDemandGroupStrategy implements GroupDemandStr
                     + normCode + ". Verify the required property inputs.");
         }
 
-        // C-4's primary occupancy is the supplied Number of Beds only. Feed that
-        // bed count into the MDMS LPCD and separate OPD formulas.
+        // For C-4, occupancy is the effective bed count after applying the
+        // facility-specific minimum-bed rule. Reuse it for LPCD and OPD formulas.
         if ("C-4".equals(normCode)) {
             context.put("effective_beds", occupancy);
         }
@@ -198,6 +198,20 @@ public abstract class AbstractWaterDemandGroupStrategy implements GroupDemandStr
             throw new IllegalStateException("C-4 facilityPlotAreaRules must be configured in WaterDemandNorms2.");
         }
         Map<String, Object> rules = (Map<String, Object>) rawRules;
+        Object rawBoundary = norm.get("plotAreaBoundaryOverlapSqm");
+        Object rawClarificationRequired = norm.get("requiresDjbClarification");
+        boolean clarificationRequired = rawClarificationRequired != null
+                && Boolean.parseBoolean(rawClarificationRequired.toString());
+        if (clarificationRequired && rawBoundary != null) {
+            BigDecimal boundary = asDecimal(rawBoundary, BigDecimal.ZERO);
+            if (boundary.compareTo(BigDecimal.ZERO) > 0
+                    && value(context, "plot_area").compareTo(boundary) == 0) {
+                throw new IllegalStateException("C-4 facility classification is ambiguous at plot area "
+                        + boundary.stripTrailingZeros().toPlainString() + " sqm: the revised DJB sheet includes "
+                        + "the boundary in both Hospital (>=) and Nursing Home (<=) rules. Obtain DJB clarification "
+                        + "and update WaterDemandNorms2 before calculating this property.");
+            }
+        }
         String facilityType = value(context, "is_hospital_property").compareTo(BigDecimal.ZERO) > 0
                 ? "HOSPITAL" : "NURSING_HOME";
         Object rawRule = rules.get(facilityType);
@@ -243,9 +257,11 @@ public abstract class AbstractWaterDemandGroupStrategy implements GroupDemandStr
                 }
                 break;
             case "C-4":
-                // C-4 primary occupancy is driven only by the sanctioned Number of Beds.
-                // Built-up area is not used as an occupancy substitute or fallback.
+                // The revised DJB sheet requires the greater of sanctioned beds and
+                // the facility-specific built-up-area minimum (1 bed/80 sqm Hospital;
+                // 1 bed/60 sqm Nursing Home). OPD area is a separate input.
                 requirePositiveInput(context, "sanctioned_beds", normCode);
+                requirePositiveInput(context, "c4_built_up_area", normCode);
                 requirePositiveInput(context, "plot_area", normCode);
                 if (value(context, "opd_area_provided").compareTo(BigDecimal.ONE) != 0) {
                     throw new IllegalStateException("C-4 requires an explicit OPD area input. Supply additionalDetails.opdArea (zero is allowed when no separate OPD area applies) or questions[{questionCode:'opdArea', answer:'...'}].");

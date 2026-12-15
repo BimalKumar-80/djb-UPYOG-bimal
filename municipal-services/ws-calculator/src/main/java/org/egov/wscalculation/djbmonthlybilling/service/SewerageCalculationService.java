@@ -210,7 +210,7 @@ public class SewerageCalculationService {
 
 	private String findRegularRuleCode(SewerageCalculationContext context, List<DJBMonthlySewerageRule> rules) {
 
-		if (rules == null) {
+		if (rules == null || !context.isSewerConnectionAvailable()) {
 			return null;
 		}
 		if (context.isWaterConnectionAvailable()) {
