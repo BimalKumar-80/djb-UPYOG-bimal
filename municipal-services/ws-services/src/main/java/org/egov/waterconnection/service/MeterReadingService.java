@@ -9,6 +9,7 @@ import org.egov.waterconnection.web.models.MeterConnectionRequest;
 import org.egov.waterconnection.web.models.MeterReading;
 import org.egov.waterconnection.web.models.MeterReading.MeterStatusEnum;
 import org.egov.waterconnection.web.models.MeterReadingResponse;
+import org.egov.waterconnection.web.models.OwnerInfo;
 import org.egov.waterconnection.web.models.WaterConnection;
 import org.egov.waterconnection.web.models.WaterConnectionRequest;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,7 +42,10 @@ public class MeterReadingService {
     @Autowired
     private MeterAccountCategoryMapper meterAccountCategoryMapper;
 
-
+    /**
+     * Called from the existing activation Kafka event. First registers the independent Meter Account;
+     * then preserves the existing initial meter-reading creation behaviour.
+     */
     public void process(WaterConnectionRequest request, String topic) {
         if (request == null || request.getWaterConnection() == null) {
             throw new MeterAccountRegistrationException("Water Connection payload is missing in meter activation event");
@@ -138,6 +142,24 @@ public class MeterReadingService {
         meterAccount.put("accountActivationDate", toEpochMillis(connection.getConnectionExecutionDate()));
         meterAccount.put("accountStatus", "ACTIVE");
 
+        // Billing demand needs a payer. Copy the existing primary/first connection holder
+        // into the independent Meter Account; do not perform a User or Property lookup here.
+        OwnerInfo payer = resolvePayerOwner(connection);
+        if (payer != null) {
+            meterAccount.put("consumerUuid", payer.getUuid());
+            meterAccount.put("consumerName", payer.getName());
+            meterAccount.put("consumerEmail", payer.getEmailId());
+            meterAccount.put("mobileNumber", StringUtils.hasText(payer.getMobileNumber())
+                    ? payer.getMobileNumber() : payer.getAltContactNumber());
+            meterAccount.put("consumerAddress", StringUtils.hasText(payer.getCorrespondenceAddress())
+                    ? payer.getCorrespondenceAddress() : payer.getPermanentAddress());
+        }
+
+        Map<String, Object> billingProfile = buildBillingProfile(connection);
+        if (!billingProfile.isEmpty()) {
+            meterAccount.put("billingProfile", billingProfile);
+        }
+
         Map<String, Object> payload = new LinkedHashMap<String, Object>();
         payload.put("RequestInfo", request.getRequestInfo());
         payload.put("meterAccount", meterAccount);
@@ -157,6 +179,136 @@ public class MeterReadingService {
 
         log.info("Meter Account registered/verified for tenantId={}, connectionNo={}",
                 connection.getTenantId(), connection.getConnectionNo());
+    }
+
+    /**
+     * Uses the first available connection holder, matching the legacy UPYOG payer
+     * selection order. The holder data is already part of the activation event.
+     */
+    private OwnerInfo resolvePayerOwner(WaterConnection connection) {
+        if (connection == null || connection.getConnectionHolders() == null) {
+            return null;
+        }
+        for (OwnerInfo holder : connection.getConnectionHolders()) {
+            if (holder != null && StringUtils.hasText(holder.getName())) {
+                return holder;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Copies only explicitly supplied optional billing attributes from the connection
+     * payload. No Property Search is performed. These are used only for DJB conditional
+     * rebates/additional sewerage; the normal CAT I/CAT II tariff does not require them.
+     */
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> buildBillingProfile(WaterConnection connection) {
+        Map<String, Object> profile = new LinkedHashMap<String, Object>();
+        if (connection == null) {
+            return profile;
+        }
+
+        String waterSource = connection.getWaterSource();
+        if (StringUtils.hasText(waterSource)) {
+            String normalized = waterSource.trim().toUpperCase(java.util.Locale.ROOT);
+            profile.put("additionalWaterSource", normalized.contains("BORE"));
+        }
+
+        if (connection.getAdditionalDetails() == null) {
+            return profile;
+        }
+
+        final Map<String, Object> details;
+        try {
+            details = mapper.convertValue(connection.getAdditionalDetails(), Map.class);
+        } catch (IllegalArgumentException exception) {
+            log.warn("Unable to read optional billing attributes from Water Connection additionalDetails; "
+                    + "Meter Account will be registered without those optional values", exception);
+            return profile;
+        }
+        if (details == null || details.isEmpty()) {
+            return profile;
+        }
+
+        copyBoolean(details, profile, "sewerConnectionAvailable", "sewerConnectionAvailable",
+                "isSewerConnectionAvailable", "sewerConnected", "hasSewerConnection", "sewerageConnected");
+        copyBoolean(details, profile, "bulkConnection", "bulkConnection", "isBulkConnection", "bulk");
+        copyBoolean(details, profile, "functionalRwh", "functionalRwh", "isFunctionalRwh", "rwhFunctional",
+                "rainWaterHarvestingFunctional");
+        copyBoolean(details, profile, "functionalWastewaterRecycling", "functionalWastewaterRecycling",
+                "isFunctionalWastewaterRecycling", "wastewaterRecyclingFunctional",
+                "wasteWaterRecyclingFunctional");
+        copyBoolean(details, profile, "djbEmployeeEligible", "djbEmployeeEligible", "isDjbEmployeeEligible",
+                "employeeRebateEligible");
+        copyInteger(details, profile, "functionalSiteCount", "functionalSiteCount", "numberOfFunctionalSites",
+                "noOfFunctionalSites");
+        copyInteger(details, profile, "numberOfRooms", "numberOfRooms");
+        copyInteger(details, profile, "numberOfBeds", "numberOfBeds");
+        copyInteger(details, profile, "dwellingUnitCount", "dwellingUnitCount", "numberOfDwellingUnits");
+        copyInteger(details, profile, "eligibleConnectionCount", "eligibleConnectionCount",
+                "djbEmployeeEligibleConnectionCount", "employeeConnectionCount");
+        copyDecimal(details, profile, "propertyAreaSqm", "propertyAreaSqm", "plotAreaSqm", "plotArea");
+        copyDecimal(details, profile, "builtUpAreaSqm", "builtUpAreaSqm", "builtUpArea");
+        copyText(details, profile, "propertyUsage", "propertyUsage", "usageCategory");
+        return profile;
+    }
+
+    private void copyBoolean(Map<String, Object> source, Map<String, Object> target, String targetKey,
+            String... sourceKeys) {
+        Object value = firstValue(source, sourceKeys);
+        if (value == null) return;
+        if (value instanceof Boolean) {
+            target.put(targetKey, value);
+            return;
+        }
+        String normalized = String.valueOf(value).trim().toLowerCase(java.util.Locale.ROOT);
+        if ("true".equals(normalized) || "yes".equals(normalized) || "1".equals(normalized)) {
+            target.put(targetKey, Boolean.TRUE);
+        } else if ("false".equals(normalized) || "no".equals(normalized) || "0".equals(normalized)) {
+            target.put(targetKey, Boolean.FALSE);
+        } else {
+            log.warn("Ignoring invalid optional billing boolean {}={}", targetKey, value);
+        }
+    }
+
+    private void copyInteger(Map<String, Object> source, Map<String, Object> target, String targetKey,
+            String... sourceKeys) {
+        Object value = firstValue(source, sourceKeys);
+        if (value == null) return;
+        try {
+            java.math.BigDecimal number = new java.math.BigDecimal(String.valueOf(value).trim());
+            target.put(targetKey, Integer.valueOf(number.intValueExact()));
+        } catch (RuntimeException exception) {
+            log.warn("Ignoring invalid optional billing integer {}={}", targetKey, value);
+        }
+    }
+
+    private void copyDecimal(Map<String, Object> source, Map<String, Object> target, String targetKey,
+            String... sourceKeys) {
+        Object value = firstValue(source, sourceKeys);
+        if (value == null) return;
+        try {
+            target.put(targetKey, new java.math.BigDecimal(String.valueOf(value).trim()));
+        } catch (NumberFormatException exception) {
+            log.warn("Ignoring invalid optional billing decimal {}={}", targetKey, value);
+        }
+    }
+
+    private void copyText(Map<String, Object> source, Map<String, Object> target, String targetKey,
+            String... sourceKeys) {
+        Object value = firstValue(source, sourceKeys);
+        if (value != null && StringUtils.hasText(String.valueOf(value))) {
+            target.put(targetKey, String.valueOf(value).trim());
+        }
+    }
+
+    private Object firstValue(Map<String, Object> source, String... keys) {
+        for (String key : keys) {
+            Object value = source.get(key);
+            if (value != null) return value;
+        }
+        return null;
     }
 
     /** Meter Account dates are stored as epoch milliseconds. WaterConnection data may be seconds or milliseconds. */

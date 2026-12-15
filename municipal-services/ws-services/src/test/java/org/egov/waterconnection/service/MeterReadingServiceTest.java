@@ -14,6 +14,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.egov.waterconnection.repository.ServiceRequestRepository;
 import org.egov.waterconnection.util.WaterServicesUtil;
 import org.egov.waterconnection.web.models.WaterConnection;
+import org.egov.waterconnection.web.models.OwnerInfo;
 import org.egov.waterconnection.web.models.WaterConnectionRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -60,6 +61,14 @@ class MeterReadingServiceTest {
         connection.setOldConnectionNo("OLD-ACCT-1");
         connection.setConnectionCategory("DOMESTIC");
         connection.setMeterId("METER-001");
+        connection.setWaterSource("BOREWELL");
+        OwnerInfo owner = new OwnerInfo();
+        owner.setUuid("consumer-uuid-001");
+        owner.setName("DJB Test Consumer");
+        owner.setEmailId("consumer@example.test");
+        owner.setMobileNumber("9876543210");
+        owner.setCorrespondenceAddress("Test Consumer Address");
+        connection.setConnectionHolders(Collections.singletonList(owner));
         connection.setMeterInstallationDate(1700000000000L);
         connection.setConnectionExecutionDate(1700000000L);
         WaterConnectionRequest request = WaterConnectionRequest.builder().waterConnection(connection).build();
@@ -77,6 +86,13 @@ class MeterReadingServiceTest {
         assertEquals(1700000000000L, meterAccount.get("accountActivationDate"));
         assertEquals(1700000000000L, meterAccount.get("meterInstallationDate"));
         assertEquals("ACTIVE", meterAccount.get("accountStatus"));
+        assertEquals("consumer-uuid-001", meterAccount.get("consumerUuid"));
+        assertEquals("DJB Test Consumer", meterAccount.get("consumerName"));
+        assertEquals("consumer@example.test", meterAccount.get("consumerEmail"));
+        assertEquals("9876543210", meterAccount.get("mobileNumber"));
+        assertEquals("Test Consumer Address", meterAccount.get("consumerAddress"));
+        Map<?, ?> billingProfile = (Map<?, ?>) meterAccount.get("billingProfile");
+        assertEquals(Boolean.TRUE, billingProfile.get("additionalWaterSource"));
     }
 
     @Test
