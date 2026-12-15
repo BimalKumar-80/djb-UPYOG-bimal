@@ -133,10 +133,10 @@ const ApplicantDetails = ({ t, config, onSelect, formData }) => {
               onChange={setOwnerName}
               ValidationRequired={true}
               {...(validation = {
-                isRequired: true,
+                // isRequired: true,
                 pattern: "^[a-zA-Z ]+$",
                 type: "tel",
-                title: t("PT_NAME_ERROR_MESSAGE"),
+                // title: t("PT_NAME_ERROR_MESSAGE"),
               })}
             />
           </div>
@@ -169,7 +169,12 @@ const ApplicantDetails = ({ t, config, onSelect, formData }) => {
               value={mobileNumber}
               name="mobileNumber"
               onChange={(value) => setMobileNo({ target: { value } })}
-              {...{ required: true, pattern: "[6-9]{1}[0-9]{9}", type: "tel", title: t("CORE_COMMON_APPLICANT_MOBILE_NUMBER_INVALID") }}
+              {...{
+                required: true,
+                pattern: "[6-9]{1}[0-9]{9}",
+                type: "tel",
+                // title: t("CORE_COMMON_APPLICANT_MOBILE_NUMBER_INVALID"),
+              }}
             />
           </div>
           <div className="form-field wns-search-field">
@@ -178,7 +183,12 @@ const ApplicantDetails = ({ t, config, onSelect, formData }) => {
               value={alternateNumber}
               name="alternateNumber"
               onChange={(value) => setAltMobileNo({ target: { value } })}
-              {...{ required: false, pattern: "[6-9]{1}[0-9]{9}", type: "tel", title: t("CORE_COMMON_APPLICANT_MOBILE_NUMBER_INVALID") }}
+              {...{
+                required: false,
+                pattern: "[6-9]{1}[0-9]{9}",
+                type: "tel",
+                // title: t("CORE_COMMON_APPLICANT_MOBILE_NUMBER_INVALID"),
+              }}
             />
           </div>
           {config?.additionaFields?.dateofBirth ? (
@@ -220,10 +230,10 @@ const ApplicantDetails = ({ t, config, onSelect, formData }) => {
                 onChange={setGuardiansName}
                 ValidationRequired={true}
                 {...(validation = {
-                  isRequired: true,
+                  // isRequired: true,
                   pattern: "^[a-zA-Z ]+$",
                   type: "tel",
-                  title: t("PT_NAME_ERROR_MESSAGE"),
+                  // title: t("PT_NAME_ERROR_MESSAGE"),
                 })}
               />
             </div>
@@ -261,10 +271,10 @@ const ApplicantDetails = ({ t, config, onSelect, formData }) => {
               onChange={setOwnerEmail}
               ValidationRequired={true}
               {...(validation = {
-                isRequired: true,
+                // isRequired: true,
                 pattern: "^[a-zA-Z0-9._%+-]+@[a-zA-Z]+\\.[a-zA-Z]{3,4}$",
                 type: "email",
-                title: t("PT_NAME_ERROR_MESSAGE"),
+                // title: t("PT_NAME_ERROR_MESSAGE"),
               })}
             />
           </div>

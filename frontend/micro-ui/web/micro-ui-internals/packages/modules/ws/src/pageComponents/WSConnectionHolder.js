@@ -205,10 +205,10 @@ const reversedOwners= Array.isArray(formData?.cpt?.details?.owners) ? formData?.
               onChange={SelectName}
               //disable={name && !isOpenLinkFlow ? true : false}
               {...(validation = {
-                isRequired: true,
+                // isRequired: true,
                 pattern: "^[a-zA-Z ]*$",
                 type: "text",
-                title: t("WS_NAME_ERROR_MESSAGE"),
+                // title: t("WS_NAME_ERROR_MESSAGE"),
               })}
             />
             <CardLabel>{`${t("WS_OWN_DETAIL_GENDER_LABEL")}*`}</CardLabel>
@@ -231,7 +231,12 @@ const reversedOwners= Array.isArray(formData?.cpt?.details?.owners) ? formData?.
               onChange={(value) => setMobileNo({ target: { value } })}
               style={{background:"#FAFAFA"}}
               //disable={mobileNumber && !isOpenLinkFlow ? true : false}
-              {...{ required: true, pattern: "[6-9]{1}[0-9]{9}", type: "tel", title: t("CORE_COMMON_APPLICANT_MOBILE_NUMBER_INVALID") }}
+              {...{
+                required: true,
+                pattern: "[6-9]{1}[0-9]{9}",
+                type: "tel",
+                // title: t("CORE_COMMON_APPLICANT_MOBILE_NUMBER_INVALID"),
+              }}
             />
             <CardLabel>{`${t("WS_OWN_DETAIL_GUARDIAN_LABEL")}*`}</CardLabel>
             <TextInput
@@ -245,10 +250,10 @@ const reversedOwners= Array.isArray(formData?.cpt?.details?.owners) ? formData?.
               onChange={selectguardian}
               //disable={editScreen}
               {...(validation = {
-                isRequired: true,
+                // isRequired: true,
                 pattern: "^[a-zA-Z ]*$",
                 type: "text",
-                title: t("WS_NAME_ERROR_MESSAGE"),
+                // title: t("WS_NAME_ERROR_MESSAGE"),
               })}
             />
             <CardLabel>{`${t("WS_OWN_DETAIL_RELATIONSHIP_LABEL")}*`}</CardLabel>
@@ -275,8 +280,8 @@ const reversedOwners= Array.isArray(formData?.cpt?.details?.owners) ? formData?.
               value={address}
               onChange={selectaddress}
               {...(validation = {
-                isRequired: true,
-                title: t("WS_ADDR_ERROR_MESSAGE"),
+                // isRequired: true,
+                // title: t("WS_ADDR_ERROR_MESSAGE"),
               })}
             />
             {/* <CardLabel>{`${t("WS_OWN_SPECIAL_CAT_LABEL")}*`}</CardLabel>
@@ -303,7 +308,7 @@ const reversedOwners= Array.isArray(formData?.cpt?.details?.owners) ? formData?.
                 //isRequired: true,
                 pattern: "[A-Za-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$",
                 type:"Email",                
-                title: t("CORE_COMMON_APPLICANT_EMAILI_ID_INVALID"),
+                // title: t("CORE_COMMON_APPLICANT_EMAILI_ID_INVALID"),
               })}
             />
             {error && <span style={{color:"red"}}>{error}</span>}

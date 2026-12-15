@@ -62,8 +62,8 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
       }
     }
     return [...options].sort((a, b) => {
-      const labelA = a?.name || a?.code || "";
-      const labelB = b?.name || b?.code || "";
+      const labelA = a?.code || a?.name || "";
+      const labelB = b?.code || b?.name || "";
       return String(labelA).localeCompare(String(labelB), undefined, { numeric: true, sensitivity: "base" });
     });
   }, [props.floorOptions, ptServicesMastersData]);
@@ -1069,7 +1069,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
               isRequired: true,
               pattern: "^[a-zA-Z0-9 ,\\-]+$",
               type: "text",
-              title: t("SUB_LOCALITY_ERROR_MESSAGE"),
+              // title: t("SUB_LOCALITY_ERROR_MESSAGE"),
             }}
           />
         </LabelFieldPair>
@@ -1111,7 +1111,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
             validation={{
               pattern: "^[a-zA-Z0-9 ,\\-]+$",
               type: "text",
-              title: t("STREET_NAME_ERROR_MESSAGE"),
+              // title: t("STREET_NAME_ERROR_MESSAGE"),
             }}
           />
         </LabelFieldPair>
@@ -1129,17 +1129,17 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
             name="houseNo"
             value={houseNo}
             style={{ width: "100%" }}
-            placeholder={t("Address entry example like- D-7/200") || "Address entry example like- D-7/200"}
+            placeholder={t("Address entry example like- D-7/200")}
             onChange={(e) => {
               setHouseNo(e.target.value);
             }}
             disabled={disable}
             ValidationRequired={true}
             validation={{
-              isRequired: true,
+              isRequired: false,
               pattern: "^[a-zA-Z0-9 ,\\-/]+$",
               type: "text",
-              title: t("HOUSE_NO_ERROR_MESSAGE"),
+              // title: t("HOUSE_NO_ERROR_MESSAGE"),
             }}
           />
         </LabelFieldPair>
@@ -1153,7 +1153,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
             <div className="form-field" style={{ width: "100%" }}>
               <Dropdown
                 option={floorOptions}
-                optionKey="name"
+                optionKey="code"
                 selected={selectedFloor}
                 select={(val) => setNoOfFloors(val)}
                 t={t}
@@ -1185,10 +1185,10 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
               disabled={disable}
               ValidationRequired={true}
               validation={{
-                isRequired: true,
+                isRequired: false,
                 pattern: "^[0-9]+$",
                 type: "text",
-                title: t("WS_TOTAL_FLOORS_ERROR_MESSAGE") || "Please enter valid number of floors",
+                // title: t("WS_TOTAL_FLOORS_ERROR_MESSAGE") || "Please enter valid number of floors",
               }}
               maxlength={2}
               maxLength={2}
@@ -1281,10 +1281,10 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
             disabled={disable}
             ValidationRequired={true}
             validation={{
-              isRequired: true,
+              isRequired: false,
               pattern: "^[a-zA-Z0-9 ,\\.\\-\\/]+$",
               type: "text",
-              title: t("LANDMARK_ERROR_MESSAGE"),
+              // title: t("LANDMARK_ERROR_MESSAGE"),
             }}
           />
         </LabelFieldPair>
@@ -1311,7 +1311,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
                 required: false,
                 pattern: "^-?[0-9]+(?:\\.[0-9]+)?$",
                 type: "number",
-                title: t("SV_ADDRESS_PINCODE_INVALID"),
+                // title: t("SV_ADDRESS_PINCODE_INVALID"),
               }}
               step="any"
               className="form-field"
@@ -1342,7 +1342,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
                 required: false,
                 pattern: "^-?[0-9]+(?:\\.[0-9]+)?$",
                 type: "number",
-                title: t("SV_ADDRESS_PINCODE_INVALID"),
+                // title: t("SV_ADDRESS_PINCODE_INVALID"),
               }}
               step="any"
               className="form-field"

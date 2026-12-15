@@ -69,6 +69,7 @@ const PropertyWaterConnection = ({ t, config, onSelect, formData, formState, set
     "PropertyNewUsageType",
     "PropertyToUsageMapping",
     "PropertyType2",
+    "MixedOccupancyPropertyType",
   ]);
 
   const { data: wsServicesMastersData } = Digit.Hooks.ws.useMDMS(tenantId, "ws-services-masters", ["WsCategoryType"]);
@@ -525,8 +526,19 @@ const PropertyWaterConnection = ({ t, config, onSelect, formData, formState, set
       }));
   }, [propertyType2List, ptServicesMastersData]);
 
-  // All property types across all categories for Mixed Occupancy dropdown
+  // Mixed Occupancy property types from MDMS PropertyTax.MixedOccupancyPropertyType
   const allPropertyTypeOptions = useMemo(() => {
+    const mixedList = ptServicesMastersData?.PropertyTax?.MixedOccupancyPropertyType;
+    if (Array.isArray(mixedList)) {
+      return mixedList
+        .filter((item) => item?.active === true || String(item?.active).toLowerCase() === "true")
+        .map((item) => ({
+          ...item,
+          code: item.code,
+          name: item.name || item.code,
+          i18nKey: item.i18nKey || item.code,
+        }));
+    }
     const list = propertyType2List?.length > 0 ? propertyType2List : ptServicesMastersData?.PropertyTax?.PropertyType || [];
     const activeList = list.filter((item) => item.active !== false);
     return activeList
