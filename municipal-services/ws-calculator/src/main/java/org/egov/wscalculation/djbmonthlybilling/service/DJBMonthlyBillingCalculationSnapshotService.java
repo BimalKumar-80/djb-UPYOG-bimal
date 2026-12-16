@@ -19,8 +19,8 @@ import org.egov.wscalculation.djbmonthlybilling.service.dto.SewerageCalculationR
 import org.egov.wscalculation.djbmonthlybilling.service.dto.TariffCalculationResult;
 import org.egov.wscalculation.djbmonthlybilling.service.dto.TariffSlabCharge;
 import org.egov.wscalculation.djbmonthlybilling.web.model.DJBMonthlyBillingStatement;
-import org.egov.wscalculation.web.models.Property;
-import org.egov.wscalculation.web.models.WaterConnection;
+import org.egov.wscalculation.meteraccount.model.MeterAccount;
+import org.egov.wscalculation.meteraccount.model.MeterAccountBillingProfile;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -44,8 +44,8 @@ public class DJBMonthlyBillingCalculationSnapshotService {
 		this.objectMapper = objectMapper;
 	}
 
-	public String persist(RequestInfo requestInfo, WaterBillingCycle cycle, WaterConnection connection,
-			Property property, TariffCalculationResult water, SewerageCalculationResult sewerage,
+	public String persist(RequestInfo requestInfo, WaterBillingCycle cycle, MeterAccount account,
+			TariffCalculationResult water, SewerageCalculationResult sewerage,
 			RebateCalculationResult rebate, DJBMonthlyBillingRule billingRule, BigDecimal appliedPaidAdjustment,
 			BigDecimal residualPaidCredit, BigDecimal carriedForwardCreditApplied,
 			List<String> carriedForwardCreditAllocationIds, BigDecimal netAmount) {
@@ -68,7 +68,7 @@ public class DJBMonthlyBillingCalculationSnapshotService {
 				: UUID.randomUUID().toString();
 		long now = System.currentTimeMillis();
 
-		DJBMonthlyBillingStatement statement = buildStatement(cycle, connection, property, water, sewerage, rebate,
+		DJBMonthlyBillingStatement statement = buildStatement(cycle, account, water, sewerage, rebate,
 				billingRule, appliedPaidAdjustment, residualPaidCredit, carriedForwardCreditApplied,
 				carriedForwardCreditAllocationIds, netAmount, calculationId, now, actor(requestInfo));
 
@@ -107,8 +107,8 @@ public class DJBMonthlyBillingCalculationSnapshotService {
 	 * records the decision context so the fetch API remains useful while billing is
 	 * blocked.
 	 */
-	public String persistPendingZro(RequestInfo requestInfo, WaterBillingCycle cycle, WaterConnection connection,
-			Property property, DJBMonthlyBillingRule billingRule) {
+	public String persistPendingZro(RequestInfo requestInfo, WaterBillingCycle cycle, MeterAccount account,
+			DJBMonthlyBillingRule billingRule) {
 
 		if (StringUtils.hasText(cycle.getCalculationid())) {
 			updateStatus(cycle.getTenantid(), cycle.getCalculationid(), "ZRO_PENDING");
@@ -135,13 +135,16 @@ public class DJBMonthlyBillingCalculationSnapshotService {
 				? BigDecimal.valueOf(billingRule.getHighConsumptionThresholdKl().longValue())
 				: new BigDecimal("20");
 
+		MeterAccountBillingProfile billingProfile = account == null ? null : account.getBillingProfile();
 		DJBMonthlyBillingStatement statement = DJBMonthlyBillingStatement.builder()
 				.consumer(DJBMonthlyBillingStatement.Consumer.builder().tenantId(cycle.getTenantid())
 						.connectionNo(cycle.getConnectionno())
-						.tariffCategory(connection == null ? null : connection.getConnectionCategory())
-						.propertyUsage(property == null ? null : property.getUsageCategory())
-						.propertyAreaSqm(property == null || property.getLandArea() == null ? null
-						: BigDecimal.valueOf(property.getLandArea())).build())
+						.tariffCategory(account == null ? null : normalizeTariffCategory(account.getCategoryCode()))
+						.propertyUsage(billingProfile == null ? null : billingProfile.getPropertyUsage())
+						.propertyAreaSqm(billingProfile == null ? null : billingProfile.getPropertyAreaSqm())
+						.name(account == null ? null : account.getConsumerName())
+						.address(account == null ? null : account.getConsumerAddress())
+						.phone(account == null ? null : account.getMobileNumber()).build())
 				.billingCycle(DJBMonthlyBillingStatement.BillingCycle.builder().id(cycle.getId())
 						.periodFrom(cycle.getBillingperiodfrom()).periodTo(cycle.getBillingperiodto())
 						.meterReadingId(cycle.getMeterreadingid()).readingQualityCode(cycle.getReadingqualitycode())
@@ -203,7 +206,7 @@ public class DJBMonthlyBillingCalculationSnapshotService {
 						.engineVersion(ENGINE_VERSION).calculatedAt(now).calculatedBy(actor(requestInfo))
 						.calculationStatus("ZRO_PENDING")
 						.billingRuleCode(billingRule == null ? null : billingRule.getCode())
-						.tariffId(connection == null ? null : connection.getConnectionCategory())
+						.tariffId(account == null ? null : account.getCategoryCode())
 						.sewerageRuleCodes(new ArrayList<String>()).rebateCodes(new ArrayList<String>()).build())
 				.build();
 
@@ -257,8 +260,8 @@ public class DJBMonthlyBillingCalculationSnapshotService {
 		}
 	}
 
-	private DJBMonthlyBillingStatement buildStatement(WaterBillingCycle cycle, WaterConnection connection,
-			Property property, TariffCalculationResult water, SewerageCalculationResult sewerage,
+	private DJBMonthlyBillingStatement buildStatement(WaterBillingCycle cycle, MeterAccount account,
+			TariffCalculationResult water, SewerageCalculationResult sewerage,
 			RebateCalculationResult rebate, DJBMonthlyBillingRule billingRule, BigDecimal appliedPaidAdjustment,
 			BigDecimal residualPaidCredit, BigDecimal carriedForwardCreditApplied,
 			List<String> carriedForwardCreditAllocationIds, BigDecimal netAmount, String calculationId,
@@ -348,12 +351,15 @@ public class DJBMonthlyBillingCalculationSnapshotService {
 				rebateCodes.add(line.getCode());
 		}
 
+		MeterAccountBillingProfile billingProfile = account == null ? null : account.getBillingProfile();
 		return DJBMonthlyBillingStatement.builder()
 				.consumer(DJBMonthlyBillingStatement.Consumer.builder().tenantId(cycle.getTenantid())
 						.connectionNo(cycle.getConnectionno()).tariffCategory(water.getCategory())
-						.propertyUsage(property == null ? null : property.getUsageCategory())
-						.propertyAreaSqm(property == null || property.getLandArea() == null ? null
-						: BigDecimal.valueOf(property.getLandArea())).build())
+						.propertyUsage(billingProfile == null ? null : billingProfile.getPropertyUsage())
+						.propertyAreaSqm(billingProfile == null ? null : billingProfile.getPropertyAreaSqm())
+						.name(account == null ? null : account.getConsumerName())
+						.address(account == null ? null : account.getConsumerAddress())
+						.phone(account == null ? null : account.getMobileNumber()).build())
 				.billingCycle(DJBMonthlyBillingStatement.BillingCycle.builder().id(cycle.getId())
 						.periodFrom(cycle.getBillingperiodfrom()).periodTo(cycle.getBillingperiodto())
 						.meterReadingId(cycle.getMeterreadingid()).readingQualityCode(cycle.getReadingqualitycode())
@@ -561,6 +567,21 @@ public class DJBMonthlyBillingCalculationSnapshotService {
 				cycle.getPreviousokreadingdate(), cycle.getBillingperiodfrom());
 		return DJBConsumptionPeriodUtil.toMonthlyConsumption(cycle.getActualconsumption(),
 				normalizationFrom, cycle.getBillingperiodto());
+	}
+
+	private String normalizeTariffCategory(String categoryCode) {
+		if (!StringUtils.hasText(categoryCode)) {
+			return null;
+		}
+		String normalized = categoryCode.trim().toUpperCase(java.util.Locale.ROOT).replace("-", "_").replace(" ", "_");
+		if ("CAT_I".equals(normalized) || "DOMESTIC".equals(normalized) || "RESIDENTIAL".equals(normalized)) {
+			return "DOMESTIC";
+		}
+		if ("CAT_II".equals(normalized) || "COMMERCIAL".equals(normalized)
+				|| "NON_DOMESTIC".equals(normalized) || "BUSINESS".equals(normalized)) {
+			return "COMMERCIAL";
+		}
+		return categoryCode;
 	}
 
 	private String actor(RequestInfo requestInfo) {

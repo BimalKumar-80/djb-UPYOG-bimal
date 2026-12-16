@@ -8,6 +8,8 @@ import java.util.Map.Entry;
 import org.egov.common.contract.request.RequestInfo;
 import org.egov.tracer.model.CustomException;
 import org.egov.wscalculation.config.WSCalculationConfiguration;
+import org.egov.wscalculation.meteraccount.model.MeterAccount;
+import org.egov.wscalculation.meteraccount.service.MeterAccountService;
 import org.egov.wscalculation.constants.WSCalculationConstant;
 import org.egov.wscalculation.repository.ServiceRequestRepository;
 import org.egov.wscalculation.util.CalculatorUtil;
@@ -54,6 +56,10 @@ public class PaymentNotificationService {
 	@Autowired
 	private WSCalculationUtil wSCalculationUtil;
 
+	/** Independent DJB recipient/account lookup. Non-DJB notifications retain the legacy flow. */
+	@Autowired
+	private MeterAccountService meterAccountService;
+
 
 	String tenantId = "tenantId";
 	String serviceName = "serviceName";
@@ -99,6 +105,17 @@ public class PaymentNotificationService {
 			org.egov.common.contract.request.User userInfo =
 					notificationUtil.getInternalMicroserviceUser(userTenantId);
 			requestInfo.setUserInfo(userInfo);
+
+			/*
+			 * DJB Meter Accounts are independent of Water Connection and Property records.
+			 * Route their bill notifications through the account registry and return before
+			 * the legacy Water Connection/Property lookup below. Other tenants continue to
+			 * use the existing workflow-based notification path unchanged.
+			 */
+			if (isDjbTenant(mappedRecord.get(tenantId))) {
+				processDjbMeterAccountNotification(mappedRecord, topic, requestInfo, userInfoCopy);
+				return;
+			}
 
 			List<WaterConnection> waterConnectionList = calculatorUtil.getWaterConnection(requestInfo,
 					mappedRecord.get(consumerCode), mappedRecord.get(tenantId));
@@ -158,6 +175,246 @@ public class PaymentNotificationService {
 			log.error("Error occurred while processing the record: ", ex);
 		}
 	}
+	private boolean isDjbTenant(String tenantId) {
+		return StringUtils.hasText(tenantId)
+				&& ("dl.djb".equalsIgnoreCase(tenantId.trim())
+				|| tenantId.trim().toLowerCase(Locale.ROOT).startsWith("dl.djb."));
+	}
+
+	/**
+	 * Sends bill-generation notifications using the independent Meter Account.
+	 * This method must not call Water Connection Search or Property Search.
+	 */
+	private void processDjbMeterAccountNotification(HashMap<String, String> mappedRecord, String topic,
+			RequestInfo requestInfo, org.egov.common.contract.request.User originalUserInfo) {
+		String service = mappedRecord.get(serviceName);
+		if (!StringUtils.hasText(service) || !SERVICE_FIELD_VALUE_WS.equalsIgnoreCase(service)) {
+			log.info("Skipping DJB meter-account notification for non-WS business service: {}", service);
+			return;
+		}
+
+		if (isZeroOrMissingBillAmount(mappedRecord.get(totalBillAmount))) {
+			log.info("Skipping DJB meter-account notification for zero or missing bill amount");
+			return;
+		}
+
+		String accountTenantId = mappedRecord.get(tenantId);
+		String connectionNo = mappedRecord.get(consumerCode);
+		if (!StringUtils.hasText(accountTenantId) || !StringUtils.hasText(connectionNo)) {
+			log.warn("Skipping DJB bill notification: tenantId and consumerCode are required");
+			return;
+		}
+
+		RequestInfo accountLookupRequestInfo = mapper.convertValue(requestInfo, RequestInfo.class);
+		org.egov.common.contract.request.User accountLookupUser =
+				notificationUtil.getInternalMicroserviceUser(accountTenantId);
+		// MeterAccountService enforces an exact tenant match on RequestInfo.userInfo.tenantId.
+		accountLookupUser.setTenantId(accountTenantId);
+		accountLookupRequestInfo.setUserInfo(accountLookupUser);
+
+		MeterAccount account = meterAccountService.getByTenantAndConnectionNo(
+				accountTenantId, connectionNo, accountLookupRequestInfo);
+		if (account == null) {
+			log.warn("Skipping DJB bill notification: no Meter Account found for tenantId={}, connectionNo={}",
+					accountTenantId, connectionNo);
+			return;
+		}
+
+		String resolvedTenantId = StringUtils.hasText(account.getTenantId())
+				? account.getTenantId() : accountTenantId;
+		RequestInfo notificationRequestInfo = mapper.convertValue(requestInfo, RequestInfo.class);
+		// Preserve the original request user; use the internal caller when Kafka has no userInfo.
+		notificationRequestInfo.setUserInfo(originalUserInfo != null ? originalUserInfo : requestInfo.getUserInfo());
+
+		List<String> configuredChannelNames = notificationUtil.fetchChannelList(
+				notificationRequestInfo, resolvedTenantId, SERVICE_FIELD_VALUE_WS, ACTION_FOR_BILL);
+		if (CollectionUtils.isEmpty(configuredChannelNames)) {
+			log.info("No notification channels configured for DJB bill generation, tenantId={}", resolvedTenantId);
+			return;
+		}
+
+		boolean eventNotificationEnabled = configuredChannelNames.contains(CHANNEL_NAME_EVENT)
+				&& Boolean.TRUE.equals(config.getIsUserEventsNotificationEnabled());
+		boolean smsNotificationEnabled = configuredChannelNames.contains(CHANNEL_NAME_SMS)
+				&& Boolean.TRUE.equals(config.getIsSMSEnabled());
+		DjbNotificationContact contact = resolveDjbNotificationContact(
+				account, notificationRequestInfo, resolvedTenantId, eventNotificationEnabled, smsNotificationEnabled);
+		if (contact == null) {
+			log.warn("Skipping DJB bill notification: account {} has no resolvable consumer contact", connectionNo);
+			return;
+		}
+
+		if (eventNotificationEnabled) {
+			try {
+				EventRequest eventRequest = getDjbEventRequest(mappedRecord, account, contact,
+						notificationRequestInfo, topic, resolvedTenantId);
+				if (eventRequest != null) {
+					log.info("DJB Meter Account in-app notification prepared for connectionNo={}", connectionNo);
+					notificationUtil.sendEventNotification(eventRequest);
+				}
+			} catch (Exception exception) {
+				log.error("Unable to prepare/send DJB Meter Account in-app notification for {}", connectionNo, exception);
+			}
+		}
+
+		if (smsNotificationEnabled) {
+			try {
+				List<SMSRequest> smsRequests = getDjbSmsRequests(mappedRecord, account, contact,
+						notificationRequestInfo, topic, resolvedTenantId);
+				if (!CollectionUtils.isEmpty(smsRequests)) {
+					log.info("DJB Meter Account SMS notification prepared for connectionNo={}", connectionNo);
+					notificationUtil.sendSMS(smsRequests);
+				}
+			} catch (Exception exception) {
+				log.error("Unable to prepare/send DJB Meter Account SMS notification for {}", connectionNo, exception);
+			}
+		}
+	}
+
+	private boolean isZeroOrMissingBillAmount(String amount) {
+		if (!StringUtils.hasText(amount)) {
+			return true;
+		}
+		try {
+			return new java.math.BigDecimal(amount.trim()).compareTo(java.math.BigDecimal.ZERO) == 0;
+		} catch (NumberFormatException exception) {
+			log.warn("Skipping bill notification because bill amount is not numeric: {}", amount);
+			return true;
+		}
+	}
+
+	private DjbNotificationContact resolveDjbNotificationContact(MeterAccount account,
+			RequestInfo requestInfo, String tenantId, boolean eventNotificationEnabled,
+			boolean smsNotificationEnabled) {
+		String mobileNumber = StringUtils.hasText(account.getMobileNumber())
+				? account.getMobileNumber().trim() : null;
+		String consumerName = StringUtils.hasText(account.getConsumerName())
+				? account.getConsumerName().trim() : null;
+		String consumerUuid = StringUtils.hasText(account.getConsumerUuid())
+				? account.getConsumerUuid().trim() : null;
+
+		// Only resolve a user profile when SMS needs a phone number that the account lacks.
+		if (smsNotificationEnabled && !StringUtils.hasText(mobileNumber) && StringUtils.hasText(consumerUuid)) {
+			User user = notificationUtil.fetchUserByUUID(consumerUuid, requestInfo, tenantId);
+			if (user != null && StringUtils.hasText(user.getMobileNumber())) {
+				mobileNumber = user.getMobileNumber().trim();
+			}
+			if (!StringUtils.hasText(consumerName) && user != null && StringUtils.hasText(user.getName())) {
+				consumerName = user.getName().trim();
+			}
+		}
+		if (!StringUtils.hasText(consumerName)) {
+			consumerName = StringUtils.hasText(mobileNumber) ? mobileNumber : "Consumer";
+		}
+
+		// User lookup is needed only when an in-app event is enabled and no UUID was migrated.
+		if (eventNotificationEnabled && !StringUtils.hasText(consumerUuid) && StringUtils.hasText(mobileNumber)) {
+			Map<String, String> uuids = fetchUserUUIDs(Collections.singleton(mobileNumber), requestInfo, tenantId);
+			consumerUuid = uuids.get(mobileNumber);
+		}
+		if (!StringUtils.hasText(mobileNumber) && !StringUtils.hasText(consumerUuid)) {
+			return null;
+		}
+		return new DjbNotificationContact(mobileNumber, consumerName, consumerUuid);
+	}
+
+	private EventRequest getDjbEventRequest(HashMap<String, String> mappedRecord, MeterAccount account,
+			DjbNotificationContact contact, RequestInfo requestInfo, String topic, String tenantId) {
+		if (!StringUtils.hasText(contact.getConsumerUuid())) {
+			log.info("Skipping DJB in-app notification because consumer UUID is unavailable for {}",
+					account.getConnectionNo());
+			return null;
+		}
+		String localizationMessage = notificationUtil.getLocalizationMessages(tenantId, requestInfo);
+		String message = notificationUtil.getCustomizedMsgForInApp(topic, localizationMessage);
+		if (!StringUtils.hasText(message)) {
+			log.info("No in-app message template found for DJB bill topic {}", topic);
+			return null;
+		}
+		message = applyDjbMessagePlaceholders(message, mappedRecord, contact.getConsumerName());
+
+		String actionLink = config.getBillDetailsLink()
+				.replace("$consumerCode", account.getConnectionNo().replace("/", "+"))
+				.replace("$tenantId", tenantId)
+				.replace("$consumerName", contact.getConsumerName());
+		actionLink = config.getNotificationUrl() + actionLink;
+		ActionItem item = ActionItem.builder().actionUrl(actionLink).code(config.getPayCode()).build();
+		Action action = Action.builder().actionUrls(Collections.singletonList(item)).build();
+		Recipient recipient = Recipient.builder().toUsers(Collections.singletonList(contact.getConsumerUuid()))
+				.toRoles(null).build();
+		Event event = Event.builder().tenantId(tenantId)
+				.description(message)
+				.eventType(WSCalculationConstant.USREVENTS_EVENT_TYPE)
+				.name(WSCalculationConstant.USREVENTS_EVENT_NAME)
+				.postedBy(WSCalculationConstant.USREVENTS_EVENT_POSTEDBY)
+				.source(Source.WEBAPP).recepient(recipient).eventDetails(null).actions(action).build();
+		return EventRequest.builder().requestInfo(requestInfo).events(Collections.singletonList(event)).build();
+	}
+
+	private List<SMSRequest> getDjbSmsRequests(HashMap<String, String> mappedRecord, MeterAccount account,
+			DjbNotificationContact contact, RequestInfo requestInfo, String topic, String tenantId) {
+		if (!StringUtils.hasText(contact.getMobileNumber())) {
+			log.info("Skipping DJB SMS notification because consumer mobile number is unavailable for {}",
+					account.getConnectionNo());
+			return Collections.emptyList();
+		}
+		String localizationMessage = notificationUtil.getLocalizationMessages(tenantId, requestInfo);
+		String message = notificationUtil.getCustomizedMsgForSMS(topic, localizationMessage);
+		if (!StringUtils.hasText(message)) {
+			log.info("No SMS message template found for DJB bill topic {}", topic);
+			return Collections.emptyList();
+		}
+		message = applyDjbMessagePlaceholders(message, mappedRecord, contact.getConsumerName());
+		if (message.contains("{Link to Bill}")) {
+			String actionLink = config.getBillDetailsLink()
+					.replace("$consumerCode", account.getConnectionNo().replace("/", "+"))
+					.replace("$tenantId", tenantId)
+					.replace("$consumerName", contact.getConsumerName());
+			actionLink = config.getNotificationUrl() + actionLink;
+			actionLink = notificationUtil.getShortnerURL(actionLink);
+			message = message.replace("{Link to Bill}", actionLink);
+		}
+		SMSRequest request = SMSRequest.builder().mobileNumber(contact.getMobileNumber()).message(message)
+				.category(Category.TRANSACTION).build();
+		return Collections.singletonList(request);
+	}
+
+	private String applyDjbMessagePlaceholders(String message, HashMap<String, String> mappedRecord,
+			String consumerName) {
+		if (message == null) {
+			return null;
+		}
+		if (message.contains("{Owner Name}")) {
+			message = message.replace("{Owner Name}", consumerName == null ? "" : consumerName);
+		}
+		if (message.contains("{Service}")) {
+			message = message.replace("{Service}", WSCalculationConstant.SERVICE_FIELD_VALUE_WS);
+		}
+		if (message.contains("{bill amount}")) {
+			message = message.replace("{bill amount}", mappedRecord.get(totalBillAmount) == null ? "" : mappedRecord.get(totalBillAmount));
+		}
+		if (message.contains("{Due Date}")) {
+			message = message.replace("{Due Date}", mappedRecord.get(dueDate) == null ? "" : mappedRecord.get(dueDate));
+		}
+		return message;
+	}
+
+	private static class DjbNotificationContact {
+		private final String mobileNumber;
+		private final String consumerName;
+		private final String consumerUuid;
+
+		private DjbNotificationContact(String mobileNumber, String consumerName, String consumerUuid) {
+			this.mobileNumber = mobileNumber;
+			this.consumerName = consumerName;
+			this.consumerUuid = consumerUuid;
+		}
+
+		private String getMobileNumber() { return mobileNumber; }
+		private String getConsumerName() { return consumerName; }
+		private String getConsumerUuid() { return consumerUuid; }
+	}
+
 	/**
 	 * @param mappedRecord           List of events
 	 * @param waterConnectionRequest WaterConnectionRequest

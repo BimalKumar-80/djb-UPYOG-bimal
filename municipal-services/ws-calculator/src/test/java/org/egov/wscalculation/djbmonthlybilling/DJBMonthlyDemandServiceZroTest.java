@@ -34,9 +34,8 @@ import org.egov.wscalculation.producer.WSCalculationProducer;
 import org.egov.wscalculation.repository.DemandRepository;
 import org.egov.wscalculation.repository.ServiceRequestRepository;
 import org.egov.wscalculation.util.CalculatorUtil;
-import org.egov.wscalculation.util.WSCalculationUtil;
-import org.egov.wscalculation.web.models.Property;
-import org.egov.wscalculation.web.models.WaterConnection;
+import org.egov.wscalculation.meteraccount.model.MeterAccount;
+import org.egov.wscalculation.meteraccount.service.MeterAccountService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -70,7 +69,7 @@ class DJBMonthlyDemandServiceZroTest {
 	private CalculatorUtil calculatorUtil;
 
 	@Mock
-	private WSCalculationUtil wsCalculationUtil;
+	private MeterAccountService meterAccountService;
 
 	@Mock
 	private WSCalculationConfiguration config;
@@ -106,12 +105,9 @@ class DJBMonthlyDemandServiceZroTest {
 
 		RequestInfo requestInfo = new RequestInfo();
 
-		WaterConnection connection = new WaterConnection();
-		connection.setConnectionNo(connectionNo);
-		connection.setConnectionCategory("DOMESTIC");
-
-		Property property = new Property();
-		property.setUsageCategory("RESIDENTIAL");
+		MeterAccount account = MeterAccount.builder().id("meter-account-001").tenantId(tenantId)
+				.connectionNo(connectionNo).categoryCode("CAT_I").consumerName("DJB Consumer")
+				.accountStatus("ACTIVE").meterNumber("MTR-001").build();
 
 		WaterBillingCycle cycle = validCycle(tenantId, connectionNo);
 		cycle.setOnepointfivexflag(Boolean.TRUE);
@@ -119,17 +115,13 @@ class DJBMonthlyDemandServiceZroTest {
 		cycle.setActualconsumption(new BigDecimal("23"));
 		cycle.setPreviousconsumption(new BigDecimal("15"));
 
-		when(calculatorUtil.getWaterConnection(eq(requestInfo), eq(connectionNo), eq(tenantId)))
-				.thenReturn(Collections.singletonList(connection));
-
-		when(calculatorUtil.getWaterConnectionObject(anyList())).thenReturn(connection);
-
-		when(wsCalculationUtil.getProperty(any())).thenReturn(property);
+		when(meterAccountService.getByTenantAndConnectionNo(eq(tenantId), eq(connectionNo), eq(requestInfo)))
+				.thenReturn(account);
 
 		when(zroVerificationDao.findByBillingCycle(eq(tenantId), eq(cycle.getId()))).thenReturn(null);
 
 		when(billingCycleDao.update(eq(cycle))).thenReturn(1);
-		when(calculationSnapshotService.persistPendingZro(any(), eq(cycle), eq(connection), eq(property), any()))
+		when(calculationSnapshotService.persistPendingZro(any(), eq(cycle), eq(account), any()))
 				.thenReturn("calc-zro-001");
 
 		DJBMonthlyDemandService.DemandResult result = service.createDemand(requestInfo, cycle);
@@ -144,7 +136,7 @@ class DJBMonthlyDemandServiceZroTest {
 		assertEquals(BillingCycleStatus.CALCULATED, cycle.getStatus());
 		assertEquals("calc-zro-001", cycle.getCalculationid());
 
-		verify(calculationSnapshotService).persistPendingZro(any(), eq(cycle), eq(connection), eq(property), any());
+		verify(calculationSnapshotService).persistPendingZro(any(), eq(cycle), eq(account), any());
 		verify(zroVerificationDao).save(any());
 		verify(billingCycleDao).update(eq(cycle));
 
@@ -172,7 +164,7 @@ class DJBMonthlyDemandServiceZroTest {
 
 		verify(demandRepository, never()).saveDemand(any(), anyList(), any());
 
-		verify(calculatorUtil, never()).getWaterConnection(any(), any(String.class), any(String.class));
+		verify(meterAccountService, never()).getByTenantAndConnectionNo(any(String.class), any(String.class), any());
 	}
 
 	@Test

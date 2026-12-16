@@ -27,7 +27,7 @@ import org.egov.wscalculation.producer.WSCalculationProducer;
 import org.egov.wscalculation.repository.DemandRepository;
 import org.egov.wscalculation.repository.ServiceRequestRepository;
 import org.egov.wscalculation.util.CalculatorUtil;
-import org.egov.wscalculation.util.WSCalculationUtil;
+import org.egov.wscalculation.meteraccount.service.MeterAccountService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -62,7 +62,7 @@ class DJBMonthlyDemandServiceBillFetchTest {
 	private CalculatorUtil calculatorUtil;
 
 	@Mock
-	private WSCalculationUtil wsCalculationUtil;
+	private MeterAccountService meterAccountService;
 
 	@Mock
 	private WSCalculationConfiguration config;

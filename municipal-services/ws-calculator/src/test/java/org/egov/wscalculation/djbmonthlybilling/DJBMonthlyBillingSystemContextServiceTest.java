@@ -22,8 +22,9 @@ import org.egov.wscalculation.djbmonthlybilling.service.DJBMonthlyBillingSystemC
 import org.egov.wscalculation.djbmonthlybilling.web.model.DJBMonthlyBillingStatement;
 import org.egov.wscalculation.djbmonthlybilling.web.model.DJBMonthlyBillingSystemContext;
 import org.egov.wscalculation.repository.WSCalculationDao;
-import org.egov.wscalculation.util.CalculatorUtil;
-import org.egov.wscalculation.web.models.WaterConnection;
+import org.egov.wscalculation.meteraccount.model.MeterAccount;
+import org.egov.wscalculation.meteraccount.model.MeterAccountBillingProfile;
+import org.egov.wscalculation.meteraccount.service.MeterAccountService;
 import org.egov.wscalculation.web.models.MeterReading;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -42,7 +43,7 @@ class DJBMonthlyBillingSystemContextServiceTest {
     private WaterBillingCycleDao billingCycleDao;
 
     @Mock
-    private CalculatorUtil calculatorUtil;
+    private MeterAccountService meterAccountService;
 
     @Mock
     private WSCalculationDao wsCalculationDao;
@@ -57,7 +58,8 @@ class DJBMonthlyBillingSystemContextServiceTest {
         assertEquals("COMMERCIAL", result.getDjbRegister().getClassification().getSourcePropertyUsageType());
         assertEquals("COMMERCIAL", result.getDjbRegister().getClassification().getUpyogTariffCategory());
         assertEquals("MAPPED", result.getDjbRegister().getClassification().getMappingStatus());
-        assertNull(result.getDjbRegister().getConsumer().getAccountId());
+        assertEquals(CONNECTION_NO, result.getDjbRegister().getConsumer().getAccountId());
+        assertNull(result.getProperty());
         String json = new ObjectMapper().writeValueAsString(result);
         assertFalse(json.contains("\"dataQuality\""));
         assertFalse(json.contains("\"fieldGaps\""));
@@ -85,12 +87,9 @@ class DJBMonthlyBillingSystemContextServiceTest {
     @Test
     void shouldExposePreviousOkReadingSeparatelyWhenCurrentAndPreviousCyclesAreLoc() throws Exception {
         RequestInfo requestInfo = new RequestInfo();
-        WaterConnection connection = new WaterConnection();
-        connection.setTenantId(TENANT_ID);
-        connection.setConnectionNo(CONNECTION_NO);
-
-        when(calculatorUtil.getWaterConnection(eq(requestInfo), eq(CONNECTION_NO), eq(TENANT_ID)))
-                .thenReturn(Collections.singletonList(connection));
+        MeterAccount account = meterAccount("CAT_I", "Domestic");
+        when(meterAccountService.getByTenantAndConnectionNo(eq(TENANT_ID), eq(CONNECTION_NO), eq(requestInfo)))
+                .thenReturn(account);
 
         MeterReading previousOkReading = MeterReading.builder().id("MR-OK")
                 .tenantId(TENANT_ID).connectionNo(CONNECTION_NO)
@@ -147,7 +146,7 @@ class DJBMonthlyBillingSystemContextServiceTest {
                 .thenReturn(Arrays.asList(previousLocCycle, previousOkCycle));
 
         DJBMonthlyBillingSystemContextService service = new DJBMonthlyBillingSystemContextService(
-                billingCycleDao, calculatorUtil, wsCalculationDao, new ObjectMapper());
+                billingCycleDao, meterAccountService, wsCalculationDao);
         DJBMonthlyBillingStatement statement = DJBMonthlyBillingStatement.builder()
                 .consumer(DJBMonthlyBillingStatement.Consumer.builder()
                         .tenantId(TENANT_ID).connectionNo(CONNECTION_NO)
@@ -195,11 +194,9 @@ class DJBMonthlyBillingSystemContextServiceTest {
     @Test
     void shouldExposePreviousOkReadingWhenCurrentAverageBillHasImmediatePreviousOkReading() throws Exception {
         RequestInfo requestInfo = new RequestInfo();
-        WaterConnection connection = new WaterConnection();
-        connection.setTenantId(TENANT_ID);
-        connection.setConnectionNo(CONNECTION_NO);
-        when(calculatorUtil.getWaterConnection(eq(requestInfo), eq(CONNECTION_NO), eq(TENANT_ID)))
-                .thenReturn(Collections.singletonList(connection));
+        MeterAccount account = meterAccount("CAT_I", "Residential");
+        when(meterAccountService.getByTenantAndConnectionNo(eq(TENANT_ID), eq(CONNECTION_NO), eq(requestInfo)))
+                .thenReturn(account);
 
         MeterReading previousOkReading = MeterReading.builder().id("MR-OK-AVERAGE")
                 .tenantId(TENANT_ID).connectionNo(CONNECTION_NO)
@@ -242,7 +239,7 @@ class DJBMonthlyBillingSystemContextServiceTest {
                 .thenReturn(Collections.singletonList(previousOkCycle));
 
         DJBMonthlyBillingSystemContextService service = new DJBMonthlyBillingSystemContextService(
-                billingCycleDao, calculatorUtil, wsCalculationDao, new ObjectMapper());
+                billingCycleDao, meterAccountService, wsCalculationDao);
         DJBMonthlyBillingStatement statement = DJBMonthlyBillingStatement.builder()
                 .consumer(DJBMonthlyBillingStatement.Consumer.builder()
                         .tenantId(TENANT_ID).connectionNo(CONNECTION_NO).tariffCategory("DOMESTIC")
@@ -265,22 +262,17 @@ class DJBMonthlyBillingSystemContextServiceTest {
     }
 
     private DJBMonthlyBillingSystemContext buildContext(String tariffCategory, String propertyUsage) throws Exception {
-        WaterConnection connection = new WaterConnection();
-        connection.setTenantId(TENANT_ID);
-        connection.setConnectionNo(CONNECTION_NO);
-        connection.setConnectionCategory(null);
-        connection.setPropertyId(null);
-
         RequestInfo requestInfo = new RequestInfo();
-        when(calculatorUtil.getWaterConnection(eq(requestInfo), eq(CONNECTION_NO), eq(TENANT_ID)))
-                .thenReturn(Collections.singletonList(connection));
+        MeterAccount account = meterAccount(tariffCategory, propertyUsage);
+        when(meterAccountService.getByTenantAndConnectionNo(eq(TENANT_ID), eq(CONNECTION_NO), eq(requestInfo)))
+                .thenReturn(account);
         when(wsCalculationDao.searchMeterReadingHistory(TENANT_ID, CONNECTION_NO))
                 .thenReturn(Collections.emptyList());
         when(billingCycleDao.findCyclesForConnection(eq(TENANT_ID), eq(CONNECTION_NO), anyLong(), anyInt()))
                 .thenReturn(Collections.emptyList());
 
         DJBMonthlyBillingSystemContextService service = new DJBMonthlyBillingSystemContextService(
-                billingCycleDao, calculatorUtil, wsCalculationDao, new ObjectMapper());
+                billingCycleDao, meterAccountService, wsCalculationDao);
         WaterBillingCycle cycle = new WaterBillingCycle();
         cycle.setId("CYCLE-001");
         cycle.setTenantid(TENANT_ID);
@@ -296,5 +288,13 @@ class DJBMonthlyBillingSystemContextServiceTest {
                 .build();
 
         return service.build(requestInfo, TENANT_ID, CONNECTION_NO, cycle, statement);
+    }
+
+    private MeterAccount meterAccount(String categoryCode, String propertyUsage) {
+        return MeterAccount.builder().id("meter-account-001").tenantId(TENANT_ID).connectionNo(CONNECTION_NO)
+                .categoryCode(categoryCode).consumerName("DJB Consumer").consumerAddress("DJB Address")
+                .mobileNumber("9876543210")
+                .billingProfile(MeterAccountBillingProfile.builder().propertyUsage(propertyUsage).build())
+                .accountStatus("ACTIVE").meterNumber("MTR-001").build();
     }
 }

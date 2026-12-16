@@ -26,7 +26,7 @@ import org.egov.wscalculation.producer.WSCalculationProducer;
 import org.egov.wscalculation.repository.DemandRepository;
 import org.egov.wscalculation.repository.ServiceRequestRepository;
 import org.egov.wscalculation.util.CalculatorUtil;
-import org.egov.wscalculation.util.WSCalculationUtil;
+import org.egov.wscalculation.meteraccount.service.MeterAccountService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -41,7 +41,7 @@ class DJBMonthlyDemandServiceValidationTest {
 	private RebateCalculationService rebateCalculationService;
 	private DemandRepository demandRepository;
 	private CalculatorUtil calculatorUtil;
-	private WSCalculationUtil wsCalculationUtil;
+	private MeterAccountService meterAccountService;
 	private WSCalculationConfiguration config;
 	private ServiceRequestRepository serviceRequestRepository;
 	private ObjectMapper objectMapper;
@@ -62,7 +62,7 @@ class DJBMonthlyDemandServiceValidationTest {
 		rebateCalculationService = mock(RebateCalculationService.class);
 		demandRepository = mock(DemandRepository.class);
 		calculatorUtil = mock(CalculatorUtil.class);
-		wsCalculationUtil = mock(WSCalculationUtil.class);
+		meterAccountService = mock(MeterAccountService.class);
 		config = mock(WSCalculationConfiguration.class);
 		serviceRequestRepository = mock(ServiceRequestRepository.class);
 		objectMapper = new ObjectMapper();
@@ -74,7 +74,7 @@ class DJBMonthlyDemandServiceValidationTest {
 
 		service = new DJBMonthlyDemandService(masterProvider, tariffCalculationService, consumptionService,
 				sewerageCalculationService, rebateCalculationService, demandRepository, calculatorUtil,
-				wsCalculationUtil, config, serviceRequestRepository, objectMapper, wsCalculationProducer,
+				meterAccountService, config, serviceRequestRepository, objectMapper, wsCalculationProducer,
 				residualCreditService, zroVerificationDao, billingCycleDao, calculationSnapshotService);
 	}
 
@@ -85,7 +85,7 @@ class DJBMonthlyDemandServiceValidationTest {
 
 		assertEquals("Billing cycle is required", ex.getMessage());
 		verifyNoInteractions(masterProvider, tariffCalculationService, consumptionService, sewerageCalculationService,
-				rebateCalculationService, demandRepository, calculatorUtil, wsCalculationUtil, config,
+				rebateCalculationService, demandRepository, calculatorUtil, meterAccountService, config,
 				serviceRequestRepository, residualCreditService, zroVerificationDao, billingCycleDao,
 				calculationSnapshotService);
 	}
@@ -100,7 +100,7 @@ class DJBMonthlyDemandServiceValidationTest {
 
 		assertEquals("Billing cycle tenant and connection are required", ex.getMessage());
 		verifyNoInteractions(masterProvider, tariffCalculationService, consumptionService, sewerageCalculationService,
-				rebateCalculationService, demandRepository, calculatorUtil, wsCalculationUtil, config,
+				rebateCalculationService, demandRepository, calculatorUtil, meterAccountService, config,
 				serviceRequestRepository, residualCreditService, zroVerificationDao, billingCycleDao,
 				calculationSnapshotService);
 	}
@@ -115,7 +115,7 @@ class DJBMonthlyDemandServiceValidationTest {
 
 		assertEquals("Billing cycle tenant and connection are required", ex.getMessage());
 		verifyNoInteractions(masterProvider, tariffCalculationService, consumptionService, sewerageCalculationService,
-				rebateCalculationService, demandRepository, calculatorUtil, wsCalculationUtil, config,
+				rebateCalculationService, demandRepository, calculatorUtil, meterAccountService, config,
 				serviceRequestRepository, residualCreditService, zroVerificationDao, billingCycleDao,
 				calculationSnapshotService);
 	}
@@ -130,7 +130,7 @@ class DJBMonthlyDemandServiceValidationTest {
 
 		assertEquals("Billing period is required", ex.getMessage());
 		verifyNoInteractions(masterProvider, tariffCalculationService, consumptionService, sewerageCalculationService,
-				rebateCalculationService, demandRepository, calculatorUtil, wsCalculationUtil, config,
+				rebateCalculationService, demandRepository, calculatorUtil, meterAccountService, config,
 				serviceRequestRepository, residualCreditService, zroVerificationDao, billingCycleDao,
 				calculationSnapshotService);
 	}
@@ -147,7 +147,7 @@ class DJBMonthlyDemandServiceValidationTest {
 		assertFalse(result.isZroRequired());
 		assertEquals("DJB demand already exists for billing cycle", result.getMessage());
 		verifyNoInteractions(masterProvider, tariffCalculationService, consumptionService, sewerageCalculationService,
-				rebateCalculationService, demandRepository, calculatorUtil, wsCalculationUtil, config,
+				rebateCalculationService, demandRepository, calculatorUtil, meterAccountService, config,
 				serviceRequestRepository, wsCalculationProducer, zroVerificationDao, billingCycleDao);
 	}
 
