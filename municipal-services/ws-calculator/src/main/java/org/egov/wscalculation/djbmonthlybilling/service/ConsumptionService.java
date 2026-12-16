@@ -12,7 +12,7 @@ import org.egov.wscalculation.djbmonthlybilling.model.WaterBillingCycle;
 import org.egov.wscalculation.djbmonthlybilling.model.enums.BillingBasis;
 import org.egov.wscalculation.djbmonthlybilling.model.master.DJBMonthlyBillingRule;
 import org.egov.wscalculation.djbmonthlybilling.repository.WaterBillingCycleDao;
-import org.egov.wscalculation.djbmonthlybilling.repository.WaterConnectionActivationDao;
+import org.egov.wscalculation.djbmonthlybilling.repository.MeterAccountActivationDao;
 import org.egov.wscalculation.djbmonthlybilling.service.dto.BillingBasisDecision;
 import org.egov.wscalculation.djbmonthlybilling.service.dto.ConsumptionResult;
 import org.springframework.stereotype.Service;
@@ -24,9 +24,9 @@ public class ConsumptionService {
 	private static final int HISTORY_CYCLES_PER_MONTH_GUARD = 4;
 	private static final ZoneId DJB_ZONE = ZoneId.of("Asia/Kolkata");
 	private final WaterBillingCycleDao billingCycleDao;
-	private final WaterConnectionActivationDao activationDao;
+	private final MeterAccountActivationDao activationDao;
 
-	public ConsumptionService(WaterBillingCycleDao billingCycleDao, WaterConnectionActivationDao activationDao) {
+	public ConsumptionService(WaterBillingCycleDao billingCycleDao, MeterAccountActivationDao activationDao) {
 		this.billingCycleDao = billingCycleDao;
 		this.activationDao = activationDao;
 	}

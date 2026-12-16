@@ -32,6 +32,15 @@ public class WSCalculatorQueryBuilder {
 			+ " from (select * from eg_ws_meterreading mr where (mr.connectionNo,mr.createdTime) in (select connectionNo, max(createdTime) from eg_ws_meterreading group by connectionNo)) mr"
 			+ " LEFT JOIN eg_ws_billingcycle bc ON bc.tenantid = mr.tenantid AND bc.meterreadingid = mr.id"
 			+ " INNER JOIN (select * from eg_ws_connection ws where (connectionNo,createdtime) in (select connectionNo,max(createdTime) from eg_ws_connection group by connectionNo)) ms ON  mr.connectionNo=ms.connectionno INNER JOIN (select * from eg_pt_property  where (propertyid,createdtime) in (select propertyid,max(createdTime) from eg_pt_property group by propertyid)) pt on pt.propertyid=ms.property_id INNER JOIN eg_pt_address pa ON  pa.propertyid=pt.id where ms.status='Active' ";
+	/** DJB locality search uses the independent Meter Account Registry, never Water Connection/Property tables. */
+	private final static String DJB_LOCALITY_QUERY = "SELECT mr.connectionNo as connectionId,mr.id,ma.zonelocation as locality, mr.billingPeriod, mr.meterStatus, mr.lastReading, mr.lastReadingDate, mr.currentReading,mr.currentReadingDate,mr.createdBy as mr_createdBy, mr.tenantid, mr.lastModifiedBy as mr_lastModifiedBy,"
+			+ " mr.createdTime as mr_createdTime, mr.lastModifiedTime as mr_lastModifiedTime,"
+			+ " bc.readingqualitycode as mr_readingQualityCode, COALESCE(bc.billingconsumption, bc.actualconsumption) as mr_consumption,"
+			+ " bc.id as mr_billingCycleId, bc.status as mr_billingCycleStatus"
+			+ " FROM (SELECT DISTINCT ON (tenantid, connectionNo) * FROM eg_ws_meterreading WHERE tenantid = ? ORDER BY tenantid, connectionNo, createdtime DESC, id DESC) mr"
+			+ " LEFT JOIN eg_ws_billingcycle bc ON bc.tenantid = mr.tenantid AND bc.meterreadingid = mr.id"
+			+ " INNER JOIN eg_ws_meteraccount ma ON ma.tenantid = mr.tenantid AND ma.connectionno = mr.connectionNo";
+
 	private final static String noOfConnectionSearchQuery = "SELECT count(*) FROM eg_ws_meterreading WHERE";
     
 	private final static String noOfConnectionSearchQueryForCurrentMeterReading= "select mr.currentReading from eg_ws_meterreading mr";
@@ -134,17 +143,26 @@ public class WSCalculatorQueryBuilder {
 	 * @return Query for given criteria
 	 */
 	public String getSearchQueryString(MeterReadingSearchCriteria criteria, List<Object> preparedStatement) {
-		if(criteria.isEmpty()){return  null;}
+		if (criteria.isEmpty()) {
+			return null;
+		}
+
+		boolean hasLocality = !StringUtils.isEmpty(criteria.getLocality());
+		boolean isDjbLocalitySearch = hasLocality && "dl.djb".equalsIgnoreCase(criteria.getTenantId());
+		if (isDjbLocalitySearch) {
+			return getDjbMeterAccountLocalitySearchQuery(criteria, preparedStatement);
+		}
+
 		StringBuilder query = new StringBuilder(Query);
-		if(!StringUtils.isEmpty(criteria.getLocality()))
-			query=new StringBuilder(Locality_Query);
-		
-		if(!StringUtils.isEmpty(criteria.getTenantId()) && !StringUtils.isEmpty(criteria.getLocality())){
+		if (hasLocality) {
+			query = new StringBuilder(Locality_Query);
+		}
+
+		if (!StringUtils.isEmpty(criteria.getTenantId()) && hasLocality) {
 			query.append(" AND");
 			query.append(" mr.tenantid= ? ");
 			preparedStatement.add(criteria.getTenantId());
-		}
-		else if(!StringUtils.isEmpty(criteria.getTenantId())){
+		} else if (!StringUtils.isEmpty(criteria.getTenantId())) {
 			addClauseIfRequired(preparedStatement, query);
 			query.append(" mr.tenantid= ? ");
 			preparedStatement.add(criteria.getTenantId());
@@ -154,14 +172,61 @@ public class WSCalculatorQueryBuilder {
 			query.append(" mr.connectionNo IN (").append(createQuery(criteria.getConnectionNos())).append(" )");
 			addToPreparedStatement(preparedStatement, criteria.getConnectionNos());
 		}
-		
-		if (!StringUtils.isEmpty(criteria.getLocality())) {
+
+		if (hasLocality) {
 			addClauseIfRequired(preparedStatement, query);
 			query.append(" pa.locality =?");
-			preparedStatement.add(criteria.getLocality());		
+			preparedStatement.add(criteria.getLocality());
 		}
 		addOrderBy(query);
 		return addPaginationWrapper(query, preparedStatement, criteria);
+	}
+
+	private String getDjbMeterAccountLocalitySearchQuery(MeterReadingSearchCriteria criteria,
+			List<Object> preparedStatement) {
+		// A DJB locality search must be scoped to dl.djb and to active registry accounts.
+		if (StringUtils.isEmpty(criteria.getTenantId())) {
+			return null;
+		}
+		StringBuilder query = new StringBuilder(DJB_LOCALITY_QUERY);
+		// The first placeholder is inside the latest-reading subquery, so add tenant first.
+		preparedStatement.add(criteria.getTenantId());
+		query.append(" WHERE ma.accountstatus = 'ACTIVE' AND LOWER(ma.zonelocation) = LOWER(?) ");
+		preparedStatement.add(criteria.getLocality().trim());
+
+		if (!CollectionUtils.isEmpty(criteria.getConnectionNos())) {
+			query.append(" AND mr.connectionNo IN (").append(createQuery(criteria.getConnectionNos())).append(" )");
+			addToPreparedStatement(preparedStatement, criteria.getConnectionNos());
+		}
+		// Stable ordering is required for predictable page boundaries when several
+		// readings have the same currentReadingDate.
+		query.append(" ORDER BY mr.currentReadingDate DESC, mr.createdTime DESC, mr.id DESC");
+		return addDjbPaginationWrapper(query, preparedStatement, criteria);
+	}
+
+	/** Uses SQL LIMIT as page size (not limit + offset) for the DJB registry query. */
+	private String addDjbPaginationWrapper(StringBuilder query, List<Object> preparedStatement,
+			MeterReadingSearchCriteria criteria) {
+		Integer defaultLimit = config.getMeterReadingDefaultLimit();
+		Integer defaultOffset = config.getMeterReadingDefaultOffset();
+		int limit = defaultLimit == null || defaultLimit < 1 ? 100 : defaultLimit;
+		int offset = defaultOffset == null || defaultOffset < 0 ? 0 : defaultOffset;
+		if (criteria.getLimit() != null) {
+			if (criteria.getLimit() < 1) {
+				throw new IllegalArgumentException("limit must be greater than zero");
+			}
+			limit = Math.min(criteria.getLimit(), limit);
+		}
+		if (criteria.getOffset() != null) {
+			if (criteria.getOffset() < 0) {
+				throw new IllegalArgumentException("offset cannot be negative");
+			}
+			offset = criteria.getOffset();
+		}
+		query.append(" OFFSET ? LIMIT ?");
+		preparedStatement.add(offset);
+		preparedStatement.add(limit);
+		return query.toString();
 	}
 
 	private String createQuery(Set<String> ids) {

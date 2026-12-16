@@ -37,6 +37,10 @@ public class WSCalculationWorkflowValidator {
 	private WSCalculationConfiguration config;
 
 	 public Boolean applicationValidation(RequestInfo requestInfo,String tenantId,String connectionNo, Boolean genratedemand){
+
+	    if ("dl.djb".equalsIgnoreCase(tenantId)) {
+	        return genratedemand;
+	    }
 	    Map<String,String> errorMap = new HashMap<>();
 		 List<WaterConnection> waterConnectionList = util.getWaterConnection(requestInfo,connectionNo,tenantId);
 		 WaterConnection waterConnection = null;
@@ -65,6 +69,10 @@ public class WSCalculationWorkflowValidator {
 	 
 	 
 	 public Boolean applicationValidationBulk(RequestInfo requestInfo,MeterReading mr, Boolean genratedemand){
+
+		    if (mr != null && "dl.djb".equalsIgnoreCase(mr.getTenantId())) {
+		        return genratedemand;
+		    }
 		    Map<String,String> errorMap = new HashMap<>();
 			 List<WaterConnection> waterConnectionList = util.getWaterConnection(requestInfo,mr.getConnectionNo(),mr.getTenantId());
 			 WaterConnection waterConnection = null;
