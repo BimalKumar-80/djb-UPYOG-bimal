@@ -58,10 +58,11 @@ const Response = (props) => {
   const tenantId = Digit.ULBService.getCurrentTenantId();
   const stateId = Digit.ULBService.getStateId();
   const { state } = props.location || {};
+  const effectiveTenantId = state?.fsm?.tenantId || state?.applicationData?.tenantId || tenantId;
   const parentRoute = props.parentRoute || (isCitizen ? "/digit-ui/citizen/fsm" : "/digit-ui/employee/fsm");
   const isEmployee = parentRoute.includes("employee");
 
-  const mutation = state?.key === "update" ? Digit.Hooks.fsm.useApplicationActions(tenantId) : Digit.Hooks.fsm.useDesludging(tenantId);
+  const mutation = state?.key === "update" ? Digit.Hooks.fsm.useApplicationActions(effectiveTenantId) : Digit.Hooks.fsm.useDesludging(effectiveTenantId);
 
   const { data: storeData } = Digit.Hooks.useStore.getInitData();
   const { tenants } = storeData || {};

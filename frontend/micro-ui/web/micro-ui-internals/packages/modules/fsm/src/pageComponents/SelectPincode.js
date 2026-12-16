@@ -42,7 +42,7 @@ const SelectPincode = ({ t, config, onSelect, formData = {}, userType, register,
 
   useEffect(() => {
     if (userType === "employee" && pincode) {
-      onSelect(config.key, { ...formData.address, pincode: pincode?.[0] || pincode });
+      onSelect(config.key, { ...formData.address, pincode: Array.isArray(pincode) ? pincode[0] : pincode });
     }
   }, [pincode]);
 

@@ -21,7 +21,7 @@ const SelectPropertySubtype = ({ config, onSelect, t, userType, formData, isInli
   const [subtype, setSubtype] = useState();
 
   const [subtypeOptions, setSubtypeOptions] = useState([]);
-  const rawPropertyType = property?.propertyDetails?.usageCategory || property?.usageCategory || formData?.propertyType;
+  const rawPropertyType = formData?.propertyType || property?.propertyDetails?.usageCategory || property?.usageCategory;
   const propertyType = typeof rawPropertyType === "string" ? rawPropertyType.split(".")[0] : rawPropertyType;
 
   useEffect(() => {
@@ -101,14 +101,23 @@ const SelectPropertySubtype = ({ config, onSelect, t, userType, formData, isInli
       <React.Fragment>
         <Timeline currentStep={1} flow="APPLY" />
         <FormStep config={config} onSelect={goNext} isDisabled={!subtype} t={t}>
-          <CardLabel>{`${t("CS_FILE_APPLICATION_PROPERTY_SUBTYPE_LABEL")} *`}</CardLabel>
-          <RadioOrSelect
-            options={subtypeOptions?.sort((a, b) => a.name.localeCompare(b.name))}
-            selectedOption={subtype}
-            optionKey="i18nKey"
-            onSelect={selectedValue}
-            t={t}
-          />
+          <LabelFieldPair>
+            <CardLabel className="card-label-smaller">
+              {t("CS_FILE_APPLICATION_PROPERTY_SUBTYPE_LABEL")}
+              <span className="check-page-link-button"> * </span>
+            </CardLabel>
+            <div className="field">
+              <RadioOrSelect
+                options={[...(subtypeOptions || [])].sort((a, b) =>
+                  (a?.name || a?.i18nKey || a?.code || "").localeCompare(b?.name || b?.i18nKey || b?.code || "")
+                )}
+                selectedOption={subtype}
+                optionKey="i18nKey"
+                onSelect={selectedValue}
+                t={t}
+              />
+            </div>
+          </LabelFieldPair>
         </FormStep>
       </React.Fragment>
     );
