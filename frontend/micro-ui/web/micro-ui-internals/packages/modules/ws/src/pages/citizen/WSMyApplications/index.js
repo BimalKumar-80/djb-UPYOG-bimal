@@ -530,14 +530,16 @@ export const WSMyApplications = () => {
             return acc;
           }, {});
 
-          const waterCount = !searchParams && typeof data?.totalCount === "number"
-            ? data.totalCount
+          const wsTotalCount = data?.TotalCount ?? data?.totalCount;
+          const swTotalCount = SWdata?.TotalCount ?? SWdata?.totalCount;
+          const waterCount = !searchParams && typeof wsTotalCount === "number"
+            ? wsTotalCount
             : sortedApplications.filter((app) => app?.applicationNo?.includes("WS")).length;
-          const sewerageCount = !searchParams && typeof SWdata?.totalCount === "number"
-            ? SWdata.totalCount
+          const sewerageCount = !searchParams && typeof swTotalCount === "number"
+            ? swTotalCount
             : sortedApplications.filter((app) => app?.applicationNo?.includes("SW")).length;
-          const totalApplicationsCount = !searchParams && (typeof data?.totalCount === "number" || typeof SWdata?.totalCount === "number")
-            ? (data?.totalCount || 0) + (SWdata?.totalCount || 0) + (billAmendApplications?.length || 0)
+          const totalApplicationsCount = !searchParams && (typeof wsTotalCount === "number" || typeof swTotalCount === "number")
+            ? (wsTotalCount || 0) + (swTotalCount || 0) + (billAmendApplications?.length || 0)
             : sortedApplications?.length || 0;
 
           const cards = [
@@ -660,11 +662,14 @@ export const WSMyApplications = () => {
                   ? filteredApplications
                   : filteredApplications.filter((app) => !app?.isBillAmendment)
               }
-              totalRecords={
-                Math.max(data?.totalCount ?? 0, SWdata?.totalCount ?? 0) > 0
-                  ? Math.max(data?.totalCount ?? 0, SWdata?.totalCount ?? 0)
-                  : filteredApplications.length
-              }
+              totalRecords={(() => {
+                const wsTotal = data?.TotalCount ?? data?.totalCount ?? 0;
+                const swTotal = SWdata?.TotalCount ?? SWdata?.totalCount ?? 0;
+                const serverMaxCount = Math.max(wsTotal, swTotal);
+                if (serverMaxCount > 0) return serverMaxCount;
+                const hasMoreFromServer = WSapplicationsList.length >= pageSize || SWapplicationsList.length >= pageSize;
+                return hasMoreFromServer ? pageOffset + pageSize + 1 : pageOffset + filteredApplications.length;
+              })()}
               columns={columns}
               onPageSizeChange={(e) => {
                 setPageSize(Number(e.target.value));
