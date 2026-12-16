@@ -8,7 +8,6 @@ import FormStep from "./FormStep";
 import { useLocation } from "react-router-dom";
 import CardLabelError from "../atoms/CardLabelError";
 import Modal from "../hoc/Modal";
-import Button from "../atoms/Button";
 import LabelFieldPair from "../atoms/LabelFieldPair";
 import CardLabel from "../atoms/CardLabel";
 import { InfoBannerIcon } from "../atoms/svgindex";
@@ -806,7 +805,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
       },
       (error) => {
         console.error(error);
-        alert("Unable to fetch location");
+        // alert("Unable to fetch location");
       }
     );
   };
@@ -1420,17 +1419,29 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
             <div>
               {!disable && (
                 <div style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
-                  <Button
-                    label={t("MAP ACTUAL LOCATION") || "Map Actual Location"}
-                    onButtonClick={() => {
+                  <a
+                    href="#"
+                    onClick={(e) => {
+                      e.preventDefault();
                       setTempAssembly(actualAssembly);
                       setTempZone(actualZone);
                       setTempWard(actualWard);
                       setShowModal(true);
                     }}
-                    type="button"
-                  />
-                  <FieldLabelWithTooltip
+                    style={{
+                      color: "#000000",
+                      textDecoration: "underline",
+                      cursor: "pointer",
+                      fontWeight: "600",
+                    }}
+                  >
+                    {
+                      t("WS_MAP_ACTUAL_LOCATION_INFO_MSG") && t("WS_MAP_ACTUAL_LOCATION_INFO_MSG") !== "WS_MAP_ACTUAL_LOCATION_INFO_MSG"
+                        ? t("WS_MAP_ACTUAL_LOCATION_INFO_MSG")
+                        : "Click to update actual Assembly, Ward, and Zone if they differ from the auto-filled location."
+                    }
+                  </a>
+                  {/* <FieldLabelWithTooltip
                     label=""
                     style={{ margin: 0, width: "auto", gap: 0 }}
                     infoText={
@@ -1438,7 +1449,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
                         ? t("WS_MAP_ACTUAL_LOCATION_INFO_MSG")
                         : "Click to update actual Assembly, Ward, and Zone if they differ from the auto-filled location."
                     }
-                  />
+                  /> */}
                 </div>
               )}
               {Boolean(
