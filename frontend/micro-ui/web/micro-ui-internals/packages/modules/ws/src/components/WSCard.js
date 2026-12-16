@@ -119,6 +119,11 @@ const WSCard = () => {
         roles: ["WS_CEMP", "WS_ZRO"],
       },
       {
+        label: t("WS_ADD_METER_READING_DETAILS"),
+        link: `/digit-ui/employee/ws/add-meter-reading-details`,
+        roles: ["WS_CEMP", "WS_ZRO"],
+      },
+      {
         label: t("WS_APPLY_MUTATION"),
         link: `/digit-ui/employee/ws/mutation-application`,
         roles: [
@@ -164,22 +169,22 @@ const WSCard = () => {
           // "SW_CLERK",
         ],
       },
-      {
-        label: t("WS_RECONNECTION"),
-        link: `/digit-ui/employee/ws/new-restoration`,
-        roles: [
-          // "WS_CEMP",
-          // "WS_APPROVER",
-          // "WS_FIELD_INSPECTOR",
-          // "WS_DOC_VERIFIER",
-          // "WS_CLERK",
-          // "SW_CEMP",
-          // "SW_APPROVER",
-          // "SW_FIELD_INSPECTOR",
-          // "SW_DOC_VERIFIER",
-          // "SW_CLERK",
-        ],
-      },
+      // {
+      //   label: t("WS_RECONNECTION"),
+      //   link: `/digit-ui/employee/ws/new-restoration`,
+      //   roles: [
+      //     // "WS_CEMP",
+      //     // "WS_APPROVER",
+      //     // "WS_FIELD_INSPECTOR",
+      //     // "WS_DOC_VERIFIER",
+      //     // "WS_CLERK",
+      //     // "SW_CEMP",
+      //     // "SW_APPROVER",
+      //     // "SW_FIELD_INSPECTOR",
+      //     // "SW_DOC_VERIFIER",
+      //     // "SW_CLERK",
+      //   ],
+      // },
     ].filter((link) => (link.roles ? checkForEmployee(link.roles) : true)),
   };
   return <EmployeeModuleCard {...propsForModuleCard} />;

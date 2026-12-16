@@ -583,12 +583,49 @@ const ConsumptionDetails = ({ view }) => {
     return <Loader />;
   }
   let { meterReadings } = response || {};
+  const connObj =
+    (businessService === "WS"
+      ? connectionDetailsData?.WaterConnection?.[0]
+      : connectionDetailsData?.SewerageConnections?.[0]) ||
+    connectionDetailsData?.WaterConnection?.[0] ||
+    connectionDetailsData?.SewerageConnections?.[0] ||
+    {};
+  const holder = connObj?.connectionHolders?.[0] || {};
+  const connAddDetails = connObj?.additionalDetails || {};
+  const summaryItems = [
+    { label: t("WS_CONSUMER_NAME_LABEL"), value: connAddDetails?.ownerName || holder?.name || t("NA") },
+    { label: t("WS_CONNECTION_NO_LABEL"), value: connObj?.connectionNo || applicationNo || t("NA") },
+    { label: t("WS_MOBILE_NUMBER_LABEL"), value: connAddDetails?.ownerContactNumber || holder?.mobileNumber || t("NA") },
+    { label: t("WS_SERV_DETAIL_METER_ID"), value: connObj?.meterId || t("NA") },
+    { label: t("WS_CONNECTION_TYPE_LABEL"), value: connObj?.connectionType || t("NA") },
+    { label: t("WS_CATEGORY_LABEL"), value: connAddDetails?.categoryType || connAddDetails?.propertyCategory?.name || connAddDetails?.propertyCategory?.code || t("NA") },
+    { label: t("WS_ZONE_LABEL"), value: connAddDetails?.zone || connAddDetails?.zro || t("NA") },
+    { label: t("WS_STATUS_LABEL"), value: connObj?.status || t("NA") },
+  ];
+
   return (
     <React.Fragment>
       {/* <div className="employee-form-section-wrapper">
         <VerticalTimeline config={[{ timeLine: [{ actions: "WS_VIEW_CONSUMPTION", currentStep: 1 }] }]} showFinalStep={false} /> */}
 
         <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: "16px", minWidth: 0, overflowX: "auto" }}>
+          <Card style={{ marginBottom: 0 }}>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+                gap: "16px 24px",
+                padding: "4px 0",
+              }}
+            >
+              {summaryItems.map((item, idx) => (
+                <div key={idx} style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                  <span style={{ fontSize: "13px", color: "#505A5F", fontWeight: 500 }}>{item.label}</span>
+                  <span style={{ fontSize: "15px", color: "#0B0C0C", fontWeight: 600, wordBreak: "break-word" }}>{item.value}</span>
+                </div>
+              ))}
+            </div>
+          </Card>
           {meterReadings?.length > 0 ? (
             <Table
               t={t}
@@ -614,7 +651,7 @@ const ConsumptionDetails = ({ view }) => {
             </Card>
           )}
         </div>
-        {isLoading || meterStatusLoading || billingPeriodLoading || !isUserAllowedToAddMeterReading ? null : (
+        {isLoading || meterStatusLoading || billingPeriodLoading || !isUserAllowedToAddMeterReading || filters?.from === "WS_COMMON_CONNECTION_DETAIL" || filters?.from === "ABG_BILL_DETAILS_HEADER" ? null : (
           <div>
             {isAddMeterReadingButtonEnable && (
               <ActionBar>

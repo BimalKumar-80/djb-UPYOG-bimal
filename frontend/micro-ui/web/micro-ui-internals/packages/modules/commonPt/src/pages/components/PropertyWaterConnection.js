@@ -1744,14 +1744,14 @@ const PropertyWaterConnection = ({ t, config, onSelect, formData, formState, set
                   <h4 style={{ margin: "0 0 4px 0", fontSize: "16px", fontWeight: "700", color: "#0b0c0c" }}>
                     {isPropertyFound ? t("WS_MIXED_OCCUPANCY_DETAILS") || "Mixed Occupancy Details" : t("WS_ADD_DETAILS_OF_USAGE_OF_PROPERTY") || "Add Details of Usage of Property"}
                   </h4>
-                  {!isPropertyFound && (
+                  {/* {!isPropertyFound && (
                     <div style={{ fontSize: "13px", color: "#505a5f" }}>
                       {t("WS_MIXED_USAGE_DESC_PREFIX") ||
                         "Add each property usage type with its built-up area and height of the building. The total built-up area must be equal to "}
                       <strong>{watchBuiltUpArea ? `${parseFloat(watchBuiltUpArea) || 0} sq. meter` : t("WS_PARENT_BUILT_UP_AREA")}</strong>
                       {"."}
                     </div>
-                  )}
+                  )} */}
                 </div>
               </div>
 
