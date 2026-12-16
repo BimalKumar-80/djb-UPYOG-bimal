@@ -24,6 +24,17 @@ export const WSService = {
       params: {},
       auth: true,
     }),
+  searchMeterAccount: (details) =>
+    Request({
+      url: Urls.ws.meter_account_search,
+      data: details,
+      useCache: false,
+      setTimeParam: false,
+      userService: true,
+      method: "POST",
+      params: {},
+      auth: true,
+    }),
   updateZROVerification: (details, tenantId) =>
     Request({
       url: Urls.ws.zro_verification_update,

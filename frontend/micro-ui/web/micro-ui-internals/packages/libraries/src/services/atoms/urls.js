@@ -214,6 +214,7 @@ const Urls = {
     zro_verification_search: "/ws-calculator/zro-verification/_search",
     zro_verification_update: "/ws-calculator/zro-verification/_update",
     site_inspection_submit: "/ws-services/wc/site-inspection/_submit",
+    meter_account_search: "/ws-calculator/meterAccount/_search",
   },
 
   asset: {

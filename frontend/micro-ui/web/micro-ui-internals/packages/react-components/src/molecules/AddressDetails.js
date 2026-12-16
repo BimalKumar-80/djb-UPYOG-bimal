@@ -791,7 +791,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
 
   const handleGetLocation = () => {
     if (!navigator.geolocation) {
-      alert("Geolocation not supported");
+      // alert("Geolocation not supported");
       return;
     }
 
@@ -827,6 +827,29 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
       setColonyMcdCategory((prev) => (prev === "" ? prev : ""));
     }
   }, [pincode, structuredLocalityData]);
+
+  const clearAddressFieldsOnPincodeChange = () => {
+    setLocality(null);
+    setSubLocality("");
+    setColonyMcdCategory("");
+    setstreetName("");
+    setHouseNo("");
+    setNoOfFloors("");
+    setTotalNoOfFloors("");
+    setAddressLine1("");
+    setAddressLine2("");
+    setLandmark("");
+    setLatitude("");
+    setLongitude("");
+    setAssembly("");
+    setZone("");
+    setBlock("");
+    setZro("");
+    setWardRemark("");
+    setActualAssembly("");
+    setActualZone("");
+    setActualWard("");
+  };
 
   return (
     <React.Fragment>
@@ -952,12 +975,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
               onChange={(e) => {
                 const newPin = e.target.value.replace(/\D/g, "").slice(0, 6);
                 if (newPin !== pincode) {
-                  setLocality(null);
-                  setAssembly("");
-                  setZone("");
-                  setBlock("");
-                  setAddressLine1("");
-                  // setAddressLine2("");
+                  clearAddressFieldsOnPincodeChange();
                 }
                 setPincode(newPin);
                 setShowPincodeSuggestions(true);
@@ -994,6 +1012,9 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
                       className="cp profile-dropdown--item"
                       style={{ padding: "10px", borderBottom: "1px solid #eee", cursor: "pointer" }}
                       onClick={() => {
+                        if (p.code !== pincode) {
+                          clearAddressFieldsOnPincodeChange();
+                        }
                         setPincode(p.code);
                         setShowPincodeSuggestions(false);
                       }}
@@ -1075,6 +1096,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
         <LabelFieldPair>
           <FieldLabelWithTooltip
             label={t("COMMON_COLONY_MCD_CATEGORY")}
+            isMandatory={true}
             infoText={t("WS_COLONY_CATEGORY_INFO_MSG")}
           />
           <Dropdown

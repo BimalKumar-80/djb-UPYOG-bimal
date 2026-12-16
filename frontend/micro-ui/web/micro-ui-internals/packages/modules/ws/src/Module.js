@@ -108,6 +108,7 @@ import OLDApplication from "./pages/employee/OLD";
 import WSExecuteDisconnection from "./pages/employee/ExecuteDisconnection/WSExecuteDisconnection";
 import WSFieldInspection from "./pages/employee/WSFieldInspection";
 import WSMutationPostVerification from "./pages/employee/WSMutationPostVerification";
+import WSAddMeterReadingDeatils from "./pageComponents/WSAddMeterReadingDeatils";
 
 export const WSModule = ({ stateCode, userType, tenants }) => {
   const tenantId = Digit.SessionStorage.get("CITIZEN.COMMON.HOME.CITY")?.code || Digit.ULBService.getCurrentTenantId();
@@ -172,14 +173,14 @@ export const WSLinks = ({ matchPath, userType }) => {
       link: `${matchPath}/disconnect-application`,
       i18nKey: t("WS_DISCONNECTION"),
     },
-    {
-      link: `${matchPath}/restore-application/k-number`,
-      i18nKey: t("WS_RECONNECTION") || "Apply Reconnection",
-    },
-    {
-      link: `${matchPath}/bill-amendment`,
-      i18nKey: t("WS_APPLY_BILL_AMENDMENT") || "Apply for Bill Amendment",
-    },
+    // {
+    //   link: `${matchPath}/restore-application/k-number`,
+    //   i18nKey: t("WS_RECONNECTION") || "Apply Reconnection",
+    // },
+    // {
+    //   link: `${matchPath}/bill-amendment`,
+    //   i18nKey: t("WS_APPLY_BILL_AMENDMENT") || "Apply for Bill Amendment",
+    // },
   ];
 
   return <CitizenHomeCard header={t("ACTION_TEST_WATER_AND_SEWERAGE")} links={links} Icon={() => <WSICon />} />;
@@ -301,6 +302,8 @@ const componentsToRegister = {
   WSExecuteDisconnection: WSExecuteDisconnection,
   WSFieldInspection: WSFieldInspection,
   WSMutationPostVerification: WSMutationPostVerification,
+  WSAddMeterReadingDeatils: WSAddMeterReadingDeatils,
+  WSAddMeterReadingDetails: WSAddMeterReadingDeatils,
 };
 
 export const initWSComponents = () => {

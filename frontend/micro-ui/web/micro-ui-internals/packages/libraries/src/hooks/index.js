@@ -221,6 +221,7 @@ import WSSearchMdmsTypes from "./ws/WSSearchMdmsTypes";
 import usewsTenants from "./ws/useTenants";
 import useWaterSearch from "./ws/useWaterSearch";
 import useWSZROVerification from "./ws/useWSZROVerification";
+import useWSMeterAccountSearch from "./ws/useWSMeterAccountSearch";
 import useSewarageSearch from "./ws/useSewarageSearch";
 import useMyBillsWaterSearch from "./ws/useMyBillsWaterSearch";
 import useMyBillsSewarageSearch from "./ws/useMyBillsSewarageSearch";
@@ -683,6 +684,7 @@ const ws = {
   usewsTenants,
   useWaterSearch,
   useWSZROVerification,
+  useWSMeterAccountSearch,
   useSewarageSearch,
   useMyBillsWaterSearch,
   useMyBillsSewarageSearch,

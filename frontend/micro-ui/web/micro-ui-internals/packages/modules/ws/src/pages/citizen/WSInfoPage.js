@@ -218,6 +218,7 @@ const WSInfoPage = () => {
   const [timeLeft, setTimeLeft] = useState(0);
   const [showDocsChecklist, setShowDocsChecklist] = useState(true);
   const hasAutoSelected = React.useRef(false);
+  const autoProceedAfterOtpRef = React.useRef(false);
 
   useEffect(() => {
     let timer;
@@ -313,14 +314,25 @@ const WSInfoPage = () => {
     }
   }, [isMobileVerified, propertyDetails, createdPropertyId, t]);
 
-  const proceedToNext = () => {
+  useEffect(() => {
+    if (autoProceedAfterOtpRef.current && isMobileVerified && hasProperty?.code === "YES" && selectedProperty?.propertyId) {
+      const timer = setTimeout(() => {
+        autoProceedAfterOtpRef.current = false;
+        proceedToNext(selectedProperty);
+      }, 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [isMobileVerified, hasProperty?.code, selectedProperty]);
+
+  const proceedToNext = (propOverride) => {
+    const targetProp = propOverride || selectedProperty;
     sessionStorage.removeItem("Digit.PT_CREATE_EMP_WS_NEW_FORM");
     const isEmployee = window.location.href.includes("/employee");
     const baseUrl = isEmployee ? "/digit-ui/employee/ws" : "/digit-ui/citizen/ws";
-    if (hasProperty?.code === "YES" && selectedProperty) {
+    if (hasProperty?.code === "YES" && targetProp) {
       // Bind the OTP verification to the property selected before verification.
-      sessionStorage.setItem("WS_OTP_VERIFIED_PROPERTY_ID", selectedProperty.propertyId);
-      history.push(`${baseUrl}/old-application?propertyId=${selectedProperty.propertyId}`);
+      sessionStorage.setItem("WS_OTP_VERIFIED_PROPERTY_ID", targetProp.propertyId);
+      history.push(`${baseUrl}/old-application?propertyId=${targetProp.propertyId}`);
     } else {
       history.push(`${baseUrl}/old-application`);
     }
@@ -421,6 +433,7 @@ const WSInfoPage = () => {
       setShowOtpVerification(false);
       setIsMobileVerified(true);
       setTimeLeft(0);
+      autoProceedAfterOtpRef.current = true;
 
       const fallbackProp = createdProperty || propByIdData?.Properties?.[0];
       if (fallbackProp) {
@@ -1490,10 +1503,10 @@ const WSInfoPage = () => {
 
         {/* 1. Header & Guidance Banner */}
         {/* <div className="ws-info-header-card"> */}
-        <div className="ws-header-badge-row">
-          <span className="ws-service-tag">{t("Apply For New Connection")}</span>
+        {/* <div className="ws-header-badge-row"> */}
+          {/* <span className="ws-service-tag">{t("Apply For New Connection")}</span> */}
           {/* <span className="ws-portal-tag">{isEmployee ? t("Employee Portal") : t("Citizen Services")}</span> */}
-        </div>
+        {/* </div> */}
         {/* <h1 className="ws-page-title">{t("Apply For New Connection")}</h1> */}
         {/* <p className="ws-page-subtitle">
             {t("Submit an application for a new domestic, commercial, or industrial water/sewerage connection with Delhi Jal Board.")}
@@ -1835,7 +1848,7 @@ const WSInfoPage = () => {
             </div>
 
             {/* Bottom Action Card */}
-            <div className="ws-action-card">
+            {/* <div className="ws-action-card">
               <div className="ws-action-content">
                 <div className="ws-action-hint">
                   {!selectedProperty ? (
@@ -1872,7 +1885,7 @@ const WSInfoPage = () => {
                   </button>
                 </div>
               </div>
-            </div>
+            </div> */}
           </React.Fragment>
         )}
       </div>
