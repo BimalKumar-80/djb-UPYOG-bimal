@@ -20,8 +20,8 @@ import org.egov.wscalculation.djbmonthlybilling.service.dto.RebateCalculationRes
 import org.egov.wscalculation.djbmonthlybilling.service.dto.SewerageCalculationResult;
 import org.egov.wscalculation.djbmonthlybilling.service.dto.TariffCalculationResult;
 import org.egov.wscalculation.djbmonthlybilling.web.model.DJBMonthlyBillingStatement;
-import org.egov.wscalculation.web.models.Property;
-import org.egov.wscalculation.web.models.WaterConnection;
+import org.egov.wscalculation.meteraccount.model.MeterAccount;
+import org.egov.wscalculation.meteraccount.model.MeterAccountBillingProfile;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -75,7 +75,7 @@ class DJBMonthlyBillingCalculationSnapshotServiceTest {
 
 		when(calculationDao.save(any(DJBMonthlyBillingCalculation.class))).thenReturn(1);
 
-		String calculationId = service.persist(new RequestInfo(), cycle, new WaterConnection(), new Property(), water,
+		String calculationId = service.persist(new RequestInfo(), cycle, new MeterAccount(), water,
 				sewerage, rebate, rule, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
 				Collections.<String>emptyList(), new BigDecimal("360"));
 
@@ -120,7 +120,7 @@ class DJBMonthlyBillingCalculationSnapshotServiceTest {
 		RebateCalculationResult rebate = RebateCalculationResult.builder().totalRebate(BigDecimal.ZERO)
 				.rebateItems(Collections.emptyList()).build();
 
-		String calculationId = service.persist(new RequestInfo(), cycle, new WaterConnection(), new Property(), water,
+		String calculationId = service.persist(new RequestInfo(), cycle, new MeterAccount(), water,
 				sewerage, rebate, null, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
 				Collections.<String>emptyList(), new BigDecimal("440"));
 
@@ -143,10 +143,9 @@ class DJBMonthlyBillingCalculationSnapshotServiceTest {
 		cycle.setZrostatus(org.egov.wscalculation.djbmonthlybilling.model.enums.ZroStatus.PENDING);
 		cycle.setZroremarks("Consumption exceeds DJB 1.5x threshold; ZRO verification required");
 
-		WaterConnection connection = new WaterConnection();
-		connection.setConnectionCategory("DOMESTIC");
-		Property property = new Property();
-		property.setUsageCategory("RESIDENTIAL");
+		MeterAccount account = MeterAccount.builder().tenantId("dl.djb").connectionNo(cycle.getConnectionno())
+				.categoryCode("CAT_I").billingProfile(MeterAccountBillingProfile.builder()
+						.propertyUsage("RESIDENTIAL").build()).build();
 
 		DJBMonthlyBillingRule rule = new DJBMonthlyBillingRule();
 		rule.setCode("DJB_MONTHLY_RULE");
@@ -155,7 +154,7 @@ class DJBMonthlyBillingCalculationSnapshotServiceTest {
 
 		when(calculationDao.save(any(DJBMonthlyBillingCalculation.class))).thenReturn(1);
 
-		String calculationId = service.persistPendingZro(new RequestInfo(), cycle, connection, property, rule);
+		String calculationId = service.persistPendingZro(new RequestInfo(), cycle, account, rule);
 
 		assertEquals(36, calculationId.length());
 
@@ -218,7 +217,7 @@ class DJBMonthlyBillingCalculationSnapshotServiceTest {
 		RebateCalculationResult rebate = RebateCalculationResult.builder().totalRebate(BigDecimal.ZERO)
 				.rebateItems(Collections.emptyList()).build();
 
-		String id = service.persist(new RequestInfo(), current, new WaterConnection(), new Property(), water, sewerage,
+		String id = service.persist(new RequestInfo(), current, new MeterAccount(), water, sewerage,
 				rebate, null, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, Collections.<String>emptyList(),
 				new BigDecimal("520"));
 

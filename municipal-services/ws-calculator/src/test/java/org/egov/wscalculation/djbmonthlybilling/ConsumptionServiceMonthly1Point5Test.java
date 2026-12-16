@@ -12,7 +12,7 @@ import org.egov.wscalculation.djbmonthlybilling.model.WaterBillingCycle;
 import org.egov.wscalculation.djbmonthlybilling.model.master.DJBMonthlyBillingRule;
 import org.egov.wscalculation.djbmonthlybilling.model.enums.BillingBasis;
 import org.egov.wscalculation.djbmonthlybilling.repository.WaterBillingCycleDao;
-import org.egov.wscalculation.djbmonthlybilling.repository.WaterConnectionActivationDao;
+import org.egov.wscalculation.djbmonthlybilling.repository.MeterAccountActivationDao;
 import org.egov.wscalculation.djbmonthlybilling.service.ConsumptionService;
 import org.egov.wscalculation.djbmonthlybilling.service.dto.BillingBasisDecision;
 import org.egov.wscalculation.djbmonthlybilling.service.dto.ConsumptionResult;
@@ -27,7 +27,7 @@ class ConsumptionServiceMonthly1Point5Test {
     private WaterBillingCycleDao billingCycleDao;
 
     @Mock
-    private WaterConnectionActivationDao activationDao;
+    private MeterAccountActivationDao activationDao;
 
     private ConsumptionService service;
     private DJBMonthlyBillingRule rule;

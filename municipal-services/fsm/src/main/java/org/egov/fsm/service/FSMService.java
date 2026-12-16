@@ -654,7 +654,14 @@ public class FSMService {
 		}
 		// SM-1981 My Application list fixed for DSO number
 		if (criteria.tenantIdOnly()) {
-			criteria.setMobileNumber(requestInfo.getUserInfo().getMobileNumber());
+			//criteria.setMobileNumber(requestInfo.getUserInfo().getMobileNumber());
+			//Code updated if found mobile number not valid or encrypted then it will ne search by uuid
+			String mobile = requestInfo.getUserInfo().getMobileNumber();
+			if (mobile != null && mobile.matches("^[0-9]{10}$")) {
+				criteria.setMobileNumber(mobile);
+			} else if (StringUtils.hasLength(requestInfo.getUserInfo().getUuid())) {
+				criteria.setOwnerIds(Collections.singletonList(requestInfo.getUserInfo().getUuid()));
+			}
 		}
 	}
 

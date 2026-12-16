@@ -33,22 +33,19 @@ import org.egov.wscalculation.djbmonthlybilling.repository.WaterBillingCycleDao;
 import org.egov.wscalculation.djbmonthlybilling.model.ZroVerification;
 import org.egov.wscalculation.producer.WSCalculationProducer;
 import org.egov.wscalculation.repository.DemandRepository;
+import org.egov.wscalculation.meteraccount.model.MeterAccount;
+import org.egov.wscalculation.meteraccount.model.MeterAccountBillingProfile;
+import org.egov.wscalculation.meteraccount.service.MeterAccountService;
 import org.egov.wscalculation.repository.ServiceRequestRepository;
 import org.egov.wscalculation.util.CalculatorUtil;
-import org.egov.wscalculation.helper.PropertyQuestionAnswerResolver;
-import org.egov.wscalculation.util.WSCalculationUtil;
 import org.egov.wscalculation.web.models.Demand;
 import org.egov.wscalculation.web.models.DemandDetail;
 import org.egov.wscalculation.web.models.DemandNotificationObj;
-import org.egov.wscalculation.web.models.Property;
 import org.egov.wscalculation.web.models.RequestInfoWrapper;
-import org.egov.wscalculation.web.models.WaterConnection;
-import org.egov.wscalculation.web.models.WaterConnectionRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -64,7 +61,7 @@ public class DJBMonthlyDemandService {
 	private final RebateCalculationService rebateCalculationService;
 	private final DemandRepository demandRepository;
 	private final CalculatorUtil calculatorUtil;
-	private final WSCalculationUtil wsCalculationUtil;
+	private final MeterAccountService meterAccountService;
 	private final WSCalculationConfiguration config;
 	private final ServiceRequestRepository serviceRequestRepository;
 	private final ObjectMapper objectMapper;
@@ -77,7 +74,7 @@ public class DJBMonthlyDemandService {
 	public DJBMonthlyDemandService(DJBMonthlyBillingMasterProvider masterProvider,
 			TariffCalculationService tariffCalculationService, ConsumptionService consumptionService, SewerageCalculationService sewerageCalculationService,
 			RebateCalculationService rebateCalculationService, DemandRepository demandRepository,
-			CalculatorUtil calculatorUtil, WSCalculationUtil wsCalculationUtil, WSCalculationConfiguration config,
+			CalculatorUtil calculatorUtil, MeterAccountService meterAccountService, WSCalculationConfiguration config,
 			ServiceRequestRepository serviceRequestRepository, ObjectMapper objectMapper,
 			WSCalculationProducer wsCalculationProducer, ResidualCreditService residualCreditService,
 			ZroVerificationDao zroVerificationDao, WaterBillingCycleDao billingCycleDao,
@@ -90,7 +87,7 @@ public class DJBMonthlyDemandService {
 		this.rebateCalculationService = rebateCalculationService;
 		this.demandRepository = demandRepository;
 		this.calculatorUtil = calculatorUtil;
-		this.wsCalculationUtil = wsCalculationUtil;
+		this.meterAccountService = meterAccountService;
 		this.config = config;
 		this.serviceRequestRepository = serviceRequestRepository;
 		this.objectMapper = objectMapper;
@@ -147,12 +144,9 @@ public class DJBMonthlyDemandService {
 		String tenantId = cycle.getTenantid();
 		String connectionNo = cycle.getConnectionno();
 
-		WaterConnection connection = loadWaterConnection(requestInfo, connectionNo, tenantId);
-
-		Property property = wsCalculationUtil.getProperty(
-				WaterConnectionRequest.builder().requestInfo(requestInfo).waterConnection(connection).build());
-
-		String category = resolveTariffCategory(connection, property);
+		MeterAccount meterAccount = loadMeterAccount(requestInfo, connectionNo, tenantId);
+		MeterAccountBillingProfile billingProfile = meterAccount.getBillingProfile();
+		String category = resolveTariffCategory(meterAccount);
 		DJBMonthlyBillingRule billingRule = masterProvider.getBillingRule(requestInfo, tenantId);
 
 		/*
@@ -183,7 +177,7 @@ public class DJBMonthlyDemandService {
 				createPendingZroVerification(cycle, actorForDemand(requestInfo));
 
 				String calculationId = calculationSnapshotService.persistPendingZro(
-						requestInfo, cycle, connection, property, billingRule);
+						requestInfo, cycle, meterAccount, billingRule);
 				cycle.setCalculationid(calculationId);
 
 				if (billingCycleDao.update(cycle) != 1) {
@@ -209,16 +203,16 @@ public class DJBMonthlyDemandService {
 				.waterVolumetricCharge(water.getWaterVolumetricCharge())
 				.billingMonths(water.getBillingMonths() == null ? 1 : water.getBillingMonths().intValue())
 				.billingPeriodMonths(water.getBillingPeriodMonths())
-				.functionalSiteCount(readIntegerDetail(connection, property, "functionalSiteCount", "numberOfFunctionalSites", "noOfFunctionalSites"))
+				.functionalSiteCount(billingProfile == null ? null : billingProfile.getFunctionalSiteCount())
 				.waterConnectionAvailable(true)
-				.sewerConnectionAvailable(readOptionalBooleanDetail(connection, property, true,
-						"sewerConnectionAvailable", "isSewerConnectionAvailable", "sewerConnected",
-						"hasSewerConnection", "sewerageConnected"))
-				.additionalWaterSource(isAdditionalWaterSource(connection))
-				.consumerCategory(category).propertyUsage(property.getUsageCategory())
-				.builtUpAreaSqm(resolveBuiltUpAreaSqm(property))
-				.numberOfRooms(readQuestionCount(property, PropertyQuestionAnswerResolver.NUMBER_OF_ROOMS))
-				.numberOfBeds(readQuestionCount(property, PropertyQuestionAnswerResolver.NUMBER_OF_BEDS)).build();
+				.sewerConnectionAvailable(billingProfile == null || billingProfile.getSewerConnectionAvailable() == null
+						? true : billingProfile.getSewerConnectionAvailable().booleanValue())
+				.additionalWaterSource(billingProfile != null && Boolean.TRUE.equals(billingProfile.getAdditionalWaterSource()))
+				.consumerCategory(category)
+				.propertyUsage(billingProfile == null ? null : billingProfile.getPropertyUsage())
+				.builtUpAreaSqm(billingProfile == null ? null : billingProfile.getBuiltUpAreaSqm())
+				.numberOfRooms(billingProfile == null ? null : billingProfile.getNumberOfRooms())
+				.numberOfBeds(billingProfile == null ? null : billingProfile.getNumberOfBeds()).build();
 
 		List<DJBMonthlySewerageRule> sewerageRules = masterProvider.getSewerageRules(requestInfo, tenantId);
 
@@ -239,18 +233,14 @@ public class DJBMonthlyDemandService {
 				.billingBasis(cycle.getBillingbasis()).readingQualityCode(cycle.getReadingqualitycode())
 				.consumerType(resolveConsumerType(category)).propertyCategory(resolvePropertyCategory(category))
 				.connectionType(category)
-				.bulkConnection(readBooleanDetail(connection, property, "bulkConnection", "isBulkConnection", "bulk"))
-				.dwellingUnitCount(readDwellingUnitCountFromQuestion(property))
-				.propertyAreaSqm(property.getLandArea() == null ? null : BigDecimal.valueOf(property.getLandArea())).functionalRwh(
-						readBooleanDetail(connection, property, "functionalRwh", "isFunctionalRwh",
-								"rwhFunctional", "rainWaterHarvestingFunctional"))
-				.functionalWastewaterRecycling(readBooleanDetail(connection, property,
-						"functionalWastewaterRecycling", "isFunctionalWastewaterRecycling",
-						"wastewaterRecyclingFunctional", "wasteWaterRecyclingFunctional"))
-				.djbEmployeeEligible(readBooleanDetail(connection, property, "djbEmployeeEligible",
-						"isDjbEmployeeEligible", "employeeRebateEligible"))
-				.eligibleConnectionCount(readIntegerDetail(connection, property, "eligibleConnectionCount",
-						"djbEmployeeEligibleConnectionCount", "employeeConnectionCount"))
+				.bulkConnection(billingProfile != null && Boolean.TRUE.equals(billingProfile.getBulkConnection()))
+				.dwellingUnitCount(billingProfile == null ? null : billingProfile.getDwellingUnitCount())
+				.propertyAreaSqm(billingProfile == null ? null : billingProfile.getPropertyAreaSqm())
+				.functionalRwh(billingProfile != null && Boolean.TRUE.equals(billingProfile.getFunctionalRwh()))
+				.functionalWastewaterRecycling(billingProfile != null
+						&& Boolean.TRUE.equals(billingProfile.getFunctionalWastewaterRecycling()))
+				.djbEmployeeEligible(billingProfile != null && Boolean.TRUE.equals(billingProfile.getDjbEmployeeEligible()))
+				.eligibleConnectionCount(billingProfile == null ? null : billingProfile.getEligibleConnectionCount())
 				.totalBillBeforeRebate(grossAmount)
 				.freeWaterEligibleAmount(grossAmount).build();
 
@@ -296,7 +286,7 @@ public class DJBMonthlyDemandService {
 				.setScale(MONEY_SCALE, RoundingMode.HALF_UP);
 
 		try {
-			String calculationId = calculationSnapshotService.persist(requestInfo, cycle, connection, property,
+			String calculationId = calculationSnapshotService.persist(requestInfo, cycle, meterAccount,
 					water, sewerage, rebate, billingRule, appliedPaidAdjustment, residualPaidCredit, carryForwardCreditApplied,
 					creditReservation.getAllocationIds(), netAmount);
 			cycle.setCalculationid(calculationId);
@@ -361,7 +351,7 @@ public class DJBMonthlyDemandService {
 			throw new IllegalStateException("No positive DJB demand detail could be generated");
 		}
 
-		User payer = resolvePayer(connection, property);
+		User payer = resolvePayer(meterAccount);
 
 		Long taxPeriodFrom = cycle.getBillingperiodfrom();
 		if (CorrectionStatus.PENDING.equals(cycle.getCorrectionstatus()) && cycle.getPreviousokreadingdate() != null) {
@@ -380,7 +370,7 @@ public class DJBMonthlyDemandService {
 						: System.currentTimeMillis() + config.getDemandBillExpiryTime())
 				.status(Demand.StatusEnum.ACTIVE).additionalDetails(buildAdditionalDetails(cycle, category, grossAmount,
 						rebate.getTotalRebate(), netAmount, appliedPaidAdjustment, residualPaidCredit,
-						carryForwardCreditApplied, creditReservation.getAllocationIds(), property.getPropertyId()))
+						carryForwardCreditApplied, creditReservation.getAllocationIds(), meterAccount.getId()))
 				.build();
 
 		DemandNotificationObj notification = DemandNotificationObj.builder().requestInfo(requestInfo).tenantId(tenantId)
@@ -706,146 +696,28 @@ public class DJBMonthlyDemandService {
 		return billId;
 	}
 
-	private WaterConnection loadWaterConnection(RequestInfo requestInfo, String connectionNo, String tenantId) {
-
-		List<WaterConnection> connections = calculatorUtil.getWaterConnection(requestInfo, connectionNo, tenantId);
-
-		if (CollectionUtils.isEmpty(connections)) {
-			throw new IllegalStateException("Water connection not found: " + connectionNo);
+	private MeterAccount loadMeterAccount(RequestInfo requestInfo, String connectionNo, String tenantId) {
+		MeterAccount account = meterAccountService.getByTenantAndConnectionNo(tenantId, connectionNo, requestInfo);
+		if (account == null) {
+			throw new IllegalStateException("Meter Account not found for billing: " + connectionNo);
 		}
-
-		return calculatorUtil.getWaterConnectionObject(connections);
+		if (!StringUtils.hasText(account.getCategoryCode())) {
+			throw new IllegalStateException("Meter Account tariff category is missing for " + connectionNo);
+		}
+		return account;
 	}
 
-	private boolean readBooleanDetail(WaterConnection connection, Property property, String... keys) {
-		Object value = firstDetail(connection == null ? null : connection.getAdditionalDetails(),
-				property == null ? null : property.getAdditionalDetails(), keys);
-		if (value == null) {
-			return false;
+	private User resolvePayer(MeterAccount account) {
+		if (account == null || !StringUtils.hasText(account.getConsumerName())) {
+			throw new IllegalStateException("Consumer name is required in Meter Account for billing");
 		}
-		if (value instanceof Boolean) {
-			return (Boolean) value;
-		}
-		return Boolean.parseBoolean(String.valueOf(value));
-	}
-
-	/**
-	 * Reads an optional sewer-connection indicator from WaterConnection or Property
-	 * additionalDetails. The source payload currently does not expose a typed
-	 * sewer-connection field, so preserve the previous metered-water default when
-	 * the flag is absent. An explicit false must suppress percentage sewerage.
-	 */
-	private boolean readOptionalBooleanDetail(WaterConnection connection, Property property,
-			boolean defaultValue, String... keys) {
-		Object value = firstDetail(connection == null ? null : connection.getAdditionalDetails(),
-				property == null ? null : property.getAdditionalDetails(), keys);
-		if (value == null) {
-			return defaultValue;
-		}
-		if (value instanceof Boolean) {
-			return (Boolean) value;
-		}
-		String normalized = String.valueOf(value).trim();
-		if ("true".equalsIgnoreCase(normalized) || "yes".equalsIgnoreCase(normalized)
-				|| "1".equals(normalized)) {
-			return true;
-		}
-		if ("false".equalsIgnoreCase(normalized) || "no".equalsIgnoreCase(normalized)
-				|| "0".equals(normalized)) {
-			return false;
-		}
-		throw new IllegalArgumentException("Invalid boolean sewer-connection flag: " + normalized);
-	}
-
-	/** Reads occupancy counts from the same stable questionCode contract used by IFC. */
-	private Integer readQuestionCount(Property property, String questionCode) {
-		Map<String, Object> propertyDetails = toMap(property == null ? null : property.getAdditionalDetails());
-		BigDecimal answer = PropertyQuestionAnswerResolver.getNumericAnswer(propertyDetails, questionCode);
-		if (answer == null) {
-			return null;
-		}
-		try {
-			return answer.intValueExact();
-		} catch (ArithmeticException ex) {
-			throw new IllegalArgumentException("Question answer for " + questionCode
-					+ " must be a whole number.", ex);
-		}
-	}
-
-	private Integer readDwellingUnitCountFromQuestion(Property property) {
-		Map<String, Object> propertyDetails = toMap(property == null ? null : property.getAdditionalDetails());
-		BigDecimal answer = PropertyQuestionAnswerResolver.getNumericAnswer(propertyDetails,
-				PropertyQuestionAnswerResolver.NUMBER_OF_DWELLING_UNITS);
-		if (answer == null) {
-			return null;
-		}
-		try {
-			return answer.intValueExact();
-		} catch (ArithmeticException ex) {
-			throw new IllegalArgumentException("Question answer for numberOfDwellingUnits must be a whole number.", ex);
-		}
-	}
-
-	private Integer readIntegerDetail(Object primary, Object secondary, String... keys) {
-		Object value = firstDetail(primary == null ? null : getAdditionalDetails(primary),
-				secondary == null ? null : getAdditionalDetails(secondary), keys);
-		if (value == null) {
-			return null;
-		}
-		try {
-			return new BigDecimal(String.valueOf(value)).intValueExact();
-		} catch (Exception ex) {
-			return null;
-		}
-	}
-
-	private Object getAdditionalDetails(Object source) {
-		if (source instanceof Property) {
-			return ((Property) source).getAdditionalDetails();
-		}
-		if (source instanceof WaterConnection) {
-			return ((WaterConnection) source).getAdditionalDetails();
-		}
-		return null;
-	}
-
-	private Object firstDetail(Object primary, Object secondary, String... keys) {
-		Map<String, Object> primaryMap = toMap(primary);
-		Map<String, Object> secondaryMap = toMap(secondary);
-		for (String key : keys) {
-			if (primaryMap.containsKey(key) && primaryMap.get(key) != null) {
-				return primaryMap.get(key);
-			}
-			if (secondaryMap.containsKey(key) && secondaryMap.get(key) != null) {
-				return secondaryMap.get(key);
-			}
-		}
-		return null;
-	}
-
-	@SuppressWarnings("unchecked")
-	private Map<String, Object> toMap(Object details) {
-		if (details == null) {
-			return Collections.emptyMap();
-		}
-		try {
-			return objectMapper.convertValue(details, Map.class);
-		} catch (IllegalArgumentException ex) {
-			return Collections.emptyMap();
-		}
-	}
-
-	private User resolvePayer(WaterConnection connection, Property property) {
-
-		if (!CollectionUtils.isEmpty(connection.getConnectionHolders())) {
-			return connection.getConnectionHolders().get(0).toCommonUser();
-		}
-
-		if (!CollectionUtils.isEmpty(property.getOwners())) {
-			return property.getOwners().get(0).toCommonUser();
-		}
-
-		throw new IllegalStateException("No owner/payer found for water connection " + connection.getConnectionNo());
+		User payer = new User();
+		payer.setName(account.getConsumerName());
+		payer.setUuid(account.getConsumerUuid());
+		payer.setMobileNumber(account.getMobileNumber());
+		payer.setEmailId(account.getConsumerEmail());
+		payer.setTenantId(account.getTenantId());
+		return payer;
 	}
 
 	private String resolveConsumerType(String category) {
@@ -856,43 +728,27 @@ public class DJBMonthlyDemandService {
 		return "DOMESTIC".equalsIgnoreCase(category) ? "CAT_I" : "CAT_II";
 	}
 
-	private String resolveTariffCategory(WaterConnection connection, Property property) {
-
-		String candidate = connection.getConnectionCategory();
-
+	private String resolveTariffCategory(MeterAccount account) {
+		String candidate = account == null ? null : account.getCategoryCode();
 		if (!StringUtils.hasText(candidate)) {
-			candidate = property.getUsageCategory();
+			throw new IllegalStateException("Meter Account categoryCode is required for "
+					+ (account == null ? "unknown account" : account.getConnectionNo()));
 		}
-
-		if (!StringUtils.hasText(candidate)) {
-			throw new IllegalStateException("Cannot determine DJB tariff category for " + connection.getConnectionNo());
-		}
-
 		String normalized = candidate.trim().replace("-", "_").replace(" ", "_").toUpperCase();
-
-		if (normalized.contains("DOMESTIC") || normalized.contains("RESIDENTIAL") || normalized.contains("CAT_I")) {
+		if ("CAT_I".equals(normalized) || "DOMESTIC".equals(normalized) || "RESIDENTIAL".equals(normalized)) {
 			return "DOMESTIC";
 		}
-
-		if (normalized.contains("COMMERCIAL") || normalized.contains("NON_DOMESTIC") || normalized.contains("CAT_II")
-				|| normalized.contains("BUSINESS")) {
+		if ("CAT_II".equals(normalized) || "COMMERCIAL".equals(normalized)
+				|| "NON_DOMESTIC".equals(normalized) || "BUSINESS".equals(normalized)) {
 			return "COMMERCIAL";
 		}
-
-		throw new IllegalStateException("Unsupported DJB tariff category: " + candidate);
-	}
-
-	private boolean isAdditionalWaterSource(WaterConnection connection) {
-
-		String source = connection.getWaterSource();
-
-		return source != null && (source.toUpperCase().contains("BORE") || source.toUpperCase().contains("BOREWELL"));
+		throw new IllegalStateException("Unsupported DJB Meter Account categoryCode: " + candidate);
 	}
 
 	private Map<String, Object> buildAdditionalDetails(WaterBillingCycle cycle, String category, BigDecimal grossAmount,
 			BigDecimal rebateAmount, BigDecimal netAmount, BigDecimal appliedPaidAdjustmentAmount,
 			BigDecimal residualPaidCreditAmount, BigDecimal carryForwardCreditApplied, List<String> creditAllocationIds,
-			String propertyId) {
+			String meterAccountId) {
 
 		Map<String, Object> details = new HashMap<>();
 		details.put("djbBillingCycleId", cycle.getId());
@@ -917,7 +773,7 @@ public class DJBMonthlyDemandService {
 				details.put("carriedForwardResidualCreditAllocationIds", creditAllocationIds);
 			}
 		}
-		details.put("propertyId", propertyId);
+		details.put("meterAccountId", meterAccountId);
 
 		return details;
 	}
@@ -1030,64 +886,6 @@ public class DJBMonthlyDemandService {
 					+ cycle.getId());
 		}
 		return months;
-	}
-
-	/**
-	 * DJB no-water-connection sewerage bands are based on built-up area, not
-	 * plot/land area. Prefer the explicit Property Service additionalDetails
-	 * value; retain superBuiltUpArea only as a legacy fallback when the explicit
-	 * built-up area is unavailable.
-	 */
-	private BigDecimal resolveBuiltUpAreaSqm(Property property) {
-		if (property == null) {
-			return null;
-		}
-
-		Map<String, Object> details = property.getAdditionalDetails() == null
-				? Collections.<String, Object>emptyMap()
-				: objectMapper.convertValue(property.getAdditionalDetails(),
-						new TypeReference<Map<String, Object>>() { });
-
-		BigDecimal builtUpArea = firstPositiveArea(details, "builtUpArea", "built_up_area",
-				"totalBuiltUpArea", "totalBuiltupArea", "total_built_up_area");
-
-		if (builtUpArea == null) {
-			BigDecimal farArea = firstPositiveArea(details, "farArea", "far_area", "farBuiltUpArea");
-			BigDecimal nonFarArea = firstPositiveArea(details, "nonFarArea", "nonFARArea",
-					"nonFarBuiltUpArea", "non_far_area");
-			if (farArea != null && nonFarArea != null) {
-				builtUpArea = farArea.add(nonFarArea);
-			}
-		}
-
-		if (builtUpArea == null) {
-			builtUpArea = firstPositiveArea(details, "coveredArea", "covered_area");
-		}
-		if (builtUpArea == null) {
-			builtUpArea = property.getSuperBuiltUpArea();
-		}
-		return builtUpArea;
-	}
-
-	private BigDecimal firstPositiveArea(Map<String, Object> values, String... keys) {
-		if (values == null) {
-			return null;
-		}
-		for (String key : keys) {
-			Object raw = values.get(key);
-			if (raw == null) {
-				continue;
-			}
-			try {
-				BigDecimal value = raw instanceof BigDecimal ? (BigDecimal) raw : new BigDecimal(raw.toString());
-				if (value.signum() > 0) {
-					return value;
-				}
-			} catch (NumberFormatException ignored) {
-				// Try the next documented Property Service area field.
-			}
-		}
-		return null;
 	}
 
 	private String actorForDemand(RequestInfo requestInfo) {
