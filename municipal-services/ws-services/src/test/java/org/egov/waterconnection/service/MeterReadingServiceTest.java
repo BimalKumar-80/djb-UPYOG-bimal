@@ -59,7 +59,12 @@ class MeterReadingServiceTest {
         connection.setTenantId("dl.djb");
         connection.setConnectionNo("ACCT-1");
         connection.setOldConnectionNo("OLD-ACCT-1");
-        connection.setConnectionCategory("DOMESTIC");
+        // Actual DJB activation event shape: connectionCategory is null,
+        // while additionalDetails.categoryType carries DOMESTIC.
+        connection.setConnectionCategory(null);
+        Map<String, Object> additionalDetails = new HashMap<String, Object>();
+        additionalDetails.put("categoryType", "DOMESTIC");
+        connection.setAdditionalDetails(additionalDetails);
         connection.setMeterId("METER-001");
         connection.setWaterSource("BOREWELL");
         OwnerInfo owner = new OwnerInfo();
