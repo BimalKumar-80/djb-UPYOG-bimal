@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import { Table, Card, Loader, SearchField, TextInput, SearchForm, SubmitBar, Dropdown } from "@djb25/digit-ui-react-components";
+import { Table, Loader, SearchField, TextInput, SearchForm, SubmitBar, Dropdown } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { useQuery } from "react-query";
 
 const WSAddMeterReadingDeatils = () => {
   const { t } = useTranslation();
@@ -13,20 +14,6 @@ const WSAddMeterReadingDeatils = () => {
       { code: "", name: t("ES_COMMON_ALL", "All") },
       { code: "CAT_I", name: "CAT_I" },
       { code: "CAT_II", name: "CAT_II" },
-      { code: "CAT_III", name: "CAT_III" },
-      { code: "DOMESTIC", name: t("DOMESTIC", "Domestic") },
-      { code: "COMMERCIAL", name: t("COMMERCIAL", "Commercial") },
-      { code: "INSTITUTIONAL", name: t("INSTITUTIONAL", "Institutional") },
-      { code: "INDUSTRIAL", name: t("INDUSTRIAL", "Industrial") },
-    ],
-    [t]
-  );
-  const statusOptions = React.useMemo(
-    () => [
-      { code: "", name: t("ES_COMMON_ALL", "All") },
-      { code: "ACTIVE", name: t("ACTIVE", "Active") },
-      { code: "INACTIVE", name: t("INACTIVE", "Inactive") },
-      { code: "PENDING", name: t("PENDING", "Pending") },
     ],
     [t]
   );
@@ -36,7 +23,6 @@ const WSAddMeterReadingDeatils = () => {
   const [consumerName, setConsumerName] = useState("");
   const [mobileNumber, setMobileNumber] = useState("");
   const [category, setCategory] = useState(allOption);
-  const [status, setStatus] = useState(allOption);
   const [filters, setFilters] = useState({
     offset: 0,
     limit: 10,
@@ -55,7 +41,6 @@ const WSAddMeterReadingDeatils = () => {
     if (consumerName?.trim()) newFilters.consumerName = consumerName.trim();
     if (mobileNumber?.trim()) newFilters.mobileNumber = mobileNumber.trim();
     if (category?.code) newFilters.categoryCode = category.code;
-    if (status?.code) newFilters.accountStatus = status.code;
     setFilters(newFilters);
   };
 
@@ -65,7 +50,6 @@ const WSAddMeterReadingDeatils = () => {
     setConsumerName("");
     setMobileNumber("");
     setCategory(allOption);
-    setStatus(allOption);
     setFilters({ offset: 0, limit: 10 });
   };
 
@@ -90,6 +74,42 @@ const WSAddMeterReadingDeatils = () => {
       offset: Math.max(0, prev.offset - prev.limit),
     }));
   };
+
+  const rows = data?.rows || [];
+  const totalRecords = data?.totalCount ?? rows.length;
+
+  const connNosKey = rows
+    .map((r) => r?.connectionNo)
+    .filter(Boolean)
+    .join(",");
+  const { isLoading: isBillsLoading, data: billsMap = {} } = useQuery(
+    ["WS_METER_ACCOUNT_FETCH_BILLS", tenantId, connNosKey],
+    async () => {
+      const map = {};
+      await Promise.all(
+        rows.map(async (r) => {
+          const connNo = r?.connectionNo;
+          if (!connNo) return;
+          const rowTenant = r?.tenantId || tenantId;
+          try {
+            const res = await Digit.PaymentService.fetchBill(rowTenant, {
+              consumerCode: connNo,
+              businessService: "WS",
+            });
+            if (res?.Bill?.length > 0) {
+              map[connNo] = res.Bill[0];
+            }
+          } catch (err) {
+            // ignore individual connection bill fetch errors
+          }
+        })
+      );
+      return map;
+    },
+    {
+      enabled: rows.length > 0,
+    }
+  );
 
   const columns = React.useMemo(
     () => [
@@ -150,12 +170,54 @@ const WSAddMeterReadingDeatils = () => {
         accessor: "accountStatus",
         Cell: ({ row }) => row.original?.accountStatus || row.original?.status || "NA",
       },
+      {
+        Header: t("WS_COMMON_TABLE_COL_AMT_DUE_LABEL"),
+        accessor: "totalAmount",
+        Cell: ({ row }) => {
+          if (isBillsLoading) return "...";
+          const bill = billsMap?.[row.original?.connectionNo];
+          const amt = bill?.totalAmount;
+          return amt !== undefined && amt !== null ? `₹ ${amt}` : "₹ 0";
+        },
+      },
+      {
+        Header: t("CS_COMMON_ACTIONS"),
+        accessor: "action",
+        Cell: ({ row }) => {
+          const connNo = row.original?.connectionNo;
+          const rowTenant = row.original?.tenantId || tenantId;
+          const bill = billsMap?.[connNo];
+          const dueAmount = Number(bill?.totalAmount || 0);
+          if (isBillsLoading) return "...";
+          if (!connNo || dueAmount <= 0) {
+            return <span style={{ color: "#6b7280" }}>{t("WS_NO_DUES")}</span>;
+          }
+          return (
+            <Link
+              to={{
+                pathname: `/digit-ui/employee/payment/collect/WS/${encodeURIComponent(connNo)}/${rowTenant}`,
+                search: `?tenantId=${encodeURIComponent(rowTenant)}&workflow=WS&ISWSCON`,
+              }}
+              style={{
+                display: "inline-block",
+                padding: "6px 14px",
+                backgroundColor: "#0b4b6f",
+                color: "#ffffff",
+                borderRadius: "4px",
+                textDecoration: "none",
+                fontWeight: 600,
+                fontSize: "13px",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {t("WS_COMMON_COLLECT_LABEL")}
+            </Link>
+          );
+        },
+      },
     ],
-    [t]
+    [t, billsMap, isBillsLoading, tenantId]
   );
-
-  const rows = data?.rows || [];
-  const totalRecords = data?.totalCount ?? rows.length;
 
   return (
     <React.Fragment>
@@ -216,18 +278,6 @@ const WSAddMeterReadingDeatils = () => {
               optionKey="name"
               selected={category}
               select={(val) => setCategory(val)}
-              placeholder={t("ES_COMMON_ALL")}
-            />
-          </SearchField>
-
-          <SearchField style={{ width: "100%", marginBottom: 0 }}>
-            <label>{t("WS_STATUS_LABEL")}</label>
-            <Dropdown
-              t={t}
-              option={statusOptions}
-              optionKey="name"
-              selected={status}
-              select={(val) => setStatus(val)}
               placeholder={t("ES_COMMON_ALL")}
             />
           </SearchField>
