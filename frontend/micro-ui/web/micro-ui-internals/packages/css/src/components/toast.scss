@@ -1,5 +1,6 @@
 .toast-success,
 .toast-error {
+  z-index: 999999999999999;
   max-width: 480px;
   width: calc(100% - 20px);
   bottom: 100px;
@@ -8,7 +9,7 @@
   gap: 16px;
   border-radius: 4px;
   min-height: 48px;
-  @apply fixed flex leading-7 z-20 items-center pl-md pr-sm;
+  @apply fixed flex leading-7 items-center pl-md pr-sm;
 
   svg {
     height: 20px;
@@ -26,6 +27,7 @@
 }
 
 .toast-success {
+  z-index: 999999999999999;
   @apply bg-success-gradient;
 }
 

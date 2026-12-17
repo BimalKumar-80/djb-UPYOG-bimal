@@ -50,7 +50,7 @@ export const EkycService = {
   application_approve: async (data, tenantId) => {
     const response = await Request({
       url: Urls.ekyc.application_approve,
-      data: data,
+      data,
       useCache: false,
       method: "POST",
       params: { tenantId },
@@ -58,7 +58,14 @@ export const EkycService = {
       userService: true,
     });
 
-    if (response?.error || response?.Errors || response?.responseInfo?.status === "failed" || response?.code) {
+    // Handle Axios errors returned by Request()
+    if (
+      response?.response?.status >= 400 ||
+      response?.code ||
+      response?.error ||
+      response?.Errors?.length ||
+      response?.responseInfo?.status === "failed"
+    ) {
       throw response;
     }
 
@@ -102,14 +109,7 @@ export const EkycService = {
       userService: true,
     }),
 
-  application_list: ({
-    tenantId = "dl.djb",
-    offset = 0,
-    limit = 20,
-    fromDate = null,
-    toDate = null,
-    ...extraData
-  } = {}) => {
+  application_list: ({ tenantId = "dl.djb", offset = 0, limit = 20, fromDate = null, toDate = null, ...extraData } = {}) => {
     // Clean null and undefined values
     const data = {};
     Object.keys(extraData).forEach((key) => {

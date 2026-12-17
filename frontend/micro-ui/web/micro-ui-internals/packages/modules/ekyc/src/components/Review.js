@@ -179,10 +179,18 @@ const Review = () => {
   const workflowMutation = Digit.Hooks.ekyc.useEkycWorkflow(tenantId);
 
   const userRoles = Digit.SessionStorage.get("User")?.info?.roles?.map((ele) => ele.code) || [];
-  const isZRO = userRoles.includes("EKYC_ZRO") || userRoles.includes("ZRO");
-  const isSupervisorOrSurveyorOrVendor = userRoles.includes("EKYC_SURVEYOR") || userRoles.includes("EKYC_VENDOR") || userRoles.includes("CITIZEN");
 
-  const hideEditButton = (isSupervisorOrSurveyorOrVendor && !isZRO);
+   const userInfo = Digit.UserService.getUser()?.info;
+  const userType = userInfo?.type;
+
+  const isZRO = userRoles.includes("EKYC_ZRO") || userRoles.includes("ZRO");
+
+  const isSupervisor = userRoles.includes("EKYC_SUPERVISOR");
+
+  const isSurveyorOrVendor = userRoles.includes("EKYC_SURVEYOR") || userRoles.includes("EKYC_VENDOR");
+
+  // Hide for Surveyor/Vendor, but keep visible for ZRO and Supervisor
+  const hideEditButton = isSurveyorOrVendor && !isZRO && !isSupervisor;
 
   const handleDeclaration = () => setAgree(!agree);
 
@@ -200,38 +208,44 @@ const Review = () => {
         apiId: "Rainmaker",
         ver: "1.0",
         msgId: "message-id",
-        tenantId: tenantId,
+        tenantId,
         authToken: Digit.UserService.getUser()?.access_token,
       },
       kno: activeKno,
       action: "REJECTED",
       remarks: "Application rejected by reviewer",
       reviewedBy: supervisorId,
-      // role: currentUserRole,
       role: "ZRO",
     };
+
     try {
-      const result = await workflowMutation.mutateAsync(payload);
-      if (result) {
-        setToastData({
-          error: true,
-          label: t("EKYC_APPLICATION_REJECT_SUCCESSFUL") || "Application Rejected Successfully",
-        });
-        setShowToast(true);
-        setTimeout(() => {
-          history.push("/digit-ui/employee/ekyc/inbox");
-        }, 2000);
-      }
+      await workflowMutation.mutateAsync(payload);
+
+      setToastData({
+        error: false,
+        label: t("EKYC_APPLICATION_REJECT_SUCCESSFUL") || "Application Rejected Successfully",
+      });
+
+      setShowToast(true);
+
+      setTimeout(() => {
+        history.push(`/digit-ui/${userType.toLowerCase()}/ekyc/inbox`);
+      }, 2000);
     } catch (err) {
       console.error("Reject Error:", err);
+
       const errMsg =
-        err?.message ||
         err?.response?.data?.message ||
         err?.response?.data?.Errors?.[0]?.message ||
-        err?.Errors?.[0]?.message ||
+        err?.message ||
         t("EKYC_REJECT_ERROR") ||
         "Reject failed. Please try again.";
-      setToastData({ error: true, label: errMsg });
+
+      setToastData({
+        error: true,
+        label: errMsg,
+      });
+
       setShowToast(true);
     }
   };
@@ -242,65 +256,47 @@ const Review = () => {
         apiId: "Rainmaker",
         ver: "1.0",
         msgId: "message-id",
-        tenantId: tenantId,
+        tenantId,
         authToken: Digit.UserService.getUser()?.access_token,
       },
       kno: activeKno,
       action: "APPROVED",
       remarks: "All documents verified",
       reviewedBy: supervisorId,
-      // role: currentUserRole,
       role: "ZRO",
     };
+
     try {
-      const result = await workflowMutation.mutateAsync(payload);
-      if (result) {
-        setToastData({
-          error: false,
-          label: t("EKYC_APPLICATION_APPROVE_SUCCESSFUL") || "Application Approved Successfully",
-        });
-        setShowToast(true);
-        setTimeout(() => {
-          history.push("/digit-ui/employee/ekyc/inbox");
-        }, 2000);
-      }
+      await workflowMutation.mutateAsync(payload);
+
+      setToastData({
+        error: false,
+        label: t("EKYC_APPLICATION_APPROVE_SUCCESSFUL") || "Application Approved Successfully",
+      });
+
+      setShowToast(true);
+
+      setTimeout(() => {
+        history.push(`/digit-ui/${userType.toLowerCase()}/ekyc/inbox`);
+      }, 2000);
     } catch (err) {
       console.error("Approve Error:", err);
+
       const errMsg =
+        err?.response?.data?.message ||
         err?.response?.data?.Errors?.[0]?.message ||
-        err?.Errors?.[0]?.message ||
         err?.message ||
         t("EKYC_APPROVE_ERROR") ||
         "Approve failed. Please try again.";
-      setToastData({ error: true, label: errMsg });
+
+      setToastData({
+        error: true,
+        label: errMsg,
+      });
+
       setShowToast(true);
     }
   };
-
-  // const handleFinalSubmit = async () => {
-  //   setIsSubmitting(true);
-  //   try {
-  //     const payload = {
-  //       kno: activeKno,
-  //       tenantId: tenantId,
-  //       newData: {
-  //         connectionDetails: connectionData,
-  //         addressDetails: addressData,
-  //         propertyInfo: propertyData,
-  //         meterDetails: meterData,
-  //       },
-  //     };
-
-  //     const result = await updateMutation.mutateAsync(payload);
-  //     if (result) {
-  //       history.push("/digit-ui/employee/ekyc/response", { success: true, result });
-  //     }
-  //   } catch (err) {
-  //     console.error("Submit Error:", err);
-  //   } finally {
-  //     setIsSubmitting(false);
-  //   }
-  // };
 
   const handleViewDocument = async (fileStoreId, selectedDoc, type) => {
     if (!fileStoreId) return;
@@ -458,6 +454,7 @@ const Review = () => {
             label={<span className="review-declaration__label">{t("EKYC_FINAL_DECLARATION")}</span>}
             onChange={handleDeclaration}
             checked={agree}
+            className="review-checkbox"
           />
         )}
 
@@ -503,7 +500,7 @@ const Review = () => {
           )}
         </Modal>
       )}
-      {showToast && <Toast error={toastData.error} label={toastData.label} onClose={() => setShowToast(false)} />}
+      {showToast && <Toast error={toastData.error} duration={5000} label={toastData.label} onClose={() => setShowToast(false)} />}
     </div>
   );
 };
