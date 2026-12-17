@@ -155,8 +155,10 @@ public class MeterReadingService {
             meterAccount.put("consumerEmail", payer.getEmailId());
             meterAccount.put("mobileNumber", StringUtils.hasText(payer.getMobileNumber())
                     ? payer.getMobileNumber() : payer.getAltContactNumber());
-            meterAccount.put("consumerAddress", StringUtils.hasText(payer.getCorrespondenceAddress())
-                    ? payer.getCorrespondenceAddress() : payer.getPermanentAddress());
+        }
+        String consumerAddress = resolveConsumerAddress(connection, payer);
+        if (StringUtils.hasText(consumerAddress)) {
+            meterAccount.put("consumerAddress", consumerAddress);
         }
 
         Map<String, Object> billingProfile = buildBillingProfile(connection);
@@ -235,6 +237,37 @@ public class MeterReadingService {
      * Uses the first available connection holder, matching the legacy UPYOG payer
      * selection order. The holder data is already part of the activation event.
      */
+    private String resolveConsumerAddress(WaterConnection connection, OwnerInfo payer) {
+        if (payer != null && StringUtils.hasText(payer.getCorrespondenceAddress())) {
+            return payer.getCorrespondenceAddress().trim();
+        }
+        if (payer != null && StringUtils.hasText(payer.getPermanentAddress())) {
+            return payer.getPermanentAddress().trim();
+        }
+        if (connection == null || connection.getAdditionalDetails() == null) {
+            return null;
+        }
+
+        try {
+            Map<String, Object> details = mapper.convertValue(connection.getAdditionalDetails(), Map.class);
+            if (details == null || details.isEmpty()) {
+                return null;
+            }
+            Object completeAddress = details.get("completeAddress");
+            if (completeAddress != null && StringUtils.hasText(String.valueOf(completeAddress))) {
+                return String.valueOf(completeAddress).trim();
+            }
+            Object addressType = details.get("addressType");
+            if (addressType != null && StringUtils.hasText(String.valueOf(addressType))) {
+                return String.valueOf(addressType).trim();
+            }
+        } catch (IllegalArgumentException exception) {
+            log.warn("Unable to read consumer address from connection additionalDetails for connectionNo={}",
+                    connection.getConnectionNo(), exception);
+        }
+        return null;
+    }
+
     private OwnerInfo resolvePayerOwner(WaterConnection connection) {
         if (connection == null || connection.getConnectionHolders() == null) {
             return null;
