@@ -31,7 +31,7 @@
     "@djb25/digit-ui-module-vendor": "1.0.92",
     "@djb25/digit-ui-module-wt": "1.0.84",
     "@djb25/digit-ui-module-asset": "1.0.7",
-    "@djb25/digit-ui-module-ws": "1.0.141",
+    "@djb25/digit-ui-module-ws": "1.0.142",
     "@djb25/digit-ui-module-rwh": "1.0.2",
     "@djb25/digit-ui-module-pt": "1.0.22",
     "babel-loader": "9.1.2",
