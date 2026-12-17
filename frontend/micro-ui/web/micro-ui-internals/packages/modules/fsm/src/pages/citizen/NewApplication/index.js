@@ -4,6 +4,7 @@ import { Redirect, Route, Switch, useHistory, useRouteMatch, useLocation } from 
 import { Loader } from "@djb25/digit-ui-react-components";
 import CheckPage from "./CheckPage";
 import Response from "./Response";
+import { NewApplication as EmployeeStyleNewApplication } from "../../employee/NewApplication";
 import { useQueryClient } from "react-query";
 
 const FileComplaint = ({ parentRoute }) => {
@@ -91,7 +92,7 @@ const FileComplaint = ({ parentRoute }) => {
       component: "CPTSearchResults",
       key: "cptsearchresults",
       withoutLabel: true,
-      nextStep: "property-type",
+      nextStep: "apply",
       hideInEmployee: true,
     },
     {
@@ -408,6 +409,9 @@ const FileComplaint = ({ parentRoute }) => {
           </Route>
         );
       })}
+      <Route path={`${match.path}/apply`}>
+        <EmployeeStyleNewApplication heading={t("CS_TITLE_NEW_APPLICATION")} />
+      </Route>
       <Route path={`${match.path}/check`}>
         <CheckPage onSubmit={submitComplaint} value={params} />
       </Route>

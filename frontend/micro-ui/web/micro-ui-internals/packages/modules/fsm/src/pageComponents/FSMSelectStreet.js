@@ -8,12 +8,13 @@ const FSMSelectStreet = ({ t, config, onSelect, userType, formData, formState, s
   const onSkip = () => onSelect();
 
   const [focusIndex, setFocusIndex] = useState({ index: -1, type: "" });
-//const property = JSON.parse(sessionStorage.getItem("Digit_FSM_PT")|| "{}")
-let property = sessionStorage?.getItem("Digit_FSM_PT")
-if (property !== "undefined")
-{
-  property = JSON.parse(sessionStorage?.getItem("Digit_FSM_PT"))
-}
+  let property = null;
+  try {
+    const rawProperty = sessionStorage?.getItem("Digit_FSM_PT");
+    property = rawProperty && rawProperty !== "undefined" ? JSON.parse(rawProperty) : null;
+  } catch (e) {
+    property = null;
+  }
   const {
     control,
     formState: localFormState,
@@ -215,11 +216,22 @@ if (property !== "undefined")
   }
   return (
     <React.Fragment>
-      {window.location.href.includes("/fsm") ? <Timeline currentStep={2} /> : <Timeline currentStep={1} flow="APPLY" />}
+      <Timeline currentStep={1} flow="APPLY" />
       <FormStep
         config={{ ...config, inputs }}
         isMandatory={true}
-        _defaultValues={{ street: property.propertyDetails.address.street, doorNo: property.propertyDetails.address.doorNo }}
+        _defaultValues={{
+          street:
+            formData?.address?.street ||
+            property?.propertyDetails?.address?.street ||
+            formData?.cptsearchresults?.address?.street ||
+            "",
+          doorNo:
+            formData?.address?.doorNo ||
+            property?.propertyDetails?.address?.doorNo ||
+            formData?.cptsearchresults?.address?.doorNo ||
+            "",
+        }}
         onChange={handleSkip}
         onSelect={(data) => onSelect(config.key, data)}
         onSkip={onSkip}

@@ -33,6 +33,16 @@ const ViewProperty = () => {
 
   const handleContinueWithNewApplication = () => {
     const prop = applicationDetails?.applicationData || state?.property;
+    const propId = propertyId || prop?.propertyId || prop?.id;
+
+    if (redirectToUrl?.includes("/fsm/") || window.location.pathname.includes("/fsm/")) {
+      history.push("/digit-ui/citizen/fsm/new-application/apply", {
+        property: prop,
+        propertyId: propId,
+      });
+      return;
+    }
+
     const waterDetails =
       prop?.waterConnectionDetails ||
       prop?.additionalDetails?.waterConnectionDetails ||
@@ -44,7 +54,6 @@ const ViewProperty = () => {
       return;
     }
 
-    const propId = propertyId || prop?.propertyId || prop?.id;
     const mobileNo = prop?.owners?.[0]?.mobileNumber || state?.mobileNumber;
     const targetUrl = `/digit-ui/citizen/ws/info?hasProperty=YES&propertyId=${propId || ""}`;
     history.push(targetUrl, {

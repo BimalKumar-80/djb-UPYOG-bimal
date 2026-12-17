@@ -4,7 +4,14 @@ import { LabelFieldPair, CardLabel, TextInput, Dropdown, Loader, CardLabelError 
 import { useLocation, useParams } from "react-router-dom";
 
 const SelectTrips = ({ t, config, onSelect, formData = {}, userType, styles, FSMTextFieldStyle }) => {
-  const tenantId = normalizeTenantId(Digit.ULBService.getCurrentTenantId());
+  const rawTenantId = normalizeTenantId(Digit.ULBService.getCurrentTenantId());
+  const tenantId =
+    formData?.address?.city?.code ||
+    (rawTenantId?.includes(".")
+      ? rawTenantId
+      : Digit.SessionStorage.get("CITIZEN.COMMON.HOME.CITY")?.code ||
+        Digit.ULBService.getCitizenCurrentTenant(true) ||
+        "dl.djb");
   const state = Digit.ULBService.getStateId();
   const { pathname: url } = useLocation();
   const editScreen = url.includes("/modify-application/");
@@ -12,8 +19,8 @@ const SelectTrips = ({ t, config, onSelect, formData = {}, userType, styles, FSM
   const userInfo = Digit.UserService.getUser();
   const { isLoading: applicationLoading, isError, data: applicationData, error } = Digit.Hooks.fsm.useSearch(
     tenantId,
-    { applicationNos: applicationNumber, uuid: userInfo.uuid },
-    { staleTime: Infinity }
+    { applicationNos: applicationNumber, uuid: userInfo?.uuid },
+    { staleTime: Infinity, enabled: Boolean(applicationNumber) }
   );
 
   const [vehicle, setVehicle] = useState({ label: formData?.tripData?.vehicleCapacity });
@@ -30,15 +37,33 @@ const SelectTrips = ({ t, config, onSelect, formData = {}, userType, styles, FSM
 
   useEffect(() => {
     if (dsoData && vehicleData) {
-      const allVehicles = dsoData.reduce((acc, curr) => {
-        return curr.vehicles && curr.vehicles.length ? acc.concat(curr.vehicles) : acc;
-      }, []);
+      const allVehicles = Array.isArray(dsoData)
+        ? dsoData.reduce((acc, curr) => {
+            return curr.vehicles && curr.vehicles.length ? acc.concat(curr.vehicles) : acc;
+          }, [])
+        : [];
 
-      const cpacityMenu = Array.from(new Set(allVehicles.map((a) => a.capacity))).map((capacity) => allVehicles.find((a) => a.capacity === capacity));
+      let cpacityMenu = Array.from(new Set(allVehicles.map((a) => a.capacity)))
+        .filter(Boolean)
+        .map((capacity) => allVehicles.find((a) => a.capacity === capacity));
+
+      if (!cpacityMenu || cpacityMenu.length === 0) {
+        if (Array.isArray(vehicleData) && vehicleData.length > 0) {
+          cpacityMenu = vehicleData.map((v) => ({ capacity: v.capacity || v.code, ...v }));
+        } else {
+          cpacityMenu = [{ capacity: 500 }, { capacity: 1000 }, { capacity: 1500 }];
+        }
+      }
 
       setVehicleMenu(cpacityMenu);
+    } else if (!isDsoLoading && !isVehicleMenuLoading) {
+      const fallbackMenu =
+        Array.isArray(vehicleData) && vehicleData.length > 0
+          ? vehicleData.map((v) => ({ capacity: v.capacity || v.code, ...v }))
+          : [{ capacity: 500 }, { capacity: 1000 }, { capacity: 1500 }];
+      setVehicleMenu(fallbackMenu);
     }
-  }, [dsoData, vehicleData]);
+  }, [dsoData, vehicleData, isDsoLoading, isVehicleMenuLoading]);
 
   const inputs = [
     {
