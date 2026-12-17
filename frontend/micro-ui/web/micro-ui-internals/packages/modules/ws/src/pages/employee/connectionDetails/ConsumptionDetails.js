@@ -16,10 +16,12 @@ import {
 } from "@djb25/digit-ui-react-components";
 import React, { useState, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "react-router-dom";
 import * as func from "../../../utils";
 
 const ConsumptionDetails = ({ view }) => {
   const { t } = useTranslation();
+  const location = useLocation();
   const user = Digit.UserService.getUser();
   const tenantId = user?.info?.tenantId || Digit.ULBService.getCurrentTenantId();
   let filters = func.getQueryStringParams(window.location.search);
@@ -89,6 +91,12 @@ const ConsumptionDetails = ({ view }) => {
     tenantId: tenantId,
     filters: { ...connectionFilters },
     businessService: businessService === "WS" ? "WATER" : "SEWERAGE",
+  });
+
+  const { data: meterAccountData } = Digit.Hooks.ws.useWSMeterAccountSearch({
+    tenantId,
+    filters: { connectionNo: applicationNo, offset: 0, limit: 10 },
+    config: { enabled: Boolean(applicationNo) },
   });
 
   const {
@@ -592,15 +600,20 @@ const ConsumptionDetails = ({ view }) => {
     {};
   const holder = connObj?.connectionHolders?.[0] || {};
   const connAddDetails = connObj?.additionalDetails || {};
+  const meterAccount =
+    meterAccountData?.rows?.find((r) => r?.connectionNo === applicationNo) ||
+    meterAccountData?.rows?.[0] ||
+    location?.state?.accountData ||
+    {};
   const summaryItems = [
-    { label: t("WS_CONSUMER_NAME_LABEL"), value: connAddDetails?.ownerName || holder?.name || t("NA") },
-    { label: t("WS_CONNECTION_NO_LABEL"), value: connObj?.connectionNo || applicationNo || t("NA") },
-    { label: t("WS_MOBILE_NUMBER_LABEL"), value: connAddDetails?.ownerContactNumber || holder?.mobileNumber || t("NA") },
-    { label: t("WS_SERV_DETAIL_METER_ID"), value: connObj?.meterId || t("NA") },
-    { label: t("WS_CONNECTION_TYPE_LABEL"), value: connObj?.connectionType || t("NA") },
-    { label: t("WS_CATEGORY_LABEL"), value: connAddDetails?.categoryType || connAddDetails?.propertyCategory?.name || connAddDetails?.propertyCategory?.code || t("NA") },
-    { label: t("WS_ZONE_LABEL"), value: connAddDetails?.zone || connAddDetails?.zro || t("NA") },
-    { label: t("WS_STATUS_LABEL"), value: connObj?.status || t("NA") },
+    { label: t("WS_CONSUMER_NAME_LABEL"), value: meterAccount?.consumerName || connAddDetails?.ownerName || holder?.name || t("NA") },
+    { label: t("WS_CONNECTION_NO_LABEL"), value: meterAccount?.connectionNo || connObj?.connectionNo || applicationNo || t("NA") },
+    { label: t("WS_MOBILE_NUMBER_LABEL"), value: meterAccount?.mobileNumber || connAddDetails?.ownerContactNumber || holder?.mobileNumber || t("NA") },
+    { label: t("WS_SERV_DETAIL_METER_ID"), value: meterAccount?.meterNumber || connObj?.meterId || t("NA") },
+    { label: t("WS_CONNECTION_TYPE_LABEL"), value: connObj?.connectionType || (meterAccount?.meterNumber ? "Metered" : t("NA")) },
+    { label: t("WS_CATEGORY_LABEL"), value: meterAccount?.categoryCode || connAddDetails?.categoryType || connAddDetails?.propertyCategory?.name || connAddDetails?.propertyCategory?.code || t("NA") },
+    { label: t("WS_ZONE_LABEL"), value: meterAccount?.zoneLocation || connAddDetails?.zone || connAddDetails?.zro || t("NA") },
+    { label: t("WS_STATUS_LABEL"), value: meterAccount?.accountStatus || connObj?.status || t("NA") },
   ];
 
   return (
