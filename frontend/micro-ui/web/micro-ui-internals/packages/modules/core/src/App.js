@@ -10,29 +10,57 @@ import ContactUs from "./pages/LandingPage/ContactUs";
 import PrivacyPolicy from "./pages/LandingPage/PrivacyPolicy";
 import UserGuide from "./pages/LandingPage/UserGuide";
 
-export const DigitApp = ({ stateCode, modules, appTenants, logoUrl, initData }) => {
+import useInitializeUser from "./hooks/useInitializeUser";
+
+export const DigitApp = ({ stateCode, modules, appTenants, logoUrl, initData}) => {
   const history = useHistory();
   const { pathname } = useLocation();
   const innerWidth = window.innerWidth;
   const cityDetails = Digit.ULBService.getCurrentUlb();
-  const userDetails = Digit.UserService.getUser();
   const { data: storeData } = Digit.Hooks.useStore.getInitData();
   const { stateInfo } = storeData || {};
+
+  const keycloak = window.keycloak;
+  const keycloakAuthenticated = keycloak?.authenticated === true;
+
+  // --------------------------------------------------
+  // USER INITIALIZATION
+  // --------------------------------------------------
+
+  const {
+    user: userDetails,
+    loading: userLoading,
+    error: userError,
+    fetchUser,
+  } = useInitializeUser({
+    enabled: keycloakAuthenticated,
+  });
+
+  const userType = (
+    userDetails?.info?.type ||
+    keycloak?.idTokenParsed?.type ||
+    keycloak?.tokenParsed?.type ||
+    ""
+  ).toUpperCase();
+
+  const isEmployee =
+    userType === "EMPLOYEE" ||
+    pathname.split("/").includes("employee");
+
+  const CITIZEN = userType
+    ? userType === "CITIZEN"
+    : !isEmployee;
+
+  const sessionReady =
+    keycloakAuthenticated &&
+    !userLoading &&
+    !!userDetails?.info;
+
   const DSO = Digit.UserService.hasAccess(["FSM_DSO"]);
 
-  // ✅ Derive CITIZEN flag from actual user type in session
-  const userType = (userDetails?.info?.type || "").toUpperCase();
-  let CITIZEN = userType === "CITIZEN";
-
-  // Fallback: if no user type yet, infer from URL
-  if (!userType) {
-    CITIZEN = !window.location.pathname.split("/").includes("employee");
-  }
-
-  // Explicit employee URL always overrides
-  if (window.location.pathname.split("/").includes("employee")) {
-    CITIZEN = false;
-  }
+  // --------------------------------------------------
+  // SESSION STORAGE CLEANUP
+  // --------------------------------------------------
 
   useEffect(() => {
     if (!pathname?.includes("application-details")) {
@@ -46,7 +74,7 @@ export const DigitApp = ({ stateCode, modules, appTenants, logoUrl, initData }) 
     if (!pathname?.includes("dss")) {
       Digit.SessionStorage.del("DSS_FILTERS");
     }
-    if (pathname?.toString() === "/digit-ui/employee") {
+    if (pathname === "/digit-ui/employee") {
       Digit.SessionStorage.del("SEARCH_APPLICATION_DETAIL");
       Digit.SessionStorage.del("WS_EDIT_APPLICATION_DETAILS");
       Digit.SessionStorage.del("WS_DISCONNECTION");
@@ -85,23 +113,102 @@ export const DigitApp = ({ stateCode, modules, appTenants, logoUrl, initData }) 
     initData,
   };
 
-  // ✅ Determine default redirect path based on logged-in user type
-  const getDefaultRedirect = () => {
-    if (!userDetails?.info) {
-      // No user in session yet — default to the new landing page
-      return "/digit-ui/home";
+  // --------------------------------------------------
+  // PROTECTED ROUTE HANDLING
+  // --------------------------------------------------
+
+  const renderProtectedApp = (appType) => {
+    // No Keycloak authentication.
+    if (!keycloakAuthenticated) {
+      if (appType === "employee") {
+        return <EmployeeApp {...commonProps} />;
+      }
+
+      return <Redirect to="/digit-ui/employee/user/login" />;
     }
-    return userType === "CITIZEN" ? "/digit-ui/citizen" : "/digit-ui/employee";
+
+    // Wait until application user details are initialized.
+    if (userLoading || !sessionReady) {
+      if (userError) {
+        return (
+          <div style={{ padding: 20, textAlign: "center" }}>
+            <p>Unable to initialize your session.</p>
+            <button onClick={fetchUser}>Retry</button>
+          </div>
+        );
+      }
+
+      return (
+        <div style={{ padding: 20, textAlign: "center" }}>
+          <p>Initializing user session...</p>
+        </div>
+      );
+    }
+
+    // Prevent users from accessing the wrong application.
+    if (appType === "employee" && userType === "CITIZEN") {
+      return <Redirect to="/digit-ui/citizen" />;
+    }
+
+    if (appType === "citizen" && userType === "EMPLOYEE") {
+      return <Redirect to="/digit-ui/employee" />;
+    }
+
+    return appType === "employee" ? <EmployeeApp {...commonProps} /> : <CitizenApp {...commonProps} />;
+  };
+
+  // --------------------------------------------------
+  // CALLBACK REDIRECT
+  // --------------------------------------------------
+
+  const renderKeycloakCallback = () => {
+    if (!keycloakAuthenticated) {
+      return <Redirect to="/digit-ui/home" />;
+    }
+
+    if (userLoading || !sessionReady) {
+      if (userError) {
+        return (
+          <div style={{ padding: 20, textAlign: "center" }}>
+            <p>Unable to initialize your session.</p>
+            <button onClick={fetchUser}>Retry</button>
+          </div>
+        );
+      }
+
+      return (
+        <div style={{ padding: 20, textAlign: "center" }}>
+          <p>Initializing user session...</p>
+        </div>
+      );
+    }
+
+    const redirectPath = sessionStorage.getItem(
+      "post_keycloak_redirect"
+    );
+
+    if (redirectPath) {
+      sessionStorage.removeItem("post_keycloak_redirect");
+      return <Redirect to={redirectPath} />;
+    }
+
+    return (
+      <Redirect
+        to={
+          userType === "CITIZEN"
+            ? "/digit-ui/citizen"
+            : "/digit-ui/employee"
+        }
+      />
+    );
   };
 
   return (
     <AccessibilityProvider>
     <Switch>
       <Route path="/digit-ui/employee">
-        <EmployeeApp {...commonProps} />
+          {renderProtectedApp("employee")}
       </Route>
-      {/* ✅ Sub-routes of /digit-ui/home must come BEFORE the parent route.
-          Switch matches top-to-bottom; without this order the parent would swallow them. */}
       <Route path="/digit-ui/home/about">
         <About {...commonProps} />
       </Route>
@@ -120,20 +227,8 @@ export const DigitApp = ({ stateCode, modules, appTenants, logoUrl, initData }) 
       <Route exact path="/digit-ui/home">
         <LandingPage {...commonProps} />
       </Route>
-      {/* ⚠️ CRITICAL: Keycloak SSO only has /digit-ui/citizen/home whitelisted. Keycloak redirects here during check-sso initialization, so we must redirect it back to /digit-ui/home or their previous page if they are authenticated. */}
       <Route path="/digit-ui/citizen/home">
-        {(() => {
-          const user = Digit.UserService.getUser();
-          if (user?.info) {
-            const redirectPath = sessionStorage.getItem("post_keycloak_redirect");
-            sessionStorage.removeItem("post_keycloak_redirect");
-            if (redirectPath) {
-              return <Redirect to={redirectPath} />;
-            }
-            return <Redirect to={user.info.type === "CITIZEN" ? "/digit-ui/citizen" : "/digit-ui/employee"} />;
-          }
-          return <Redirect to="/digit-ui/home" />;
-        })()}
+          {renderKeycloakCallback()}
       </Route>
       <Route path="/digit-ui/citizen/about">
         <About {...commonProps} />
@@ -151,17 +246,15 @@ export const DigitApp = ({ stateCode, modules, appTenants, logoUrl, initData }) 
         <UserGuide {...commonProps} />
       </Route>
       <Route path="/digit-ui/citizen">
-        <CitizenApp {...commonProps} />
+          {renderProtectedApp("citizen")}
       </Route>
       <Route path="/digit-ui/access-denied">
         <AccessDenied props={(props) => props} />
       </Route>
-      {/* ✅ Smart default redirect based on user type */}
       <Route>
-        <Redirect to={getDefaultRedirect()} />
+        <Redirect to="/digit-ui/home" />
       </Route>
     </Switch>
     </AccessibilityProvider>
   );
 };
-
