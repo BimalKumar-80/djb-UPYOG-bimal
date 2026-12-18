@@ -327,8 +327,15 @@ public WaterTankerBookingDetail createNewWaterTankerBookingRequest(WaterTankerBo
 		if (criteria == null) {
 			return;
 		}
-		if (requestInfo == null || requestInfo.getUserInfo() == null
-				|| StringUtils.isEmpty(requestInfo.getUserInfo().getUuid())) {
+		if (requestInfo == null || requestInfo.getUserInfo() == null) {
+			throw new CustomException("UNAUTHORIZED", "Authentication is required to search water tanker bookings");
+		}
+
+		String userUuid = requestInfo.getUserInfo().getUuid();
+		String userType = requestInfo.getUserInfo().getType();
+		if (StringUtils.isEmpty(userUuid) && !"EMPLOYEE".equalsIgnoreCase(userType)
+				&& StringUtils.isEmpty(requestInfo.getUserInfo().getUserName())
+				&& requestInfo.getUserInfo().getId() == null) {
 			throw new CustomException("UNAUTHORIZED", "Authentication is required to search water tanker bookings");
 		}
 
@@ -341,16 +348,15 @@ public WaterTankerBookingDetail createNewWaterTankerBookingRequest(WaterTankerBo
 				: Collections.emptyList();
 
 		// 1. Employee: full access to see all bookings without restriction (unless solely a driver)
-		String userType = requestInfo.getUserInfo().getType();
 		boolean isDriver = roleCodes.contains("WT_DRIVER") || roleCodes.contains("DRIVER");
-		if ("EMPLOYEE".equalsIgnoreCase(userType) && !isDriver) {
+		boolean isSolelyDriver = isSolelyDriver(roleCodes);
+		if ("EMPLOYEE".equalsIgnoreCase(userType) && !isSolelyDriver) {
 			criteria.setCreatedBy(null);
 			log.info("User is employee, allowing full access without vendor/citizen restriction");
 			return;
 		}
 
 		// 2. Driver: restrict strictly to bookings assigned to this driver (IDOR prevention)
-		String userUuid = requestInfo.getUserInfo().getUuid();
 		if (isDriver) {
 			criteria.setDriverId(userUuid);
 			criteria.setDriverIds(Collections.singletonList(userUuid));
@@ -363,7 +369,9 @@ public WaterTankerBookingDetail createNewWaterTankerBookingRequest(WaterTankerBo
 
 		// 3. For all non-employee users (Citizen, Citizen with Vendor role, etc.):
 		// Always allow access to self-created bookings (matching createdby, applicant_uuid, or registered mobile)
-		criteria.setCreatedBy(Collections.singletonList(userUuid));
+		if (!StringUtils.isEmpty(userUuid)) {
+			criteria.setCreatedBy(Collections.singletonList(userUuid));
+		}
 		if (!StringUtils.isEmpty(requestInfo.getUserInfo().getMobileNumber())) {
 			criteria.setMobileNumber(requestInfo.getUserInfo().getMobileNumber());
 		}
@@ -390,8 +398,15 @@ public WaterTankerBookingDetail createNewWaterTankerBookingRequest(WaterTankerBo
 		if (criteria == null) {
 			return;
 		}
-		if (requestInfo == null || requestInfo.getUserInfo() == null
-				|| StringUtils.isEmpty(requestInfo.getUserInfo().getUuid())) {
+		if (requestInfo == null || requestInfo.getUserInfo() == null) {
+			throw new CustomException("UNAUTHORIZED", "Authentication is required to search fixed-point bookings");
+		}
+
+		String userUuid = requestInfo.getUserInfo().getUuid();
+		String userType = requestInfo.getUserInfo().getType();
+		if (StringUtils.isEmpty(userUuid) && !"EMPLOYEE".equalsIgnoreCase(userType)
+				&& StringUtils.isEmpty(requestInfo.getUserInfo().getUserName())
+				&& requestInfo.getUserInfo().getId() == null) {
 			throw new CustomException("UNAUTHORIZED", "Authentication is required to search fixed-point bookings");
 		}
 
@@ -403,15 +418,15 @@ public WaterTankerBookingDetail createNewWaterTankerBookingRequest(WaterTankerBo
 						.collect(Collectors.toList())
 				: Collections.emptyList();
 
-		String userType = requestInfo.getUserInfo().getType();
-		boolean isDriver = roleCodes.contains("WT_DRIVER") || roleCodes.contains("DRIVER");
-		if ("EMPLOYEE".equalsIgnoreCase(userType) && !isDriver) {
+		boolean isSolelyDriver = isSolelyDriver(roleCodes);
+		if ("EMPLOYEE".equalsIgnoreCase(userType) && !isSolelyDriver) {
 			criteria.setCreatedBy(null);
 			return;
 		}
 
-		String userUuid = requestInfo.getUserInfo().getUuid();
-		criteria.setCreatedBy(Collections.singletonList(userUuid));
+		if (!StringUtils.isEmpty(userUuid)) {
+			criteria.setCreatedBy(Collections.singletonList(userUuid));
+		}
 		if (!StringUtils.isEmpty(requestInfo.getUserInfo().getMobileNumber())) {
 			criteria.setMobileNumber(requestInfo.getUserInfo().getMobileNumber());
 		}
@@ -427,6 +442,16 @@ public WaterTankerBookingDetail createNewWaterTankerBookingRequest(WaterTankerBo
 				criteria.setVendorIds(myVendorIds);
 			}
 		}
+	}
+
+	private boolean isSolelyDriver(List<String> roleCodes) {
+		boolean hasDriverRole = roleCodes.contains("WT_DRIVER") || roleCodes.contains("DRIVER");
+		if (!hasDriverRole) {
+			return false;
+		}
+		return roleCodes.stream()
+				.allMatch(role -> "WT_DRIVER".equals(role) || "DRIVER".equals(role)
+						|| "EMPLOYEE".equals(role) || "CITIZEN".equals(role));
 	}
 
 	private List<String> extractVendorIdsFromResponse(Object response) {

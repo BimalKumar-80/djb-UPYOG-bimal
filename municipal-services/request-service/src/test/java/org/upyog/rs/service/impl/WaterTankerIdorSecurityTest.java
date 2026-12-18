@@ -80,4 +80,52 @@ class WaterTankerIdorSecurityTest {
         assertEquals("UNAUTHORIZED", ex.getCode());
         verify(requestServiceRepository, never()).getWaterTankerBookingDetails(any());
     }
+
+    @Test
+    void employeeWithAdditionalOperationalRoleAndDriverRoleRetainsFullAccess() {
+        User employee = User.builder()
+                .uuid("emp-uuid-123")
+                .type("EMPLOYEE")
+                .roles(java.util.Arrays.asList(
+                        Role.builder().code("EMPLOYEE").build(),
+                        Role.builder().code("WT_APPROVER").build(),
+                        Role.builder().code("WT_DRIVER").build()))
+                .build();
+        RequestInfo requestInfo = RequestInfo.builder().userInfo(employee).build();
+
+        WaterTankerBookingSearchCriteria criteria = WaterTankerBookingSearchCriteria.builder()
+                .tenantId("dl.djb")
+                .bookingNo("WT-DJB-001948")
+                .build();
+
+        when(requestServiceRepository.getWaterTankerBookingDetails(any())).thenReturn(Collections.emptyList());
+
+        waterTankerService.getWaterTankerBookingDetails(requestInfo, criteria);
+
+        assertNull(criteria.getDriverId());
+        assertNull(criteria.getCreatedBy());
+        verify(requestServiceRepository, times(1)).getWaterTankerBookingDetails(criteria);
+    }
+
+    @Test
+    void employeeWithNullUuidStillAllowedToSearch() {
+        User employee = User.builder()
+                .id(101L)
+                .userName("emp101")
+                .type("EMPLOYEE")
+                .roles(Collections.singletonList(Role.builder().code("EMPLOYEE").build()))
+                .build();
+        RequestInfo requestInfo = RequestInfo.builder().userInfo(employee).build();
+
+        WaterTankerBookingSearchCriteria criteria = WaterTankerBookingSearchCriteria.builder()
+                .tenantId("dl.djb")
+                .build();
+
+        when(requestServiceRepository.getWaterTankerBookingDetails(any())).thenReturn(Collections.emptyList());
+
+        waterTankerService.getWaterTankerBookingDetails(requestInfo, criteria);
+
+        assertNull(criteria.getCreatedBy());
+        verify(requestServiceRepository, times(1)).getWaterTankerBookingDetails(criteria);
+    }
 }
