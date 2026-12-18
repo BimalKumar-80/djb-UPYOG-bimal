@@ -76,10 +76,6 @@ export const useEkycApplicationUpdate = (tenantId, config = {}) => {
   return useMutation((data) => Digit.EkycService.application_update(data, tenantId), config);
 };
 
-export const useEkycApplicationApprove = (tenantId, config = {}) => {
-  return useMutation((data) => Digit.EkycService.application_approve(data, tenantId), config);
-};
-
 // Migrated Hooks from EKYC Module
 export const useEkycWorkflow = (tenantId, config = {}) => {
   return useMutation((data) => Digit.EkycService.application_approve(data, tenantId), config);
