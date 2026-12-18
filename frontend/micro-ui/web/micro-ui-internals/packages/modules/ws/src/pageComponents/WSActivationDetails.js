@@ -56,8 +56,8 @@ const WSActivationDetails = ({ t, config, userType, formData, onSelect }) => {
     meterMake: findMeterMake(initialData?.meterMake || appData?.additionalDetails?.meterMake),
     meterNo: initialData?.meterNo || initialData?.meterId || appData?.meterId || "",
     meterId: initialData?.meterNo || initialData?.meterId || appData?.meterId || "",
-    meterSize: findMeterSize(initialData?.meterSize || appData?.additionalDetails?.meterSize),
-    ferruleSize: findFerruleSize(initialData?.ferruleSize || appData?.additionalDetails?.ferruleSize),
+    meterSize: findMeterSize(initialData?.meterSize || appData?.additionalDetails?.meterSize) || "15 mm",
+    ferruleSize: findFerruleSize(initialData?.ferruleSize || appData?.additionalDetails?.ferruleSize) || "8 mm",
     meterInstallationDate: initialData?.meterInstallationDate || appData?.meterInstallationDate || "",
     meterInitialReading:
       initialData?.meterInitialReading !== undefined && initialData?.meterInitialReading !== null && initialData?.meterInitialReading !== "null"
@@ -78,8 +78,8 @@ const WSActivationDetails = ({ t, config, userType, formData, onSelect }) => {
           meterMake: actData.meterMake !== undefined ? findMeterMake(actData.meterMake) : prev.meterMake,
           meterNo: actData.meterNo !== undefined ? actData.meterNo : (actData.meterId !== undefined ? actData.meterId : prev.meterNo),
           meterId: actData.meterNo !== undefined ? actData.meterNo : (actData.meterId !== undefined ? actData.meterId : prev.meterId),
-          meterSize: actData.meterSize !== undefined ? findMeterSize(actData.meterSize) : prev.meterSize,
-          ferruleSize: actData.ferruleSize !== undefined ? findFerruleSize(actData.ferruleSize) : prev.ferruleSize,
+          meterSize: actData.meterSize !== undefined ? findMeterSize(actData.meterSize) || prev.meterSize || "15 mm" : prev.meterSize || "15 mm",
+          ferruleSize: actData.ferruleSize !== undefined ? findFerruleSize(actData.ferruleSize) || prev.ferruleSize || "8 mm" : prev.ferruleSize || "8 mm",
           meterInstallationDate: actData.meterInstallationDate !== undefined ? actData.meterInstallationDate : prev.meterInstallationDate,
           meterInitialReading:
             actData.meterInitialReading !== undefined &&
@@ -220,8 +220,11 @@ const WSActivationDetails = ({ t, config, userType, formData, onSelect }) => {
         <div className="field">
           <DatePicker
             date={activationDetails.meterInstallationDate}
+            min={new Date().toISOString().split("T")[0]}
             placeholder={t("WS_METER_INSTALLATION_DATE_PLACEHOLDER")}
             onChange={(date) => {
+              const todayStr = new Date().toISOString().split("T")[0];
+              if (date && date < todayStr) return;
               setActivationDetails({ ...activationDetails, meterInstallationDate: date });
             }}
           />
@@ -257,7 +260,7 @@ const WSActivationDetails = ({ t, config, userType, formData, onSelect }) => {
       </LabelFieldPair>
 
       {/* 7. Connection Date */}
-      <LabelFieldPair>
+      {/* <LabelFieldPair>
         <FieldLabelWithTooltip
           style={{ margin: 0 }}
           label={t("WS_CONN_EXEC_DATE")}
@@ -273,7 +276,7 @@ const WSActivationDetails = ({ t, config, userType, formData, onSelect }) => {
             }}
           />
         </div>
-      </LabelFieldPair>
+      </LabelFieldPair> */}
     </React.Fragment>
   );
 };

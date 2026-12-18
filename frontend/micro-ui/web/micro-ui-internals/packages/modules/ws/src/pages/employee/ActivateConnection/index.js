@@ -105,12 +105,12 @@ const ActivateConnection = () => {
             initialAppData?.applicationStatus?.includes("PENDING_FOR_METER_INSTALLATION") ||
             applicationDetails?.applicationData?.applicationStatus?.includes("PENDING_FOR_METER_INSTALLATION")
           )
-            ? (t("WF_EMPLOYEE_NEWWS1_ENTER_METER_DETAILS") && t("WF_EMPLOYEE_NEWWS1_ENTER_METER_DETAILS") !== "WF_EMPLOYEE_NEWWS1_ENTER_METER_DETAILS"
-                ? "WF_EMPLOYEE_NEWWS1_ENTER_METER_DETAILS"
-                : t("ENTER_METER_DETAILS") && t("ENTER_METER_DETAILS") !== "ENTER_METER_DETAILS"
-                ? "ENTER_METER_DETAILS"
-                : "Enter Meter Details")
-            : "WF_EMPLOYEE_NEWSW1_ACTIVATE_CONNECTION";
+            ? t("WF_EMPLOYEE_NEWWS1_ENTER_METER_DETAILS") && t("WF_EMPLOYEE_NEWWS1_ENTER_METER_DETAILS") !== "WF_EMPLOYEE_NEWWS1_ENTER_METER_DETAILS"
+              ? t("WF_EMPLOYEE_NEWWS1_ENTER_METER_DETAILS")
+              : t("WS_ENTER_METER_DETAILS") && t("WS_ENTER_METER_DETAILS") !== "WS_ENTER_METER_DETAILS"
+              ? t("WS_ENTER_METER_DETAILS")
+              : t("Enter Meter Details")
+            : t("WF_EMPLOYEE_NEWSW1_ACTIVATE_CONNECTION");
 
         return [
           {
@@ -131,39 +131,39 @@ const ActivateConnection = () => {
   const connectionDetails =
     filters?.service === "WATER"
       ? {
-          connectionType: {
-            code: "Metered",
-            i18nKey: "WS_CONNECTIONTYPE_METERED",
-            name: "Metered",
-          },
-          waterSource: state?.data?.waterSource || "GROUND.WELL"
-            ? {
-                code: state?.data?.waterSource || "GROUND.WELL",
-                i18nKey: `WS_SERVICES_MASTERS_WATERSOURCE_${stringReplaceAll((state?.data?.waterSource || "GROUND.WELL")?.split(".")[0]?.toUpperCase(), " ", "_")}`,
-              }
-            : "",
-          sourceSubData: state?.data?.waterSource || "GROUND.WELL"
-            ? {
-                code: state?.data?.waterSource || "GROUND.WELL",
-                i18nKey: `WS_SERVICES_MASTERS_WATERSOURCE_${waterSourceSubDataWithCma || "GROUND_WELL"}`,
-              }
-            : "",
-          pipeSize: state?.data?.pipeSize
-            ? {
-                code: state?.data?.pipeSize,
-                i18nKey: state?.data?.pipeSize,
-              }
-            : 0,
-          noOfTaps: state?.data?.noOfTaps !== undefined && state?.data?.noOfTaps !== "" ? state?.data?.noOfTaps : 0,
-          proposedPipeSize: 0,
-          proposedTaps: 0,
-          formDetails: details,
-        }
+        connectionType: {
+          code: "Metered",
+          i18nKey: "WS_CONNECTIONTYPE_METERED",
+          name: "Metered",
+        },
+        waterSource: state?.data?.waterSource || "GROUND.WELL"
+          ? {
+            code: state?.data?.waterSource || "GROUND.WELL",
+            i18nKey: `WS_SERVICES_MASTERS_WATERSOURCE_${stringReplaceAll((state?.data?.waterSource || "GROUND.WELL")?.split(".")[0]?.toUpperCase(), " ", "_")}`,
+          }
+          : "",
+        sourceSubData: state?.data?.waterSource || "GROUND.WELL"
+          ? {
+            code: state?.data?.waterSource || "GROUND.WELL",
+            i18nKey: `WS_SERVICES_MASTERS_WATERSOURCE_${waterSourceSubDataWithCma || "GROUND_WELL"}`,
+          }
+          : "",
+        pipeSize: state?.data?.pipeSize
+          ? {
+            code: state?.data?.pipeSize,
+            i18nKey: state?.data?.pipeSize,
+          }
+          : 0,
+        noOfTaps: state?.data?.noOfTaps !== undefined && state?.data?.noOfTaps !== "" ? state?.data?.noOfTaps : 0,
+        proposedPipeSize: 0,
+        proposedTaps: 0,
+        formDetails: details,
+      }
       : {
-          noOfWaterClosets: state?.data?.noOfWaterClosets || "",
-          noOfToilets: state?.data?.noOfToilets || "",
-          formDetails: details,
-        };
+        noOfWaterClosets: state?.data?.noOfWaterClosets || "",
+        noOfToilets: state?.data?.noOfToilets || "",
+        formDetails: details,
+      };
 
   const plumberPrefCode =
     state?.data?.additionalDetails?.detailsProvidedBy ||
@@ -202,49 +202,49 @@ const ActivateConnection = () => {
 
   const activationDetails = isMeteredConn
     ? [
-        {
-          meterMake: defaultMeterMake
-            ? typeof defaultMeterMake === "object"
-              ? defaultMeterMake
-              : meterMakeList.find((m) => m.code === defaultMeterMake || m.name === defaultMeterMake) || { name: defaultMeterMake, code: defaultMeterMake }
-            : null,
-          meterNo: state?.data?.meterId || state?.data?.additionalDetails?.meterNo || "",
-          meterId: state?.data?.meterId || state?.data?.additionalDetails?.meterNo || "",
-          meterSize: defaultMeterSize
-            ? typeof defaultMeterSize === "object"
-              ? defaultMeterSize?.value || defaultMeterSize?.name || defaultMeterSize?.code || ""
-              : defaultMeterSize
-            : "",
-          ferruleSize: defaultFerruleSize
-            ? typeof defaultFerruleSize === "object"
-              ? defaultFerruleSize?.value || defaultFerruleSize?.name || defaultFerruleSize?.code || ""
-              : defaultFerruleSize
-            : "",
-          meterInstallationDate: state?.data?.meterInstallationDate ? convertEpochToDates(state?.data?.meterInstallationDate) : null,
-          meterInitialReading:
-            state?.data?.additionalDetails?.initialMeterReading !== undefined &&
+      {
+        meterMake: defaultMeterMake
+          ? typeof defaultMeterMake === "object"
+            ? defaultMeterMake
+            : meterMakeList.find((m) => m.code === defaultMeterMake || m.name === defaultMeterMake) || { name: defaultMeterMake, code: defaultMeterMake }
+          : null,
+        meterNo: state?.data?.meterId || state?.data?.additionalDetails?.meterNo || "",
+        meterId: state?.data?.meterId || state?.data?.additionalDetails?.meterNo || "",
+        meterSize: defaultMeterSize
+          ? typeof defaultMeterSize === "object"
+            ? defaultMeterSize?.value || defaultMeterSize?.name || defaultMeterSize?.code || "15 mm"
+            : defaultMeterSize
+          : "15 mm",
+        ferruleSize: defaultFerruleSize
+          ? typeof defaultFerruleSize === "object"
+            ? defaultFerruleSize?.value || defaultFerruleSize?.name || defaultFerruleSize?.code || "8 mm"
+            : defaultFerruleSize
+          : "8 mm",
+        meterInstallationDate: state?.data?.meterInstallationDate ? convertEpochToDates(state?.data?.meterInstallationDate) : null,
+        meterInitialReading:
+          state?.data?.additionalDetails?.initialMeterReading !== undefined &&
             state?.data?.additionalDetails?.initialMeterReading !== null &&
             state?.data?.additionalDetails?.initialMeterReading !== "null"
-              ? state?.data?.additionalDetails?.initialMeterReading
-              : "0",
-          connectionExecutionDate: state?.data?.connectionExecutionDate ? convertEpochToDates(state?.data?.connectionExecutionDate) : null,
-        },
-      ]
+            ? state?.data?.additionalDetails?.initialMeterReading
+            : "0",
+        connectionExecutionDate: state?.data?.connectionExecutionDate ? convertEpochToDates(state?.data?.connectionExecutionDate) : null,
+      },
+    ]
     : [
-        {
-          connectionExecutionDate: state?.data?.connectionExecutionDate ? convertEpochToDates(state?.data?.connectionExecutionDate) : null,
-        },
-      ];
+      {
+        connectionExecutionDate: state?.data?.connectionExecutionDate ? convertEpochToDates(state?.data?.connectionExecutionDate) : null,
+      },
+    ];
 
   const existingMeterPhoto =
     (Array.isArray(state?.data?.documents) && state.data.documents.find((d) => d?.documentType === "METER_PHOTO")) ||
     (state?.data?.additionalDetails?.meterPhoto?.fileStoreId ? state.data.additionalDetails.meterPhoto : null) ||
     (state?.data?.additionalDetails?.meterPhotoFileStoreId
       ? {
-          fileStoreId: state.data.additionalDetails.meterPhotoFileStoreId,
-          documentType: "METER_PHOTO",
-          fileName: state?.data?.additionalDetails?.meterPhoto?.fileName || "Meter_Photo",
-        }
+        fileStoreId: state.data.additionalDetails.meterPhotoFileStoreId,
+        documentType: "METER_PHOTO",
+        fileName: state?.data?.additionalDetails?.meterPhoto?.fileName || "Meter_Photo",
+      }
       : null);
 
   const existingMeterWarranty =
@@ -253,11 +253,11 @@ const ActivateConnection = () => {
     (state?.data?.additionalDetails?.meterWarranty?.fileStoreId ? state.data.additionalDetails.meterWarranty : null) ||
     (state?.data?.additionalDetails?.meterWarrantyFileStoreId
       ? {
-          fileStoreId: state.data.additionalDetails.meterWarrantyFileStoreId,
-          documentType: "METER_WARRANTY_CARD_TESTING_REPORT_INVOICE",
-          fileName:
-            state?.data?.additionalDetails?.meterWarranty?.fileName || "Meter_Warranty_Card_Testing_Report_Invoice",
-        }
+        fileStoreId: state.data.additionalDetails.meterWarrantyFileStoreId,
+        documentType: "METER_WARRANTY_CARD_TESTING_REPORT_INVOICE",
+        fileName:
+          state?.data?.additionalDetails?.meterWarranty?.fileName || "Meter_Warranty_Card_Testing_Report_Invoice",
+      }
       : null);
 
   const existingPlumberDecl =
@@ -266,10 +266,10 @@ const ActivateConnection = () => {
     (state?.data?.additionalDetails?.plumberDeclaration?.fileStoreId ? state.data.additionalDetails.plumberDeclaration : null) ||
     (state?.data?.additionalDetails?.plumberDeclarationFileStoreId
       ? {
-          fileStoreId: state.data.additionalDetails.plumberDeclarationFileStoreId,
-          documentType: "DECLARATION_OF_LICENSED_PLUMBER",
-          fileName: state?.data?.additionalDetails?.plumberDeclaration?.fileName || "Declaration_Of_Licensed_Plumber",
-        }
+        fileStoreId: state.data.additionalDetails.plumberDeclarationFileStoreId,
+        documentType: "DECLARATION_OF_LICENSED_PLUMBER",
+        fileName: state?.data?.additionalDetails?.plumberDeclaration?.fileName || "Declaration_Of_Licensed_Plumber",
+      }
       : null);
 
   const defaultDocsList = [existingMeterPhoto, existingMeterWarranty, existingPlumberDecl].filter((d) => d?.fileStoreId);
@@ -367,15 +367,19 @@ const ActivateConnection = () => {
     if (!meterSize || !meterSize.toString().trim()) return false;
     if (!ferruleSize || !ferruleSize.toString().trim()) return false;
     if (!meterInstDate) return false;
-    if (!connExecDate) return false;
+    const todayStr = new Date().toISOString().split("T")[0];
+    if (typeof meterInstDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(meterInstDate.trim()) && meterInstDate.trim() < todayStr) {
+      return false;
+    }
+    // if (!connExecDate) return false;
 
     // 3. Supporting documents check
     const supDocs = formData?.supportingDocuments;
     const docsList = Array.isArray(supDocs?.documents)
       ? supDocs.documents
       : Array.isArray(supDocs)
-      ? supDocs
-      : [];
+        ? supDocs
+        : [];
 
     const meterPhotoId =
       supDocs?.meterPhoto?.fileStoreId ||
@@ -558,8 +562,8 @@ const ActivateConnection = () => {
       const docsList = Array.isArray(supDocs?.documents)
         ? supDocs.documents
         : Array.isArray(supDocs)
-        ? supDocs
-        : [];
+          ? supDocs
+          : [];
 
       const meterPhotoObj =
         supDocs?.meterPhoto ||
@@ -675,14 +679,14 @@ const ActivateConnection = () => {
 
       const existingDocs = Array.isArray(formData.documents)
         ? formData.documents.filter(
-            (d) =>
-              ![
-                "METER_PHOTO",
-                "METER_WARRANTY_CARD_TESTING_REPORT_INVOICE",
-                "DECLARATION_OF_LICENSED_PLUMBER",
-                "Document - 1",
-              ].includes(d?.documentType)
-          )
+          (d) =>
+            ![
+              "METER_PHOTO",
+              "METER_WARRANTY_CARD_TESTING_REPORT_INVOICE",
+              "DECLARATION_OF_LICENSED_PLUMBER",
+              "Document - 1",
+            ].includes(d?.documentType)
+        )
         : [];
 
       formData.documents = [
@@ -718,8 +722,8 @@ const ActivateConnection = () => {
             ? { WaterConnection: formData, reconnectRequest: true, disconnectRequest: false }
             : { WaterConnection: formData, reconnectRequest: false, disconnectRequest: false }
           : isReconnection
-          ? { SewerageConnection: formData, reconnectRequest: true, disconnectRequest: false }
-          : { SewerageConnection: formData, reconnectRequest: false, disconnectRequest: false };
+            ? { SewerageConnection: formData, reconnectRequest: true, disconnectRequest: false }
+            : { SewerageConnection: formData, reconnectRequest: false, disconnectRequest: false };
 
       const targetConn = reqDetails?.WaterConnection || reqDetails?.SewerageConnection;
       if (targetConn) {
@@ -740,8 +744,8 @@ const ActivateConnection = () => {
         targetConn.ferruleSize = formData.ferruleSize;
         targetConn.initialMeterReading =
           formData.initialMeterReading !== undefined &&
-          formData.initialMeterReading !== null &&
-          formData.initialMeterReading !== "null"
+            formData.initialMeterReading !== null &&
+            formData.initialMeterReading !== "null"
             ? (isNaN(Number(formData.initialMeterReading)) ? 0 : Number(formData.initialMeterReading))
             : 0;
         targetConn.meterInstallationDate = formData.meterInstallationDate;
@@ -810,8 +814,8 @@ const ActivateConnection = () => {
       return t("WF_EMPLOYEE_NEWSW1_ACTIVATE_CONNECTION") && t("WF_EMPLOYEE_NEWSW1_ACTIVATE_CONNECTION") !== "WF_EMPLOYEE_NEWSW1_ACTIVATE_CONNECTION"
         ? t("WF_EMPLOYEE_NEWSW1_ACTIVATE_CONNECTION")
         : t("WS_ACTIVATE_CONNECTION") && t("WS_ACTIVATE_CONNECTION") !== "WS_ACTIVATE_CONNECTION"
-        ? t("WS_ACTIVATE_CONNECTION")
-        : "Activate Connection";
+          ? t("WS_ACTIVATE_CONNECTION")
+          : "Activate Connection";
     }
     if (isPendingMeter) {
       const keys = [
@@ -826,7 +830,7 @@ const ActivateConnection = () => {
         const val = t(k);
         if (val && val !== k) return val;
       }
-      return "Enter Meter Details";
+      return t("Enter Meter Details");
     }
     return t("WF_EMPLOYEE_NEWSW1_ACTIVATE_CONNECTION") || "Activate Connection";
   };
@@ -838,7 +842,7 @@ const ActivateConnection = () => {
   return (
     <React.Fragment>
       <div className="employee-form-section-wrapper">
-        <VerticalTimeline config={[{ timeLine: [{ actions: getActionLabel(), currentStep: 1 }] }]} showFinalStep={false} />
+        <VerticalTimeline config={[{ timeLine: [{ actions: t(getActionLabel()), currentStep: 1 }] }]} showFinalStep={false} />
         <FormComposer
           config={(Array.isArray(config) ? config : []).map((config) => {
             return {
