@@ -11,10 +11,12 @@ const FSMSelectPincode = ({ t, config, onSelect, formData = {}, userType, regist
   const { pathname } = useLocation();
   const presentInModifyApplication = pathname.includes("modify");
 
-  let property = sessionStorage?.getItem("Digit_FSM_PT")
-  if (property !== "undefined")
-  {
-    property = JSON.parse(sessionStorage?.getItem("Digit_FSM_PT"))
+  let property = null;
+  try {
+    const rawProperty = sessionStorage?.getItem("Digit_FSM_PT");
+    property = rawProperty && rawProperty !== "undefined" ? JSON.parse(rawProperty) : null;
+  } catch (e) {
+    property = null;
   }
   const inputs = [
     {
@@ -54,21 +56,26 @@ const FSMSelectPincode = ({ t, config, onSelect, formData = {}, userType, regist
 
   useEffect(() => {
     if (userType === "employee" && pincode) {
-      onSelect(config.key, { ...formData.address, pincode: pincode?.[0] || pincode });
+      onSelect(config.key, { ...formData.address, pincode: Array.isArray(pincode) ? pincode[0] : pincode });
     }
   }, [pincode]);
 
   function onChange(e) {
-    setPincode(e.target.value);
+    const value = e.target.value;
+    setPincode(value);
     setPincodeServicability(null);
     if (userType === "employee") {
-      const foundValue = tenants?.find((obj) => obj.pincode?.find((item) => item.toString() === e.target.value));
-      if (foundValue) {
-        const city = tenants.filter((obj) => obj.pincode?.find((item) => item == e.target.value))[0];
-        onSelect(config.key, { ...formData.address, city, pincode: e.target.value, slum: null });
+      if (value.length === 6) {
+        const foundValue = tenants?.find((obj) => obj.pincode?.find((item) => item.toString() === value));
+        if (foundValue) {
+          const city = tenants.filter((obj) => obj.pincode?.find((item) => item == value))[0];
+          onSelect(config.key, { ...formData.address, city, pincode: value, slum: null });
+        } else {
+          onSelect(config.key, { ...formData.address, pincode: value });
+          setPincodeServicability("CS_COMMON_PINCODE_NOT_SERVICABLE");
+        }
       } else {
-        onSelect(config.key, { ...formData.address, pincode: e.target.value });
-        setPincodeServicability("CS_COMMON_PINCODE_NOT_SERVICABLE");
+        onSelect(config.key, { ...formData.address, pincode: value });
       }
     }
   }

@@ -8,6 +8,17 @@ const getMaskedPhone = (phone) => {
   return `******${phone.slice(-4)}`;
 };
 
+const getDocSizeInfo = (doc) => {
+  const code = (doc?.code || "").toUpperCase();
+  if (code === "OWNER.APPLICANTPHOTO" || code.includes("PHOTO")) {
+    return { maxSizeText: "200KB", formatsText: "JPEG" };
+  }
+  if (code === "OWNER.OWNERSHIPPROOF" || code.includes("OWNERSHIP")) {
+    return { maxSizeText: "5MB", formatsText: "PDF" };
+  }
+  return { maxSizeText: "1MB", formatsText: "PDF, JPEG" };
+};
+
 const getAddress = (address, t, property) => {
   if (!address && !property) return "";
   const addrObj = typeof address === "object" && address !== null ? address : {};
@@ -205,7 +216,9 @@ const WSInfoPage = () => {
   const [showToast, setShowToast] = useState(null);
   const [isMobileVerified, setIsMobileVerified] = useState(false);
   const [timeLeft, setTimeLeft] = useState(0);
+  const [showDocsChecklist, setShowDocsChecklist] = useState(true);
   const hasAutoSelected = React.useRef(false);
+  const autoProceedAfterOtpRef = React.useRef(false);
 
   useEffect(() => {
     let timer;
@@ -238,6 +251,11 @@ const WSInfoPage = () => {
   }, [location.search, location.state]);
 
   const tenantId = Digit.ULBService.getCurrentTenantId();
+  const stateId = Digit.ULBService.getStateId();
+  const { isLoading: wsDocsLoading, data: wsDocs } = Digit.Hooks.ws.WSSearchMdmsTypes.useWSServicesNewMasters(
+    stateId,
+    "NewWSDocuments"
+  );
 
   const { data: propByIdData } = Digit.Hooks.pt.usePropertySearch(
     { filters: { propertyIds: createdPropertyId }, tenantId: tenantId },
@@ -296,14 +314,25 @@ const WSInfoPage = () => {
     }
   }, [isMobileVerified, propertyDetails, createdPropertyId, t]);
 
-  const proceedToNext = () => {
+  useEffect(() => {
+    if (autoProceedAfterOtpRef.current && isMobileVerified && hasProperty?.code === "YES" && selectedProperty?.propertyId) {
+      const timer = setTimeout(() => {
+        autoProceedAfterOtpRef.current = false;
+        proceedToNext(selectedProperty);
+      }, 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [isMobileVerified, hasProperty?.code, selectedProperty]);
+
+  const proceedToNext = (propOverride) => {
+    const targetProp = propOverride || selectedProperty;
     sessionStorage.removeItem("Digit.PT_CREATE_EMP_WS_NEW_FORM");
     const isEmployee = window.location.href.includes("/employee");
     const baseUrl = isEmployee ? "/digit-ui/employee/ws" : "/digit-ui/citizen/ws";
-    if (hasProperty?.code === "YES" && selectedProperty) {
+    if (hasProperty?.code === "YES" && targetProp) {
       // Bind the OTP verification to the property selected before verification.
-      sessionStorage.setItem("WS_OTP_VERIFIED_PROPERTY_ID", selectedProperty.propertyId);
-      history.push(`${baseUrl}/old-application?propertyId=${selectedProperty.propertyId}`);
+      sessionStorage.setItem("WS_OTP_VERIFIED_PROPERTY_ID", targetProp.propertyId);
+      history.push(`${baseUrl}/old-application?propertyId=${targetProp.propertyId}`);
     } else {
       history.push(`${baseUrl}/old-application`);
     }
@@ -404,6 +433,7 @@ const WSInfoPage = () => {
       setShowOtpVerification(false);
       setIsMobileVerified(true);
       setTimeLeft(0);
+      autoProceedAfterOtpRef.current = true;
 
       const fallbackProp = createdProperty || propByIdData?.Properties?.[0];
       if (fallbackProp) {
@@ -1176,6 +1206,130 @@ const WSInfoPage = () => {
             transform: translateY(-1px);
             box-shadow: 0 4px 10px rgba(0, 51, 102, 0.3);
           }
+          .ws-docs-info-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #0284c7;
+            border-radius: 12px;
+            padding: 18px 22px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+          }
+          .ws-docs-info-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            flex-wrap: wrap;
+          }
+          .ws-docs-info-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0 0 4px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+          }
+          .ws-docs-info-sub {
+            font-size: 13px;
+            color: #475569;
+            margin: 0;
+            line-height: 1.5;
+          }
+          .ws-docs-toggle-btn {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: #0f172a;
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            white-space: nowrap;
+          }
+          .ws-docs-toggle-btn:hover {
+            background: #e2e8f0;
+          }
+          .ws-docs-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 16px;
+          }
+          @media (max-width: 768px) {
+            .ws-docs-grid {
+              grid-template-columns: 1fr;
+            }
+          }
+          .ws-doc-cat-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+          }
+          .ws-doc-cat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            flex-wrap: wrap;
+          }
+          .ws-doc-cat-name {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #1e293b;
+          }
+          .ws-doc-badges {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+          }
+          .ws-doc-size-badge {
+            font-size: 11px;
+            font-weight: 600;
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 2px 8px;
+            border-radius: 10px;
+            white-space: nowrap;
+          }
+          .ws-doc-req-badge {
+            font-size: 11px;
+            font-weight: 600;
+            background: #fef2f2;
+            color: #b91c1c;
+            padding: 2px 8px;
+            border-radius: 10px;
+            white-space: nowrap;
+          }
+          .ws-doc-opt-badge {
+            font-size: 11px;
+            font-weight: 600;
+            background: #f1f5f9;
+            color: #475569;
+            padding: 2px 8px;
+            border-radius: 10px;
+            white-space: nowrap;
+          }
+          .ws-doc-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+          }
+          .ws-doc-chip {
+            font-size: 11.5px;
+            color: #334155;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 3px 8px;
+            line-height: 1.3;
+          }
           .ws-btn:disabled {
             opacity: 0.55;
             cursor: not-allowed;
@@ -1349,10 +1503,10 @@ const WSInfoPage = () => {
 
         {/* 1. Header & Guidance Banner */}
         {/* <div className="ws-info-header-card"> */}
-        <div className="ws-header-badge-row">
-          <span className="ws-service-tag">{t("Apply For New Connection")}</span>
+        {/* <div className="ws-header-badge-row"> */}
+          {/* <span className="ws-service-tag">{t("Apply For New Connection")}</span> */}
           {/* <span className="ws-portal-tag">{isEmployee ? t("Employee Portal") : t("Citizen Services")}</span> */}
-        </div>
+        {/* </div> */}
         {/* <h1 className="ws-page-title">{t("Apply For New Connection")}</h1> */}
         {/* <p className="ws-page-subtitle">
             {t("Submit an application for a new domestic, commercial, or industrial water/sewerage connection with Delhi Jal Board.")}
@@ -1425,6 +1579,125 @@ const WSInfoPage = () => {
             </button>
           </div>
         )}
+
+        {/* Required Documents & Size Checklist */}
+        <div className="ws-docs-info-card">
+          <div className="ws-docs-info-header">
+            <div style={{ flex: 1, minWidth: "240px" }}>
+              <h3 className="ws-docs-info-title">
+                <span>📋</span>
+                <span>{t("Documents Required for New Connection")}</span>
+              </h3>
+              <p className="ws-docs-info-sub">
+                {t(
+                  "The following documents will be required to apply for a new water connection. Please keep these documents ready in your DigiLocker for a smoother and faster application process."
+                )}
+              </p>
+            </div>
+            <button
+              type="button"
+              className="ws-docs-toggle-btn"
+              onClick={() => setShowDocsChecklist((prev) => !prev)}
+            >
+              {showDocsChecklist ? t("Hide Documents") : t("View Documents")}
+            </button>
+          </div>
+
+          {showDocsChecklist && (
+            wsDocsLoading ? (
+              <div style={{ padding: "16px 0" }}>
+                <Loader />
+              </div>
+            ) : (
+              <div className="ws-docs-grid">
+                {(() => {
+                  const baseDocs = (wsDocs?.NewWSDocuments || []).filter(
+                    (doc) =>
+                      doc?.code !== "OWNER.APPLICANTPHOTO" &&
+                      !doc?.code?.includes("APPLICANTPHOTO") &&
+                      !doc?.code?.includes("PHOTO")
+                  );
+
+                  const hasStp = baseDocs.some((d) => {
+                    const c = String(d?.code || "").toUpperCase();
+                    return c.includes("STP") || c.includes("SEWER");
+                  });
+                  const hasEmployeeId = baseDocs.some((d) => {
+                    const c = String(d?.code || "").toUpperCase();
+                    return c.includes("DJB_EMPLOYEE") || c.includes("EMPLOYEE_ID");
+                  });
+
+                  const extraDocs = [];
+                  if (!hasStp) {
+                    extraDocs.push({
+                      code: "OWNER.STP_CERTIFICATE",
+                      i18nKey: "Sewer Treatment Plant (STP) Certificate",
+                      required: false,
+                      dropdownData: [
+                        {
+                          code: "STP_CERTIFICATE",
+                          i18nKey: "STP Certificate (Required if STP is applicable)",
+                        },
+                      ],
+                    });
+                  }
+                  if (!hasEmployeeId) {
+                    extraDocs.push({
+                      code: "OWNER.DJB_EMPLOYEE_ID",
+                      i18nKey: "DJB Employee ID",
+                      required: false,
+                      dropdownData: [
+                        {
+                          code: "DJB_EMPLOYEE_ID",
+                          i18nKey: "Employee ID Document (Required for DJB Employees)",
+                        },
+                      ],
+                    });
+                  }
+
+                  return [...baseDocs, ...extraDocs].map((doc, idx) => {
+                    const { maxSizeText, formatsText } = getDocSizeInfo(doc);
+                    const categoryLabel = t(doc?.i18nKey || doc?.code?.replaceAll(".", "_"));
+                    const isOther = String(doc?.code || "").toUpperCase().includes("OTHER");
+                    const options = (doc?.dropdownData || []).filter((opt) => {
+                      if (!isOther) return true;
+                      const str = `${opt?.code || ""} ${opt?.name || ""} ${opt?.i18nKey || ""}`.toUpperCase();
+                      return !str.includes("SEWER") && !str.includes("STP");
+                    });
+                    const isMandatoryDoc = Boolean(doc?.required) && !isOther;
+
+                    return (
+                      <div key={doc?.code || idx} className="ws-doc-cat-card">
+                        <div className="ws-doc-cat-top">
+                          <span className="ws-doc-cat-name">
+                            {idx + 1}. {categoryLabel}
+                          </span>
+                          <div className="ws-doc-badges">
+                            <span className="ws-doc-size-badge">
+                              {t("Max")} {maxSizeText} · {formatsText}
+                            </span>
+                            <span className={isMandatoryDoc ? "ws-doc-req-badge" : "ws-doc-opt-badge"}>
+                              {isMandatoryDoc ? t("Required") : t("Optional")}
+                            </span>
+                          </div>
+                        </div>
+                        {options.length > 0 && (
+                          <div className="ws-doc-chips">
+                            {options.map((opt, optIdx) => (
+                              <span key={opt?.code || optIdx} className="ws-doc-chip">
+                                {t(opt?.i18nKey || opt?.code)}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  });
+                })()}
+              </div>
+            )
+          )}
+        </div>
 
         {/* 2. Step 1: Property Verification Card & Action Bar (Only in Property YES / OTP flow) */}
         {hasProperty?.code === "YES" && (
@@ -1575,7 +1848,7 @@ const WSInfoPage = () => {
             </div>
 
             {/* Bottom Action Card */}
-            <div className="ws-action-card">
+            {/* <div className="ws-action-card">
               <div className="ws-action-content">
                 <div className="ws-action-hint">
                   {!selectedProperty ? (
@@ -1612,7 +1885,7 @@ const WSInfoPage = () => {
                   </button>
                 </div>
               </div>
-            </div>
+            </div> */}
           </React.Fragment>
         )}
       </div>

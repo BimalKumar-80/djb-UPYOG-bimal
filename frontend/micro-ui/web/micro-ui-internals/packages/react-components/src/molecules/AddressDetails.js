@@ -8,7 +8,6 @@ import FormStep from "./FormStep";
 import { useLocation } from "react-router-dom";
 import CardLabelError from "../atoms/CardLabelError";
 import Modal from "../hoc/Modal";
-import Button from "../atoms/Button";
 import LabelFieldPair from "../atoms/LabelFieldPair";
 import CardLabel from "../atoms/CardLabel";
 import { InfoBannerIcon } from "../atoms/svgindex";
@@ -792,7 +791,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
 
   const handleGetLocation = () => {
     if (!navigator.geolocation) {
-      alert("Geolocation not supported");
+      // alert("Geolocation not supported");
       return;
     }
 
@@ -806,7 +805,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
       },
       (error) => {
         console.error(error);
-        alert("Unable to fetch location");
+        // alert("Unable to fetch location");
       }
     );
   };
@@ -828,6 +827,29 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
       setColonyMcdCategory((prev) => (prev === "" ? prev : ""));
     }
   }, [pincode, structuredLocalityData]);
+
+  const clearAddressFieldsOnPincodeChange = () => {
+    setLocality(null);
+    setSubLocality("");
+    setColonyMcdCategory("");
+    setstreetName("");
+    setHouseNo("");
+    setNoOfFloors("");
+    setTotalNoOfFloors("");
+    setAddressLine1("");
+    setAddressLine2("");
+    setLandmark("");
+    setLatitude("");
+    setLongitude("");
+    setAssembly("");
+    setZone("");
+    setBlock("");
+    setZro("");
+    setWardRemark("");
+    setActualAssembly("");
+    setActualZone("");
+    setActualWard("");
+  };
 
   return (
     <React.Fragment>
@@ -953,12 +975,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
               onChange={(e) => {
                 const newPin = e.target.value.replace(/\D/g, "").slice(0, 6);
                 if (newPin !== pincode) {
-                  setLocality(null);
-                  setAssembly("");
-                  setZone("");
-                  setBlock("");
-                  setAddressLine1("");
-                  // setAddressLine2("");
+                  clearAddressFieldsOnPincodeChange();
                 }
                 setPincode(newPin);
                 setShowPincodeSuggestions(true);
@@ -995,6 +1012,9 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
                       className="cp profile-dropdown--item"
                       style={{ padding: "10px", borderBottom: "1px solid #eee", cursor: "pointer" }}
                       onClick={() => {
+                        if (p.code !== pincode) {
+                          clearAddressFieldsOnPincodeChange();
+                        }
                         setPincode(p.code);
                         setShowPincodeSuggestions(false);
                       }}
@@ -1076,6 +1096,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
         <LabelFieldPair>
           <FieldLabelWithTooltip
             label={t("COMMON_COLONY_MCD_CATEGORY")}
+            isMandatory={true}
             infoText={t("WS_COLONY_CATEGORY_INFO_MSG")}
           />
           <Dropdown
@@ -1420,17 +1441,29 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
             <div>
               {!disable && (
                 <div style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
-                  <Button
-                    label={t("MAP ACTUAL LOCATION") || "Map Actual Location"}
-                    onButtonClick={() => {
+                  <a
+                    href="#"
+                    onClick={(e) => {
+                      e.preventDefault();
                       setTempAssembly(actualAssembly);
                       setTempZone(actualZone);
                       setTempWard(actualWard);
                       setShowModal(true);
                     }}
-                    type="button"
-                  />
-                  <FieldLabelWithTooltip
+                    style={{
+                      color: "#000000",
+                      textDecoration: "underline",
+                      cursor: "pointer",
+                      fontWeight: "600",
+                    }}
+                  >
+                    {
+                      t("WS_MAP_ACTUAL_LOCATION_INFO_MSG") && t("WS_MAP_ACTUAL_LOCATION_INFO_MSG") !== "WS_MAP_ACTUAL_LOCATION_INFO_MSG"
+                        ? t("WS_MAP_ACTUAL_LOCATION_INFO_MSG")
+                        : "Click to update actual Assembly, Ward, and Zone if they differ from the auto-filled location."
+                    }
+                  </a>
+                  {/* <FieldLabelWithTooltip
                     label=""
                     style={{ margin: 0, width: "auto", gap: 0 }}
                     infoText={
@@ -1438,7 +1471,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
                         ? t("WS_MAP_ACTUAL_LOCATION_INFO_MSG")
                         : "Click to update actual Assembly, Ward, and Zone if they differ from the auto-filled location."
                     }
-                  />
+                  /> */}
                 </div>
               )}
               {Boolean(

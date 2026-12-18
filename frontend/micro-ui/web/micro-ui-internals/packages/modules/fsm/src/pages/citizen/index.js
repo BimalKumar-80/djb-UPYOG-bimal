@@ -207,8 +207,10 @@ const CitizenApp = ({ path }) => {
               <BackButton>{t("CS_COMMON_BACK")}</BackButton>
             )
           )}
-          <div className="fsm-citizen-wrapper">
-            <Switch>
+          <div className="employee-form">
+            <div className="employee-form-content">
+              <div className="fsm-citizen-wrapper">
+                <Switch>
               <PrivateRoute
                 path={`${path}/inbox`}
                 component={(props) =>
@@ -265,6 +267,8 @@ const CitizenApp = ({ path }) => {
               {/* Fallback for all invalid FSM routes */}
               <Route component={NotFound} />
             </Switch>
+              </div>
+            </div>
           </div>
         </div>
       </AppContainer>

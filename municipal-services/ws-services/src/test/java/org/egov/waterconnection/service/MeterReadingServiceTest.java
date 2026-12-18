@@ -59,7 +59,14 @@ class MeterReadingServiceTest {
         connection.setTenantId("dl.djb");
         connection.setConnectionNo("ACCT-1");
         connection.setOldConnectionNo("OLD-ACCT-1");
-        connection.setConnectionCategory("DOMESTIC");
+        // Actual DJB activation event shape: connectionCategory is null,
+        // while additionalDetails.categoryType carries DOMESTIC.
+        connection.setConnectionCategory(null);
+        Map<String, Object> additionalDetails = new HashMap<String, Object>();
+        additionalDetails.put("categoryType", "DOMESTIC");
+        additionalDetails.put("completeAddress",
+                "57/29, Street Name 24, near Moti Sweets, Rang Puri Pahari, Bijwasan, Delhi, 110070");
+        connection.setAdditionalDetails(additionalDetails);
         connection.setMeterId("METER-001");
         connection.setWaterSource("BOREWELL");
         OwnerInfo owner = new OwnerInfo();
@@ -67,7 +74,8 @@ class MeterReadingServiceTest {
         owner.setName("DJB Test Consumer");
         owner.setEmailId("consumer@example.test");
         owner.setMobileNumber("9876543210");
-        owner.setCorrespondenceAddress("Test Consumer Address");
+        owner.setCorrespondenceAddress(null);
+        owner.setPermanentAddress(null);
         connection.setConnectionHolders(Collections.singletonList(owner));
         connection.setMeterInstallationDate(1700000000000L);
         connection.setConnectionExecutionDate(1700000000L);
@@ -90,7 +98,8 @@ class MeterReadingServiceTest {
         assertEquals("DJB Test Consumer", meterAccount.get("consumerName"));
         assertEquals("consumer@example.test", meterAccount.get("consumerEmail"));
         assertEquals("9876543210", meterAccount.get("mobileNumber"));
-        assertEquals("Test Consumer Address", meterAccount.get("consumerAddress"));
+        assertEquals("57/29, Street Name 24, near Moti Sweets, Rang Puri Pahari, Bijwasan, Delhi, 110070",
+                meterAccount.get("consumerAddress"));
         Map<?, ?> billingProfile = (Map<?, ?>) meterAccount.get("billingProfile");
         assertEquals(Boolean.TRUE, billingProfile.get("additionalWaterSource"));
     }

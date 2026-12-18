@@ -165,6 +165,8 @@ const CreatePropertyForm = ({ config, onSelect, value, userType, redirectUrl }) 
       !loc?.city ||
       !loc?.pincode ||
       !loc?.locality ||
+      !loc?.colonyMcdCategory ||
+      (typeof loc?.colonyMcdCategory === "string" && !loc?.colonyMcdCategory?.trim()) ||
       // !loc?.addressLine1 ||
       !loc?.houseNo ||
       (typeof loc?.houseNo === "string" && !loc?.houseNo?.trim()) ||

@@ -122,12 +122,16 @@ public class MeterReadingService {
         }
 
         String categoryCode;
+        String sourceCategory = resolveConnectionCategory(connection);
         try {
-            // Use Water Connection's own category only. Never call Property Search or read property fields.
-            categoryCode = meterAccountCategoryMapper.toBillingCategory(connection.getConnectionCategory());
+            // Prefer the dedicated Water Connection field. In the current DJB activation payload
+            categoryCode = meterAccountCategoryMapper.toBillingCategory(sourceCategory);
         } catch (IllegalArgumentException exception) {
-            throw new MeterAccountRegistrationException("Unable to map connectionCategory for connectionNo="
-                    + connection.getConnectionNo(), exception);
+            throw new MeterAccountRegistrationException(
+                    "Unable to map billing category for connectionNo=" + connection.getConnectionNo()
+                            + "; expected connectionCategory or additionalDetails.categoryType, actual="
+                            + sourceCategory,
+                    exception);
         }
 
         Map<String, Object> meterAccount = new LinkedHashMap<String, Object>();
@@ -151,8 +155,10 @@ public class MeterReadingService {
             meterAccount.put("consumerEmail", payer.getEmailId());
             meterAccount.put("mobileNumber", StringUtils.hasText(payer.getMobileNumber())
                     ? payer.getMobileNumber() : payer.getAltContactNumber());
-            meterAccount.put("consumerAddress", StringUtils.hasText(payer.getCorrespondenceAddress())
-                    ? payer.getCorrespondenceAddress() : payer.getPermanentAddress());
+        }
+        String consumerAddress = resolveConsumerAddress(connection, payer);
+        if (StringUtils.hasText(consumerAddress)) {
+            meterAccount.put("consumerAddress", consumerAddress);
         }
 
         Map<String, Object> billingProfile = buildBillingProfile(connection);
@@ -182,9 +188,86 @@ public class MeterReadingService {
     }
 
     /**
+     * Current activation payloads may have connectionCategory=null while
+     * additionalDetails.categoryType contains values such as DOMESTIC or COMMERCIAL.
+     * The dedicated connectionCategory wins when populated; categoryType is the fallback.
+     * Property Search and propertyCategory are deliberately not used.
+     */
+    @SuppressWarnings("unchecked")
+    private String resolveConnectionCategory(WaterConnection connection) {
+        if (connection == null) {
+            return null;
+        }
+
+        if (StringUtils.hasText(connection.getConnectionCategory())) {
+            return connection.getConnectionCategory();
+        }
+
+        Object additionalDetails = connection.getAdditionalDetails();
+        if (additionalDetails == null) {
+            return null;
+        }
+
+        try {
+            Map<String, Object> details = mapper.convertValue(additionalDetails, Map.class);
+            Object categoryType = details == null ? null : details.get("categoryType");
+            if (categoryType == null && details != null) {
+                // Accept an explicitly named alternate key if older payloads use it.
+                categoryType = details.get("categoryTypeCode");
+            }
+
+            if (categoryType instanceof Map) {
+                Object code = ((Map<String, Object>) categoryType).get("code");
+                if (code != null && StringUtils.hasText(String.valueOf(code))) {
+                    return String.valueOf(code).trim();
+                }
+            }
+
+            return categoryType != null && StringUtils.hasText(String.valueOf(categoryType))
+                    ? String.valueOf(categoryType).trim()
+                    : null;
+        } catch (IllegalArgumentException exception) {
+            log.warn("Unable to read categoryType from Water Connection additionalDetails for connectionNo={}",
+                    connection.getConnectionNo(), exception);
+            return null;
+        }
+    }
+
+    /**
      * Uses the first available connection holder, matching the legacy UPYOG payer
      * selection order. The holder data is already part of the activation event.
      */
+    private String resolveConsumerAddress(WaterConnection connection, OwnerInfo payer) {
+        if (payer != null && StringUtils.hasText(payer.getCorrespondenceAddress())) {
+            return payer.getCorrespondenceAddress().trim();
+        }
+        if (payer != null && StringUtils.hasText(payer.getPermanentAddress())) {
+            return payer.getPermanentAddress().trim();
+        }
+        if (connection == null || connection.getAdditionalDetails() == null) {
+            return null;
+        }
+
+        try {
+            Map<String, Object> details = mapper.convertValue(connection.getAdditionalDetails(), Map.class);
+            if (details == null || details.isEmpty()) {
+                return null;
+            }
+            Object completeAddress = details.get("completeAddress");
+            if (completeAddress != null && StringUtils.hasText(String.valueOf(completeAddress))) {
+                return String.valueOf(completeAddress).trim();
+            }
+            Object addressType = details.get("addressType");
+            if (addressType != null && StringUtils.hasText(String.valueOf(addressType))) {
+                return String.valueOf(addressType).trim();
+            }
+        } catch (IllegalArgumentException exception) {
+            log.warn("Unable to read consumer address from connection additionalDetails for connectionNo={}",
+                    connection.getConnectionNo(), exception);
+        }
+        return null;
+    }
+
     private OwnerInfo resolvePayerOwner(WaterConnection connection) {
         if (connection == null || connection.getConnectionHolders() == null) {
             return null;

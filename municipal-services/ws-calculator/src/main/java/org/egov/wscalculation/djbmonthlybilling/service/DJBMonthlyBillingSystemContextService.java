@@ -3,16 +3,13 @@ package org.egov.wscalculation.djbmonthlybilling.service;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 
 import org.egov.common.contract.request.RequestInfo;
 import org.egov.wscalculation.djbmonthlybilling.model.WaterBillingCycle;
 import org.egov.wscalculation.djbmonthlybilling.repository.WaterBillingCycleDao;
 import org.egov.wscalculation.djbmonthlybilling.web.model.DJBMonthlyBillingStatement;
 import org.egov.wscalculation.djbmonthlybilling.web.model.DJBMonthlyBillingSystemContext;
-import org.egov.wscalculation.djbmonthlybilling.web.model.DJBMonthlyBillingSystemContext.AddressDetails;
 import org.egov.wscalculation.djbmonthlybilling.web.model.DJBMonthlyBillingSystemContext.BillingCycleHistory;
 import org.egov.wscalculation.djbmonthlybilling.web.model.DJBMonthlyBillingSystemContext.ConnectionDetails;
 import org.egov.wscalculation.djbmonthlybilling.web.model.DJBMonthlyBillingSystemContext.BillingRoundRegister;
@@ -27,20 +24,16 @@ import org.egov.wscalculation.djbmonthlybilling.web.model.DJBMonthlyBillingSyste
 import org.egov.wscalculation.djbmonthlybilling.web.model.DJBMonthlyBillingSystemContext.ReadingPoint;
 import org.egov.wscalculation.djbmonthlybilling.web.model.DJBMonthlyBillingSystemContext.RegisterDetails;
 import org.egov.wscalculation.repository.WSCalculationDao;
-import org.egov.wscalculation.util.CalculatorUtil;
-import org.egov.wscalculation.web.models.Address;
+import org.egov.wscalculation.meteraccount.model.MeterAccount;
+import org.egov.wscalculation.meteraccount.model.MeterAccountBillingProfile;
+import org.egov.wscalculation.meteraccount.service.MeterAccountService;
 import org.egov.wscalculation.web.models.AuditDetails;
 import org.egov.wscalculation.web.models.MeterReading;
-import org.egov.wscalculation.web.models.OwnerInfo;
-import org.egov.wscalculation.web.models.Property;
-import org.egov.wscalculation.web.models.WaterConnection;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
  * Builds read-only context for the DJB-style details response from current
@@ -54,51 +47,33 @@ public class DJBMonthlyBillingSystemContextService {
     private static final int MAX_BILLING_HISTORY_ROWS = 2000;
 
     private final WaterBillingCycleDao billingCycleDao;
-    private final CalculatorUtil calculatorUtil;
+    private final MeterAccountService meterAccountService;
     private final WSCalculationDao wsCalculationDao;
-    private final ObjectMapper objectMapper;
 
     public DJBMonthlyBillingSystemContextService(WaterBillingCycleDao billingCycleDao,
-            CalculatorUtil calculatorUtil, WSCalculationDao wsCalculationDao, ObjectMapper objectMapper) {
+            MeterAccountService meterAccountService, WSCalculationDao wsCalculationDao) {
         this.billingCycleDao = billingCycleDao;
-        this.calculatorUtil = calculatorUtil;
+        this.meterAccountService = meterAccountService;
         this.wsCalculationDao = wsCalculationDao;
-        this.objectMapper = objectMapper;
     }
 
 	public DJBMonthlyBillingSystemContext build(RequestInfo requestInfo, String tenantId,
 			String connectionNo, WaterBillingCycle cycle, DJBMonthlyBillingStatement statement) {
 		List<String> warnings = new ArrayList<String>();
-		WaterConnection waterConnection = null;
-		Property property = null;
+		MeterAccount meterAccount = null;
 		List<MeterReading> readings = Collections.emptyList();
 		List<WaterBillingCycle> cycles = new ArrayList<WaterBillingCycle>();
 		boolean meterHistoryComplete = true;
 		boolean cycleHistoryComplete = true;
 
 		try {
-			List<WaterConnection> connections = calculatorUtil.getWaterConnection(requestInfo, connectionNo, tenantId);
-			waterConnection = selectCurrentConnection(connections, tenantId, connectionNo);
-			if (waterConnection == null) {
-				warnings.add("CONNECTION_DETAILS_NOT_FOUND");
+			meterAccount = meterAccountService.getByTenantAndConnectionNo(tenantId, connectionNo, requestInfo);
+			if (meterAccount == null) {
+				warnings.add("METER_ACCOUNT_NOT_FOUND");
 			}
 		} catch (RuntimeException ex) {
-			warnings.add("CONNECTION_DETAILS_UNAVAILABLE");
-			log.warn("Unable to enrich DJB billing statement with water-connection details for {}: {}",
-					connectionNo, ex.getMessage());
-		}
-
-		if (waterConnection != null && StringUtils.hasText(waterConnection.getPropertyId())) {
-			try {
-				property = calculatorUtil.getProperty(requestInfo, tenantId, waterConnection.getPropertyId());
-				if (property == null) {
-					warnings.add("PROPERTY_DETAILS_NOT_FOUND");
-				}
-			} catch (RuntimeException ex) {
-				warnings.add("PROPERTY_DETAILS_UNAVAILABLE");
-				log.warn("Unable to enrich DJB billing statement with property details for {}: {}",
-						connectionNo, ex.getMessage());
-			}
+			warnings.add("METER_ACCOUNT_UNAVAILABLE");
+			log.warn("Unable to load independent Meter Account details for {}: {}", connectionNo, ex.getMessage());
 		}
 
 		try {
@@ -157,8 +132,8 @@ public class DJBMonthlyBillingSystemContextService {
 		if (!includeConsumerContact) {
 			warnings.add("CONSUMER_CONTACT_DETAILS_REDACTED_FOR_NON_EMPLOYEE");
 		}
-		ConnectionDetails connectionDetails = buildConnectionDetails(waterConnection, property, includeConsumerContact);
-		PropertyDetails propertyDetails = buildPropertyDetails(property, includeConsumerContact);
+		ConnectionDetails connectionDetails = buildConnectionDetails(meterAccount, includeConsumerContact);
+		PropertyDetails propertyDetails = null;
 		RegisterDetails registerDetails = buildRegisterDetails(cycle, selectedReading, previousReading,
 				lastOkReading, statement);
 		List<MeterReadingHistory> meterHistory = new ArrayList<MeterReadingHistory>();
@@ -169,7 +144,7 @@ public class DJBMonthlyBillingSystemContextService {
 		for (WaterBillingCycle item : cycles) {
 			cycleHistory.add(toBillingCycleHistory(item));
 		}
-		DjbRegisterDetails djbRegister = buildDjbRegister(connectionDetails, propertyDetails, cycle,
+		DjbRegisterDetails djbRegister = buildDjbRegister(connectionDetails, cycle,
 				selectedReading, previousReading, lastOkReading, previousOkCycle, statement, includeConsumerContact);
 
 		if (!meterHistoryComplete || !cycleHistoryComplete) {
@@ -183,131 +158,30 @@ public class DJBMonthlyBillingSystemContextService {
 				.billingCycleHistoryComplete(cycleHistoryComplete).build();
 	}
 
-	private WaterConnection selectCurrentConnection(List<WaterConnection> connections, String tenantId, String connectionNo) {
-		if (connections == null || connections.isEmpty()) {
+	private ConnectionDetails buildConnectionDetails(MeterAccount account, boolean includeConsumerContact) {
+		if (account == null) {
 			return null;
 		}
-		List<WaterConnection> sorted = new ArrayList<WaterConnection>();
-		for (WaterConnection candidate : connections) {
-			if (candidate != null && tenantId.equalsIgnoreCase(candidate.getTenantId())
-					&& connectionNo.equalsIgnoreCase(candidate.getConnectionNo())) {
-				sorted.add(candidate);
-			}
-		}
-		if (sorted.isEmpty()) {
-			return null;
-		}
-		Collections.sort(sorted, new Comparator<WaterConnection>() {
-			@Override
-			public int compare(WaterConnection left, WaterConnection right) {
-				long leftTime = auditLastModified(left);
-				long rightTime = auditLastModified(right);
-				return Long.compare(leftTime, rightTime);
-			}
-		});
-		WaterConnection latest = sorted.get(sorted.size() - 1);
-		if (sorted.size() > 1 && "MODIFY_WATER_CONNECTION".equalsIgnoreCase(latest.getApplicationType())
-				&& latest.getDateEffectiveFrom() != null && latest.getDateEffectiveFrom() > System.currentTimeMillis()) {
-			return sorted.get(sorted.size() - 2);
-		}
-		return latest;
-	}
-
-	private long auditLastModified(WaterConnection connection) {
-		if (connection == null || connection.getAuditDetails() == null
-				|| connection.getAuditDetails().getLastModifiedTime() == null) {
-			return Long.MIN_VALUE;
-		}
-		return connection.getAuditDetails().getLastModifiedTime();
-	}
-
-	private ConnectionDetails buildConnectionDetails(WaterConnection connection, Property property, boolean includeConsumerContact) {
-		if (connection == null) {
-			return null;
-		}
-		Object details = connection.getAdditionalDetails();
-		OwnerInfo primaryOwner = primaryOwner(connection.getConnectionHolders());
-		if (primaryOwner == null && property != null) {
-			primaryOwner = primaryOwner(property.getOwners());
-		}
-		String address = property == null ? null : formatAddress(property.getAddress(), connection.getTenantId());
-		if (!StringUtils.hasText(address) && primaryOwner != null) {
-			address = primaryOwner.getCorrespondenceAddress();
-		}
-		if (!includeConsumerContact) {
-			address = null;
-		}
-		AuditDetails audit = connection.getAuditDetails();
-		Object propertyAdditionalDetails = property == null ? null : property.getAdditionalDetails();
-		String zoneLocation = firstNonBlank(readAdditionalDetail(details, "zoneLocation", "mcdZoneName", "zoneName"),
-				readAdditionalDetail(propertyAdditionalDetails, "zoneLocation", "mcdZoneName", "zoneName"));
-		String mrKey = firstNonBlank(readAdditionalDetail(details, "mrKey", "meterReaderKey", "meterReaderId"),
-				readAdditionalDetail(propertyAdditionalDetails, "mrKey", "meterReaderKey", "meterReaderId"));
-		String billRoundId = firstNonBlank(readAdditionalDetail(details, "billRoundId", "billingRoundId"),
-				readAdditionalDetail(propertyAdditionalDetails, "billRoundId", "billingRoundId"));
-		String saStatusFlag = firstNonBlank(readAdditionalDetail(details, "saStatusFlag", "sa_status_flg"),
-				readAdditionalDetail(propertyAdditionalDetails, "saStatusFlag", "sa_status_flg"));
-		String meterModel = firstNonBlank(readAdditionalDetail(details, "meterModel", "meter_model"),
-				readAdditionalDetail(propertyAdditionalDetails, "meterModel", "meter_model"));
-		String meterNumber = firstNonBlank(readAdditionalDetail(details, "meterNumber", "meterNo", "mtrNumber", "meterSerialNumber"),
-				readAdditionalDetail(propertyAdditionalDetails, "meterNumber", "meterNo", "mtrNumber", "meterSerialNumber"));
-		String currentReaderRemarkCode = firstNonBlank(readAdditionalDetail(details, "currReaderRemCd", "currentReaderRemarkCode"),
-				readAdditionalDetail(propertyAdditionalDetails, "currReaderRemCd", "currentReaderRemarkCode"));
-		String currentNewAverageReading = firstNonBlank(readAdditionalDetail(details, "currNewAvgRead", "currentNewAverageReading"),
-				readAdditionalDetail(propertyAdditionalDetails, "currNewAvgRead", "currentNewAverageReading"));
-		String djbAccountId = firstNonBlank(
-				readAdditionalDetail(details, "djbAccountId", "djbAcctId", "acctId", "ACCTID"),
-				readAdditionalDetail(propertyAdditionalDetails, "djbAccountId", "djbAcctId", "acctId", "ACCTID"));
-		return ConnectionDetails.builder().id(connection.getId()).tenantId(connection.getTenantId())
-				.connectionNo(connection.getConnectionNo()).legacyAccountId(connection.getOldConnectionNo())
-				.djbAccountId(djbAccountId)
-				.applicationNo(connection.getApplicationNo()).applicationStatus(connection.getApplicationStatus())
-				.connectionStatus(connection.getStatus() == null ? null : connection.getStatus().toString())
-				.propertyId(connection.getPropertyId()).connectionCategory(connection.getConnectionCategory())
-				.connectionType(connection.getConnectionType()).waterSource(connection.getWaterSource())
-				.meterId(connection.getMeterId())
-				.meterNumber(meterNumber)
-				.meterModel(meterModel)
-				.meterInstallationDate(connection.getMeterInstallationDate())
-				.connectionExecutionDate(connection.getConnectionExecutionDate())
-				.dateEffectiveFrom(connection.getDateEffectiveFrom())
-				.disconnectionExecutionDate(connection.getDisconnectionExecutionDate())
-				.zoneLocation(zoneLocation)
-				.locality(firstNonBlank(readAdditionalDetail(details, "locality", "localityName"),
-						propertyLocality(property)))
-				.meterReaderKey(mrKey).billingRoundId(billRoundId).saStatusFlag(saStatusFlag)
-				.currentReaderRemarkCode(currentReaderRemarkCode).currentNewAverageReading(currentNewAverageReading)
-				.pipeSize(connection.getPipeSize()).noOfTaps(connection.getNoOfTaps())
-				.consumerName(!includeConsumerContact || primaryOwner == null ? null : primaryOwner.getName())
-				.phone(!includeConsumerContact || primaryOwner == null ? null : primaryOwner.getMobileNumber())
-				.email(!includeConsumerContact || primaryOwner == null ? null : primaryOwner.getEmailId()).consumerAddress(address)
+		MeterAccountBillingProfile profile = account.getBillingProfile();
+		AuditDetails audit = account.getAuditDetails();
+		String contactName = includeConsumerContact ? account.getConsumerName() : null;
+		String contactAddress = includeConsumerContact ? account.getConsumerAddress() : null;
+		String contactPhone = includeConsumerContact ? account.getMobileNumber() : null;
+		String contactEmail = includeConsumerContact ? account.getConsumerEmail() : null;
+		return ConnectionDetails.builder().id(account.getId()).tenantId(account.getTenantId())
+				.connectionNo(account.getConnectionNo()).legacyAccountId(account.getOldConnectionNo())
+				.djbAccountId(account.getConnectionNo())
+				.connectionStatus(account.getAccountStatus()).connectionCategory(account.getCategoryCode())
+				.waterSource(profile != null && Boolean.TRUE.equals(profile.getAdditionalWaterSource()) ? "BOREWELL" : null)
+				.meterId(account.getMeterNumber()).meterNumber(account.getMeterNumber()).meterModel(account.getMeterModel())
+				.meterInstallationDate(account.getMeterInstallationDate())
+				.connectionExecutionDate(account.getAccountActivationDate())
+				.dateEffectiveFrom(account.getAccountActivationDate())
+				.zoneLocation(account.getZoneLocation()).locality(account.getZoneLocation())
+				.meterReaderKey(account.getMeterReaderKey())
+				.consumerName(contactName).phone(contactPhone).email(contactEmail).consumerAddress(contactAddress)
 				.createdTime(audit == null ? null : audit.getCreatedTime())
 				.lastModifiedTime(audit == null ? null : audit.getLastModifiedTime()).build();
-	}
-
-	private PropertyDetails buildPropertyDetails(Property property, boolean includeConsumerContact) {
-		if (property == null) {
-			return null;
-		}
-		return PropertyDetails.builder().id(property.getId()).propertyId(property.getPropertyId())
-				.accountId(property.getAccountId()).oldPropertyId(property.getOldPropertyId())
-				.status(property.getStatus() == null ? null : property.getStatus().toString())
-				.propertyType(property.getPropertyType()).ownershipCategory(property.getOwnershipCategory())
-				.usageCategory(property.getUsageCategory()).noOfFloors(property.getNoOfFloors())
-				.landArea(property.getLandArea()).superBuiltUpArea(property.getSuperBuiltUpArea())
-				.address(includeConsumerContact ? buildAddressDetails(property.getAddress(), property.getTenantId()) : null).build();
-	}
-
-	private AddressDetails buildAddressDetails(Address address, String tenantId) {
-		if (address == null) {
-			return null;
-		}
-		return AddressDetails.builder().doorNo(address.getDoorNo()).plotNo(address.getPlotNo())
-				.buildingName(address.getBuildingName()).street(address.getStreet()).landmark(address.getLandmark())
-				.localityCode(address.getLocality() == null ? null : address.getLocality().getCode())
-				.localityName(address.getLocality() == null ? null : address.getLocality().getName())
-				.city(isTenantIdValue(address.getCity(), tenantId) ? null : address.getCity()).district(address.getDistrict()).region(address.getRegion())
-				.state(address.getState()).country(address.getCountry()).pincode(address.getPincode()).build();
 	}
 
 	/**
@@ -423,7 +297,7 @@ public class DJBMonthlyBillingSystemContextService {
 				.build();
 	}
 
-	private DjbRegisterDetails buildDjbRegister(ConnectionDetails connection, PropertyDetails property,
+	private DjbRegisterDetails buildDjbRegister(ConnectionDetails connection,
 			WaterBillingCycle cycle, MeterReading selectedReading, MeterReading previousReadingRecord,
 			MeterReading lastOkReading, WaterBillingCycle previousOkCycle,
 			DJBMonthlyBillingStatement statement, boolean includeConsumerContact) {
@@ -461,9 +335,6 @@ public class DJBMonthlyBillingSystemContextService {
 
 		String propertyUsage = statement != null && statement.getConsumer() != null
 				? statement.getConsumer().getPropertyUsage() : null;
-		if (!StringUtils.hasText(propertyUsage) && property != null) {
-			propertyUsage = property.getUsageCategory();
-		}
 		String tariffCategory = statement != null && statement.getConsumer() != null
 				? statement.getConsumer().getTariffCategory() : null;
 		String tariffSource = StringUtils.hasText(tariffCategory) ? "billingStatement.consumer.tariffCategory" : null;
@@ -475,10 +346,6 @@ public class DJBMonthlyBillingSystemContextService {
 		if (!StringUtils.hasText(tariffCategory) && connection != null) {
 			tariffCategory = connection.getConnectionCategory();
 			tariffSource = StringUtils.hasText(tariffCategory) ? "systemData.connection.connectionCategory" : null;
-		}
-		if (!StringUtils.hasText(tariffCategory)) {
-			tariffCategory = propertyUsage;
-			tariffSource = StringUtils.hasText(tariffCategory) ? "systemData.property.usageCategory" : null;
 		}
 		TariffClassification classification = resolveDjbTariffClassification(propertyUsage, tariffCategory, tariffSource);
 		MeterRegister djbMeter = StringUtils.hasText(meterNumber) || StringUtils.hasText(meterModel)
@@ -533,14 +400,14 @@ public class DJBMonthlyBillingSystemContextService {
 			return null;
 		}
 		String normalized = category.trim().toUpperCase(java.util.Locale.ROOT).replaceAll("[^A-Z0-9]", "");
-		if ("DOMESTIC".equals(normalized) || "I".equals(normalized) || "CATEGORYI".equals(normalized)
+		if ("DOMESTIC".equals(normalized) || "I".equals(normalized) || "CATEGORYI".equals(normalized) || "CATI".equals(normalized)
 				|| "DOMESTICCONSUMER".equals(normalized)) {
 			return "I";
 		}
 		// COMMERCIAL is retained as a legacy UPYOG/MDMS alias for the DJB Non-Domestic group.
 		if ("COMMERCIAL".equals(normalized) || "NONDOMESTIC".equals(normalized)
 				|| "NONDOMESTICCONSUMER".equals(normalized) || "BUSINESS".equals(normalized)
-				|| "II".equals(normalized) || "CATEGORYII".equals(normalized)) {
+				|| "II".equals(normalized) || "CATEGORYII".equals(normalized) || "CATII".equals(normalized)) {
 			return "II";
 		}
 		return null;
@@ -718,93 +585,6 @@ public class DJBMonthlyBillingSystemContextService {
 				.createdTime(cycle.getCreatedtime()).lastModifiedTime(cycle.getLastmodifiedtime()).build();
 	}
 
-	private OwnerInfo primaryOwner(List<OwnerInfo> owners) {
-		if (owners == null || owners.isEmpty()) {
-			return null;
-		}
-		for (OwnerInfo owner : owners) {
-			if (owner != null && Boolean.TRUE.equals(owner.getIsPrimaryOwner())) {
-				return owner;
-			}
-		}
-		for (OwnerInfo owner : owners) {
-			if (owner != null) {
-				return owner;
-			}
-		}
-		return null;
-	}
-
-	private String propertyLocality(Property property) {
-		if (property == null || property.getAddress() == null || property.getAddress().getLocality() == null) {
-			return null;
-		}
-		return firstNonBlank(property.getAddress().getLocality().getName(), property.getAddress().getLocality().getCode());
-	}
-
-	private String formatAddress(Address address, String tenantId) {
-		if (address == null) {
-			return null;
-		}
-		List<String> parts = new ArrayList<String>();
-		appendAddressPart(parts, address.getDoorNo());
-		appendAddressPart(parts, address.getPlotNo());
-		appendAddressPart(parts, address.getBuildingName());
-		appendAddressPart(parts, address.getStreet());
-		appendAddressPart(parts, address.getLandmark());
-		appendAddressPart(parts, address.getLocality() == null ? null : address.getLocality().getName());
-		if (!isTenantIdValue(address.getCity(), tenantId)) {
-			appendAddressPart(parts, address.getCity());
-		}
-		appendAddressPart(parts, address.getDistrict());
-		appendAddressPart(parts, address.getState());
-		appendAddressPart(parts, address.getPincode());
-		return parts.isEmpty() ? null : String.join(", ", parts);
-	}
-
-	private boolean isTenantIdValue(String value, String tenantId) {
-		return StringUtils.hasText(value) && StringUtils.hasText(tenantId)
-				&& value.trim().equalsIgnoreCase(tenantId.trim());
-	}
-
-	private void appendAddressPart(List<String> parts, String value) {
-		if (StringUtils.hasText(value)) {
-			parts.add(value.trim());
-		}
-	}
-
-	private String firstNonBlank(String first, String second) {
-		return StringUtils.hasText(first) ? first : (StringUtils.hasText(second) ? second : null);
-	}
-
-	private String readAdditionalDetail(Object additionalDetails, String... keys) {
-		if (additionalDetails == null || keys == null) {
-			return null;
-		}
-		JsonNode root;
-		try {
-			root = objectMapper.valueToTree(additionalDetails);
-		} catch (IllegalArgumentException ex) {
-			return null;
-		}
-		if (root == null || !root.isObject()) {
-			return null;
-		}
-		for (String key : keys) {
-			java.util.Iterator<Map.Entry<String, JsonNode>> iterator = root.fields();
-			while (iterator.hasNext()) {
-				Map.Entry<String, JsonNode> entry = iterator.next();
-				if (entry.getKey().equalsIgnoreCase(key) && !entry.getValue().isNull()) {
-					String text = entry.getValue().asText();
-					if (StringUtils.hasText(text)) {
-						return text.trim();
-					}
-				}
-			}
-		}
-		return null;
-	}
-
 	private boolean isEmployeeRequest(RequestInfo requestInfo) {
 		return requestInfo != null && requestInfo.getUserInfo() != null
 				&& "EMPLOYEE".equalsIgnoreCase(requestInfo.getUserInfo().getType());
@@ -829,5 +609,20 @@ public class DJBMonthlyBillingSystemContextService {
 		return value == null ? null : BigDecimal.valueOf(value);
 	}
 
+	/**
+	 * Returns the first non-null, non-blank value. Values are trimmed so that
+	 * whitespace-only or padded RQC values do not leak into the billing context.
+	 */
+	private String firstNonBlank(String... values) {
+		if (values == null) {
+			return null;
+		}
+		for (String value : values) {
+			if (StringUtils.hasText(value)) {
+				return value.trim();
+			}
+		}
+		return null;
+	}
 
 }

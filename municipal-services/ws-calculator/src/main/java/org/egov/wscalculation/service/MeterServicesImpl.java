@@ -58,8 +58,16 @@ public class MeterServicesImpl implements MeterService {
 	public List<MeterReading> createMeterReading(MeterConnectionRequest meterConnectionRequest) {
 		Boolean genratedemand = true;
 		List<MeterReading> meterReadingsList = new ArrayList<MeterReading>();
-		if(meterConnectionRequest.getMeterReading().getGenerateDemand()){
-			if ("dl.djb".equalsIgnoreCase(meterConnectionRequest.getMeterReading().getTenantId())) {
+		boolean djbTenant = "dl.djb".equalsIgnoreCase(meterConnectionRequest.getMeterReading().getTenantId());
+		boolean generateDemand = !Boolean.FALSE.equals(meterConnectionRequest.getMeterReading().getGenerateDemand());
+		if (djbTenant && !generateDemand) {
+			// Initial/opening readings are saved without bill generation, but must still
+			// belong to an active independent Meter Account.
+			wsCalculationValidator.validateMeterAccount(meterConnectionRequest.getRequestInfo(),
+					meterConnectionRequest.getMeterReading());
+		}
+		if (generateDemand) {
+			if (djbTenant) {
 				djbShadowMeterBillingService.resolveAndApplyLastValidReading(meterConnectionRequest.getMeterReading());
 				djbShadowMeterBillingService.normalizeAverageReadingForPersistence(meterConnectionRequest.getMeterReading(), meterConnectionRequest.getRequestInfo());
 			}
@@ -68,7 +76,7 @@ public class MeterServicesImpl implements MeterService {
 		}
 		enrichmentService.enrichMeterReadingRequest(meterConnectionRequest.getRequestInfo(),meterConnectionRequest.getMeterReading());
 
-		if (meterConnectionRequest.getMeterReading().getGenerateDemand() && "dl.djb".equalsIgnoreCase(meterConnectionRequest.getMeterReading().getTenantId())) {
+		if (generateDemand && djbTenant) {
 			djbShadowMeterBillingService.prepareBillingCycleReservation(
 						meterConnectionRequest.getMeterReading(),
 						meterConnectionRequest.getRequestInfo());
@@ -76,7 +84,7 @@ public class MeterServicesImpl implements MeterService {
 
 		meterReadingsList.add(meterConnectionRequest.getMeterReading());
 		wSCalculationDao.saveMeterReading(meterConnectionRequest);
-		if (meterConnectionRequest.getMeterReading().getGenerateDemand()) {
+		if (generateDemand) {
 			if ("dl.djb".equalsIgnoreCase(meterConnectionRequest.getMeterReading().getTenantId())) {
 
 				org.egov.wscalculation.djbmonthlybilling.model.WaterBillingCycle billingCycle =
@@ -97,47 +105,62 @@ public class MeterServicesImpl implements MeterService {
 	public List<MeterReading> createMeterReadingBulk(MeterConnectionRequest meterConnectionRequest) {
 		Boolean genratedemand = true;
 		List<MeterReading> meterReadingsList = new ArrayList<MeterReading>();
-		List<MeterReading> meterReadingOutput=new ArrayList<MeterReading>();
-		Boolean applicationValid = false,readingValid=false;
-		String status=null;
-		for(MeterReading mr:meterConnectionRequest.getMeterReadingList()) {
-		if(mr.getGenerateDemand()){
-			if ("dl.djb".equalsIgnoreCase(mr.getTenantId())) {
-				djbShadowMeterBillingService.resolveAndApplyLastValidReading(mr);
-				djbShadowMeterBillingService.normalizeAverageReadingForPersistence(
-						mr, meterConnectionRequest.getRequestInfo());
-			}
-			applicationValid=wsCalulationWorkflowValidator.applicationValidationBulk(meterConnectionRequest.getRequestInfo(),mr,genratedemand);
-			readingValid=wsCalculationValidator.validateMeterReadingBulk(meterConnectionRequest.getRequestInfo(),mr, true);
-		}
-		
-		log.info("applicationValid ="+applicationValid);
-		log.info("readingValid ="+readingValid);
+		List<MeterReading> meterReadingOutput = new ArrayList<MeterReading>();
 
-		if(applicationValid && readingValid) {
-			if (mr.getGenerateDemand() && "dl.djb".equalsIgnoreCase(mr.getTenantId())) {
-				/*
-				 * Keep the DJB bulk path on the same billing engine as the single-reading
-				 * flow. The legacy bulk path bypassed DJB billing-cycle reservation,
-				 * average/1.5x handling and correction orchestration entirely.
-				 */
-				MeterConnectionRequest djbRequest = MeterConnectionRequest.builder()
-						.requestInfo(meterConnectionRequest.getRequestInfo()).meterReading(mr).build();
-				djbShadowMeterBillingService.createAndCalculate(djbRequest);
-				meterReadingsList.add(mr);
-			} else {
-				enrichmentService.enrichMeterReadingRequest(meterConnectionRequest.getRequestInfo(),mr);
-				meterReadingsList.add(mr);
-				meterConnectionRequest.setMeterReading(mr);
-				wSCalculationDao.saveMeterReading(meterConnectionRequest);
-				if (mr.getGenerateDemand()) {
-					generateDemandForMeterReading(meterReadingsList, meterConnectionRequest.getRequestInfo());
+		for (MeterReading mr : meterConnectionRequest.getMeterReadingList()) {
+			boolean djbTenant = "dl.djb".equalsIgnoreCase(mr.getTenantId());
+			boolean generateDemand = !Boolean.FALSE.equals(mr.getGenerateDemand());
+			boolean applicationValid = false;
+			boolean readingValid = false;
+
+			if (djbTenant) {
+				if (generateDemand) {
+					djbShadowMeterBillingService.resolveAndApplyLastValidReading(mr);
+					djbShadowMeterBillingService.normalizeAverageReadingForPersistence(
+							mr, meterConnectionRequest.getRequestInfo());
+					applicationValid = wsCalulationWorkflowValidator.applicationValidationBulk(
+							meterConnectionRequest.getRequestInfo(), mr, genratedemand);
+					readingValid = wsCalculationValidator.validateMeterReadingBulk(
+							meterConnectionRequest.getRequestInfo(), mr, true);
+				} else {
+					readingValid = wsCalculationValidator.validateMeterAccountBulk(
+							meterConnectionRequest.getRequestInfo(), mr);
+					applicationValid = readingValid;
+				}
+			} else if (generateDemand) {
+				applicationValid = wsCalulationWorkflowValidator.applicationValidationBulk(
+						meterConnectionRequest.getRequestInfo(), mr, genratedemand);
+				readingValid = wsCalculationValidator.validateMeterReadingBulk(
+						meterConnectionRequest.getRequestInfo(), mr, true);
+			}
+
+			log.info("applicationValid =" + applicationValid);
+			log.info("readingValid =" + readingValid);
+
+			if (applicationValid && readingValid) {
+				if (djbTenant && generateDemand) {
+					/*
+					 * Keep DJB bulk billing on the same cycle reservation, Average/Provisional,
+					 * 1.5x and correction orchestration as the single-reading path.
+					 */
+					MeterConnectionRequest djbRequest = MeterConnectionRequest.builder()
+							.requestInfo(meterConnectionRequest.getRequestInfo()).meterReading(mr).build();
+					djbShadowMeterBillingService.createAndCalculate(djbRequest);
+					meterReadingsList.add(mr);
+				} else {
+					enrichmentService.enrichMeterReadingRequest(meterConnectionRequest.getRequestInfo(), mr);
+					meterReadingsList.add(mr);
+					meterConnectionRequest.setMeterReading(mr);
+					wSCalculationDao.saveMeterReading(meterConnectionRequest);
+					if (generateDemand) {
+						generateDemandForMeterReading(meterReadingsList, meterConnectionRequest.getRequestInfo());
+					}
+				}
+				if (mr.getStatus() == null) {
+					mr.setStatus("Meter Reading entered successfully");
 				}
 			}
-		if(mr.getStatus()==null) mr.setStatus("Meter Reading entered successfully");
-		}
-		meterReadingOutput.add(mr);
-
+			meterReadingOutput.add(mr);
 		}
 		return meterReadingOutput;
 	}
