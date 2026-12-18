@@ -11,6 +11,7 @@ import EkycStatus from "./EkycStatus";
 import Inbox from "../../components/Inbox";
 import PermissionGuard from "../../components/PermissionGuard";
 import { EKYC_PERMISSIONS } from "../../config/accessControl";
+import DataReport from "../../components/DataReport";
 
 const CitizenApp = () => {
   const { t } = useTranslation();
@@ -145,6 +146,16 @@ const CitizenApp = () => {
               </PermissionGuard>
             )}
           />
+          <PrivateRoute
+            path={`${path}/data-report`}
+            component={() => (
+              <PermissionGuard permissions={[EKYC_PERMISSIONS.VENDOR_MANAGEMENT_VIEW]}>
+                <LayoutWrapper layoutClass="normal">
+                  <DataReport />
+                </LayoutWrapper>
+              </PermissionGuard>
+            )}
+          />
 
           <PrivateRoute
             path={`${path}/supervisor-dashboard/:id`}
@@ -200,18 +211,6 @@ const CitizenApp = () => {
               <LayoutWrapper layoutClass="normal">
                 <Inbox />
               </LayoutWrapper>
-            )}
-          />
-
-          <PrivateRoute
-            path={`${path}/:id`}
-            exact
-            component={() => (
-              <PermissionGuard permissions={[EKYC_PERMISSIONS.APPLICATION_STATUS_VIEW]}>
-                <LayoutWrapper layoutClass="normal">
-                  <EkycStatus />
-                </LayoutWrapper>
-              </PermissionGuard>
             )}
           />
         </Switch>

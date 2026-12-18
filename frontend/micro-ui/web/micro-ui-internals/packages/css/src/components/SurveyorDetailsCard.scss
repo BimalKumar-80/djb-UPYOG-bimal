@@ -454,41 +454,6 @@
         margin-left: auto;
         position: relative;
       }
-
-      .download-excel-btn {
-        width: fit-content;
-        display: flex !important;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        padding: 10px 16px;
-        background-color: #10b981;
-        color: #ffffff;
-        border: none;
-        border-radius: 8px;
-        font-weight: 700;
-        font-size: 0.8125rem;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        white-space: nowrap;
-        box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2);
-
-        &:hover {
-          background-color: #059669;
-          box-shadow: 0 4px 8px rgba(5, 150, 105, 0.3);
-        }
-
-        &:disabled {
-          background-color: #a7f3d0;
-          cursor: not-allowed;
-          box-shadow: none;
-        }
-
-        svg {
-          flex-shrink: 0;
-          font-size: 1rem;
-        }
-      }
     }
   }
 
@@ -557,10 +522,6 @@
         .report-download {
           width: 100%;
           margin-left: 0;
-        }
-
-        .download-excel-btn {
-          width: 100%;
         }
       }
     }
