@@ -195,6 +195,27 @@ const BillDetails = ({ businessService, consumerCode, _amount, onChange }) => {
   );
   const [bill, setBill] = useState();
   const [showDetails, setShowDetails] = useState(true);
+  const isWSMutation =
+    businessService === "WS.MUTATION" ||
+    businessService === "SW.MUTATION" ||
+    bill?.businessService === "WS.MUTATION" ||
+    bill?.businessService === "SW.MUTATION";
+  const mutationServiceType =
+    businessService?.startsWith("SW") || consumerCode?.startsWith("SW") ? "SEWERAGE" : "WATER";
+  const { data: mutationSearchData } = Digit.Hooks.ws.useOldValue(
+    {
+      tenantId,
+      filters: { applicationNumber: consumerCode },
+      businessService: mutationServiceType,
+    },
+    {
+      enabled: Boolean(isWSMutation && consumerCode),
+      staleTime: 60000,
+    }
+  );
+  const mutationAppObj =
+    mutationSearchData?.WaterConnection?.[0] || mutationSearchData?.SewerageConnections?.[0];
+  const mutationKNumber = bill?.additionalDetails?.connectionNo || mutationAppObj?.connectionNo;
   const { isLoading: isFSMLoading, isError, error, data: application, error: errorApplication } = Digit.Hooks.fsm.useApplicationDetail(
     t,
     tenantId,
@@ -375,6 +396,12 @@ const BillDetails = ({ businessService, consumerCode, _amount, onChange }) => {
   return (
     <React.Fragment>
       <StatusTable>
+        {!checkFSM && isWSMutation && bill && (
+          <Fragment>
+            <Row label={t("SRN No.")} text={bill?.consumerCode || consumerCode} />
+            <Row label={t("Consumer No. (K No.)")} text={mutationKNumber || t("CS_NA")} />
+          </Fragment>
+        )}
         {!checkFSM &&
           bill &&
           config.details.map((obj, index) => {
@@ -390,6 +417,10 @@ const BillDetails = ({ businessService, consumerCode, _amount, onChange }) => {
             const hideBillingPeriod = isNewConnection || isMutation || isDisconnection;
 
             if (hideBillingPeriod && obj.keyValue === "CS_PAYMENT_BILLING_PERIOD") {
+              return null;
+            }
+
+            if (isWSMutation && obj.keyPath?.[0] === "consumerCode") {
               return null;
             }
 

@@ -13,7 +13,6 @@ const Step4_Preview = ({
   authMobileNumber,
 }) => {
   const [agreed, setAgreed] = useState(false);
-  const [agreedDues, setAgreedDues] = useState(false);
   const [showDocumentNumber, setShowDocumentNumber] = useState(false);
   const [fee, setFee] = useState(1350);
   const [taxHeads, setTaxHeads] = useState([]);
@@ -92,6 +91,8 @@ const Step4_Preview = ({
     documentNumber,
     identityProofDocumentId,
     saleDeedDocumentId,
+    survivalMemberDocumentId,
+    survivalMemberFileName,
   } = formData;
 
   const getRelationshipName = (code) => {
@@ -102,7 +103,7 @@ const Step4_Preview = ({
 
   const getReasonName = (code) => {
     if (code?.code) return code.i18nKey;
-    const map = { SALE_PURCHASE: t("Purchase of Property"), DEVOLUTION_INHERITANCE: t("Inheritance"), OTHER: t("Devolution/Other") };
+    const map = { SALE_PURCHASE: t("Purchase of Property"), DEVOLUTION_INHERITANCE: t("Inheritance"), WILL: t("Will"), OTHER: t("Devolution/Other") };
     return map[code] || code;
   };
 
@@ -299,7 +300,7 @@ const Step4_Preview = ({
   }, [formData, appData, propertyData, resolvedServiceType, tenantId]);
 
 
-  const canSubmit = agreed && agreedDues && !isLoading;
+  const canSubmit = agreed && !isLoading;
 
   const handleSubmit = () => {
     if (!canSubmit) return;
@@ -523,6 +524,54 @@ const Step4_Preview = ({
               </div>
             </div>
           </div>
+
+          {/* Document 3: Survival Member Certificate (when Blood Relation is selected) */}
+          {(relationshipWithExistingConsumer?.code || relationshipWithExistingConsumer) === "BLOOD_RELATION" && (
+            <div
+              style={{
+                padding: "12px 14px",
+                backgroundColor: "#f9fbfd",
+                borderRadius: "6px",
+                border: "1px solid #e1effa",
+                display: "grid",
+                gridTemplateColumns: isMobileView ? "1fr" : "1fr 2.5fr",
+                gap: isMobileView ? "8px" : "16px",
+                alignItems: "center",
+              }}
+            >
+              <div>
+                <div style={labelStyle}>{t("Additional Document Type")}</div>
+                <div style={valueStyle}>{t("Survival Member Certificate")}</div>
+              </div>
+
+              <div>
+                <div style={labelStyle}>{t("Uploaded File")}</div>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                  <span style={{ fontSize: isMobileView ? "12px" : "13px", fontWeight: "600", color: "#333", wordBreak: "break-all" }}>
+                    {survivalMemberFileName || t("Survival Member Certificate")}
+                  </span>
+                  {survivalMemberDocumentId && (
+                    <button
+                      type="button"
+                      onClick={() => viewDocument(survivalMemberDocumentId)}
+                      style={{
+                        color: "#00497e",
+                        background: "none",
+                        border: "none",
+                        textDecoration: "underline",
+                        cursor: "pointer",
+                        fontSize: isMobileView ? "12px" : "13px",
+                        fontWeight: "bold",
+                        padding: 0,
+                      }}
+                    >
+                      {t("View")}
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -595,12 +644,6 @@ const Step4_Preview = ({
           label={t("I want to go ahead with submitting this application. I confirm that the details and information provided by me are true and correct to the best of my knowledge.")}
           onChange={(e) => setAgreed(e.target.checked)}
           checked={agreed}
-          style={isMobileView ? { fontSize: "12px" } : undefined}
-        />
-        <CheckBox
-          label={t("If any dues found during verification, I will make a payment for the same.")}
-          onChange={(e) => setAgreedDues(e.target.checked)}
-          checked={agreedDues}
           style={isMobileView ? { fontSize: "12px" } : undefined}
         />
       </div>

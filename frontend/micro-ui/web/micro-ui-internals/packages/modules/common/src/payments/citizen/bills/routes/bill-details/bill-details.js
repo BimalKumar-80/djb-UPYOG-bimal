@@ -110,6 +110,24 @@ const BillDetails = ({ paymentRules, businessService }) => {
     }
   );
 
+  const { data: mutationSearchData } = Digit.Hooks.ws.useOldValue(
+    {
+      tenantId,
+      filters: { applicationNumber: normalizedConsumerCode },
+      businessService: serviceType,
+    },
+    {
+      enabled: isMutation && !!normalizedConsumerCode,
+      staleTime: 60000,
+    }
+  );
+  const mutationAppObj =
+    mutationSearchData?.WaterConnection?.[0] || mutationSearchData?.SewerageConnections?.[0];
+  const mutationKNumber =
+    state?.connectionNo ||
+    bill?.additionalDetails?.connectionNo ||
+    mutationAppObj?.connectionNo;
+
   const stateConnection = state?.connection || state?.applicationData || (state?.status ? state : null);
   const connectionList = connectionSearchData?.WaterConnection || connectionSearchData?.SewerageConnections || [];
   const connectionObj =
@@ -225,18 +243,18 @@ const BillDetails = ({ paymentRules, businessService }) => {
       });
     } else if (wrkflow === "WNS") {
       history.push(
-        `/digit-ui/citizen/payment/billDetails/${businessService}/${consumerCode}/${paymentAmount}?workflow=WNS&ConsumerName=${ConsumerName}`,
+        `/digit-ui/citizen/payment/collect/${businessService}/${consumerCode}?workflow=WNS&consumerCode=${encodeURIComponent(normalizedConsumerCode)}&tenantId=${billDetails.tenantId || tenantId}`,
         {
           paymentAmount,
-          tenantId: billDetails.tenantId,
+          tenantId: billDetails.tenantId || tenantId,
           name: bill.payerName,
           mobileNumber: bill.mobileNumber && bill.mobileNumber?.includes("*") ? userData?.user?.[0]?.mobileNumber : bill.mobileNumber,
         }
       );
     } else if (businessService === "PT") {
-      history.push(`/digit-ui/citizen/payment/billDetails/${businessService}/${consumerCode}/${paymentAmount}`, {
+      history.push(`/digit-ui/citizen/payment/collect/${businessService}/${consumerCode}`, {
         paymentAmount,
-        tenantId: billDetails.tenantId,
+        tenantId: billDetails.tenantId || tenantId,
         name: bill.payerName,
         mobileNumber: bill.mobileNumber && bill.mobileNumber?.includes("*") ? userData?.user?.[0]?.mobileNumber : bill.mobileNumber,
       });
@@ -277,7 +295,14 @@ const BillDetails = ({ paymentRules, businessService }) => {
         <div>
           {wrkflow === "WNS" ? (
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px", marginBottom: "20px" }}>
-              <KeyNote keyValue={t(label)} note={stringReplaceAll(consumerCode, "+", "/")} />
+              {isMutation ? (
+                <React.Fragment>
+                  <KeyNote keyValue={t("SRN No.")} note={normalizedConsumerCode} />
+                  <KeyNote keyValue={t("Consumer No. (K No.)")} note={mutationKNumber || t("CS_NA")} />
+                </React.Fragment>
+              ) : (
+                <KeyNote keyValue={t(label)} note={stringReplaceAll(consumerCode, "+", "/")} />
+              )}
               {billDetails?.currentBillNo && <KeyNote keyValue={t("CS_BILL_NO")} note={billDetails?.currentBillNo} />}
               {!hideBillingPeriod && <KeyNote keyValue={t("CS_PAYMENT_BILLING_PERIOD")} note={getBillingPeriod()} />}
               <KeyNote keyValue={t("WS_CONSUMER_NAME")} note={ConsumerName} />

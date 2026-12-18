@@ -8,8 +8,9 @@ const Step3_UploadDocuments = ({ t, onNext, onBack, defaultValues }) => {
   
   const [identityProofFile, setIdentityProofFile] = useState(defaultValues?.identityProofDocumentId || null);
   const [mutationDocFile, setMutationDocFile] = useState(defaultValues?.saleDeedDocumentId || null);
+  const [survivalDocFile, setSurvivalDocFile] = useState(defaultValues?.survivalMemberDocumentId || null);
   
-  const [rawFiles, setRawFiles] = useState({ identity: null, mutation: null });
+  const [rawFiles, setRawFiles] = useState({ identity: null, mutation: null, survival: null });
   const [isUploading, setIsUploading] = useState(false);
   const [showToast, setShowToast] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
@@ -30,6 +31,7 @@ const Step3_UploadDocuments = ({ t, onNext, onBack, defaultValues }) => {
     switch(reasonCode) {
       case "SALE_PURCHASE": return "Upload Purchase of Property Document";
       case "DEVOLUTION_INHERITANCE": return "Upload Inheritance Document";
+      case "WILL": return "Upload Will Document";
       case "OTHER": return "Upload Other (Devolution, Gift Deed, Will registration, etc.)";
       default: return "Upload Supporting Document";
     }
@@ -37,6 +39,9 @@ const Step3_UploadDocuments = ({ t, onNext, onBack, defaultValues }) => {
 
   const reasonCode = defaultValues?.reasonForNameChange?.code || defaultValues?.reasonForNameChange;
   const reasonDocLabel = getReasonDocLabel(reasonCode);
+  const isDeathCertReason = reasonCode === "DEVOLUTION_INHERITANCE" || reasonCode === "WILL";
+  const relationCode = defaultValues?.relationshipWithExistingConsumer?.code || defaultValues?.relationshipWithExistingConsumer;
+  const isBloodRelation = relationCode === "BLOOD_RELATION";
 
   // Document number format validation
   const validateDocumentNumber = (value, docType) => {
@@ -100,6 +105,10 @@ const Step3_UploadDocuments = ({ t, onNext, onBack, defaultValues }) => {
           setMutationDocFile(fileStoreId);
           setFieldErrors(prev => ({ ...prev, mutationFile: null }));
         }
+        if (type === "survival") {
+          setSurvivalDocFile(fileStoreId);
+          setFieldErrors(prev => ({ ...prev, survivalFile: null }));
+        }
         setShowToast({ key: "success", message: "Document uploaded successfully!" });
       }
     } catch (err) {
@@ -125,10 +134,16 @@ const Step3_UploadDocuments = ({ t, onNext, onBack, defaultValues }) => {
     if (rawFiles.mutation) handleFileUpload(rawFiles.mutation, "mutation");
   }, [rawFiles.mutation]);
 
+  useEffect(() => {
+    if (rawFiles.survival) handleFileUpload(rawFiles.survival, "survival");
+  }, [rawFiles.survival]);
+
   const [identityFileName, setIdentityFileName] = useState("");
   const [mutationFileName, setMutationFileName] = useState("");
+  const [survivalFileName, setSurvivalFileName] = useState("");
   const [identityFileUrl, setIdentityFileUrl] = useState("");
   const [mutationFileUrl, setMutationFileUrl] = useState("");
+  const [survivalFileUrl, setSurvivalFileUrl] = useState("");
 
   useEffect(() => {
     const fetchFileDetails = async () => {
@@ -176,10 +191,31 @@ const Step3_UploadDocuments = ({ t, onNext, onBack, defaultValues }) => {
           console.error("Error fetching mutation doc", e);
         }
       }
+
+      if (survivalDocFile && !rawFiles.survival) {
+        try {
+          const res = await window.Digit.UploadServices.Filefetch([survivalDocFile], tenantId);
+          if (res?.data?.[survivalDocFile]) {
+            const url = res.data[survivalDocFile].split(",")[0];
+            setSurvivalFileUrl(url);
+
+            let fileName = "Survival_Member_Certificate";
+            try {
+              const decoded = decodeURIComponent(url);
+              const urlParts = decoded.split("?")[0].split("/");
+              fileName = urlParts[urlParts.length - 1];
+              if (fileName.includes("-")) fileName = fileName.split("-").slice(1).join("-");
+            } catch (e) {}
+            setSurvivalFileName(fileName);
+          }
+        } catch (e) {
+          console.error("Error fetching survival doc", e);
+        }
+      }
     };
     
     fetchFileDetails();
-  }, [identityProofFile, mutationDocFile, rawFiles]);
+  }, [identityProofFile, mutationDocFile, survivalDocFile, rawFiles]);
 
   // Re-validate on every change if user has already attempted submit
   useEffect(() => {
@@ -188,12 +224,13 @@ const Step3_UploadDocuments = ({ t, onNext, onBack, defaultValues }) => {
       if (!identityProofType) newErrors.identityType = "Please select a document type";
       if (!identityProofFile) newErrors.identityFile = "Please upload your identity proof document";
       if (!mutationDocFile) newErrors.mutationFile = "Please upload the reason-based supporting document";
+      if (isBloodRelation && !survivalDocFile) newErrors.survivalFile = "Please upload the Survival Member Certificate";
       if (!isDeclarationChecked) newErrors.declaration = "You must accept the declaration before proceeding";
       const docError = validateDocumentNumber(documentNumber, identityProofType);
       if (docError) newErrors.documentNumber = docError;
       setFieldErrors(newErrors);
     }
-  }, [identityProofType, documentNumber, identityProofFile, mutationDocFile, isDeclarationChecked, hasAttemptedSubmit]);
+  }, [identityProofType, documentNumber, identityProofFile, mutationDocFile, survivalDocFile, isBloodRelation, isDeclarationChecked, hasAttemptedSubmit]);
 
   const onProceed = () => {
     setHasAttemptedSubmit(true);
@@ -204,6 +241,7 @@ const Step3_UploadDocuments = ({ t, onNext, onBack, defaultValues }) => {
     if (docError) newErrors.documentNumber = docError;
     if (!identityProofFile) newErrors.identityFile = "Please upload your identity proof document";
     if (!mutationDocFile) newErrors.mutationFile = "Please upload the reason-based supporting document";
+    if (isBloodRelation && !survivalDocFile) newErrors.survivalFile = "Please upload the Survival Member Certificate";
     if (!isDeclarationChecked) newErrors.declaration = "You must accept the declaration before proceeding";
 
     setFieldErrors(newErrors);
@@ -219,8 +257,10 @@ const Step3_UploadDocuments = ({ t, onNext, onBack, defaultValues }) => {
       documentNumber: documentNumber.trim(),
       identityProofDocumentId: identityProofFile,
       saleDeedDocumentId: mutationDocFile,
+      survivalMemberDocumentId: isBloodRelation ? survivalDocFile : null,
       identityFileName: rawFiles.identity?.name || identityFileName || "Identity_Document",
       saleDeedFileName: rawFiles.mutation?.name || mutationFileName || "Supporting_Document",
+      survivalMemberFileName: isBloodRelation ? (rawFiles.survival?.name || survivalFileName || "Survival_Member_Certificate") : "",
       isDeclarationChecked
     });
   };
@@ -498,6 +538,11 @@ const Step3_UploadDocuments = ({ t, onNext, onBack, defaultValues }) => {
             <div style={{ padding: "10px 14px", backgroundColor: "#e9ecef", borderRadius: "4px", color: "#495057", fontSize: "14px", minHeight: "42px", display: "flex", alignItems: "center" }}>
               {reasonDocLabel}
             </div>
+            {isDeathCertReason && (
+              <div style={{ marginTop: "8px", padding: "8px 12px", backgroundColor: "#fff8e1", border: "1px solid #ffe082", borderRadius: "4px", color: "#795548", fontSize: "13px", fontWeight: "500" }}>
+                {t("Note: Only the Death Certificate needs to be uploaded as the supporting document.")}
+              </div>
+            )}
           </div>
 
           <div>
@@ -524,6 +569,50 @@ const Step3_UploadDocuments = ({ t, onNext, onBack, defaultValues }) => {
             )}
           </div>
         </div>
+
+        {/* Row 3: Survival Member Certificate (Only when Blood Relation is selected) */}
+        {isBloodRelation && (
+          <div
+            style={{
+              border: "1px solid #e0e0e0",
+              borderRadius: "8px",
+              padding: isMobileView ? "14px" : "20px",
+              backgroundColor: "#ffffff",
+              boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "16px", flexWrap: "wrap", gap: "8px" }}>
+              <h3 style={{ fontSize: isMobileView ? "14px" : "16px", fontWeight: "bold", color: "#00497e", margin: 0 }}>
+                3. {t("Survival Member Certificate")} {mandatoryIndicator}
+              </h3>
+              {survivalDocFile && <span style={successTextStyle}>✓ {t("Uploaded")}</span>}
+            </div>
+
+            <div>
+              <CardLabel style={{ fontWeight: "bold", marginBottom: "8px" }}>{t("Upload Scanned File")} {mandatoryIndicator}</CardLabel>
+              <div style={uploadBoxStyle(!!fieldErrors.survivalFile, !!survivalDocFile)}>
+                <UploadFile
+                  id="survival-upload"
+                  onUpload={(e) => setRawFiles(prev => ({ ...prev, survival: e.target.files[0] }))}
+                  onDelete={() => { setSurvivalDocFile(null); setRawFiles(prev => ({ ...prev, survival: null })); }}
+                  message={survivalDocFile ? `Uploaded` : `Click to Upload`}
+                  accept="image/*, .pdf, .png, .jpeg, .jpg"
+                  uploadedFiles={survivalDocFile && !rawFiles.survival ? [["Document", { fileStoreId: survivalDocFile }]] : undefined}
+                  removeTargetedFile={() => { setSurvivalDocFile(null); setRawFiles(prev => ({ ...prev, survival: null })); }}
+                />
+              </div>
+              {fieldErrors.survivalFile && <div style={errorTextStyle}>{fieldErrors.survivalFile}</div>}
+              {survivalDocFile && <div style={successTextStyle}>✓ Survival Member Certificate uploaded successfully</div>}
+              {survivalDocFile && survivalFileUrl && !rawFiles.survival && (
+                <div style={{ marginTop: "8px" }}>
+                  <a href={survivalFileUrl} target="_blank" rel="noreferrer" style={{ color: "#f47738", textDecoration: "underline", fontSize: "14px", display: "inline-flex", alignItems: "center" }}>
+                    <span style={{ marginRight: "4px" }}></span> View {survivalFileName}
+                  </a>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
       </div>
 

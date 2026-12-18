@@ -69,6 +69,23 @@ export const convertEpochToDate = (dateEpoch) => {
     business_service?.includes("MUTATION") ||
     paymentData?.paymentDetails?.[0]?.bill?.businessService?.includes("MUTATION") ||
     window?.location?.href?.includes("MUTATION");
+  const decodedConsumerCode = decodeURIComponent(consumerCode || "");
+  const mutationAppNo = data?.applicationNo || decodedConsumerCode;
+  const mutationServiceType =
+    business_service?.startsWith("SW") || mutationAppNo?.startsWith("SW") ? "SEWERAGE" : "WATER";
+  const { data: mutationSearchData } = Digit.Hooks.ws.useOldValue(
+    {
+      tenantId,
+      filters: { applicationNumber: mutationAppNo },
+      businessService: mutationServiceType,
+    },
+    {
+      enabled: Boolean(isMutation && mutationAppNo),
+      staleTime: 60000,
+    }
+  );
+  const mutationAppObj =
+    mutationSearchData?.WaterConnection?.[0] || mutationSearchData?.SewerageConnections?.[0];
   const isDisconnection =
     business_service?.includes("DISCONNECTION") ||
     paymentData?.paymentDetails?.[0]?.bill?.businessService?.includes("DISCONNECTION") ||
@@ -777,7 +794,24 @@ export const convertEpochToDate = (dateEpoch) => {
       />
       <CardText></CardText>
       <StatusTable>
-        <Row rowContainerStyle={rowContainerStyle} last label={t(label)} text={applicationNo} />
+        {isMutation ? (
+          <React.Fragment>
+            <Row rowContainerStyle={rowContainerStyle} last label={t("SRN No.")} text={applicationNo || decodedConsumerCode} />
+            <Row
+              rowContainerStyle={rowContainerStyle}
+              last
+              label={t("Consumer No. (K No.)")}
+              text={
+                paymentData?.paymentDetails?.[0]?.bill?.additionalDetails?.connectionNo ||
+                reciept_data?.paymentDetails?.[0]?.bill?.additionalDetails?.connectionNo ||
+                mutationAppObj?.connectionNo ||
+                t("CS_NA")
+              }
+            />
+          </React.Fragment>
+        ) : (
+          <Row rowContainerStyle={rowContainerStyle} last label={t(label)} text={applicationNo} />
+        )}
         {isNewConnection ? (
           <React.Fragment>
             <Row rowContainerStyle={rowContainerStyle} last label={t("CS_PAYMENT_TRANSANCTION_ID")} text={egId} />
