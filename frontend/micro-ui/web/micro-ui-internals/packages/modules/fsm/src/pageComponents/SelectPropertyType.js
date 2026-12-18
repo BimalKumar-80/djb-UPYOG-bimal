@@ -20,7 +20,7 @@ const SelectPropertyType = ({ config, onSelect, t, userType, formData, isInline 
   } catch (e) {
     property = null;
   }
-  const rawUsageType = property?.propertyDetails?.usageCategory || property?.usageCategory;
+  const rawUsageType = property?.propertyDetails?.usageCategory || property?.usageCategory || formData?.cptsearchresults?.usageCategory;
   const usageType = typeof rawUsageType === "string" ? rawUsageType.split(".")[0] : rawUsageType;
   const [propertyType, setPropertyType] = useState(formData?.propertyType || "");
 useEffect(()=>{
@@ -119,14 +119,23 @@ console.log("propertyType",propertyType)
       <React.Fragment>
         <Timeline currentStep={1} flow="APPLY" />
         <FormStep config={config} onSelect={goNext} isDisabled={!propertyType} t={t}>
-          <CardLabel>{`${t("CS_FILE_APPLICATION_PROPERTY_LABEL")} *`}</CardLabel>
-          <RadioOrSelect
-            options={propertyTypesData.data?.sort((a, b) => a.name.localeCompare(b.name))}
-            selectedOption={propertyType}
-            optionKey="i18nKey"
-            onSelect={selectedValue}
-            t={t}
-          />
+          <LabelFieldPair>
+            <CardLabel className="card-label-smaller">
+              {t("CS_FILE_APPLICATION_PROPERTY_LABEL")}
+              <span className="check-page-link-button"> * </span>
+            </CardLabel>
+            <div className="field">
+              <RadioOrSelect
+                options={[...(propertyTypesData.data || [])].sort((a, b) =>
+                  (a?.name || a?.i18nKey || a?.code || "").localeCompare(b?.name || b?.i18nKey || b?.code || "")
+                )}
+                selectedOption={propertyType}
+                optionKey="i18nKey"
+                onSelect={selectedValue}
+                t={t}
+              />
+            </div>
+          </LabelFieldPair>
         </FormStep>
         {propertyType && (
           <CitizenInfoLabel

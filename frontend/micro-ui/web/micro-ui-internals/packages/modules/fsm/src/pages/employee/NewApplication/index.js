@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormComposer, Loader, VerticalTimeline } from "@djb25/digit-ui-react-components";
-import { useHistory } from "react-router-dom";
+import { useHistory, useLocation } from "react-router-dom";
 
 const isConventionalSpecticTank = (tankDimension) => tankDimension === "lbd";
 
@@ -29,6 +29,17 @@ export const NewApplication = ({ parentUrl, heading }) => {
   // const { data: channelMenu } = Digit.Hooks.fsm.useMDMS(tenantId, "FSM", "EmployeeApplicationChannel");
   const { t } = useTranslation();
   const history = useHistory();
+  const location = useLocation();
+  const isCitizen = window.location.pathname.includes("/citizen/");
+  const userInfo = Digit.UserService.getUser()?.info;
+  const [citizenSession] = Digit.Hooks.useSessionStorage("FSM_CITIZEN_FILE_PROPERTY", {});
+  const selectedProperty = location?.state?.property || citizenSession?.cptsearchresults;
+  const effectiveTenantId = isCitizen
+    ? selectedProperty?.tenantId ||
+      Digit.SessionStorage.get("CITIZEN.COMMON.HOME.CITY")?.code ||
+      Digit.ULBService.getCitizenCurrentTenant(true) ||
+      "dl.djb"
+    : tenantId;
 
   const [canSubmit, setSubmitValve] = useState(true);
   const [currentStep, setCurrentStep] = useState(1);
@@ -38,9 +49,22 @@ export const NewApplication = ({ parentUrl, heading }) => {
 
   const defaultValues = {
     paymentPreference: "POST_PAY",
-    channel: { code: "COUNTER" },
+    channel: { code: isCitizen ? "ONLINE" : "COUNTER" },
+    ...(isCitizen
+      ? {
+          applicationData: {
+            applicantName: userInfo?.name || "",
+            mobileNumber: userInfo?.mobileNumber || "",
+            emailId: userInfo?.emailId || "",
+          },
+          propertyID: {
+            propertyID: selectedProperty?.propertyId || location?.state?.propertyId || "",
+          },
+          ...(selectedProperty ? { cpt: { details: selectedProperty } } : {}),
+        }
+      : {}),
     tripData: {
-      noOfTrips: 1,
+      noOfTrips: isCitizen ? citizenSession?.selectTripNo?.tripNo?.code || 1 : 1,
       amountPerTrip: null,
       amount: null,
     },
@@ -124,15 +148,28 @@ export const NewApplication = ({ parentUrl, heading }) => {
 
     const formData = {
       fsm: {
+        ...(isCitizen && userInfo?.uuid ? { accountId: userInfo.uuid } : {}),
         citizen: {
+          ...(isCitizen && userInfo?.uuid
+            ? {
+                id: userInfo.id,
+                uuid: userInfo.uuid,
+                userName: userInfo.userName || mobileNumber,
+                type: userInfo.type || "CITIZEN",
+                tenantId: userInfo.tenantId || stateId,
+                roles: userInfo?.roles?.length
+                  ? userInfo.roles.map((r) => ({ ...r, tenantId: userInfo.tenantId || stateId }))
+                  : [{ code: "CITIZEN", name: "Citizen", tenantId: userInfo.tenantId || stateId }],
+              }
+            : {}),
           name: applicantName,
           mobileNumber,
           gender: gender,
           emailId: emailId,
         },
-        tenantId: tenantId,
+        tenantId: isCitizen ? cityCode || effectiveTenantId : tenantId,
         sanitationtype: sanitationtype,
-        source: applicationChannel?.code || "COUNTER",
+        source: isCitizen ? "ONLINE" : applicationChannel?.code || "COUNTER",
         additionalDetails: {
           tripAmount: typeof amount === "number" ? JSON.stringify(amount) : amount,
           distancefromroad: distancefromroad,
@@ -190,7 +227,7 @@ export const NewApplication = ({ parentUrl, heading }) => {
     Digit.SessionStorage.set("city_property", null);
     Digit.SessionStorage.set("selected_localities", null);
     Digit.SessionStorage.set("locality_property", null);
-    history.push("/digit-ui/employee/fsm/response", formData);
+    history.push(isCitizen ? "/digit-ui/citizen/fsm/response" : "/digit-ui/employee/fsm/response", formData);
   };
 
   if (isLoading || isTripConfigLoading || isApplicantConfigLoading) {

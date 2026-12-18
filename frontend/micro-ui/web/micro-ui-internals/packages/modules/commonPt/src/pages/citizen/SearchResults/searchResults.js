@@ -112,11 +112,12 @@ const PropertySearchResults = ({
   }
 
   const fetchBillParams = mobileNumber ? { mobileNumber, consumerCode } : { consumerCode };
+  const billTenantId = properties?.[0]?.tenantId || scity;
 
   const paymentDetails = Digit.Hooks.useFetchBillsForBuissnessService(
-    { businessService: "PT", ...fetchBillParams, tenantId: scity },
+    { businessService: "PT", ...fetchBillParams, tenantId: billTenantId },
     {
-      enabled: !!(consumerCode && scity),
+      enabled: !!(consumerCode && billTenantId),
       retry: false,
     }
   );
@@ -255,6 +256,20 @@ const PropertySearchResults = ({
 
   const handleContinueWithNewApplication = (item) => {
     const prop = item?.propertyDetails || item;
+    const propId = item?.property_id || prop?.propertyId || prop?.id;
+
+    if (window.location.pathname.includes("/fsm/")) {
+      if (onSelect) {
+        onSelect(config?.key || "cptsearchresults", { ...prop, propertyId: propId });
+      } else {
+        history.push("/digit-ui/citizen/fsm/new-application/property-type", {
+          property: prop,
+          propertyId: propId,
+        });
+      }
+      return;
+    }
+
     const waterDetails =
       item?.waterConnectionDetails ||
       prop?.waterConnectionDetails ||
@@ -266,7 +281,6 @@ const PropertySearchResults = ({
       return;
     }
 
-    const propId = item?.property_id || prop?.propertyId || prop?.id;
     const mobileNo = item?.owner_mobile || prop?.owners?.[0]?.mobileNumber;
     const targetUrl = `/digit-ui/citizen/ws/info?hasProperty=YES&propertyId=${propId || ""}`;
     history.push(targetUrl, {

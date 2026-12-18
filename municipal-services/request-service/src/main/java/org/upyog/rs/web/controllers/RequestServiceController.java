@@ -72,9 +72,15 @@ public class RequestServiceController {
     }
 
     private void requireAuthenticatedUser(RequestInfo requestInfo) {
-        if (requestInfo == null || requestInfo.getUserInfo() == null
-                || requestInfo.getUserInfo().getUuid() == null
-                || requestInfo.getUserInfo().getUuid().isBlank()) {
+        if (requestInfo == null || requestInfo.getUserInfo() == null) {
+            throw new CustomException("UNAUTHORIZED", "Authentication is required");
+        }
+        String uuid = requestInfo.getUserInfo().getUuid();
+        String userName = requestInfo.getUserInfo().getUserName();
+        Long id = requestInfo.getUserInfo().getId();
+        if ((uuid == null || uuid.isBlank())
+                && (userName == null || userName.isBlank())
+                && id == null) {
             throw new CustomException("UNAUTHORIZED", "Authentication is required");
         }
     }
