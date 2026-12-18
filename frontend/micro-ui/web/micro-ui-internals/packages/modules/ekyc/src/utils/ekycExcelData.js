@@ -55,7 +55,7 @@ export const getEkycExcelData = (consumerList = [], t = (key) => key) => {
   });
 };
 
-export const downloadEkycReport = async ({ tenantId, ekycStatus, fromDate, toDate, vendorId, supervisorId, surveyorId, fileName, t, setLoading, showToast }) => {
+export const downloadEkycReport = async ({ tenantId, ekycStatus, fromDate, toDate, vendorId, supervisorId, surveyorId, fileName, t, setLoading, showToast, qcReport= false }) => {
   setLoading(true);
 
   try {
@@ -64,6 +64,7 @@ export const downloadEkycReport = async ({ tenantId, ekycStatus, fromDate, toDat
       offset: 0,
       reportDownload: true,
       ekycStatus,
+      qcReport,
       ...(fromDate && { fromDate }),
       ...(toDate && { toDate }),
       ...(vendorId && { vendorId }),
@@ -89,6 +90,57 @@ export const downloadEkycReport = async ({ tenantId, ekycStatus, fromDate, toDat
     });
 
     const excelData = getEkycExcelData(consumerList, t);
+
+    Digit.Download.Excel(excelData, fileName);
+
+    showToast({
+      label: t("EKYC_DOWNLOAD_SUCCESS") || "eKYC data downloaded successfully.",
+      error: false,
+    });
+  } catch (error) {
+    console.error("Failed to download eKYC data:", error);
+
+    showToast({
+      label: t("EKYC_DOWNLOAD_FAILED") || "Failed to download eKYC data. Please try again.",
+      error: true,
+    });
+  } finally {
+    setLoading(false);
+  }
+};
+
+export const downloadEkycReportWithData = ({ data, fieldNames, fileName, t, setLoading, showToast }) => {
+  setLoading(true);
+
+  try {
+    const consumerList = data?.consumerList || [];
+
+    if (!consumerList.length) {
+      showToast({
+        label: t("NO_DATA_FOUND") || "No data found for download.",
+        error: true,
+      });
+      return;
+    }
+
+    const excelData = consumerList.map((record) => {
+      const row = {};
+
+      fieldNames.forEach((field) => {
+        if (field === "fullName") {
+          row[t("Full_Name")] = [record.firstName, record.middleName, record.lastName]
+            .filter((name) => typeof name === "string" && name.trim())
+            .map((name) => name.trim())
+            .join(" ");
+        } else if (field === "ekycSubmittedTime") {
+          row[t(field)] = record.ekycSubmittedTime ? new Date(record.ekycSubmittedTime).toLocaleString("en-IN") : "";
+        } else {
+          row[t(field)] = record[field] ?? "";
+        }
+      });
+
+      return row;
+    });
 
     Digit.Download.Excel(excelData, fileName);
 

@@ -17,15 +17,29 @@ export const EkycModule = ({ stateCode, userType, tenants }) => {
 
   Digit.SessionStorage.set("EKYC_TENANTS", tenants);
 
-  useEffect(
-    () =>
-      Digit.LocalizationService.getLocale({
-        modules: [`rainmaker-${Digit.ULBService.getCurrentTenantId()}`],
-        locale: Digit.StoreData.getCurrentLanguage(),
-        tenantId: Digit.ULBService.getCurrentTenantId(),
-      }),
-    []
-  );
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadLocale = async () => {
+      try {
+        await Digit.LocalizationService.getLocale({
+          modules: [`rainmaker-${Digit.ULBService.getCurrentTenantId()}`],
+          locale: Digit.StoreData.getCurrentLanguage(),
+          tenantId: Digit.ULBService.getCurrentTenantId(),
+        });
+      } catch (error) {
+        if (isMounted) {
+          console.error("Failed to load eKYC localization:", error);
+        }
+      }
+    };
+
+    loadLocale();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   if (isLoading) {
     return <Loader page={true} />;
@@ -96,6 +110,11 @@ export const EkycLinks = ({ matchPath, userType }) => {
     EKYC_PERMISSIONS.VENDOR_DASHBOARD_VIEW,
     "EKYC_VENDOR_DASHBOARD",
     "/digit-ui/citizen/ekyc/vendor-dashboard"
+  );
+  addLink(
+    EKYC_PERMISSIONS.VENDOR_DASHBOARD_VIEW,
+    "EKYC_DATA_REPORT",
+    "/digit-ui/citizen/ekyc/data-report"
   );
 
   // Supervisor and Vendor

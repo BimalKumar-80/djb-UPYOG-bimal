@@ -19,7 +19,7 @@ import AdminDashboard from "../../components/AdminDashboard";
 import VendorDetailsCard from "../../components/VendorDetailsCard";
 import SupervisorDetailsCard from "../../components/SupervisorDetailsCard";
 import SurveyorDetailsCard from "../../components/SurveyorDetailsCard";
-// import DataReport from "../../components/DataReport";
+import DataReport from "../../components/DataReport";
 import WorkOrder from "./WorkOrder";
 
 const stripSlashes = (s = "") => s.replace(/^\/+|\/+$/g, "");
@@ -175,7 +175,7 @@ const EmployeeApp = ({ path }) => {
       createRoute(`${path}/inbox`, Inbox, {props: { parentRoute: path }}),
       createRoute(`${path}/review/:kno`, Review, {layout: "action"}),
       createRoute(`${path}/admin-dashboard`, AdminDashboard),
-      // createRoute(`${path}/data-report`, DataReport),
+      createRoute(`${path}/data-report`, DataReport),
       createRoute(`${path}/vendors/:vendorId`, VendorDetailsCard),
       createRoute(`${path}/supervisor-dashboard/:id`, SupervisorDetailsCard),
       createRoute(`${path}/surveyor-dashboard/:id?`, SurveyorDetailsCard),
