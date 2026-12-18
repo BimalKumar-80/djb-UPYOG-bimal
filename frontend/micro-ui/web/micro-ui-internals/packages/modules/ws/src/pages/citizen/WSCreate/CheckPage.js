@@ -49,11 +49,7 @@ const CheckPage = ({ onSubmit, value }) => {
   const rainWaterHarvesting = value?.rainWaterHarvesting || value?.additionalDetails || {};
   const sewerTreatmentPlant = value?.sewerTreatmentPlant || value?.additionalDetails || {};
   const bankDetails =
-    value?.bankDetails?.bankDetails ||
-    value?.bankDetails ||
-    value?.additionalDetails?.bankDetails ||
-    value?.additionalDetails ||
-    {};
+    value?.bankDetails?.bankDetails || value?.bankDetails || value?.additionalDetails?.bankDetails || value?.additionalDetails || {};
   const additionalDetails = {};
 
   const baseAssembly =
@@ -91,18 +87,9 @@ const CheckPage = ({ onSubmit, value }) => {
     return str;
   };
 
-  const validActualAssembly = getValidActualValue(
-    propertyAddress?.actualAssembly,
-    baseAssembly
-  );
-  const validActualWard = getValidActualValue(
-    propertyAddress?.actualWard,
-    baseWard
-  );
-  const validActualZone = getValidActualValue(
-    propertyAddress?.actualZone,
-    baseZone
-  );
+  const validActualAssembly = getValidActualValue(propertyAddress?.actualAssembly, baseAssembly);
+  const validActualWard = getValidActualValue(propertyAddress?.actualWard, baseWard);
+  const validActualZone = getValidActualValue(propertyAddress?.actualZone, baseZone);
 
   const checkForNA = (val) => (val ? val : "CS_NA");
   const onEdit = () => {};
@@ -202,12 +189,9 @@ const CheckPage = ({ onSubmit, value }) => {
               )}`}
             />
             {(() => {
-              const authRepName =
-                value?.additionalDetails?.authorizedRepresentativeName ||
-                connectionDetails?.authorizedRepresentativeName;
+              const authRepName = value?.additionalDetails?.authorizedRepresentativeName || connectionDetails?.authorizedRepresentativeName;
               const authRepDesig =
-                value?.additionalDetails?.authorizedRepresentativeDesignation ||
-                connectionDetails?.authorizedRepresentativeDesignation;
+                value?.additionalDetails?.authorizedRepresentativeDesignation || connectionDetails?.authorizedRepresentativeDesignation;
               const authRepMobile =
                 value?.additionalDetails?.authorizedRepresentativeMobileNumber ||
                 value?.additionalDetails?.authorizedMobileNumber ||
@@ -255,21 +239,13 @@ const CheckPage = ({ onSubmit, value }) => {
                   : connectionDetails?.addressType?.code || connectionDetails?.addressType?.name) ||
                 data?.additionalDetails?.addressType ||
                 "";
-              const compAddrStr =
-                connectionDetails?.completeAddress ||
-                data?.additionalDetails?.completeAddress ||
-                "";
+              const compAddrStr = connectionDetails?.completeAddress || data?.additionalDetails?.completeAddress || "";
               if (
                 compAddrStr &&
                 compAddrStr !== addrTypeStr &&
                 ["PERMANENT", "CORRESPONDENCE", "Permanent", "Correspondence"].includes(addrTypeStr)
               ) {
-                return (
-                  <Row
-                    label={t("Complete Address")}
-                    text={`${checkForNA(compAddrStr)}`}
-                  />
-                );
+                return <Row label={t("Complete Address")} text={`${checkForNA(compAddrStr)}`} />;
               }
               return null;
             })()}
@@ -336,15 +312,34 @@ const CheckPage = ({ onSubmit, value }) => {
         </StatusTable>
       </Card>
 
-      <CardSubHeader>{t("WS_DIVYANGJAN_INFORMATION") && t("WS_DIVYANGJAN_INFORMATION") !== "WS_DIVYANGJAN_INFORMATION" ? t("WS_DIVYANGJAN_INFORMATION") : "Divyangjan Information"}</CardSubHeader>
-      <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
-        <Row label={t("WS_DIVYANGJAN_INFORMATION") && t("WS_DIVYANGJAN_INFORMATION") !== "WS_DIVYANGJAN_INFORMATION" ? t("WS_DIVYANGJAN_INFORMATION") : "Divyangjan Information"} text={`${disability?.isDivyangjan ? t("CORE_COMMON_YES") : t("CORE_COMMON_NO")}`} />
-      </StatusTable>
-
-      <CardSubHeader>{t("WS_DJB_EMPLOYEE_INFORMATION") && t("WS_DJB_EMPLOYEE_INFORMATION") !== "WS_DJB_EMPLOYEE_INFORMATION" ? t("WS_DJB_EMPLOYEE_INFORMATION") : "DJB Employee Information"}</CardSubHeader>
+      <CardSubHeader>
+        {t("WS_DIVYANGJAN_INFORMATION") && t("WS_DIVYANGJAN_INFORMATION") !== "WS_DIVYANGJAN_INFORMATION"
+          ? t("WS_DIVYANGJAN_INFORMATION")
+          : "Divyangjan Information"}
+      </CardSubHeader>
       <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
         <Row
-          label={t("WS_DJB_EMPLOYEE_INFORMATION") && t("WS_DJB_EMPLOYEE_INFORMATION") !== "WS_DJB_EMPLOYEE_INFORMATION" ? t("WS_DJB_EMPLOYEE_INFORMATION") : "DJB Employee Information"}
+          label={
+            t("WS_DIVYANGJAN_INFORMATION") && t("WS_DIVYANGJAN_INFORMATION") !== "WS_DIVYANGJAN_INFORMATION"
+              ? t("WS_DIVYANGJAN_INFORMATION")
+              : "Divyangjan Information"
+          }
+          text={`${disability?.isDivyangjan ? t("CORE_COMMON_YES") : t("CORE_COMMON_NO")}`}
+        />
+      </StatusTable>
+
+      <CardSubHeader>
+        {t("WS_DJB_EMPLOYEE_INFORMATION") && t("WS_DJB_EMPLOYEE_INFORMATION") !== "WS_DJB_EMPLOYEE_INFORMATION"
+          ? t("WS_DJB_EMPLOYEE_INFORMATION")
+          : "DJB Employee Information"}
+      </CardSubHeader>
+      <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
+        <Row
+          label={
+            t("WS_DJB_EMPLOYEE_INFORMATION") && t("WS_DJB_EMPLOYEE_INFORMATION") !== "WS_DJB_EMPLOYEE_INFORMATION"
+              ? t("WS_DJB_EMPLOYEE_INFORMATION")
+              : "DJB Employee Information"
+          }
           text={`${djbEmployee?.isDjbEmployee ? t("CORE_COMMON_YES") : t("CORE_COMMON_NO")}`}
           actionButton={<ActionButton onClick={onEdit} />}
         />
@@ -369,30 +364,36 @@ const CheckPage = ({ onSubmit, value }) => {
         )}
       </StatusTable>
 
-      <CardSubHeader>{t("WS_RAIN_WATER_HARVESTING_INFORMATION") && t("WS_RAIN_WATER_HARVESTING_INFORMATION") !== "WS_RAIN_WATER_HARVESTING_INFORMATION" ? t("WS_RAIN_WATER_HARVESTING_INFORMATION") : "Rain Water Harvesting Information"}</CardSubHeader>
+      <CardSubHeader>{t("WS_RAIN_WATER_HARVESTING_INFORMATION")}</CardSubHeader>
       <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
         <Row
           label={t("Rain Water Harvesting Certificate")}
-          text={`${
-            rainWaterHarvesting?.hasCertificate || rainWaterHarvesting?.isRainwaterHarvesting
-              ? t("CORE_COMMON_YES")
-              : t("CORE_COMMON_NO")
-          }`}
+          text={`${rainWaterHarvesting?.hasCertificate || rainWaterHarvesting?.isRainwaterHarvesting ? t("CORE_COMMON_YES") : t("CORE_COMMON_NO")}`}
         />
         {(rainWaterHarvesting?.hasCertificate || rainWaterHarvesting?.isRainwaterHarvesting) && (
           <Row
             label={t("Having Rain water harvesting Adequacy certificate?")}
             text={`${
-              rainWaterHarvesting?.hasAdequacyCertificate || rainWaterHarvesting?.hasRainWaterHarvestingAdequacyCertificate || rainWaterHarvesting?.applyForAdequacyCertificate
+              rainWaterHarvesting?.hasAdequacyCertificate ||
+              rainWaterHarvesting?.hasRainWaterHarvestingAdequacyCertificate ||
+              rainWaterHarvesting?.applyForAdequacyCertificate
                 ? t("CORE_COMMON_YES")
                 : t("CORE_COMMON_NO")
             }`}
           />
         )}
-        {(rainWaterHarvesting?.validityDate || rainWaterHarvesting?.validityUpTo || rainWaterHarvesting?.rwhValidityUpTo || rainWaterHarvesting?.date) && (
+        {(rainWaterHarvesting?.validityDate ||
+          rainWaterHarvesting?.validityUpTo ||
+          rainWaterHarvesting?.rwhValidityUpTo ||
+          rainWaterHarvesting?.date) && (
           <Row
             label={t("Validity up to date")}
-            text={checkForNA(rainWaterHarvesting?.validityDate || rainWaterHarvesting?.validityUpTo || rainWaterHarvesting?.rwhValidityUpTo || rainWaterHarvesting?.date)}
+            text={checkForNA(
+              rainWaterHarvesting?.validityDate ||
+                rainWaterHarvesting?.validityUpTo ||
+                rainWaterHarvesting?.rwhValidityUpTo ||
+                rainWaterHarvesting?.date
+            )}
           />
         )}
         {(() => {
@@ -427,7 +428,11 @@ const CheckPage = ({ onSubmit, value }) => {
         })()}
       </StatusTable>
 
-      <CardSubHeader>{t("WS_SEWER_TREATMENT_PLANT_INFORMATION") && t("WS_SEWER_TREATMENT_PLANT_INFORMATION") !== "WS_SEWER_TREATMENT_PLANT_INFORMATION" ? t("WS_SEWER_TREATMENT_PLANT_INFORMATION") : "Sewer Treatment Plant (STP) Information"}</CardSubHeader>
+      <CardSubHeader>
+        {t("WS_SEWER_TREATMENT_PLANT_INFORMATION") && t("WS_SEWER_TREATMENT_PLANT_INFORMATION") !== "WS_SEWER_TREATMENT_PLANT_INFORMATION"
+          ? t("WS_SEWER_TREATMENT_PLANT_INFORMATION")
+          : "Sewer Treatment Plant (STP) Information"}
+      </CardSubHeader>
       <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
         <Row
           label={t("Sewer Treatment Plant (STP)")}
@@ -441,16 +446,30 @@ const CheckPage = ({ onSubmit, value }) => {
           <Row
             label={t("Having STP certificate issued by DPCC?")}
             text={`${
-              sewerTreatmentPlant?.hasAdequacyCertificate || sewerTreatmentPlant?.hasStpAdequacyCertificate || sewerTreatmentPlant?.hasSewerTreatmentPlantAdequacyCertificate || sewerTreatmentPlant?.applyForAdequacyCertificate || sewerTreatmentPlant?.applyForStpAdequacyCertificate
+              sewerTreatmentPlant?.hasAdequacyCertificate ||
+              sewerTreatmentPlant?.hasStpAdequacyCertificate ||
+              sewerTreatmentPlant?.hasSewerTreatmentPlantAdequacyCertificate ||
+              sewerTreatmentPlant?.applyForAdequacyCertificate ||
+              sewerTreatmentPlant?.applyForStpAdequacyCertificate
                 ? t("CORE_COMMON_YES")
                 : t("CORE_COMMON_NO")
             }`}
           />
         )}
-        {(sewerTreatmentPlant?.validityDate || sewerTreatmentPlant?.stpValidityDate || sewerTreatmentPlant?.sewerTreatmentPlantValidityDate || sewerTreatmentPlant?.stpValidityUpTo || sewerTreatmentPlant?.date) && (
+        {(sewerTreatmentPlant?.validityDate ||
+          sewerTreatmentPlant?.stpValidityDate ||
+          sewerTreatmentPlant?.sewerTreatmentPlantValidityDate ||
+          sewerTreatmentPlant?.stpValidityUpTo ||
+          sewerTreatmentPlant?.date) && (
           <Row
             label={t("Validity up to date")}
-            text={checkForNA(sewerTreatmentPlant?.validityDate || sewerTreatmentPlant?.stpValidityDate || sewerTreatmentPlant?.sewerTreatmentPlantValidityDate || sewerTreatmentPlant?.stpValidityUpTo || sewerTreatmentPlant?.date)}
+            text={checkForNA(
+              sewerTreatmentPlant?.validityDate ||
+                sewerTreatmentPlant?.stpValidityDate ||
+                sewerTreatmentPlant?.sewerTreatmentPlantValidityDate ||
+                sewerTreatmentPlant?.stpValidityUpTo ||
+                sewerTreatmentPlant?.date
+            )}
           />
         )}
         {(() => {
@@ -459,9 +478,7 @@ const CheckPage = ({ onSubmit, value }) => {
             return dt.includes("SEWER") || dt.includes("STP");
           });
           if (!doc) return null;
-          const docSubType = doc?.documentType
-            ? doc.documentType.split(".").pop().replace(/_/g, " ").toUpperCase()
-            : "SEWER TREATMENT PLANT";
+          const docSubType = doc?.documentType ? doc.documentType.split(".").pop().replace(/_/g, " ").toUpperCase() : "SEWER TREATMENT PLANT";
           const docUid = doc?.documentUid || doc?.documentNumber || sewerTreatmentPlant?.sewerTreatmentPlantDocumentNumber || "NA";
           return (
             <React.Fragment>
@@ -581,9 +598,7 @@ const CheckPage = ({ onSubmit, value }) => {
         {validActualWard ? (
           <Row
             label={
-              t("COMMON_CURRENT_WARD") &&
-              t("COMMON_CURRENT_WARD") !== "Ward" &&
-              t("COMMON_CURRENT_WARD") !== "COMMON_CURRENT_WARD"
+              t("COMMON_CURRENT_WARD") && t("COMMON_CURRENT_WARD") !== "Ward" && t("COMMON_CURRENT_WARD") !== "COMMON_CURRENT_WARD"
                 ? t("COMMON_CURRENT_WARD")
                 : "Actual Ward"
             }
@@ -594,9 +609,7 @@ const CheckPage = ({ onSubmit, value }) => {
         {validActualZone ? (
           <Row
             label={
-              t("COMMON_CURRENT_ZONE") &&
-              t("COMMON_CURRENT_ZONE") !== "Zone" &&
-              t("COMMON_CURRENT_ZONE") !== "COMMON_CURRENT_ZONE"
+              t("COMMON_CURRENT_ZONE") && t("COMMON_CURRENT_ZONE") !== "Zone" && t("COMMON_CURRENT_ZONE") !== "COMMON_CURRENT_ZONE"
                 ? t("COMMON_CURRENT_ZONE")
                 : "Actual Zone"
             }
@@ -650,10 +663,24 @@ const CheckPage = ({ onSubmit, value }) => {
             )
           )}`}
         />
-        {(useDetails?.totalNoOfFloors || useDetails?.totalFloors || property?.totalNoOfFloors || property?.totalFloors || property?.additionalDetails?.totalNoOfFloors || property?.additionalDetails?.totalFloors) && (
+        {(useDetails?.totalNoOfFloors ||
+          useDetails?.totalFloors ||
+          property?.totalNoOfFloors ||
+          property?.totalFloors ||
+          property?.additionalDetails?.totalNoOfFloors ||
+          property?.additionalDetails?.totalFloors) && (
           <Row
             label={t("Total Number of floor in the Building")}
-            text={`${t(checkForNA(useDetails?.totalNoOfFloors || useDetails?.totalFloors || property?.totalNoOfFloors || property?.totalFloors || property?.additionalDetails?.totalNoOfFloors || property?.additionalDetails?.totalFloors))}`}
+            text={`${t(
+              checkForNA(
+                useDetails?.totalNoOfFloors ||
+                  useDetails?.totalFloors ||
+                  property?.totalNoOfFloors ||
+                  property?.totalFloors ||
+                  property?.additionalDetails?.totalNoOfFloors ||
+                  property?.additionalDetails?.totalFloors
+              )
+            )}`}
           />
         )}
         <Row label={t("WS_PLOT_AREA")} text={`${t(checkForNA(useDetails?.plotArea))}`} />
@@ -675,7 +702,7 @@ const CheckPage = ({ onSubmit, value }) => {
             )
           )}`}
         />
-        {(String(
+        {String(
           useDetails?.propertyCategory?.code ||
             useDetails?.propertyCategory?.name ||
             useDetails?.propertyCategory ||
@@ -684,19 +711,25 @@ const CheckPage = ({ onSubmit, value }) => {
             cpt?.propertyType?.propertyCategory ||
             cpt?.usageCategory ||
             ""
-        ).toUpperCase().includes("RESIDENTIAL") &&
-          (useDetails?.NumberofDwellingUnits || useDetails?.noOfDwellingUnits)) ? (
+        )
+          .toUpperCase()
+          .includes("RESIDENTIAL") &&
+        (useDetails?.NumberofDwellingUnits || useDetails?.noOfDwellingUnits) ? (
           <Row label={t("WS_NUMBER_OF_DWELLING_UNITS")} text={`${t(useDetails?.NumberofDwellingUnits || useDetails?.noOfDwellingUnits)}`} />
         ) : null}
         {(Array.isArray(useDetails?.questions || cpt?.additionalDetails?.questions)
-          ? (useDetails?.questions || cpt?.additionalDetails?.questions)
+          ? useDetails?.questions || cpt?.additionalDetails?.questions
           : []
         ).map((q, idx) => {
           const qText = typeof q === "object" ? q?.question || q?.questionText || q?.title || `Question ${idx + 1}` : `Question ${idx + 1}`;
-          const aText = typeof q === "object" ? (typeof q?.answer === "object" ? (q?.answer?.name || q?.answer?.value || q?.answer?.code) : q?.answer) : q;
+          const aText =
+            typeof q === "object" ? (typeof q?.answer === "object" ? q?.answer?.name || q?.answer?.value || q?.answer?.code : q?.answer) : q;
           const trimmedQ = String(qText || "").trim();
           const directTrans = t(trimmedQ);
-          const snakeKey = `WS_${trimmedQ.replace(/([a-z0-9])([A-Z])/g, "$1_$2").replace(/[\s-]+/g, "_").toUpperCase()}`;
+          const snakeKey = `WS_${trimmedQ
+            .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+            .replace(/[\s-]+/g, "_")
+            .toUpperCase()}`;
           const snakeTrans = t(snakeKey);
           const displayLabel =
             directTrans && directTrans !== trimmedQ
@@ -745,11 +778,15 @@ const CheckPage = ({ onSubmit, value }) => {
             cpt?.propertyType?.propertyCategory ||
             cpt?.usageCategory ||
             ""
-        ).toUpperCase().trim();
+        )
+          .toUpperCase()
+          .trim();
         const isInst = propCatCode === "INSTITUTIONAL";
         const mixedRows =
           (Array.isArray(useDetails?.mixedOccupancyDetails) && useDetails.mixedOccupancyDetails.length > 0 && useDetails.mixedOccupancyDetails) ||
-          (Array.isArray(cpt?.additionalDetails?.mixedOccupancyDetails) && cpt.additionalDetails.mixedOccupancyDetails.length > 0 && cpt.additionalDetails.mixedOccupancyDetails) ||
+          (Array.isArray(cpt?.additionalDetails?.mixedOccupancyDetails) &&
+            cpt.additionalDetails.mixedOccupancyDetails.length > 0 &&
+            cpt.additionalDetails.mixedOccupancyDetails) ||
           [];
 
         if (!isInst || mixedRows.length === 0) return null;
@@ -848,20 +885,20 @@ const CheckPage = ({ onSubmit, value }) => {
               );
             })
             .map((doc, index, array) => (
-            <div key={`doc-${index}`}>
-              {
-                <div>
-                  <CardSectionHeader>{getDocumentSectionHeader(doc?.documentType)}</CardSectionHeader>
-                  <StatusTable>
-                    {<WSDocument value={value} Code={doc?.documentType} index={index} />}
-                    {array.length != index + 1 ? (
-                      <hr style={{ color: "white", backgroundColor: "white", height: "2px", marginTop: "20px", marginBottom: "20px" }} />
-                    ) : null}
-                  </StatusTable>
-                </div>
-              }
-            </div>
-          ))}
+              <div key={`doc-${index}`}>
+                {
+                  <div>
+                    <CardSectionHeader>{getDocumentSectionHeader(doc?.documentType)}</CardSectionHeader>
+                    <StatusTable>
+                      {<WSDocument value={value} Code={doc?.documentType} index={index} />}
+                      {array.length != index + 1 ? (
+                        <hr style={{ color: "white", backgroundColor: "white", height: "2px", marginTop: "20px", marginBottom: "20px" }} />
+                      ) : null}
+                    </StatusTable>
+                  </div>
+                }
+              </div>
+            ))}
       </Card>
       <SubmitBar label={t("CS_COMMON_SUBMIT")} onSubmit={onSubmit} style={{ marginLeft: "10px", maxWidth: "95%" }} />
     </React.Fragment>

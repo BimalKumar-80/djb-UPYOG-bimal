@@ -241,7 +241,7 @@ const ConnectionDetails = (_props) => {
       ) : null}
       {filters?.service === "WATER" ? (
         <React.Fragment>
-          <LabelFieldPair>
+          {/* <LabelFieldPair>
             <FieldLabelWithTooltip
               style={{ margin: 0 }}
               label={t("WS_SERV_DETAIL_CONN_TYPE")}
@@ -273,7 +273,7 @@ const ConnectionDetails = (_props) => {
             {localFormState.touched.connectionType && errors?.connectionType?.message ? (
               <CardLabelError style={errorStyle}> {errors?.connectionType?.message}</CardLabelError>
             ) : null}
-          </LabelFieldPair>
+          </LabelFieldPair> */}
           {/* <LabelFieldPair>
             <CardLabel>{t("WS_SERV_DETAIL_WATER_SOURCE")} <span style={{ color: "red" }}>*</span></CardLabel>
             <Controller

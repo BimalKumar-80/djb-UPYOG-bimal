@@ -429,7 +429,7 @@ const CheckPage = ({ data, onSubmit, onEdit }) => {
 
             return (
               <React.Fragment>
-                <CardSubHeader>{t("WS_RAIN_WATER_HARVESTING_INFORMATION") && t("WS_RAIN_WATER_HARVESTING_INFORMATION") !== "WS_RAIN_WATER_HARVESTING_INFORMATION" ? t("WS_RAIN_WATER_HARVESTING_INFORMATION") : "Rain Water Harvesting Information"}</CardSubHeader>
+                <CardSubHeader>{t("WS_RAIN_WATER_HARVESTING_INFORMATION")}</CardSubHeader>
                 <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
                   <Row
                     label={t("Rain Water Harvesting Certificate")}

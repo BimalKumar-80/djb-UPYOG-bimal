@@ -45,10 +45,27 @@ const PropertyOwnerDetails = ({ t, config, onSelect, userType, formData, formSta
   const initialLastName = initOwner?.lastName || (nameParts.length > 1 ? nameParts[nameParts.length - 1] : "");
   const initialEmail = initOwner?.emailId || initOwner?.email || (isCitizen ? userInfo?.emailId || userInfo?.email || "" : "");
   const initialMobile = initOwner?.mobileNumber || (isCitizen ? userInfo?.mobileNumber || "" : "");
+  const getGenderDisplayKey = (code, name) => {
+    const upperCode = String(code || "").toUpperCase();
+    const key = `PT_COMMON_GENDER_${upperCode}`;
+    const trans = t(key);
+    if (trans && trans !== key) return key;
+    if (name) return name;
+    return upperCode
+      .replace(/_/g, " ")
+      .toLowerCase()
+      .replace(/\b\w/g, (c) => c.toUpperCase());
+  };
+
   const initialGender =
     initOwner?.gender ||
     (isCitizen && userInfo?.gender
-      ? { code: userInfo.gender.toUpperCase(), value: userInfo.gender.toUpperCase(), name: userInfo.gender, i18nKey: `PT_COMMON_GENDER_${userInfo.gender.toUpperCase()}` }
+      ? {
+          code: userInfo.gender.toUpperCase(),
+          value: userInfo.gender.toUpperCase(),
+          name: userInfo.gender,
+          i18nKey: getGenderDisplayKey(userInfo.gender),
+        }
       : undefined);
 
   const [ownerDetails, setOwnerDetails] = React.useState([
@@ -87,7 +104,11 @@ const PropertyOwnerDetails = ({ t, config, onSelect, userType, formData, formSta
   let menu = [];
   Menu &&
     Menu.map((genderDetails) => {
-      menu.push({ i18nKey: `PT_COMMON_GENDER_${genderDetails.code}`, code: `${genderDetails.code}`, value: `${genderDetails.code}` });
+      menu.push({
+        i18nKey: getGenderDisplayKey(genderDetails.code, genderDetails.name),
+        code: `${genderDetails.code}`,
+        value: `${genderDetails.code}`,
+      });
     });
   if (!menu || menu.length === 0) {
     menu = [
@@ -498,7 +519,7 @@ const PropertyOwnerDetails = ({ t, config, onSelect, userType, formData, formSta
                           name={"gender" + index}
                           options={menu}
                           selectedOption={value}
-                          optionKey="code"
+                          optionKey="i18nKey"
                           onSelect={(value) => {
                             onChange(value);
                             updateState("gender", index, value);

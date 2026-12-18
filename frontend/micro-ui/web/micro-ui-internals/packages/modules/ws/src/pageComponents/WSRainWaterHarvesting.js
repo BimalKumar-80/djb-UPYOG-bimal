@@ -78,7 +78,10 @@ const WSRainWaterHarvesting = ({ config, onSelect, userType, formData }) => {
   const isInitializedRef = useRef(hasData);
 
   useEffect(() => {
-    if (!isInitializedRef.current && (formData?.[configKey] !== undefined || formData?.additionalDetails?.hasRainWaterHarvestingCertificate !== undefined)) {
+    if (
+      !isInitializedRef.current &&
+      (formData?.[configKey] !== undefined || formData?.additionalDetails?.hasRainWaterHarvestingCertificate !== undefined)
+    ) {
       setValue("hasCertificate", getInitialValue());
       setValue("hasAdequacyCertificate", getInitialAdequacyValue());
       isInitializedRef.current = true;
@@ -107,17 +110,17 @@ const WSRainWaterHarvesting = ({ config, onSelect, userType, formData }) => {
         });
       }
     }
-  }, [configKey, formValue.hasCertificate, formValue.hasAdequacyCertificate, userType, formData?.[configKey]?.hasCertificate, formData?.[configKey]?.hasAdequacyCertificate]);
+  }, [
+    configKey,
+    formValue.hasCertificate,
+    formValue.hasAdequacyCertificate,
+    userType,
+    formData?.[configKey]?.hasCertificate,
+    formData?.[configKey]?.hasAdequacyCertificate,
+  ]);
 
   const content = (
-    <CollapsibleCardPage
-      title={
-        t("WS_RAIN_WATER_HARVESTING_INFORMATION") && t("WS_RAIN_WATER_HARVESTING_INFORMATION") !== "WS_RAIN_WATER_HARVESTING_INFORMATION"
-          ? t("WS_RAIN_WATER_HARVESTING_INFORMATION")
-          : "Rain Water Harvesting Information"
-      }
-      defaultOpen={true}
-    >
+    <CollapsibleCardPage title={t("WS_RAIN_WATER_HARVESTING_INFORMATION")} defaultOpen={true}>
       <div className="formcomposer-section-grid">
         <LabelFieldPair>
           <FieldLabelWithTooltip

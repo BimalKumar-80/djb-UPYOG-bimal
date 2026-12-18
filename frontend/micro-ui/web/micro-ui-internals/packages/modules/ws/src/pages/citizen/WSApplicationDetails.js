@@ -93,7 +93,7 @@ const WSApplicationDetails = () => {
     if (!fileStoreId) return;
     try {
       const response = await Digit.UploadServices.Filefetch([fileStoreId], tenantId?.split(".")[0] || Digit.ULBService.getStateId());
-      let rawUrl = response?.data?.fileStoreIds?.[0]?.url || (response?.data?.[fileStoreId]) || "";
+      let rawUrl = response?.data?.fileStoreIds?.[0]?.url || response?.data?.[fileStoreId] || "";
       let fileURL = "";
       if (rawUrl && typeof rawUrl === "string") {
         const linkList = rawUrl.split(",");
@@ -174,13 +174,13 @@ const WSApplicationDetails = () => {
   });
   const isMutation = Boolean(
     data?.WaterConnection?.[0]?.applicationType?.includes("MUTATION") ||
-    data?.SewerageConnections?.[0]?.applicationType?.includes("MUTATION") ||
-    data?.WaterConnection?.[0]?.applicationStatus?.includes("MUTATION") ||
-    data?.SewerageConnections?.[0]?.applicationStatus?.includes("MUTATION") ||
-    data?.WaterConnection?.[0]?.additionalDetails?.reasonForNameChange ||
-    data?.SewerageConnections?.[0]?.additionalDetails?.reasonForNameChange ||
-    data?.WaterConnection?.[0]?.additionalDetails?.relationshipWithExistingConsumer ||
-    data?.SewerageConnections?.[0]?.additionalDetails?.relationshipWithExistingConsumer
+      data?.SewerageConnections?.[0]?.applicationType?.includes("MUTATION") ||
+      data?.WaterConnection?.[0]?.applicationStatus?.includes("MUTATION") ||
+      data?.SewerageConnections?.[0]?.applicationStatus?.includes("MUTATION") ||
+      data?.WaterConnection?.[0]?.additionalDetails?.reasonForNameChange ||
+      data?.SewerageConnections?.[0]?.additionalDetails?.reasonForNameChange ||
+      data?.WaterConnection?.[0]?.additionalDetails?.relationshipWithExistingConsumer ||
+      data?.SewerageConnections?.[0]?.additionalDetails?.relationshipWithExistingConsumer
   );
   const isReconnection =
     data?.WaterConnection?.[0]?.applicationType?.includes("RECONNECT") ||
@@ -193,17 +193,17 @@ const WSApplicationDetails = () => {
         ? applicationNobyData?.includes("DC")
           ? "SW.DISCONNECTION"
           : isReconnection
-            ? "SWReconnection"
-            : isMutation
-              ? "SW.MUTATION"
-              : "SW.ONE_TIME_FEE"
+          ? "SWReconnection"
+          : isMutation
+          ? "SW.MUTATION"
+          : "SW.ONE_TIME_FEE"
         : applicationNobyData?.includes("DC")
-          ? "WS.DISCONNECTION"
-          : isReconnection
-            ? "WSReconnection"
-            : isMutation
-              ? "WS.MUTATION"
-              : "WS.ONE_TIME_FEE",
+        ? "WS.DISCONNECTION"
+        : isReconnection
+        ? "WSReconnection"
+        : isMutation
+        ? "WS.MUTATION"
+        : "WS.ONE_TIME_FEE",
       ...fetchBillParams,
       tenantId: tenantId,
     },
@@ -369,7 +369,14 @@ const WSApplicationDetails = () => {
     if (!docType) return "";
     const upper = docType.toUpperCase();
     if (isMutation) {
-      if (upper.includes("IDENTITY") || upper.includes("AADHAAR") || upper.includes("VOTER") || upper.includes("PAN") || upper.includes("PASSPORT") || upper.includes("DRIVING")) {
+      if (
+        upper.includes("IDENTITY") ||
+        upper.includes("AADHAAR") ||
+        upper.includes("VOTER") ||
+        upper.includes("PAN") ||
+        upper.includes("PASSPORT") ||
+        upper.includes("DRIVING")
+      ) {
         return t("WS_IDENTITY_PROOF", "Proof of Identity");
       }
       return t("WS_REASON_BASED_DOCUMENT", "Supporting Document");
@@ -424,11 +431,7 @@ const WSApplicationDetails = () => {
   };
 
   const baseAssembly =
-    propertyAddress?.assembly?.name ||
-    propertyAddress?.assembly?.code ||
-    propertyAddress?.assembly ||
-    additionalDetails?.assembly ||
-    "";
+    propertyAddress?.assembly?.name || propertyAddress?.assembly?.code || propertyAddress?.assembly || additionalDetails?.assembly || "";
   const baseWard =
     propertyAddress?.block?.name ||
     propertyAddress?.block?.code ||
@@ -438,12 +441,7 @@ const WSApplicationDetails = () => {
     propertyAddress?.ward ||
     additionalDetails?.ward ||
     "";
-  const baseZone =
-    propertyAddress?.zone?.name ||
-    propertyAddress?.zone?.code ||
-    propertyAddress?.zone ||
-    additionalDetails?.zone ||
-    "";
+  const baseZone = propertyAddress?.zone?.name || propertyAddress?.zone?.code || propertyAddress?.zone || additionalDetails?.zone || "";
 
   const getValidActualValue = (actualVal, baseVal) => {
     if (!actualVal) return null;
@@ -454,18 +452,9 @@ const WSApplicationDetails = () => {
     return str;
   };
 
-  const validActualAssembly = getValidActualValue(
-    propertyAddress?.actualAssembly || additionalDetails?.actualAssembly,
-    baseAssembly
-  );
-  const validActualWard = getValidActualValue(
-    propertyAddress?.actualWard || additionalDetails?.actualWard,
-    baseWard
-  );
-  const validActualZone = getValidActualValue(
-    propertyAddress?.actualZone || additionalDetails?.actualZone,
-    baseZone
-  );
+  const validActualAssembly = getValidActualValue(propertyAddress?.actualAssembly || additionalDetails?.actualAssembly, baseAssembly);
+  const validActualWard = getValidActualValue(propertyAddress?.actualWard || additionalDetails?.actualWard, baseWard);
+  const validActualZone = getValidActualValue(propertyAddress?.actualZone || additionalDetails?.actualZone, baseZone);
 
   const checkifPrivacyenabled =
     Digit.Hooks.ws.useToCheckPrivacyEnablement({
@@ -486,13 +475,21 @@ const WSApplicationDetails = () => {
   const allDocuments = connData?.documents || [];
   const meterPhotoDoc =
     allDocuments.find((d) => d?.documentType === "METER_PHOTO") ||
-    (connData?.additionalDetails?.meterPhotoFileStoreId ? { fileStoreId: connData?.additionalDetails?.meterPhotoFileStoreId, documentType: "METER_PHOTO" } : null) ||
-    (connData?.additionalDetails?.meterPhoto?.fileStoreId ? { fileStoreId: connData?.additionalDetails?.meterPhoto?.fileStoreId, documentType: "METER_PHOTO" } : null);
+    (connData?.additionalDetails?.meterPhotoFileStoreId
+      ? { fileStoreId: connData?.additionalDetails?.meterPhotoFileStoreId, documentType: "METER_PHOTO" }
+      : null) ||
+    (connData?.additionalDetails?.meterPhoto?.fileStoreId
+      ? { fileStoreId: connData?.additionalDetails?.meterPhoto?.fileStoreId, documentType: "METER_PHOTO" }
+      : null);
 
   const meterWarrantyDoc =
     allDocuments.find((d) => d?.documentType === "METER_WARRANTY_CARD_TESTING_REPORT_INVOICE") ||
-    (connData?.additionalDetails?.meterWarrantyFileStoreId ? { fileStoreId: connData?.additionalDetails?.meterWarrantyFileStoreId, documentType: "METER_WARRANTY_CARD_TESTING_REPORT_INVOICE" } : null) ||
-    (connData?.additionalDetails?.meterWarranty?.fileStoreId ? { fileStoreId: connData?.additionalDetails?.meterWarranty?.fileStoreId, documentType: "METER_WARRANTY_CARD_TESTING_REPORT_INVOICE" } : null);
+    (connData?.additionalDetails?.meterWarrantyFileStoreId
+      ? { fileStoreId: connData?.additionalDetails?.meterWarrantyFileStoreId, documentType: "METER_WARRANTY_CARD_TESTING_REPORT_INVOICE" }
+      : null) ||
+    (connData?.additionalDetails?.meterWarranty?.fileStoreId
+      ? { fileStoreId: connData?.additionalDetails?.meterWarranty?.fileStoreId, documentType: "METER_WARRANTY_CARD_TESTING_REPORT_INVOICE" }
+      : null);
 
   useEffect(() => {
     const ids = [meterPhotoDoc?.fileStoreId, meterWarrantyDoc?.fileStoreId].filter(Boolean);
@@ -510,22 +507,22 @@ const WSApplicationDetails = () => {
   }, [meterPhotoDoc?.fileStoreId, meterWarrantyDoc?.fileStoreId]);
 
   const meterPhotoUrl = meterPhotoDoc?.fileStoreId
-    ? (activationDocUrls?.[meterPhotoDoc.fileStoreId]?.split(",")?.[0] || activationDocUrls?.[meterPhotoDoc.fileStoreId] || "")
+    ? activationDocUrls?.[meterPhotoDoc.fileStoreId]?.split(",")?.[0] || activationDocUrls?.[meterPhotoDoc.fileStoreId] || ""
     : "";
   const meterWarrantyUrl = meterWarrantyDoc?.fileStoreId
-    ? (activationDocUrls?.[meterWarrantyDoc.fileStoreId]?.split(",")?.[0] || activationDocUrls?.[meterWarrantyDoc.fileStoreId] || "")
+    ? activationDocUrls?.[meterWarrantyDoc.fileStoreId]?.split(",")?.[0] || activationDocUrls?.[meterWarrantyDoc.fileStoreId] || ""
     : "";
 
   const isPaid =
     applicationStatus &&
-      applicationStatus !== "INITIATED" &&
-      applicationStatus !== "PENDING_APPROVAL_FOR_MUTATION" &&
-      applicationStatus !== "PENDING_FOR_PAYMENT" &&
-      applicationStatus !== "PENDING_FOR_FINAL_PAYMENT" &&
-      applicationStatus !== "PENDING_FOR_ADDITIONAL_PAYMENT" &&
-      applicationStatus !== "PENDING_FOR_INFRA_PAYMENT_ZRO" &&
-      applicationStatus !== "PENDING_FOR_INFRA_PAYMENT_EE" &&
-      !applicationStatus.includes("PENDING_FOR_INFRA_PAYMENT")
+    applicationStatus !== "INITIATED" &&
+    applicationStatus !== "PENDING_APPROVAL_FOR_MUTATION" &&
+    applicationStatus !== "PENDING_FOR_PAYMENT" &&
+    applicationStatus !== "PENDING_FOR_FINAL_PAYMENT" &&
+    applicationStatus !== "PENDING_FOR_ADDITIONAL_PAYMENT" &&
+    applicationStatus !== "PENDING_FOR_INFRA_PAYMENT_ZRO" &&
+    applicationStatus !== "PENDING_FOR_INFRA_PAYMENT_EE" &&
+    !applicationStatus.includes("PENDING_FOR_INFRA_PAYMENT")
       ? true
       : false;
 
@@ -542,30 +539,31 @@ const WSApplicationDetails = () => {
   if (feeEstimationSection && feeEstimationSection.additionalDetails) {
     const isPropUpdated = Boolean(
       feeEstimationSection.additionalDetails.isPropUpdated ||
-      feeEstimationSection.additionalDetails.hasAdditionalInfraCharge ||
-      feeEstimationSection.additionalDetails.values?.some((v) => v?.title === "WS_ADDITIONAL_INFRASTRUCTURE_CHARGE" || v?.taxHeadCode === "WS_ADDITIONAL_INFRASTRUCTURE_CHARGE") ||
-      feeEstimationSection.additionalDetails.data?.taxHeadEstimates?.some(
-        (t) => t?.taxHeadCode === "WS_ADDITIONAL_INFRASTRUCTURE_CHARGE"
-      ) ||
-      feeEstimationSection.additionalDetails.data?.billDetails?.[0]?.billAccountDetails?.some(
-        (t) => t?.taxHeadCode === "WS_ADDITIONAL_INFRASTRUCTURE_CHARGE"
-      )
+        feeEstimationSection.additionalDetails.hasAdditionalInfraCharge ||
+        feeEstimationSection.additionalDetails.values?.some(
+          (v) => v?.title === "WS_ADDITIONAL_INFRASTRUCTURE_CHARGE" || v?.taxHeadCode === "WS_ADDITIONAL_INFRASTRUCTURE_CHARGE"
+        ) ||
+        feeEstimationSection.additionalDetails.data?.taxHeadEstimates?.some((t) => t?.taxHeadCode === "WS_ADDITIONAL_INFRASTRUCTURE_CHARGE") ||
+        feeEstimationSection.additionalDetails.data?.billDetails?.[0]?.billAccountDetails?.some(
+          (t) => t?.taxHeadCode === "WS_ADDITIONAL_INFRASTRUCTURE_CHARGE"
+        )
     );
 
     if (isPropUpdated) {
       const hasUnpaid =
         feeEstimationSection.additionalDetails.hasUnpaidCharge !== undefined
           ? feeEstimationSection.additionalDetails.hasUnpaidCharge
-          : (
-              feeEstimationSection.additionalDetails.data?.taxHeadEstimates?.some((t) => {
-                const st = String(t?.status || "").toUpperCase();
-                return st === "UNPAID" || (t?.taxHeadCode === "WS_ADDITIONAL_INFRASTRUCTURE_CHARGE" && st !== "PAID");
-              }) ||
-              feeEstimationSection.additionalDetails.values?.some((v) => {
-                const st = String(v?.status || "").toUpperCase();
-                return st === "UNPAID" || ((v?.title === "WS_ADDITIONAL_INFRASTRUCTURE_CHARGE" || v?.taxHeadCode === "WS_ADDITIONAL_INFRASTRUCTURE_CHARGE") && st !== "PAID");
-              })
-            );
+          : feeEstimationSection.additionalDetails.data?.taxHeadEstimates?.some((t) => {
+              const st = String(t?.status || "").toUpperCase();
+              return st === "UNPAID" || (t?.taxHeadCode === "WS_ADDITIONAL_INFRASTRUCTURE_CHARGE" && st !== "PAID");
+            }) ||
+            feeEstimationSection.additionalDetails.values?.some((v) => {
+              const st = String(v?.status || "").toUpperCase();
+              return (
+                st === "UNPAID" ||
+                ((v?.title === "WS_ADDITIONAL_INFRASTRUCTURE_CHARGE" || v?.taxHeadCode === "WS_ADDITIONAL_INFRASTRUCTURE_CHARGE") && st !== "PAID")
+              );
+            });
 
       feeEstimationSection.additionalDetails.isPaid = !hasUnpaid;
       feeEstimationSection.additionalDetails.hasUnpaidCharge = hasUnpaid;
@@ -630,13 +628,13 @@ const WSApplicationDetails = () => {
       ? isReconnection
         ? "WSReconnection"
         : isMutation
-          ? "WS.MUTATION"
-          : "WS.ONE_TIME_FEE"
+        ? "WS.MUTATION"
+        : "WS.ONE_TIME_FEE"
       : isReconnection
-        ? "SWReconnection"
-        : isMutation
-          ? "SW.MUTATION"
-          : "SW.ONE_TIME_FEE";
+      ? "SWReconnection"
+      : isMutation
+      ? "SW.MUTATION"
+      : "SW.ONE_TIME_FEE";
     const payments = await Digit.PaymentService.getReciept(tenantId, key, {
       consumerCodes: data?.WaterConnection?.[0] ? data?.WaterConnection?.[0]?.applicationNo : data?.SewerageConnections?.[0]?.applicationNo,
     });
@@ -850,10 +848,10 @@ const WSApplicationDetails = () => {
                   text={data?.WaterConnection?.[0]?.applicationNo || data?.SewerageConnections?.[0]?.applicationNo}
                   textStyle={{}}
                 />
-                {((data?.WaterConnection?.[0]?.applicationType?.includes("DISCONNECT") ||
+                {(data?.WaterConnection?.[0]?.applicationType?.includes("DISCONNECT") ||
                   data?.SewerageConnections?.[0]?.applicationType?.includes("DISCONNECT") ||
                   applicationData?.applicationStatus?.includes("CONNECTION_ACTIVATED")) &&
-                  (data?.WaterConnection?.[0]?.connectionNo || data?.SewerageConnections?.[0]?.connectionNo)) && (
+                  (data?.WaterConnection?.[0]?.connectionNo || data?.SewerageConnections?.[0]?.connectionNo) && (
                     <Row
                       label={t("WS_MYCONNECTIONS_CONSUMER_NO")}
                       text={data?.WaterConnection?.[0]?.connectionNo || data?.SewerageConnections?.[0]?.connectionNo}
@@ -861,11 +859,7 @@ const WSApplicationDetails = () => {
                     />
                   )}
                 {!isMutation && (
-                  <Row
-                    label={t("WS_SERVICE_NAME_LABEL")}
-                    text={getServiceTypeDisplay(applicationData, t)}
-                    textStyle={{ wordBreak: "break-word" }}
-                  />
+                  <Row label={t("WS_SERVICE_NAME_LABEL")} text={getServiceTypeDisplay(applicationData, t)} textStyle={{ wordBreak: "break-word" }} />
                 )}
                 {/* <Row
               
@@ -879,42 +873,42 @@ const WSApplicationDetails = () => {
             /> */}
                 {(data?.WaterConnection?.[0]?.applicationType?.includes("DISCONNECT") ||
                   data?.SewerageConnections?.[0]?.applicationType?.includes("DISCONNECT")) && (
-                    <Row
-                      label={t("WS_DISCONNECTION_PROPOSED_DATE")}
-                      text={
-                        applicationNobyData?.includes("WS")
-                          ? convertEpochToDate(data?.WaterConnection?.[0]?.dateEffectiveFrom)
-                          : convertEpochToDate(data?.SewerageConnections?.[0]?.dateEffectiveFrom)
-                      }
-                      textStyle={{ wordBreak: "break-word" }}
-                    />
-                  )}
+                  <Row
+                    label={t("WS_DISCONNECTION_PROPOSED_DATE")}
+                    text={
+                      applicationNobyData?.includes("WS")
+                        ? convertEpochToDate(data?.WaterConnection?.[0]?.dateEffectiveFrom)
+                        : convertEpochToDate(data?.SewerageConnections?.[0]?.dateEffectiveFrom)
+                    }
+                    textStyle={{ wordBreak: "break-word" }}
+                  />
+                )}
                 {(data?.WaterConnection?.[0]?.applicationType?.includes("DISCONNECT") ||
                   data?.SewerageConnections?.[0]?.applicationType?.includes("DISCONNECT")) && (
-                    <Row
-                      label={t("WS_DISCONNECTION_EXECUTED_DATE")}
-                      text={
-                        applicationNobyData?.includes("WS")
-                          ? convertEpochToDate(data?.WaterConnection?.[0]?.disconnectionExecutionDate)
-                          : convertEpochToDate(data?.SewerageConnections?.[0]?.disconnectionExecutionDate)
-                      }
-                      textStyle={{ wordBreak: "break-word" }}
-                    />
-                  )}
+                  <Row
+                    label={t("WS_DISCONNECTION_EXECUTED_DATE")}
+                    text={
+                      applicationNobyData?.includes("WS")
+                        ? convertEpochToDate(data?.WaterConnection?.[0]?.disconnectionExecutionDate)
+                        : convertEpochToDate(data?.SewerageConnections?.[0]?.disconnectionExecutionDate)
+                    }
+                    textStyle={{ wordBreak: "break-word" }}
+                  />
+                )}
                 {(data?.WaterConnection?.[0]?.applicationType?.includes("DISCONNECT") ||
                   data?.SewerageConnections?.[0]?.applicationType?.includes("DISCONNECT")) && (
-                    <Row
-                      label={t("WS_DISCONNECTION_REASON")}
-                      text={
-                        data?.WaterConnection?.[0]?.disconnectionReason != null
-                          ? data?.WaterConnection?.[0]?.disconnectionReason
-                          : data?.SewerageConnections?.[0]?.disconnectionReason != null
-                            ? data?.SewerageConnections?.[0]?.disconnectionReason
-                            : t("NA")
-                      }
-                      textStyle={{ wordBreak: "break-word" }}
-                    />
-                  )}
+                  <Row
+                    label={t("WS_DISCONNECTION_REASON")}
+                    text={
+                      data?.WaterConnection?.[0]?.disconnectionReason != null
+                        ? data?.WaterConnection?.[0]?.disconnectionReason
+                        : data?.SewerageConnections?.[0]?.disconnectionReason != null
+                        ? data?.SewerageConnections?.[0]?.disconnectionReason
+                        : t("NA")
+                    }
+                    textStyle={{ wordBreak: "break-word" }}
+                  />
+                )}
               </StatusTable>
               {feeEstimationSection && (
                 <React.Fragment>
@@ -935,13 +929,12 @@ const WSApplicationDetails = () => {
 
               {(() => {
                 const targetApp = data?.WaterConnection?.[0] || data?.SewerageConnections?.[0];
-                const isDisconnectionApp =
-                  targetApp?.applicationType?.includes("DISCONNECT") || targetApp?.applicationNo?.includes("DC");
+                const isDisconnectionApp = targetApp?.applicationType?.includes("DISCONNECT") || targetApp?.applicationNo?.includes("DC");
                 const appt = isDisconnectionApp
                   ? targetApp?.additionalDetails?.disconnectionAppointment || localAppointment
                   : isBulkConnection(targetApp)
-                    ? targetApp?.additionalDetails?.connectionAppointment || localConnectionAppointment
-                    : null;
+                  ? targetApp?.additionalDetails?.connectionAppointment || localConnectionAppointment
+                  : null;
                 if (!appt) return null;
 
                 const formatTimeSlot = (startEpoch, endEpoch) => {
@@ -959,8 +952,8 @@ const WSApplicationDetails = () => {
                   appt.requestType === "RESCHEDULE"
                     ? t("Reschedule Existing Appointment")
                     : appt.requestType === "SCHEDULE"
-                      ? t(isDisconnectionApp ? "Schedule New Disconnection" : "Schedule New Connection")
-                      : appt.requestType || t("NA");
+                    ? t(isDisconnectionApp ? "Schedule New Disconnection" : "Schedule New Connection")
+                    : appt.requestType || t("NA");
 
                 return (
                   <React.Fragment>
@@ -980,18 +973,12 @@ const WSApplicationDetails = () => {
                         text={formatTimeSlot(appt.slotStartEpoch, appt.slotEndEpoch)}
                         textStyle={{ wordBreak: "break-word" }}
                       />
-                      {appt.zroName && (
-                        <Row label={t("ZRO Name")} text={appt.zroName} textStyle={{ wordBreak: "break-word" }} />
-                      )}
+                      {appt.zroName && <Row label={t("ZRO Name")} text={appt.zroName} textStyle={{ wordBreak: "break-word" }} />}
                       {appt.zroMobileNumber && (
                         <Row label={t("ZRO Mobile Number")} text={appt.zroMobileNumber} textStyle={{ wordBreak: "break-word" }} />
                       )}
-                      {appt.zone && (
-                        <Row label={t("Zone")} text={appt.zone} textStyle={{ wordBreak: "break-word" }} />
-                      )}
-                      {appt.remarks && (
-                        <Row label={t("Additional Remarks")} text={appt.remarks} textStyle={{ wordBreak: "break-word" }} />
-                      )}
+                      {appt.zone && <Row label={t("Zone")} text={appt.zone} textStyle={{ wordBreak: "break-word" }} />}
+                      {appt.remarks && <Row label={t("Additional Remarks")} text={appt.remarks} textStyle={{ wordBreak: "break-word" }} />}
                     </StatusTable>
                   </React.Fragment>
                 );
@@ -1000,12 +987,9 @@ const WSApplicationDetails = () => {
               {!isMutation ? (
                 <React.Fragment>
                   <CardHeader styles={{ fontSize: "28px" }}>{t("WS_COMMON_CONNECTION_DETAIL")}</CardHeader>
-              <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
-                <Row
-                  label={t("WS_SERVICE_TYPE")}
-                  text={getServiceTypeDisplay(applicationData, t)}
-                />
-                {/* <Row
+                  <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
+                    <Row label={t("WS_SERVICE_TYPE")} text={getServiceTypeDisplay(applicationData, t)} />
+                    {/* <Row
                   label={t("WS_CONNECTION_TYPE")}
                   text={`${t(
                     checkForNA(
@@ -1013,7 +997,7 @@ const WSApplicationDetails = () => {
                     )
                   )}`}
                 /> */}
-                {/* <Row
+                    {/* <Row
                   label={t("WS_WATER_DEMAND_TYPE")}
                   text={`${t(
                     checkForNA(
@@ -1021,123 +1005,77 @@ const WSApplicationDetails = () => {
                     )
                   )}`}
                 /> */}
-                <Row
-                  label={t("WS_APPLICANT_TYPE")}
-                  text={`${t(
-                    checkForNA(
-                      connectionDetails?.applicantType?.i18nKey || connectionDetails?.applicantType?.code || connectionDetails?.applicantType
-                    )
-                  )}`}
-                />
-                {(() => {
-                  const authRepName =
-                    applicationData?.additionalDetails?.authorizedRepresentativeName ||
-                    connectionDetails?.authorizedRepresentativeName;
-                  const authRepDesig =
-                    applicationData?.additionalDetails?.authorizedRepresentativeDesignation ||
-                    connectionDetails?.authorizedRepresentativeDesignation;
-                  const authRepMobile =
-                    applicationData?.additionalDetails?.authorizedRepresentativeMobileNumber ||
-                    applicationData?.additionalDetails?.authorizedMobileNumber ||
-                    connectionDetails?.authorizedRepresentativeMobileNumber;
-
-                  if (authRepName || authRepDesig || authRepMobile) {
-                    return (
-                      <React.Fragment>
-                        {authRepName && <Row label={t("Authorized Representative Name")} text={authRepName} />}
-                        {authRepDesig && <Row label={t("Authorized Representative Designation")} text={authRepDesig} />}
-                        {authRepMobile && <Row label={t("Authorized Representative Mobile Number")} text={authRepMobile} />}
-                      </React.Fragment>
-                    );
-                  }
-                  return null;
-                })()}
-                <Row
-                  label={t("WS_Billing_Address_Type")}
-                  text={`${t(
-                    checkForNA(
-                      connectionDetails?.addressType?.i18nKey ||
-                      connectionDetails?.addressType?.name ||
-                      (typeof connectionDetails?.addressType?.code === "string"
-                        ? connectionDetails.addressType.code === "PERMANENT"
-                          ? "Permanent"
-                          : connectionDetails.addressType.code === "CORRESPONDENCE"
-                            ? "Correspondence"
-                            : connectionDetails.addressType.code
-                        : null) ||
-                      (typeof connectionDetails?.addressType === "string"
-                        ? connectionDetails.addressType === "PERMANENT"
-                          ? "Permanent"
-                          : connectionDetails.addressType === "CORRESPONDENCE"
-                            ? "Correspondence"
-                            : connectionDetails.addressType
-                        : null) ||
-                      applicationData?.additionalDetails?.addressType
-                    )
-                  )}`}
-                />
-                {(() => {
-                  const addrTypeStr =
-                    (typeof connectionDetails?.addressType === "string"
-                      ? connectionDetails.addressType
-                      : connectionDetails?.addressType?.code || connectionDetails?.addressType?.name) ||
-                    applicationData?.additionalDetails?.addressType ||
-                    "";
-                  const compAddrStr =
-                    connectionDetails?.completeAddress ||
-                    applicationData?.additionalDetails?.completeAddress ||
-                    "";
-                  if (
-                    compAddrStr &&
-                    compAddrStr !== addrTypeStr &&
-                    ["PERMANENT", "CORRESPONDENCE", "Permanent", "Correspondence"].includes(addrTypeStr)
-                  ) {
-                    return (
-                      <Row
-                        label={t("Complete Address")}
-                        text={`${checkForNA(compAddrStr)}`}
-                      />
-                    );
-                  }
-                  return null;
-                })()}
-                {(() => {
-                  const appTypeVal =
-                    connectionDetails?.applicantType?.code ||
-                    connectionDetails?.applicantType?.name ||
-                    connectionDetails?.applicantType?.i18nKey ||
-                    connectionDetails?.applicantType ||
-                    "";
-                  const isAuthRep =
-                    String(appTypeVal).toLowerCase().includes("authorized") ||
-                    String(appTypeVal).toLowerCase().includes("representative");
-                  if (isAuthRep) return null;
-                  return (
                     <Row
-                      label={t("WS_DIVYANGJAN_INFORMATION") && t("WS_DIVYANGJAN_INFORMATION") !== "WS_DIVYANGJAN_INFORMATION" ? t("WS_DIVYANGJAN_INFORMATION") : "Divyangjan Information"}
-                      text={`${connectionDetails?.isDivyangjan ? t("CORE_COMMON_YES") : t("CORE_COMMON_NO")}`}
-                    />
-                  );
-                })()}
-                {connectionDetails?.domesticType?.code === "ORGANIZATION" && (
-                  <React.Fragment>
-                    <Row
-                      label={t("WS_DEPARTMENT_TYPE")}
+                      label={t("WS_APPLICANT_TYPE")}
                       text={`${t(
                         checkForNA(
-                          connectionDetails?.departmentType?.i18nKey || connectionDetails?.departmentType?.code || connectionDetails?.departmentType
+                          connectionDetails?.applicantType?.i18nKey || connectionDetails?.applicantType?.code || connectionDetails?.applicantType
                         )
                       )}`}
                     />
-                    <Row label={t("WS_ORGANIZATION_DEPARTMENT_NAME")} text={`${t(checkForNA(connectionDetails?.institutionName))}`} />
-                    <Row label={t("WS_NATURE_OF_WORK")} text={`${t(checkForNA(connectionDetails?.natureOfWork))}`} />
-                  </React.Fragment>
-                )}
-              </StatusTable>
+                    {(() => {
+                      const authRepName =
+                        applicationData?.additionalDetails?.authorizedRepresentativeName || connectionDetails?.authorizedRepresentativeName;
+                      const authRepDesig =
+                        applicationData?.additionalDetails?.authorizedRepresentativeDesignation ||
+                        connectionDetails?.authorizedRepresentativeDesignation;
+                      const authRepMobile =
+                        applicationData?.additionalDetails?.authorizedRepresentativeMobileNumber ||
+                        applicationData?.additionalDetails?.authorizedMobileNumber ||
+                        connectionDetails?.authorizedRepresentativeMobileNumber;
 
-              {data?.WaterConnection?.[0]?.connectionHolders?.length > 0 || data?.SewerageConnections?.[0]?.connectionHolders?.length > 0 ? (
-                <React.Fragment>
-                  <CardHeader styles={{ fontSize: "28px" }}>
+                      if (authRepName || authRepDesig || authRepMobile) {
+                        return (
+                          <React.Fragment>
+                            {authRepName && <Row label={t("Authorized Representative Name")} text={authRepName} />}
+                            {authRepDesig && <Row label={t("Authorized Representative Designation")} text={authRepDesig} />}
+                            {authRepMobile && <Row label={t("Authorized Representative Mobile Number")} text={authRepMobile} />}
+                          </React.Fragment>
+                        );
+                      }
+                      return null;
+                    })()}
+                    <Row
+                      label={t("WS_Billing_Address_Type")}
+                      text={`${t(
+                        checkForNA(
+                          connectionDetails?.addressType?.i18nKey ||
+                            connectionDetails?.addressType?.name ||
+                            (typeof connectionDetails?.addressType?.code === "string"
+                              ? connectionDetails.addressType.code === "PERMANENT"
+                                ? "Permanent"
+                                : connectionDetails.addressType.code === "CORRESPONDENCE"
+                                ? "Correspondence"
+                                : connectionDetails.addressType.code
+                              : null) ||
+                            (typeof connectionDetails?.addressType === "string"
+                              ? connectionDetails.addressType === "PERMANENT"
+                                ? "Permanent"
+                                : connectionDetails.addressType === "CORRESPONDENCE"
+                                ? "Correspondence"
+                                : connectionDetails.addressType
+                              : null) ||
+                            applicationData?.additionalDetails?.addressType
+                        )
+                      )}`}
+                    />
+                    {(() => {
+                      const addrTypeStr =
+                        (typeof connectionDetails?.addressType === "string"
+                          ? connectionDetails.addressType
+                          : connectionDetails?.addressType?.code || connectionDetails?.addressType?.name) ||
+                        applicationData?.additionalDetails?.addressType ||
+                        "";
+                      const compAddrStr = connectionDetails?.completeAddress || applicationData?.additionalDetails?.completeAddress || "";
+                      if (
+                        compAddrStr &&
+                        compAddrStr !== addrTypeStr &&
+                        ["PERMANENT", "CORRESPONDENCE", "Permanent", "Correspondence"].includes(addrTypeStr)
+                      ) {
+                        return <Row label={t("Complete Address")} text={`${checkForNA(compAddrStr)}`} />;
+                      }
+                      return null;
+                    })()}
                     {(() => {
                       const appTypeVal =
                         connectionDetails?.applicantType?.code ||
@@ -1146,88 +1084,132 @@ const WSApplicationDetails = () => {
                         connectionDetails?.applicantType ||
                         "";
                       const isAuthRep =
-                        String(appTypeVal).toLowerCase().includes("authorized") ||
-                        String(appTypeVal).toLowerCase().includes("representative");
-                      if (isAuthRep) {
-                        return t("WS_APPLICANT_DETAILS_AUTHORIZED_REPRESENTATIVE");
-                      }
-                      return t("WS_CONNECTION_HOLDER_DETAILS");
+                        String(appTypeVal).toLowerCase().includes("authorized") || String(appTypeVal).toLowerCase().includes("representative");
+                      if (isAuthRep) return null;
+                      return (
+                        <Row
+                          label={
+                            t("WS_DIVYANGJAN_INFORMATION") && t("WS_DIVYANGJAN_INFORMATION") !== "WS_DIVYANGJAN_INFORMATION"
+                              ? t("WS_DIVYANGJAN_INFORMATION")
+                              : "Divyangjan Information"
+                          }
+                          text={`${connectionDetails?.isDivyangjan ? t("CORE_COMMON_YES") : t("CORE_COMMON_NO")}`}
+                        />
+                      );
                     })()}
-                  </CardHeader>
-                  <StatusTable>
-                    <Row
-                      label={t("WS_OWN_DETAIL_MOBILE_NO_LABEL")}
-                      text={
-                        data?.WaterConnection?.[0]?.connectionHolders?.[0]?.mobileNumber ||
-                        data?.SewerageConnections?.[0]?.connectionHolders?.[0]?.mobileNumber
-                      }
-                      textStyle={{ whiteSpace: "pre" }}
-                      privacy={{
-                        uuid: applicationNobyData?.includes("WS")
-                          ? data?.WaterConnection?.[0]?.connectionHolders?.[0]?.uuid
-                          : data?.SewerageConnections?.[0]?.connectionHolders?.[0]?.uuid,
-                        fieldName: "connectionHoldersMobileNumber",
-                        model: "WnSConnectionOwner",
-                        showValue: false,
-                        loadData: {
-                          serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
-                          requestBody: {},
-                          requestParam: { tenantId, applicationNumber: applicationNobyData },
-                          jsonPath:
-                            serviceType === "WATER"
-                              ? "WaterConnection[0].connectionHolders[0].mobileNumber"
-                              : "SewerageConnections[0].connectionHolders[0].mobileNumber",
-                          isArray: false,
-                        },
-                      }}
-                    />
-                    <Row
-                      label={t("WS_OWN_DETAIL_OWN_NAME_LABEL")}
-                      text={data?.WaterConnection?.[0]?.connectionHolders?.[0]?.name || data?.SewerageConnections?.[0]?.connectionHolders?.[0]?.name}
-                      textStyle={{ whiteSpace: "pre" }}
-                    />
-                    <Row
-                      label={t("WS_OWN_DETAIL_MIDDLE_NAME")}
-                      text={
-                        data?.WaterConnection?.[0]?.connectionHolders?.[0]?.middleName ||
-                        data?.SewerageConnections?.[0]?.connectionHolders?.[0]?.middleName
-                      }
-                      textStyle={{ whiteSpace: "pre" }}
-                    />
-                    <Row
-                      label={t("WS_OWN_DETAIL_LAST_NAME")}
-                      text={
-                        data?.WaterConnection?.[0]?.connectionHolders?.[0]?.lastName ||
-                        data?.SewerageConnections?.[0]?.connectionHolders?.[0]?.lastName
-                      }
-                      textStyle={{ whiteSpace: "pre" }}
-                    />
-                    <Row
-                      label={t("WS_OWN_DETAIL_GENDER_LABEL")}
-                      text={t(
-                        data?.WaterConnection?.[0]?.connectionHolders?.[0]?.gender || data?.SewerageConnections?.[0]?.connectionHolders?.[0]?.gender
-                      )}
-                      textStyle={{ whiteSpace: "pre" }}
-                      privacy={{
-                        uuid: applicationNobyData?.includes("WS")
-                          ? data?.WaterConnection?.[0]?.connectionHolders?.[0]?.uuid
-                          : data?.SewerageConnections?.[0]?.connectionHolders?.[0]?.uuid,
-                        fieldName: "gender",
-                        model: "WnSConnectionOwner",
-                        showValue: false,
-                        loadData: {
-                          serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
-                          requestBody: {},
-                          requestParam: { tenantId, applicationNumber: applicationNobyData },
-                          jsonPath:
-                            serviceType === "WATER"
-                              ? "WaterConnection[0].connectionHolders[0].gender"
-                              : "SewerageConnections[0].connectionHolders[0].gender",
-                          isArray: false,
-                        },
-                      }}
-                    />
-                    {/* {!isMutation && (
+                    {connectionDetails?.domesticType?.code === "ORGANIZATION" && (
+                      <React.Fragment>
+                        <Row
+                          label={t("WS_DEPARTMENT_TYPE")}
+                          text={`${t(
+                            checkForNA(
+                              connectionDetails?.departmentType?.i18nKey ||
+                                connectionDetails?.departmentType?.code ||
+                                connectionDetails?.departmentType
+                            )
+                          )}`}
+                        />
+                        <Row label={t("WS_ORGANIZATION_DEPARTMENT_NAME")} text={`${t(checkForNA(connectionDetails?.institutionName))}`} />
+                        <Row label={t("WS_NATURE_OF_WORK")} text={`${t(checkForNA(connectionDetails?.natureOfWork))}`} />
+                      </React.Fragment>
+                    )}
+                  </StatusTable>
+
+                  {data?.WaterConnection?.[0]?.connectionHolders?.length > 0 || data?.SewerageConnections?.[0]?.connectionHolders?.length > 0 ? (
+                    <React.Fragment>
+                      <CardHeader styles={{ fontSize: "28px" }}>
+                        {(() => {
+                          const appTypeVal =
+                            connectionDetails?.applicantType?.code ||
+                            connectionDetails?.applicantType?.name ||
+                            connectionDetails?.applicantType?.i18nKey ||
+                            connectionDetails?.applicantType ||
+                            "";
+                          const isAuthRep =
+                            String(appTypeVal).toLowerCase().includes("authorized") || String(appTypeVal).toLowerCase().includes("representative");
+                          if (isAuthRep) {
+                            return t("WS_APPLICANT_DETAILS_AUTHORIZED_REPRESENTATIVE");
+                          }
+                          return t("WS_CONNECTION_HOLDER_DETAILS");
+                        })()}
+                      </CardHeader>
+                      <StatusTable>
+                        <Row
+                          label={t("WS_OWN_DETAIL_MOBILE_NO_LABEL")}
+                          text={
+                            data?.WaterConnection?.[0]?.connectionHolders?.[0]?.mobileNumber ||
+                            data?.SewerageConnections?.[0]?.connectionHolders?.[0]?.mobileNumber
+                          }
+                          textStyle={{ whiteSpace: "pre" }}
+                          privacy={{
+                            uuid: applicationNobyData?.includes("WS")
+                              ? data?.WaterConnection?.[0]?.connectionHolders?.[0]?.uuid
+                              : data?.SewerageConnections?.[0]?.connectionHolders?.[0]?.uuid,
+                            fieldName: "connectionHoldersMobileNumber",
+                            model: "WnSConnectionOwner",
+                            showValue: false,
+                            loadData: {
+                              serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
+                              requestBody: {},
+                              requestParam: { tenantId, applicationNumber: applicationNobyData },
+                              jsonPath:
+                                serviceType === "WATER"
+                                  ? "WaterConnection[0].connectionHolders[0].mobileNumber"
+                                  : "SewerageConnections[0].connectionHolders[0].mobileNumber",
+                              isArray: false,
+                            },
+                          }}
+                        />
+                        <Row
+                          label={t("WS_OWN_DETAIL_OWN_NAME_LABEL")}
+                          text={
+                            data?.WaterConnection?.[0]?.connectionHolders?.[0]?.name || data?.SewerageConnections?.[0]?.connectionHolders?.[0]?.name
+                          }
+                          textStyle={{ whiteSpace: "pre" }}
+                        />
+                        <Row
+                          label={t("WS_OWN_DETAIL_MIDDLE_NAME")}
+                          text={
+                            data?.WaterConnection?.[0]?.connectionHolders?.[0]?.middleName ||
+                            data?.SewerageConnections?.[0]?.connectionHolders?.[0]?.middleName
+                          }
+                          textStyle={{ whiteSpace: "pre" }}
+                        />
+                        <Row
+                          label={t("WS_OWN_DETAIL_LAST_NAME")}
+                          text={
+                            data?.WaterConnection?.[0]?.connectionHolders?.[0]?.lastName ||
+                            data?.SewerageConnections?.[0]?.connectionHolders?.[0]?.lastName
+                          }
+                          textStyle={{ whiteSpace: "pre" }}
+                        />
+                        <Row
+                          label={t("WS_OWN_DETAIL_GENDER_LABEL")}
+                          text={t(
+                            data?.WaterConnection?.[0]?.connectionHolders?.[0]?.gender ||
+                              data?.SewerageConnections?.[0]?.connectionHolders?.[0]?.gender
+                          )}
+                          textStyle={{ whiteSpace: "pre" }}
+                          privacy={{
+                            uuid: applicationNobyData?.includes("WS")
+                              ? data?.WaterConnection?.[0]?.connectionHolders?.[0]?.uuid
+                              : data?.SewerageConnections?.[0]?.connectionHolders?.[0]?.uuid,
+                            fieldName: "gender",
+                            model: "WnSConnectionOwner",
+                            showValue: false,
+                            loadData: {
+                              serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
+                              requestBody: {},
+                              requestParam: { tenantId, applicationNumber: applicationNobyData },
+                              jsonPath:
+                                serviceType === "WATER"
+                                  ? "WaterConnection[0].connectionHolders[0].gender"
+                                  : "SewerageConnections[0].connectionHolders[0].gender",
+                              isArray: false,
+                            },
+                          }}
+                        />
+                        {/* {!isMutation && (
                       <React.Fragment>
                         <Row
                           label={t("WS_OWN_DETAIL_FATHER_OR_HUSBAND_NAME")}
@@ -1285,7 +1267,7 @@ const WSApplicationDetails = () => {
                         />
                       </React.Fragment>
                     )} */}
-                    {/* <Row
+                        {/* <Row
                       label={t("WS_OWN_DETAIL_CROSADD")}
                       text={
                         data?.WaterConnection?.[0]?.connectionHolders?.[0]?.correspondenceAddress ||
@@ -1312,7 +1294,7 @@ const WSApplicationDetails = () => {
                         },
                       }}
                     /> */}
-                    {/* <Row
+                        {/* <Row
                       label={t("WS_OWN_DETAIL_SPECIAL_APPLICANT_LABEL")}
                       text={
                         (
@@ -1356,108 +1338,94 @@ const WSApplicationDetails = () => {
                         },
                       }}
                     /> */}
-                    <Row
-                      label={t("WS_OWN_DETAIL_EMAIL_ID_LABEL")}
-                      text={
-                        data?.WaterConnection?.[0]?.connectionHolders?.[0]?.emailId ||
-                        data?.SewerageConnections?.[0]?.connectionHolders?.[0]?.emailId ||
-                        "NA"
-                      }
-                      textStyle={{ whiteSpace: "pre" }}
-                      privacy={{
-                        uuid: applicationNobyData?.includes("WS")
-                          ? data?.WaterConnection?.[0]?.connectionHolders?.[0]?.uuid
-                          : data?.SewerageConnections?.[0]?.connectionHolders?.[0]?.uuid,
-                        fieldName: "connectionHoldersEmailId",
-                        model: "WnSConnectionOwner",
-                        showValue: false,
-                        loadData: {
-                          serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
-                          requestBody: {},
-                          requestParam: { tenantId, applicationNumber: applicationNobyData },
-                          jsonPath:
-                            serviceType === "WATER"
-                              ? "WaterConnection[0].connectionHolders[0].emailId"
-                              : "SewerageConnections[0].connectionHolders[0].emailId",
-                          isArray: false,
-                        },
-                      }}
-                    />
-                  </StatusTable>
-                </React.Fragment>
-              ) : (
-                <div>
-                  <CardSubHeader>{t("WS_COMMON_CONNECTION_HOLDER_DETAILS_HEADER")}</CardSubHeader>
-                  <CardText>{t("WS_SAME_AS_PROPERTY_OWNERS")}</CardText>
-                </div>
-              )}
-              <React.Fragment>
-                <CardHeader styles={{ fontSize: "28px" }}>{t("WS_COMMON_PROPERTY_DETAILS")}</CardHeader>
-                <StatusTable>
-                  {/* <Row
+                        <Row
+                          label={t("WS_OWN_DETAIL_EMAIL_ID_LABEL")}
+                          text={
+                            data?.WaterConnection?.[0]?.connectionHolders?.[0]?.emailId ||
+                            data?.SewerageConnections?.[0]?.connectionHolders?.[0]?.emailId ||
+                            "NA"
+                          }
+                          textStyle={{ whiteSpace: "pre" }}
+                          privacy={{
+                            uuid: applicationNobyData?.includes("WS")
+                              ? data?.WaterConnection?.[0]?.connectionHolders?.[0]?.uuid
+                              : data?.SewerageConnections?.[0]?.connectionHolders?.[0]?.uuid,
+                            fieldName: "connectionHoldersEmailId",
+                            model: "WnSConnectionOwner",
+                            showValue: false,
+                            loadData: {
+                              serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
+                              requestBody: {},
+                              requestParam: { tenantId, applicationNumber: applicationNobyData },
+                              jsonPath:
+                                serviceType === "WATER"
+                                  ? "WaterConnection[0].connectionHolders[0].emailId"
+                                  : "SewerageConnections[0].connectionHolders[0].emailId",
+                              isArray: false,
+                            },
+                          }}
+                        />
+                      </StatusTable>
+                    </React.Fragment>
+                  ) : (
+                    <div>
+                      <CardSubHeader>{t("WS_COMMON_CONNECTION_HOLDER_DETAILS_HEADER")}</CardSubHeader>
+                      <CardText>{t("WS_SAME_AS_PROPERTY_OWNERS")}</CardText>
+                    </div>
+                  )}
+                  <React.Fragment>
+                    <CardHeader styles={{ fontSize: "28px" }}>{t("WS_COMMON_PROPERTY_DETAILS")}</CardHeader>
+                    <StatusTable>
+                      {/* <Row
                     label={t("WS_PROPERTY_ID_LABEL")}
                     text={data?.WaterConnection?.[0]?.propertyId || data?.SewerageConnections?.[0]?.propertyId}
                     textStyle={{ wordBreak: "break-word" }}
                   /> */}
-                  <Row
-                    label={t("WS_OWN_DETAIL_OWN_NAME_LABEL")}
-                    text={
-                      PTData?.Properties?.[0]?.owners.sort((a, b) => a?.additionalDetails?.ownerSequence - b?.additionalDetails?.ownerSequence)?.[0]
-                        ?.name
-                    }
-                    textStyle={{ whiteSpace: "pre" }}
-                  />
-                  <Row
-                    label={t("WS_PROPERTY_ADDRESS")}
-                    text={
-                      formatPropertyAddress(PTData?.Properties?.[0]?.address) ||
-                      t("CS_NA")
-                    }
-                    textStyle={{ wordBreak: "break-word" }}
-                    privacy={{
-                      uuid: PTData?.Properties?.[0]?.owners?.[0]?.uuid,
-                      fieldName: [
-                        "houseNo",
-                        "buildingName",
-                        "street",
-                        "landmark",
-                        "locality",
-                        "subLocality",
-                        "block",
-                        "zone",
-                        "pincode",
-                      ],
-                      model: "Property",
-                      hide: !PTData?.Properties?.[0]?.address,
-                      showValue: true,
-                      loadData: {
-                        serviceName: "/property-services/property/_search",
-                        requestBody: {},
-                        requestParam: {
-                          tenantId: tenantId,
-                          propertyIds: PTData?.Properties?.[0]?.propertyId,
-                        },
-                        jsonPath: "Properties[0].address.street",
-                        isArray: false,
-                        d: (res) =>
-                          formatPropertyAddress(
-                            _.get(res, "Properties[0].address", {})
-                          ),
-                      },
-                    }}
-                  />
-                  <Link
-                    to={`/digit-ui/citizen/commonpt/view-property?propertyId=${data?.WaterConnection?.[0]?.propertyId || data?.SewerageConnections?.[0]?.propertyId
-                      }&tenantId=${data?.WaterConnection?.[0]?.tenantId || data?.SewerageConnections?.[0]?.tenantId}`}
-                  >
-                    <LinkButton style={{ textAlign: "left" }} label={t("WS_VIEW_PROPERTY")} />
-                  </Link>
-                </StatusTable>
-              </React.Fragment>
+                      <Row
+                        label={t("WS_OWN_DETAIL_OWN_NAME_LABEL")}
+                        text={
+                          PTData?.Properties?.[0]?.owners.sort(
+                            (a, b) => a?.additionalDetails?.ownerSequence - b?.additionalDetails?.ownerSequence
+                          )?.[0]?.name
+                        }
+                        textStyle={{ whiteSpace: "pre" }}
+                      />
+                      <Row
+                        label={t("WS_PROPERTY_ADDRESS")}
+                        text={formatPropertyAddress(PTData?.Properties?.[0]?.address) || t("CS_NA")}
+                        textStyle={{ wordBreak: "break-word" }}
+                        privacy={{
+                          uuid: PTData?.Properties?.[0]?.owners?.[0]?.uuid,
+                          fieldName: ["houseNo", "buildingName", "street", "landmark", "locality", "subLocality", "block", "zone", "pincode"],
+                          model: "Property",
+                          hide: !PTData?.Properties?.[0]?.address,
+                          showValue: true,
+                          loadData: {
+                            serviceName: "/property-services/property/_search",
+                            requestBody: {},
+                            requestParam: {
+                              tenantId: tenantId,
+                              propertyIds: PTData?.Properties?.[0]?.propertyId,
+                            },
+                            jsonPath: "Properties[0].address.street",
+                            isArray: false,
+                            d: (res) => formatPropertyAddress(_.get(res, "Properties[0].address", {})),
+                          },
+                        }}
+                      />
+                      <Link
+                        to={`/digit-ui/citizen/commonpt/view-property?propertyId=${
+                          data?.WaterConnection?.[0]?.propertyId || data?.SewerageConnections?.[0]?.propertyId
+                        }&tenantId=${data?.WaterConnection?.[0]?.tenantId || data?.SewerageConnections?.[0]?.tenantId}`}
+                      >
+                        <LinkButton style={{ textAlign: "left" }} label={t("WS_VIEW_PROPERTY")} />
+                      </Link>
+                    </StatusTable>
+                  </React.Fragment>
 
-              <CardHeader styles={{ fontSize: "28px" }}>{t("PT_LOCATION_DETAILS")}</CardHeader>
-              <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
-                {/* <Row
+                  <CardHeader styles={{ fontSize: "28px" }}>{t("PT_LOCATION_DETAILS")}</CardHeader>
+                  <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
+                    {/* <Row
                   label={t("WS_ZRO_LOCATION")}
                   text={`${t(
                     checkForNA(
@@ -1469,502 +1437,697 @@ const WSApplicationDetails = () => {
                     )
                   )}`}
                 /> */}
-                <Row
-                  label={t("COMMON_ADDRESS_TYPE")}
-                  text={`${t(checkForNA(propertyAddress?.addressType?.i18nKey || propertyAddress?.addressType?.code || propertyAddress?.addressType))}`}
-                />
-                <Row
-                  label={t("CORE_COMMON_PROFILE_CITY")}
-                  text={`${t(
-                    checkForNA(
-                      (propertyAddress?.city?.name || propertyAddress?.city?.code || propertyAddress?.city) === "dl.djb"
-                        ? "Delhi"
-                        : propertyAddress?.city?.name || propertyAddress?.city?.code || propertyAddress?.city
-                    )
-                  )}`}
-                />
-                <Row label={t("PINCODE")} text={`${t(checkForNA(propertyAddress?.pincode || propertyAddress?.pinCode))}`} />
-                <Row
-                  label={t("LOCALITY")}
-                  text={`${t(checkForNA(propertyAddress?.locality?.name || propertyAddress?.locality?.code || propertyAddress?.locality))}`}
-                />
-                <Row
-                  label={t("SubLocality")}
-                  text={`${t(checkForNA(propertyAddress?.subLocality?.name || propertyAddress?.subLocality?.code || propertyAddress?.subLocality))}`}
-                />
-                <Row label={t("COMMON_COLONY_MCD_CATEGORY")} text={`${t(checkForNA(propertyAddress?.colonyMcdCategory))}`} />
-                <Row label={t("STREET_NAME")} text={`${t(checkForNA(propertyAddress?.streetName || propertyAddress?.street))}`} />
-                <Row label={t("ADDRESS_LINE2")} text={`${t(checkForNA(propertyAddress?.addressLine2))}`} />
-                <Row label={t("HOUSE_NO")} text={`${t(checkForNA(propertyAddress?.houseNo || propertyAddress?.doorNo))}`} />
-                <Row
-                  label={
-                    t("WS_AT_WHICH_FLOOR_CONSUMER_RESIDES") !== "WS_AT_WHICH_FLOOR_CONSUMER_RESIDES"
-                      ? t("WS_AT_WHICH_FLOOR_CONSUMER_RESIDES")
-                      : "At which Floor Consumer Resides"
-                  }
-                  text={`${t(checkForNA(getFloorDisplay(rawFloorConsumerResides)))}`}
-                />
-                <Row
-                  label={
-                    t("WS_TOTAL_NUMBER_OF_FLOORS_IN_THE_BUILDING") !== "WS_TOTAL_NUMBER_OF_FLOORS_IN_THE_BUILDING"
-                      ? t("WS_TOTAL_NUMBER_OF_FLOORS_IN_THE_BUILDING")
-                      : "Total Number of floor in the Building"
-                  }
-                  text={`${t(checkForNA(getFloorDisplay(rawTotalFloors)))}`}
-                />
-                <Row label={t("LATITUDE_GEOTAG")} text={`${t(checkForNA(rawLatitude))}`} />
-                <Row label={t("LONGITUDE_GEOTAG")} text={`${t(checkForNA(rawLongitude))}`} />
-                <Row
-                  label={t("COMMON_ASSEMBLY")}
-                  text={`${t(
-                    checkForNA(
-                      propertyAddress?.assembly?.name || propertyAddress?.assembly?.code || propertyAddress?.assembly || additionalDetails?.assembly
-                    )
-                  )}`}
-                />
+                    <Row
+                      label={t("COMMON_ADDRESS_TYPE")}
+                      text={`${t(
+                        checkForNA(propertyAddress?.addressType?.i18nKey || propertyAddress?.addressType?.code || propertyAddress?.addressType)
+                      )}`}
+                    />
+                    <Row
+                      label={t("CORE_COMMON_PROFILE_CITY")}
+                      text={`${t(
+                        checkForNA(
+                          (propertyAddress?.city?.name || propertyAddress?.city?.code || propertyAddress?.city) === "dl.djb"
+                            ? "Delhi"
+                            : propertyAddress?.city?.name || propertyAddress?.city?.code || propertyAddress?.city
+                        )
+                      )}`}
+                    />
+                    <Row label={t("PINCODE")} text={`${t(checkForNA(propertyAddress?.pincode || propertyAddress?.pinCode))}`} />
+                    <Row
+                      label={t("LOCALITY")}
+                      text={`${t(checkForNA(propertyAddress?.locality?.name || propertyAddress?.locality?.code || propertyAddress?.locality))}`}
+                    />
+                    <Row
+                      label={t("SubLocality")}
+                      text={`${t(
+                        checkForNA(propertyAddress?.subLocality?.name || propertyAddress?.subLocality?.code || propertyAddress?.subLocality)
+                      )}`}
+                    />
+                    <Row label={t("COMMON_COLONY_MCD_CATEGORY")} text={`${t(checkForNA(propertyAddress?.colonyMcdCategory))}`} />
+                    <Row label={t("STREET_NAME")} text={`${t(checkForNA(propertyAddress?.streetName || propertyAddress?.street))}`} />
+                    <Row label={t("ADDRESS_LINE2")} text={`${t(checkForNA(propertyAddress?.addressLine2))}`} />
+                    <Row label={t("HOUSE_NO")} text={`${t(checkForNA(propertyAddress?.houseNo || propertyAddress?.doorNo))}`} />
+                    <Row
+                      label={
+                        t("WS_AT_WHICH_FLOOR_CONSUMER_RESIDES") !== "WS_AT_WHICH_FLOOR_CONSUMER_RESIDES"
+                          ? t("WS_AT_WHICH_FLOOR_CONSUMER_RESIDES")
+                          : "At which Floor Consumer Resides"
+                      }
+                      text={`${t(checkForNA(getFloorDisplay(rawFloorConsumerResides)))}`}
+                    />
+                    <Row
+                      label={
+                        t("WS_TOTAL_NUMBER_OF_FLOORS_IN_THE_BUILDING") !== "WS_TOTAL_NUMBER_OF_FLOORS_IN_THE_BUILDING"
+                          ? t("WS_TOTAL_NUMBER_OF_FLOORS_IN_THE_BUILDING")
+                          : "Total Number of floor in the Building"
+                      }
+                      text={`${t(checkForNA(getFloorDisplay(rawTotalFloors)))}`}
+                    />
+                    <Row label={t("LATITUDE_GEOTAG")} text={`${t(checkForNA(rawLatitude))}`} />
+                    <Row label={t("LONGITUDE_GEOTAG")} text={`${t(checkForNA(rawLongitude))}`} />
+                    <Row
+                      label={t("COMMON_ASSEMBLY")}
+                      text={`${t(
+                        checkForNA(
+                          propertyAddress?.assembly?.name ||
+                            propertyAddress?.assembly?.code ||
+                            propertyAddress?.assembly ||
+                            additionalDetails?.assembly
+                        )
+                      )}`}
+                    />
 
-                <Row
-                  label={t("COMMON_WARD")}
-                  text={`${t(
-                    checkForNA(
-                      propertyAddress?.block?.name ||
-                      propertyAddress?.block?.code ||
-                      propertyAddress?.block ||
-                      propertyAddress?.ward?.name ||
-                      propertyAddress?.ward?.code ||
-                      propertyAddress?.ward ||
-                      additionalDetails?.ward
-                    )
-                  )}`}
-                />
-                <Row
-                  label={t("COMMON_ZONE")}
-                  text={`${t(
-                    checkForNA(propertyAddress?.zone?.name || propertyAddress?.zone?.code || propertyAddress?.zone || additionalDetails?.zone)
-                  )}`}
-                />
+                    <Row
+                      label={t("COMMON_WARD")}
+                      text={`${t(
+                        checkForNA(
+                          propertyAddress?.block?.name ||
+                            propertyAddress?.block?.code ||
+                            propertyAddress?.block ||
+                            propertyAddress?.ward?.name ||
+                            propertyAddress?.ward?.code ||
+                            propertyAddress?.ward ||
+                            additionalDetails?.ward
+                        )
+                      )}`}
+                    />
+                    <Row
+                      label={t("COMMON_ZONE")}
+                      text={`${t(
+                        checkForNA(propertyAddress?.zone?.name || propertyAddress?.zone?.code || propertyAddress?.zone || additionalDetails?.zone)
+                      )}`}
+                    />
 
-                {validActualAssembly ? (
-                  <Row
-                    label={t("COMMON_CURRENT_ASSEMBLY") && t("COMMON_CURRENT_ASSEMBLY") !== "Assembly" && t("COMMON_CURRENT_ASSEMBLY") !== "COMMON_CURRENT_ASSEMBLY" ? t("COMMON_CURRENT_ASSEMBLY") : "Actual Assembly"}
-                    text={`${t(validActualAssembly)}`}
-                  />
-                ) : null}
-                {validActualWard ? (
-                  <Row
-                    label={t("COMMON_CURRENT_WARD") && t("COMMON_CURRENT_WARD") !== "Ward" && t("COMMON_CURRENT_WARD") !== "COMMON_CURRENT_WARD" ? t("COMMON_CURRENT_WARD") : "Actual Ward"}
-                    text={`${t(validActualWard)}`}
-                  />
-                ) : null}
-                {validActualZone ? (
-                  <Row
-                    label={t("COMMON_CURRENT_ZONE") && t("COMMON_CURRENT_ZONE") !== "Zone" && t("COMMON_CURRENT_ZONE") !== "COMMON_CURRENT_ZONE" ? t("COMMON_CURRENT_ZONE") : "Actual Zone"}
-                    text={`${t(validActualZone)}`}
-                  />
-                ) : null}
-                <Row label={t("LANDMARK")} text={`${t(checkForNA(propertyAddress?.landmark))}`} />
-              </StatusTable>
+                    {validActualAssembly ? (
+                      <Row
+                        label={
+                          t("COMMON_CURRENT_ASSEMBLY") &&
+                          t("COMMON_CURRENT_ASSEMBLY") !== "Assembly" &&
+                          t("COMMON_CURRENT_ASSEMBLY") !== "COMMON_CURRENT_ASSEMBLY"
+                            ? t("COMMON_CURRENT_ASSEMBLY")
+                            : "Actual Assembly"
+                        }
+                        text={`${t(validActualAssembly)}`}
+                      />
+                    ) : null}
+                    {validActualWard ? (
+                      <Row
+                        label={
+                          t("COMMON_CURRENT_WARD") && t("COMMON_CURRENT_WARD") !== "Ward" && t("COMMON_CURRENT_WARD") !== "COMMON_CURRENT_WARD"
+                            ? t("COMMON_CURRENT_WARD")
+                            : "Actual Ward"
+                        }
+                        text={`${t(validActualWard)}`}
+                      />
+                    ) : null}
+                    {validActualZone ? (
+                      <Row
+                        label={
+                          t("COMMON_CURRENT_ZONE") && t("COMMON_CURRENT_ZONE") !== "Zone" && t("COMMON_CURRENT_ZONE") !== "COMMON_CURRENT_ZONE"
+                            ? t("COMMON_CURRENT_ZONE")
+                            : "Actual Zone"
+                        }
+                        text={`${t(validActualZone)}`}
+                      />
+                    ) : null}
+                    <Row label={t("LANDMARK")} text={`${t(checkForNA(propertyAddress?.landmark))}`} />
+                  </StatusTable>
 
-              <CardHeader styles={{ fontSize: "28px" }}>{t("WS_PROPERTY_AND_WATER_CONNECTION_USE_DETAILS")}</CardHeader>
-              <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
-                <Row
-                  label={t("WS_CATEGORY_TYPE")}
-                  text={`${t(
-                    checkForNA(
-                      propertyAdditionalDetails?.categoryType?.i18nKey ||
-                      propertyAdditionalDetails?.categoryType?.code ||
-                      propertyAdditionalDetails?.categoryType ||
-                      propertyAdditionalDetails?.waterConnectionUsageType?.i18nKey ||
-                      propertyAdditionalDetails?.waterConnectionUsageType?.code ||
-                      propertyAdditionalDetails?.waterConnectionUsageType ||
-                      useDetails?.categoryType?.i18nKey ||
-                      useDetails?.categoryType?.code ||
-                      useDetails?.categoryType ||
-                      useDetails?.WaterConnectionUsageType?.i18nKey ||
-                      useDetails?.WaterConnectionUsageType?.code ||
-                      useDetails?.WaterConnectionUsageType
-                    )
-                  )}`}
-                />
-                <Row
-                  label={t("WS_PROPERTY_CATEGORY")}
-                  text={`${t(
-                    checkForNA(
-                      propertyAdditionalDetails?.propertyCategory?.i18nKey ||
-                      propertyAdditionalDetails?.propertyCategory?.name ||
-                      propertyAdditionalDetails?.propertyCategory?.code ||
-                      propertyAdditionalDetails?.propertyCategory ||
-                      PTData?.Properties?.[0]?.usageCategory ||
-                      useDetails?.propertyCategory?.i18nKey ||
-                      useDetails?.propertyCategory?.name ||
-                      useDetails?.propertyCategory?.code ||
-                      useDetails?.propertyCategory ||
-                      applicationData?.property?.usageCategory
-                    )
-                  )}`}
-                />
-                <Row
-                  label={t("WS_PROPERTY_TYPE")}
-                  text={`${t(
-                    checkForNA(
-                      propertyAdditionalDetails?.propertyType?.i18nKey ||
-                      propertyAdditionalDetails?.propertyType?.name ||
-                      propertyAdditionalDetails?.propertyType?.code ||
-                      propertyAdditionalDetails?.propertyType ||
-                      PTData?.Properties?.[0]?.propertyType ||
-                      useDetails?.propertyType?.i18nKey ||
-                      useDetails?.propertyType?.name ||
-                      useDetails?.propertyType?.code ||
-                      useDetails?.propertyType
-                    )
-                  )}`}
-                />
-                <Row
-                  label={t("WS_NUMBER_OF_FLOORS")}
-                  text={`${t(
-                    checkForNA(
-                      getFloorDisplay(
-                        propertyAddress?.atWhichFloorConsumerResides ||
-                        propertyAdditionalDetails?.atWhichFloorConsumerResides ||
-                        propertyAdditionalDetails?.numberOfFloors ||
-                        propertyAdditionalDetails?.noOfFloors ||
-                        propertyAddress?.numberOfFloors ||
-                        propertyAddress?.noOfFloors ||
-                        PTData?.Properties?.[0]?.noOfFloors ||
-                        PTData?.Properties?.[0]?.numberOfFloors ||
-                        rawFloorConsumerResides ||
-                        useDetails?.noOfFloors?.i18nKey ||
-                        useDetails?.noOfFloors?.code ||
-                        useDetails?.noOfFloors ||
-                        useDetails?.numberOfFloors
+                  <CardHeader styles={{ fontSize: "28px" }}>{t("WS_PROPERTY_AND_WATER_CONNECTION_USE_DETAILS")}</CardHeader>
+                  <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
+                    <Row
+                      label={t("WS_CATEGORY_TYPE")}
+                      text={`${t(
+                        checkForNA(
+                          propertyAdditionalDetails?.categoryType?.i18nKey ||
+                            propertyAdditionalDetails?.categoryType?.code ||
+                            propertyAdditionalDetails?.categoryType ||
+                            propertyAdditionalDetails?.waterConnectionUsageType?.i18nKey ||
+                            propertyAdditionalDetails?.waterConnectionUsageType?.code ||
+                            propertyAdditionalDetails?.waterConnectionUsageType ||
+                            useDetails?.categoryType?.i18nKey ||
+                            useDetails?.categoryType?.code ||
+                            useDetails?.categoryType ||
+                            useDetails?.WaterConnectionUsageType?.i18nKey ||
+                            useDetails?.WaterConnectionUsageType?.code ||
+                            useDetails?.WaterConnectionUsageType
+                        )
+                      )}`}
+                    />
+                    <Row
+                      label={t("WS_PROPERTY_CATEGORY")}
+                      text={`${t(
+                        checkForNA(
+                          propertyAdditionalDetails?.propertyCategory?.i18nKey ||
+                            propertyAdditionalDetails?.propertyCategory?.name ||
+                            propertyAdditionalDetails?.propertyCategory?.code ||
+                            propertyAdditionalDetails?.propertyCategory ||
+                            PTData?.Properties?.[0]?.usageCategory ||
+                            useDetails?.propertyCategory?.i18nKey ||
+                            useDetails?.propertyCategory?.name ||
+                            useDetails?.propertyCategory?.code ||
+                            useDetails?.propertyCategory ||
+                            applicationData?.property?.usageCategory
+                        )
+                      )}`}
+                    />
+                    <Row
+                      label={t("WS_PROPERTY_TYPE")}
+                      text={`${t(
+                        checkForNA(
+                          propertyAdditionalDetails?.propertyType?.i18nKey ||
+                            propertyAdditionalDetails?.propertyType?.name ||
+                            propertyAdditionalDetails?.propertyType?.code ||
+                            propertyAdditionalDetails?.propertyType ||
+                            PTData?.Properties?.[0]?.propertyType ||
+                            useDetails?.propertyType?.i18nKey ||
+                            useDetails?.propertyType?.name ||
+                            useDetails?.propertyType?.code ||
+                            useDetails?.propertyType
+                        )
+                      )}`}
+                    />
+                    <Row
+                      label={t("WS_NUMBER_OF_FLOORS")}
+                      text={`${t(
+                        checkForNA(
+                          getFloorDisplay(
+                            propertyAddress?.atWhichFloorConsumerResides ||
+                              propertyAdditionalDetails?.atWhichFloorConsumerResides ||
+                              propertyAdditionalDetails?.numberOfFloors ||
+                              propertyAdditionalDetails?.noOfFloors ||
+                              propertyAddress?.numberOfFloors ||
+                              propertyAddress?.noOfFloors ||
+                              PTData?.Properties?.[0]?.noOfFloors ||
+                              PTData?.Properties?.[0]?.numberOfFloors ||
+                              rawFloorConsumerResides ||
+                              useDetails?.noOfFloors?.i18nKey ||
+                              useDetails?.noOfFloors?.code ||
+                              useDetails?.noOfFloors ||
+                              useDetails?.numberOfFloors
+                          )
+                        )
+                      )}`}
+                    />
+                    <Row
+                      label={t("WS_PLOT_AREA")}
+                      text={`${t(
+                        checkForNA(
+                          propertyAdditionalDetails?.plotArea !== undefined &&
+                            propertyAdditionalDetails?.plotArea !== null &&
+                            propertyAdditionalDetails?.plotArea !== ""
+                            ? propertyAdditionalDetails.plotArea
+                            : PTData?.Properties?.[0]?.landArea !== undefined &&
+                              PTData?.Properties?.[0]?.landArea !== null &&
+                              PTData?.Properties?.[0]?.landArea !== ""
+                            ? PTData.Properties[0].landArea
+                            : useDetails?.plotArea
+                        )
+                      )}`}
+                    />
+                    <Row
+                      label={t("WS_BUILT_UP_AREA")}
+                      text={`${t(
+                        checkForNA(
+                          propertyAdditionalDetails?.builtUpArea !== undefined &&
+                            propertyAdditionalDetails?.builtUpArea !== null &&
+                            propertyAdditionalDetails?.builtUpArea !== ""
+                            ? propertyAdditionalDetails.builtUpArea
+                            : PTData?.Properties?.[0]?.superBuiltUpArea !== undefined &&
+                              PTData?.Properties?.[0]?.superBuiltUpArea !== null &&
+                              PTData?.Properties?.[0]?.superBuiltUpArea !== ""
+                            ? PTData.Properties[0].superBuiltUpArea
+                            : useDetails?.builtUpArea
+                        )
+                      )}`}
+                    />
+                    <Row
+                      label={t("WS_HEIGHT_OF_THE_BUILDING")}
+                      text={`${t(
+                        checkForNA(
+                          propertyAdditionalDetails?.heightOfTheBuilding !== undefined &&
+                            propertyAdditionalDetails?.heightOfTheBuilding !== null &&
+                            propertyAdditionalDetails?.heightOfTheBuilding !== ""
+                            ? propertyAdditionalDetails.heightOfTheBuilding
+                            : PTData?.Properties?.[0]?.heightOfTheBuilding !== undefined &&
+                              PTData?.Properties?.[0]?.heightOfTheBuilding !== null &&
+                              PTData?.Properties?.[0]?.heightOfTheBuilding !== ""
+                            ? PTData.Properties[0].heightOfTheBuilding
+                            : useDetails?.heightOfTheBuilding
+                        )
+                      )}`}
+                    />
+                    <Row
+                      label={t("WS_SELECT_YEAR_OF_CONSTRUCTION")}
+                      text={`${t(
+                        checkForNA(
+                          propertyAdditionalDetails?.yearOfConstruction?.i18nKey ||
+                            propertyAdditionalDetails?.yearOfConstruction?.value ||
+                            propertyAdditionalDetails?.yearOfConstruction?.code ||
+                            propertyAdditionalDetails?.yearOfConstruction ||
+                            propertyAdditionalDetails?.SelectYearofConstruction?.i18nKey ||
+                            propertyAdditionalDetails?.SelectYearofConstruction?.value ||
+                            propertyAdditionalDetails?.SelectYearofConstruction?.code ||
+                            propertyAdditionalDetails?.SelectYearofConstruction ||
+                            propertyAdditionalDetails?.constructionYear?.i18nKey ||
+                            propertyAdditionalDetails?.constructionYear?.value ||
+                            propertyAdditionalDetails?.constructionYear?.code ||
+                            propertyAdditionalDetails?.constructionYear ||
+                            useDetails?.SelectYearofConstruction?.i18nKey ||
+                            useDetails?.SelectYearofConstruction?.value ||
+                            useDetails?.SelectYearofConstruction?.code ||
+                            useDetails?.SelectYearofConstruction ||
+                            useDetails?.constructionYear?.i18nKey ||
+                            useDetails?.constructionYear?.code ||
+                            useDetails?.constructionYear ||
+                            useDetails?.yearOfConstruction
+                        )
+                      )}`}
+                    />
+                    {(() => {
+                      const isRes = String(
+                        propertyAdditionalDetails?.propertyCategory?.code ||
+                          propertyAdditionalDetails?.propertyCategory?.name ||
+                          propertyAdditionalDetails?.propertyCategory ||
+                          PTData?.Properties?.[0]?.usageCategory ||
+                          PTData?.Properties?.[0]?.propertyType ||
+                          useDetails?.propertyCategory?.code ||
+                          useDetails?.propertyCategory?.name ||
+                          useDetails?.propertyCategory ||
+                          applicationData?.additionalDetails?.propertyCategory?.code ||
+                          applicationData?.additionalDetails?.propertyCategory ||
+                          applicationData?.property?.propertyType?.propertyCategory ||
+                          applicationData?.property?.usageCategory ||
+                          ""
                       )
-                    )
-                  )}`}
-                />
-                <Row
-                  label={t("WS_PLOT_AREA")}
-                  text={`${t(
-                    checkForNA(
-                      (propertyAdditionalDetails?.plotArea !== undefined && propertyAdditionalDetails?.plotArea !== null && propertyAdditionalDetails?.plotArea !== "")
-                        ? propertyAdditionalDetails.plotArea
-                        : (PTData?.Properties?.[0]?.landArea !== undefined && PTData?.Properties?.[0]?.landArea !== null && PTData?.Properties?.[0]?.landArea !== "")
-                        ? PTData.Properties[0].landArea
-                        : useDetails?.plotArea
-                    )
-                  )}`}
-                />
-                <Row
-                  label={t("WS_BUILT_UP_AREA")}
-                  text={`${t(
-                    checkForNA(
-                      (propertyAdditionalDetails?.builtUpArea !== undefined && propertyAdditionalDetails?.builtUpArea !== null && propertyAdditionalDetails?.builtUpArea !== "")
-                        ? propertyAdditionalDetails.builtUpArea
-                        : (PTData?.Properties?.[0]?.superBuiltUpArea !== undefined && PTData?.Properties?.[0]?.superBuiltUpArea !== null && PTData?.Properties?.[0]?.superBuiltUpArea !== "")
-                        ? PTData.Properties[0].superBuiltUpArea
-                        : useDetails?.builtUpArea
-                    )
-                  )}`}
-                />
-                <Row
-                  label={t("WS_HEIGHT_OF_THE_BUILDING")}
-                  text={`${t(
-                    checkForNA(
-                      (propertyAdditionalDetails?.heightOfTheBuilding !== undefined && propertyAdditionalDetails?.heightOfTheBuilding !== null && propertyAdditionalDetails?.heightOfTheBuilding !== "")
-                        ? propertyAdditionalDetails.heightOfTheBuilding
-                        : (PTData?.Properties?.[0]?.heightOfTheBuilding !== undefined && PTData?.Properties?.[0]?.heightOfTheBuilding !== null && PTData?.Properties?.[0]?.heightOfTheBuilding !== "")
-                        ? PTData.Properties[0].heightOfTheBuilding
-                        : useDetails?.heightOfTheBuilding
-                    )
-                  )}`}
-                />
-                <Row
-                  label={t("WS_SELECT_YEAR_OF_CONSTRUCTION")}
-                  text={`${t(
-                    checkForNA(
-                      propertyAdditionalDetails?.yearOfConstruction?.i18nKey ||
-                      propertyAdditionalDetails?.yearOfConstruction?.value ||
-                      propertyAdditionalDetails?.yearOfConstruction?.code ||
-                      propertyAdditionalDetails?.yearOfConstruction ||
-                      propertyAdditionalDetails?.SelectYearofConstruction?.i18nKey ||
-                      propertyAdditionalDetails?.SelectYearofConstruction?.value ||
-                      propertyAdditionalDetails?.SelectYearofConstruction?.code ||
-                      propertyAdditionalDetails?.SelectYearofConstruction ||
-                      propertyAdditionalDetails?.constructionYear?.i18nKey ||
-                      propertyAdditionalDetails?.constructionYear?.value ||
-                      propertyAdditionalDetails?.constructionYear?.code ||
-                      propertyAdditionalDetails?.constructionYear ||
-                      useDetails?.SelectYearofConstruction?.i18nKey ||
-                      useDetails?.SelectYearofConstruction?.value ||
-                      useDetails?.SelectYearofConstruction?.code ||
-                      useDetails?.SelectYearofConstruction ||
-                      useDetails?.constructionYear?.i18nKey ||
-                      useDetails?.constructionYear?.code ||
-                      useDetails?.constructionYear ||
-                      useDetails?.yearOfConstruction
-                    )
-                  )}`}
-                />
-                {(() => {
-                  const isRes = String(
-                    propertyAdditionalDetails?.propertyCategory?.code ||
-                    propertyAdditionalDetails?.propertyCategory?.name ||
-                    propertyAdditionalDetails?.propertyCategory ||
-                    PTData?.Properties?.[0]?.usageCategory ||
-                    PTData?.Properties?.[0]?.propertyType ||
-                    useDetails?.propertyCategory?.code ||
-                    useDetails?.propertyCategory?.name ||
-                    useDetails?.propertyCategory ||
-                    applicationData?.additionalDetails?.propertyCategory?.code ||
-                    applicationData?.additionalDetails?.propertyCategory ||
-                    applicationData?.property?.propertyType?.propertyCategory ||
-                    applicationData?.property?.usageCategory ||
-                    ""
-                  ).toUpperCase().includes("RESIDENTIAL");
-                  const duVal =
-                    (propertyAdditionalDetails?.numberOfDwellingUnits !== undefined && propertyAdditionalDetails?.numberOfDwellingUnits !== null && propertyAdditionalDetails?.numberOfDwellingUnits !== "")
-                      ? propertyAdditionalDetails.numberOfDwellingUnits
-                      : (propertyAdditionalDetails?.NumberofDwellingUnits !== undefined && propertyAdditionalDetails?.NumberofDwellingUnits !== null && propertyAdditionalDetails?.NumberofDwellingUnits !== "")
-                      ? propertyAdditionalDetails.NumberofDwellingUnits
-                      : (propertyAdditionalDetails?.noOfDwellingUnits !== undefined && propertyAdditionalDetails?.noOfDwellingUnits !== null && propertyAdditionalDetails?.noOfDwellingUnits !== "")
-                      ? propertyAdditionalDetails.noOfDwellingUnits
-                      : (PTData?.Properties?.[0]?.numberOfDwellingUnits !== undefined && PTData?.Properties?.[0]?.numberOfDwellingUnits !== null && PTData?.Properties?.[0]?.numberOfDwellingUnits !== "")
-                      ? PTData.Properties[0].numberOfDwellingUnits
-                      : (PTData?.Properties?.[0]?.noOfDwellingUnits !== undefined && PTData?.Properties?.[0]?.noOfDwellingUnits !== null && PTData?.Properties?.[0]?.noOfDwellingUnits !== "")
-                      ? PTData.Properties[0].noOfDwellingUnits
-                      : (useDetails?.NumberofDwellingUnits !== undefined && useDetails?.NumberofDwellingUnits !== null && useDetails?.NumberofDwellingUnits !== "")
-                      ? useDetails.NumberofDwellingUnits
-                      : (useDetails?.noOfDwellingUnits !== undefined && useDetails?.noOfDwellingUnits !== null && useDetails?.noOfDwellingUnits !== "")
-                      ? useDetails.noOfDwellingUnits
-                      : useDetails?.numberOfDwellingUnits;
-                  if (!isRes || duVal === undefined || duVal === null || duVal === "" || duVal === "NA" || duVal === "N/A") {
-                    return null;
-                  }
-                  return <Row label={t("WS_NUMBER_OF_DWELLING_UNITS")} text={`${t(duVal)}`} />;
-                })()}
-                {Boolean(
-                  propertyAdditionalDetails?.numberOfRooms ||
-                  propertyAdditionalDetails?.NumberofRooms ||
-                  PTData?.Properties?.[0]?.numberOfRooms ||
-                  useDetails?.NumberofRooms ||
-                  useDetails?.numberOfRooms
-                ) && (
-                  <Row
-                    label={t("WS_NUMBER_OF_ROOMS")}
-                    text={`${t(
-                      checkForNA(
-                        propertyAdditionalDetails?.numberOfRooms ||
+                        .toUpperCase()
+                        .includes("RESIDENTIAL");
+                      const duVal =
+                        propertyAdditionalDetails?.numberOfDwellingUnits !== undefined &&
+                        propertyAdditionalDetails?.numberOfDwellingUnits !== null &&
+                        propertyAdditionalDetails?.numberOfDwellingUnits !== ""
+                          ? propertyAdditionalDetails.numberOfDwellingUnits
+                          : propertyAdditionalDetails?.NumberofDwellingUnits !== undefined &&
+                            propertyAdditionalDetails?.NumberofDwellingUnits !== null &&
+                            propertyAdditionalDetails?.NumberofDwellingUnits !== ""
+                          ? propertyAdditionalDetails.NumberofDwellingUnits
+                          : propertyAdditionalDetails?.noOfDwellingUnits !== undefined &&
+                            propertyAdditionalDetails?.noOfDwellingUnits !== null &&
+                            propertyAdditionalDetails?.noOfDwellingUnits !== ""
+                          ? propertyAdditionalDetails.noOfDwellingUnits
+                          : PTData?.Properties?.[0]?.numberOfDwellingUnits !== undefined &&
+                            PTData?.Properties?.[0]?.numberOfDwellingUnits !== null &&
+                            PTData?.Properties?.[0]?.numberOfDwellingUnits !== ""
+                          ? PTData.Properties[0].numberOfDwellingUnits
+                          : PTData?.Properties?.[0]?.noOfDwellingUnits !== undefined &&
+                            PTData?.Properties?.[0]?.noOfDwellingUnits !== null &&
+                            PTData?.Properties?.[0]?.noOfDwellingUnits !== ""
+                          ? PTData.Properties[0].noOfDwellingUnits
+                          : useDetails?.NumberofDwellingUnits !== undefined &&
+                            useDetails?.NumberofDwellingUnits !== null &&
+                            useDetails?.NumberofDwellingUnits !== ""
+                          ? useDetails.NumberofDwellingUnits
+                          : useDetails?.noOfDwellingUnits !== undefined &&
+                            useDetails?.noOfDwellingUnits !== null &&
+                            useDetails?.noOfDwellingUnits !== ""
+                          ? useDetails.noOfDwellingUnits
+                          : useDetails?.numberOfDwellingUnits;
+                      if (!isRes || duVal === undefined || duVal === null || duVal === "" || duVal === "NA" || duVal === "N/A") {
+                        return null;
+                      }
+                      return <Row label={t("WS_NUMBER_OF_DWELLING_UNITS")} text={`${t(duVal)}`} />;
+                    })()}
+                    {Boolean(
+                      propertyAdditionalDetails?.numberOfRooms ||
                         propertyAdditionalDetails?.NumberofRooms ||
                         PTData?.Properties?.[0]?.numberOfRooms ||
                         useDetails?.NumberofRooms ||
                         useDetails?.numberOfRooms
-                      )
-                    )}`}
-                  />
-                )}
-                {Boolean(
-                  propertyAdditionalDetails?.numberOfBeds ||
-                  propertyAdditionalDetails?.hospitalBeds ||
-                  PTData?.Properties?.[0]?.numberOfBeds ||
-                  useDetails?.numberOfBeds
-                ) && (
-                  <Row
-                    label={t("WS_NUMBER_OF_BEDS")}
-                    text={`${t(
-                      checkForNA(
-                        propertyAdditionalDetails?.numberOfBeds ||
+                    ) && (
+                      <Row
+                        label={t("WS_NUMBER_OF_ROOMS")}
+                        text={`${t(
+                          checkForNA(
+                            propertyAdditionalDetails?.numberOfRooms ||
+                              propertyAdditionalDetails?.NumberofRooms ||
+                              PTData?.Properties?.[0]?.numberOfRooms ||
+                              useDetails?.NumberofRooms ||
+                              useDetails?.numberOfRooms
+                          )
+                        )}`}
+                      />
+                    )}
+                    {Boolean(
+                      propertyAdditionalDetails?.numberOfBeds ||
                         propertyAdditionalDetails?.hospitalBeds ||
                         PTData?.Properties?.[0]?.numberOfBeds ||
                         useDetails?.numberOfBeds
-                      )
-                    )}`}
-                  />
-                )}
-                {Boolean(
-                  propertyAdditionalDetails?.numberOfStudents ||
-                  PTData?.Properties?.[0]?.numberOfStudents ||
-                  useDetails?.numberOfStudents
-                ) && (
-                  <Row
-                    label={t("WS_NUMBER_OF_STUDENTS")}
-                    text={`${t(
-                      checkForNA(
-                        propertyAdditionalDetails?.numberOfStudents ||
-                        PTData?.Properties?.[0]?.numberOfStudents ||
-                        useDetails?.numberOfStudents
-                      )
-                    )}`}
-                  />
-                )}
-                {(Array.isArray(
-                  propertyAdditionalDetails?.questions ||
-                  propertyAdditionalDetails?.questionAnswers ||
-                  propertyAdditionalDetails?.propertyQuestions ||
-                  PTData?.Properties?.[0]?.questions ||
-                  useDetails?.questions ||
-                  useDetails?.questionAnswers ||
-                  applicationData?.additionalDetails?.questions ||
-                  applicationData?.additionalDetails?.questionAnswers ||
-                  applicationData?.property?.additionalDetails?.questions
-                )
-                  ? propertyAdditionalDetails?.questions ||
-                  propertyAdditionalDetails?.questionAnswers ||
-                  propertyAdditionalDetails?.propertyQuestions ||
-                  PTData?.Properties?.[0]?.questions ||
-                  useDetails?.questions ||
-                  useDetails?.questionAnswers ||
-                  applicationData?.additionalDetails?.questions ||
-                  applicationData?.additionalDetails?.questionAnswers ||
-                  applicationData?.property?.additionalDetails?.questions
-                  : []
-                ).map((q, idx) => {
-                  const qText = typeof q === "object" ? q?.question || q?.questionText || q?.title || `Question ${idx + 1}` : `Question ${idx + 1}`;
-                  const aText = typeof q === "object" ? (typeof q?.answer === "object" ? (q?.answer?.name || q?.answer?.value || q?.answer?.code) : q?.answer) : q;
-                  const trimmedQ = String(qText || "").trim();
-                  const directTrans = t(trimmedQ);
-                  const snakeKey = `WS_${trimmedQ.replace(/([a-z0-9])([A-Z])/g, "$1_$2").replace(/[\s-]+/g, "_").toUpperCase()}`;
-                  const snakeTrans = t(snakeKey);
-                  const displayLabel =
-                    directTrans && directTrans !== trimmedQ
-                      ? directTrans
-                      : snakeTrans && snakeTrans !== snakeKey
-                      ? snakeTrans
-                      : trimmedQ
-                          .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-                          .replace(/[_-]+/g, " ")
-                          .replace(/\s+/g, " ")
-                          .trim()
-                          .replace(/\b\w/g, (c) => c.toUpperCase());
-                  return <Row key={`question_${idx}`} label={displayLabel} text={`${t(checkForNA(aText))}`} />;
-                })}
-                {(() => {
-                  const isInfraPaid =
-                    propertyAdditionalDetails?.isInfraChargesPaid ||
-                    PTData?.Properties?.[0]?.additionalDetails?.isInfraChargesPaid ||
-                    useDetails?.isInfraChargesPaid ||
-                    applicationData?.additionalDetails?.isInfraChargesPaid ||
-                    applicationData?.property?.additionalDetails?.isInfraChargesPaid;
-                  const isPrevConn =
-                    propertyAdditionalDetails?.isPreviousWaterConnectionExist ||
-                    PTData?.Properties?.[0]?.additionalDetails?.isPreviousWaterConnectionExist ||
-                    useDetails?.isPreviousWaterConnectionExist ||
-                    applicationData?.additionalDetails?.isPreviousWaterConnectionExist ||
-                    applicationData?.property?.additionalDetails?.isPreviousWaterConnectionExist;
-                  return (
-                    <React.Fragment>
-                      {isInfraPaid && (
-                        <Row
-                          label={t("WS_INFRA_CHARGES_PREVIOUSLY_PAID")}
-                          text={isInfraPaid === "YES" ? t("CS_COMMON_YES") || "Yes" : t("CS_COMMON_NO") || "No"}
-                        />
-                      )}
-                      {isInfraPaid === "NO" && isPrevConn && (
-                        <Row
-                          label={t("WS_PREVIOUS_WATER_CONNECTION_EXIST")}
-                          text={isPrevConn === "YES" ? t("CS_COMMON_YES") || "Yes" : t("CS_COMMON_NO") || "No"}
-                        />
-                      )}
-                    </React.Fragment>
-                  );
-                })()}
-              </StatusTable>
+                    ) && (
+                      <Row
+                        label={t("WS_NUMBER_OF_BEDS")}
+                        text={`${t(
+                          checkForNA(
+                            propertyAdditionalDetails?.numberOfBeds ||
+                              propertyAdditionalDetails?.hospitalBeds ||
+                              PTData?.Properties?.[0]?.numberOfBeds ||
+                              useDetails?.numberOfBeds
+                          )
+                        )}`}
+                      />
+                    )}
+                    {Boolean(
+                      propertyAdditionalDetails?.numberOfStudents || PTData?.Properties?.[0]?.numberOfStudents || useDetails?.numberOfStudents
+                    ) && (
+                      <Row
+                        label={t("WS_NUMBER_OF_STUDENTS")}
+                        text={`${t(
+                          checkForNA(
+                            propertyAdditionalDetails?.numberOfStudents || PTData?.Properties?.[0]?.numberOfStudents || useDetails?.numberOfStudents
+                          )
+                        )}`}
+                      />
+                    )}
+                    {(Array.isArray(
+                      propertyAdditionalDetails?.questions ||
+                        propertyAdditionalDetails?.questionAnswers ||
+                        propertyAdditionalDetails?.propertyQuestions ||
+                        PTData?.Properties?.[0]?.questions ||
+                        useDetails?.questions ||
+                        useDetails?.questionAnswers ||
+                        applicationData?.additionalDetails?.questions ||
+                        applicationData?.additionalDetails?.questionAnswers ||
+                        applicationData?.property?.additionalDetails?.questions
+                    )
+                      ? propertyAdditionalDetails?.questions ||
+                        propertyAdditionalDetails?.questionAnswers ||
+                        propertyAdditionalDetails?.propertyQuestions ||
+                        PTData?.Properties?.[0]?.questions ||
+                        useDetails?.questions ||
+                        useDetails?.questionAnswers ||
+                        applicationData?.additionalDetails?.questions ||
+                        applicationData?.additionalDetails?.questionAnswers ||
+                        applicationData?.property?.additionalDetails?.questions
+                      : []
+                    ).map((q, idx) => {
+                      const qText =
+                        typeof q === "object" ? q?.question || q?.questionText || q?.title || `Question ${idx + 1}` : `Question ${idx + 1}`;
+                      const aText =
+                        typeof q === "object"
+                          ? typeof q?.answer === "object"
+                            ? q?.answer?.name || q?.answer?.value || q?.answer?.code
+                            : q?.answer
+                          : q;
+                      const trimmedQ = String(qText || "").trim();
+                      const directTrans = t(trimmedQ);
+                      const snakeKey = `WS_${trimmedQ
+                        .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+                        .replace(/[\s-]+/g, "_")
+                        .toUpperCase()}`;
+                      const snakeTrans = t(snakeKey);
+                      const displayLabel =
+                        directTrans && directTrans !== trimmedQ
+                          ? directTrans
+                          : snakeTrans && snakeTrans !== snakeKey
+                          ? snakeTrans
+                          : trimmedQ
+                              .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+                              .replace(/[_-]+/g, " ")
+                              .replace(/\s+/g, " ")
+                              .trim()
+                              .replace(/\b\w/g, (c) => c.toUpperCase());
+                      return <Row key={`question_${idx}`} label={displayLabel} text={`${t(checkForNA(aText))}`} />;
+                    })}
+                    {(() => {
+                      const isInfraPaid =
+                        propertyAdditionalDetails?.isInfraChargesPaid ||
+                        PTData?.Properties?.[0]?.additionalDetails?.isInfraChargesPaid ||
+                        useDetails?.isInfraChargesPaid ||
+                        applicationData?.additionalDetails?.isInfraChargesPaid ||
+                        applicationData?.property?.additionalDetails?.isInfraChargesPaid;
+                      const isPrevConn =
+                        propertyAdditionalDetails?.isPreviousWaterConnectionExist ||
+                        PTData?.Properties?.[0]?.additionalDetails?.isPreviousWaterConnectionExist ||
+                        useDetails?.isPreviousWaterConnectionExist ||
+                        applicationData?.additionalDetails?.isPreviousWaterConnectionExist ||
+                        applicationData?.property?.additionalDetails?.isPreviousWaterConnectionExist;
+                      return (
+                        <React.Fragment>
+                          {isInfraPaid && (
+                            <Row
+                              label={t("WS_INFRA_CHARGES_PREVIOUSLY_PAID")}
+                              text={isInfraPaid === "YES" ? t("CS_COMMON_YES") || "Yes" : t("CS_COMMON_NO") || "No"}
+                            />
+                          )}
+                          {isInfraPaid === "NO" && isPrevConn && (
+                            <Row
+                              label={t("WS_PREVIOUS_WATER_CONNECTION_EXIST")}
+                              text={isPrevConn === "YES" ? t("CS_COMMON_YES") || "Yes" : t("CS_COMMON_NO") || "No"}
+                            />
+                          )}
+                        </React.Fragment>
+                      );
+                    })()}
+                  </StatusTable>
 
-              {/* Mixed Occupancy Details Table - Only shown for Institutional property when mixed occupancy rows exist */}
-              {(() => {
-                const propCatCode = String(
-                  propertyAdditionalDetails?.propertyCategory?.code ||
-                    propertyAdditionalDetails?.propertyCategory?.name ||
-                    propertyAdditionalDetails?.propertyCategory ||
-                    PTData?.Properties?.[0]?.propertyCategory ||
-                    applicationData?.property?.propertyCategory ||
-                    useDetails?.propertyCategory?.code ||
-                    useDetails?.propertyCategory?.name ||
-                    useDetails?.propertyCategory ||
-                    ""
-                ).toUpperCase().trim();
-                const isInst = propCatCode === "INSTITUTIONAL";
-                const mixedRows =
-                  (Array.isArray(propertyAdditionalDetails?.mixedOccupancyDetails) && propertyAdditionalDetails.mixedOccupancyDetails.length > 0 && propertyAdditionalDetails.mixedOccupancyDetails) ||
-                  (Array.isArray(PTData?.Properties?.[0]?.additionalDetails?.mixedOccupancyDetails) && PTData.Properties[0].additionalDetails.mixedOccupancyDetails.length > 0 && PTData.Properties[0].additionalDetails.mixedOccupancyDetails) ||
-                  (Array.isArray(applicationData?.property?.additionalDetails?.mixedOccupancyDetails) && applicationData.property.additionalDetails.mixedOccupancyDetails.length > 0 && applicationData.property.additionalDetails.mixedOccupancyDetails) ||
-                  (Array.isArray(useDetails?.mixedOccupancyDetails) && useDetails.mixedOccupancyDetails.length > 0 && useDetails.mixedOccupancyDetails) ||
-                  [];
+                  {/* Mixed Occupancy Details Table - Only shown for Institutional property when mixed occupancy rows exist */}
+                  {(() => {
+                    const propCatCode = String(
+                      propertyAdditionalDetails?.propertyCategory?.code ||
+                        propertyAdditionalDetails?.propertyCategory?.name ||
+                        propertyAdditionalDetails?.propertyCategory ||
+                        PTData?.Properties?.[0]?.propertyCategory ||
+                        applicationData?.property?.propertyCategory ||
+                        useDetails?.propertyCategory?.code ||
+                        useDetails?.propertyCategory?.name ||
+                        useDetails?.propertyCategory ||
+                        ""
+                    )
+                      .toUpperCase()
+                      .trim();
+                    const isInst = propCatCode === "INSTITUTIONAL";
+                    const mixedRows =
+                      (Array.isArray(propertyAdditionalDetails?.mixedOccupancyDetails) &&
+                        propertyAdditionalDetails.mixedOccupancyDetails.length > 0 &&
+                        propertyAdditionalDetails.mixedOccupancyDetails) ||
+                      (Array.isArray(PTData?.Properties?.[0]?.additionalDetails?.mixedOccupancyDetails) &&
+                        PTData.Properties[0].additionalDetails.mixedOccupancyDetails.length > 0 &&
+                        PTData.Properties[0].additionalDetails.mixedOccupancyDetails) ||
+                      (Array.isArray(applicationData?.property?.additionalDetails?.mixedOccupancyDetails) &&
+                        applicationData.property.additionalDetails.mixedOccupancyDetails.length > 0 &&
+                        applicationData.property.additionalDetails.mixedOccupancyDetails) ||
+                      (Array.isArray(useDetails?.mixedOccupancyDetails) &&
+                        useDetails.mixedOccupancyDetails.length > 0 &&
+                        useDetails.mixedOccupancyDetails) ||
+                      [];
 
-                if (!isInst || mixedRows.length === 0) return null;
+                    if (!isInst || mixedRows.length === 0) return null;
 
-                return (
-                  <div style={{ marginTop: "20px", marginBottom: "30px" }}>
-                    <CardHeader styles={{ fontSize: "24px", marginBottom: "12px" }}>
-                      {t("WS_MIXED_OCCUPANCY_DETAILS") || "Mixed Occupancy Details"}
-                    </CardHeader>
-                    <div style={{ overflowX: "auto", border: "1px solid #e0e0e0", borderRadius: "4px", marginTop: "10px" }}>
-                      <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "14px" }}>
-                        <thead>
-                          <tr style={{ backgroundColor: "#f3f4f6", borderBottom: "2px solid #e5e7eb" }}>
-                            <th style={{ padding: "10px 14px", width: "40px" }}>{t("CS_COMMON_S_NO") || "S.No."}</th>
-                            <th style={{ padding: "10px 14px" }}>{t("WS_PROPERTY_TYPE") || "Property Type"}</th>
-                            <th style={{ padding: "10px 14px" }}>{t("WS_BUILT_UP_AREA") || "Built-up Area (sq. meter)"}</th>
-                            <th style={{ padding: "10px 14px" }}>{t("WS_HEIGHT_OF_THE_BUILDING_METERS") || "Height of the Building (meter)"}</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {mixedRows.map((row, idx) => (
-                            <tr
-                              key={`mixed_app_details_row_${idx}`}
-                              style={{ borderBottom: "1px solid #f0f0f0", backgroundColor: idx % 2 === 0 ? "#ffffff" : "#fafafa" }}
-                            >
-                              <td style={{ padding: "10px 14px" }}>{idx + 1}</td>
-                              <td style={{ padding: "10px 14px", fontWeight: "600", color: "#0b0c0c" }}>
-                                {row.propertyTypeName || row.propertyType?.name || row.propertyTypeCode}
-                              </td>
-                              <td style={{ padding: "10px 14px" }}>{row.builtUpArea} sq. meter</td>
-                              <td style={{ padding: "10px 14px" }}>{row.heightOfTheBuilding} meter</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                );
-              })()}
+                    return (
+                      <div style={{ marginTop: "20px", marginBottom: "30px" }}>
+                        <CardHeader styles={{ fontSize: "24px", marginBottom: "12px" }}>
+                          {t("WS_MIXED_OCCUPANCY_DETAILS") || "Mixed Occupancy Details"}
+                        </CardHeader>
+                        <div style={{ overflowX: "auto", border: "1px solid #e0e0e0", borderRadius: "4px", marginTop: "10px" }}>
+                          <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "14px" }}>
+                            <thead>
+                              <tr style={{ backgroundColor: "#f3f4f6", borderBottom: "2px solid #e5e7eb" }}>
+                                <th style={{ padding: "10px 14px", width: "40px" }}>{t("CS_COMMON_S_NO") || "S.No."}</th>
+                                <th style={{ padding: "10px 14px" }}>{t("WS_PROPERTY_TYPE") || "Property Type"}</th>
+                                <th style={{ padding: "10px 14px" }}>{t("WS_BUILT_UP_AREA") || "Built-up Area (sq. meter)"}</th>
+                                <th style={{ padding: "10px 14px" }}>{t("WS_HEIGHT_OF_THE_BUILDING_METERS") || "Height of the Building (meter)"}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {mixedRows.map((row, idx) => (
+                                <tr
+                                  key={`mixed_app_details_row_${idx}`}
+                                  style={{ borderBottom: "1px solid #f0f0f0", backgroundColor: idx % 2 === 0 ? "#ffffff" : "#fafafa" }}
+                                >
+                                  <td style={{ padding: "10px 14px" }}>{idx + 1}</td>
+                                  <td style={{ padding: "10px 14px", fontWeight: "600", color: "#0b0c0c" }}>
+                                    {row.propertyTypeName || row.propertyType?.name || row.propertyTypeCode}
+                                  </td>
+                                  <td style={{ padding: "10px 14px" }}>{row.builtUpArea} sq. meter</td>
+                                  <td style={{ padding: "10px 14px" }}>{row.heightOfTheBuilding} meter</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    );
+                  })()}
 
-              {(() => {
-                const appTypeVal =
-                  connectionDetails?.applicantType?.code ||
-                  connectionDetails?.applicantType?.name ||
-                  connectionDetails?.applicantType?.i18nKey ||
-                  connectionDetails?.applicantType ||
-                  "";
-                const isAuthRep =
-                  String(appTypeVal).toLowerCase().includes("authorized") ||
-                  String(appTypeVal).toLowerCase().includes("representative");
-                if (isAuthRep) return null;
-                return (
-                  <React.Fragment>
-                    <CardHeader styles={{ fontSize: "28px" }}>
-                      {t("WS_DJB_EMPLOYEE_INFORMATION") && t("WS_DJB_EMPLOYEE_INFORMATION") !== "WS_DJB_EMPLOYEE_INFORMATION"
-                        ? t("WS_DJB_EMPLOYEE_INFORMATION")
-                        : "DJB Employee Information"}
-                    </CardHeader>
-                    <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
+                  {(() => {
+                    const appTypeVal =
+                      connectionDetails?.applicantType?.code ||
+                      connectionDetails?.applicantType?.name ||
+                      connectionDetails?.applicantType?.i18nKey ||
+                      connectionDetails?.applicantType ||
+                      "";
+                    const isAuthRep =
+                      String(appTypeVal).toLowerCase().includes("authorized") || String(appTypeVal).toLowerCase().includes("representative");
+                    if (isAuthRep) return null;
+                    return (
+                      <React.Fragment>
+                        <CardHeader styles={{ fontSize: "28px" }}>
+                          {t("WS_DJB_EMPLOYEE_INFORMATION") && t("WS_DJB_EMPLOYEE_INFORMATION") !== "WS_DJB_EMPLOYEE_INFORMATION"
+                            ? t("WS_DJB_EMPLOYEE_INFORMATION")
+                            : "DJB Employee Information"}
+                        </CardHeader>
+                        <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
+                          <Row
+                            label={
+                              t("WS_DJB_EMPLOYEE_INFORMATION") && t("WS_DJB_EMPLOYEE_INFORMATION") !== "WS_DJB_EMPLOYEE_INFORMATION"
+                                ? t("WS_DJB_EMPLOYEE_INFORMATION")
+                                : "DJB Employee Information"
+                            }
+                            text={`${djbEmployee?.isDjbEmployee ? t("CORE_COMMON_YES") : t("CORE_COMMON_NO")}`}
+                          />
+                          {djbEmployee?.isDjbEmployee && (
+                            <React.Fragment>
+                              <Row label={t("WS_EMPLOYEE_ID")} text={`${t(checkForNA(djbEmployee?.employeeId))}`} />
+                              <Row label={t("WS_EMPLOYEE_DESIGNATION")} text={`${t(checkForNA(djbEmployee?.designation))}`} />
+                              {!isDisconnectionExecuted && djbEmployee?.document && (
+                                <Row
+                                  label={t("WS_UPLOAD_EMPLOYEE_ID_DOC")}
+                                  text={
+                                    <span
+                                      style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", color: "#f47738" }}
+                                      onClick={() => handleViewEmployeeDoc(djbEmployee?.document)}
+                                    >
+                                      <GenericFileIcon /> {t("CS_COMMON_VIEW")}
+                                    </span>
+                                  }
+                                />
+                              )}
+                            </React.Fragment>
+                          )}
+                        </StatusTable>
+                      </React.Fragment>
+                    );
+                  })()}
+
+                  <CardHeader styles={{ fontSize: "28px" }}>{t("WS_RAIN_WATER_HARVESTING_INFORMATION")}</CardHeader>
+                  <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
+                    <Row
+                      label={t("WS_RAIN_WATER_HARVESTING_INFORMATION")}
+                      text={`${
+                        connectionDetails?.hasRainWaterHarvestingCertificate || connectionDetails?.isRainwaterHarvesting
+                          ? t("CORE_COMMON_YES")
+                          : t("CORE_COMMON_NO")
+                      }`}
+                    />
+                    {(connectionDetails?.hasRainWaterHarvestingCertificate || connectionDetails?.isRainwaterHarvesting) && (
                       <Row
                         label={
-                          t("WS_DJB_EMPLOYEE_INFORMATION") && t("WS_DJB_EMPLOYEE_INFORMATION") !== "WS_DJB_EMPLOYEE_INFORMATION"
-                            ? t("WS_DJB_EMPLOYEE_INFORMATION")
-                            : "DJB Employee Information"
+                          t("WS_RAIN_WATER_HARVESTING_ADEQUACY_CERTIFICATE") &&
+                          t("WS_RAIN_WATER_HARVESTING_ADEQUACY_CERTIFICATE") !== "WS_RAIN_WATER_HARVESTING_ADEQUACY_CERTIFICATE"
+                            ? t("WS_RAIN_WATER_HARVESTING_ADEQUACY_CERTIFICATE")
+                            : "Having Rain water harvesting Adequacy certificate?"
                         }
-                        text={`${djbEmployee?.isDjbEmployee ? t("CORE_COMMON_YES") : t("CORE_COMMON_NO")}`}
+                        text={`${
+                          connectionDetails?.hasRainWaterHarvestingAdequacyCertificate ||
+                          connectionDetails?.hasAdequacyCertificate ||
+                          connectionDetails?.hasCertificate
+                            ? t("CORE_COMMON_YES")
+                            : t("CORE_COMMON_NO")
+                        }`}
                       />
-                      {djbEmployee?.isDjbEmployee && (
+                    )}
+                    {(connectionDetails?.hasRainWaterHarvestingCertificate || connectionDetails?.isRainwaterHarvesting) &&
+                      (connectionDetails?.hasRainWaterHarvestingAdequacyCertificate ||
+                        connectionDetails?.hasAdequacyCertificate ||
+                        connectionDetails?.hasCertificate) &&
+                      (connectionDetails?.validityDate || connectionDetails?.validityUpTo || connectionDetails?.rwhValidityUpTo) && (
+                        <Row
+                          label={
+                            t("WS_VALIDITY_UP_TO_DATE") && t("WS_VALIDITY_UP_TO_DATE") !== "WS_VALIDITY_UP_TO_DATE"
+                              ? t("WS_VALIDITY_UP_TO_DATE")
+                              : "Validity up to date"
+                          }
+                          text={connectionDetails?.validityDate || connectionDetails?.validityUpTo || connectionDetails?.rwhValidityUpTo || "NA"}
+                        />
+                      )}
+                    {(() => {
+                      const allDocs = [...(data?.WaterConnection?.[0]?.documents || []), ...(data?.SewerageConnections?.[0]?.documents || [])];
+                      const rwhDoc = allDocs.find((doc) => {
+                        const dt = (doc?.documentType || "").toUpperCase();
+                        return dt.includes("RAIN") || dt.includes("HARVEST");
+                      });
+                      if (!rwhDoc) return null;
+                      const docSubType = rwhDoc?.documentType
+                        ? rwhDoc.documentType.split(".").pop().replace(/_/g, " ").toUpperCase()
+                        : "RAIN WATER HARVESTING CERTIFICATE";
+                      const docUid = getCleanDocNumber(
+                        [
+                          rwhDoc?.documentNumber,
+                          rwhDoc?.additionalDetails?.documentNumber,
+                          rwhDoc?.documentUid,
+                          rwhDoc?.additionalDetails?.documentUid,
+                          connectionDetails?.rainWaterHarvestingDocumentNumber,
+                        ],
+                        rwhDoc
+                      );
+                      const isRwhUnmasked = !!unmaskedDocNums["rwh"];
+                      return (
                         <React.Fragment>
-                          <Row label={t("WS_EMPLOYEE_ID")} text={`${t(checkForNA(djbEmployee?.employeeId))}`} />
-                          <Row label={t("WS_EMPLOYEE_DESIGNATION")} text={`${t(checkForNA(djbEmployee?.designation))}`} />
-                          {!isDisconnectionExecuted && djbEmployee?.document && (
+                          <Row label={t("Rain Water Harvesting Certificate*")} text={docSubType} />
+                          <Row
+                            label={t("Document Number")}
+                            text={
+                              docUid !== "NA" ? (
+                                <span style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+                                  <span>{isRwhUnmasked ? docUid : maskDocNumber(docUid)}</span>
+                                  <span
+                                    onClick={() => setUnmaskedDocNums((prev) => ({ ...prev, rwh: !prev.rwh }))}
+                                    title={isRwhUnmasked ? "Hide" : "Show"}
+                                    style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", color: "#505A5F" }}
+                                  >
+                                    {isRwhUnmasked ? (
+                                      <svg
+                                        width="18"
+                                        height="18"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                      >
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                      </svg>
+                                    ) : (
+                                      <svg
+                                        width="18"
+                                        height="18"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                      >
+                                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                        <line x1="1" y1="1" x2="23" y2="23"></line>
+                                      </svg>
+                                    )}
+                                  </span>
+                                </span>
+                              ) : (
+                                "NA"
+                              )
+                            }
+                          />
+                          {rwhDoc?.fileStoreId && (
                             <Row
-                              label={t("WS_UPLOAD_EMPLOYEE_ID_DOC")}
+                              label={t("Upload Document*")}
                               text={
                                 <span
                                   style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", color: "#f47738" }}
-                                  onClick={() => handleViewEmployeeDoc(djbEmployee?.document)}
+                                  onClick={() => handleViewEmployeeDoc(rwhDoc.fileStoreId)}
                                 >
                                   <GenericFileIcon /> {t("CS_COMMON_VIEW")}
                                 </span>
@@ -1972,347 +2135,252 @@ const WSApplicationDetails = () => {
                             />
                           )}
                         </React.Fragment>
-                      )}
-                    </StatusTable>
-                  </React.Fragment>
-                );
-              })()}
-
-              <CardHeader styles={{ fontSize: "28px" }}>
-                {t("WS_RAIN_WATER_HARVESTING_INFORMATION") && t("WS_RAIN_WATER_HARVESTING_INFORMATION") !== "WS_RAIN_WATER_HARVESTING_INFORMATION"
-                  ? t("WS_RAIN_WATER_HARVESTING_INFORMATION")
-                  : "Rain Water Harvesting Information"}
-              </CardHeader>
-              <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
-                <Row
-                  label={
-                    t("WS_RAIN_WATER_HARVESTING_INFORMATION") && t("WS_RAIN_WATER_HARVESTING_INFORMATION") !== "WS_RAIN_WATER_HARVESTING_INFORMATION"
-                      ? t("WS_RAIN_WATER_HARVESTING_INFORMATION")
-                      : "Rain Water Harvesting Information"
-                  }
-                  text={`${
-                    connectionDetails?.hasRainWaterHarvestingCertificate || connectionDetails?.isRainwaterHarvesting
-                      ? t("CORE_COMMON_YES")
-                      : t("CORE_COMMON_NO")
-                  }`}
-                />
-                {(connectionDetails?.hasRainWaterHarvestingCertificate || connectionDetails?.isRainwaterHarvesting) && (
-                  <Row
-                    label={
-                      t("WS_RAIN_WATER_HARVESTING_ADEQUACY_CERTIFICATE") && t("WS_RAIN_WATER_HARVESTING_ADEQUACY_CERTIFICATE") !== "WS_RAIN_WATER_HARVESTING_ADEQUACY_CERTIFICATE"
-                        ? t("WS_RAIN_WATER_HARVESTING_ADEQUACY_CERTIFICATE")
-                        : "Having Rain water harvesting Adequacy certificate?"
-                    }
-                    text={`${
-                      connectionDetails?.hasRainWaterHarvestingAdequacyCertificate || connectionDetails?.hasAdequacyCertificate || connectionDetails?.hasCertificate
-                        ? t("CORE_COMMON_YES")
-                        : t("CORE_COMMON_NO")
-                    }`}
-                  />
-                )}
-                {(connectionDetails?.hasRainWaterHarvestingCertificate || connectionDetails?.isRainwaterHarvesting) &&
-                  (connectionDetails?.hasRainWaterHarvestingAdequacyCertificate || connectionDetails?.hasAdequacyCertificate || connectionDetails?.hasCertificate) &&
-                  (connectionDetails?.validityDate || connectionDetails?.validityUpTo || connectionDetails?.rwhValidityUpTo) && (
-                    <Row
-                      label={
-                        t("WS_VALIDITY_UP_TO_DATE") && t("WS_VALIDITY_UP_TO_DATE") !== "WS_VALIDITY_UP_TO_DATE"
-                          ? t("WS_VALIDITY_UP_TO_DATE")
-                          : "Validity up to date"
-                      }
-                      text={
-                        connectionDetails?.validityDate ||
-                        connectionDetails?.validityUpTo ||
-                        connectionDetails?.rwhValidityUpTo ||
-                        "NA"
-                      }
-                    />
-                  )}
-                {(() => {
-                  const allDocs = [...(data?.WaterConnection?.[0]?.documents || []), ...(data?.SewerageConnections?.[0]?.documents || [])];
-                  const rwhDoc = allDocs.find((doc) => {
-                    const dt = (doc?.documentType || "").toUpperCase();
-                    return dt.includes("RAIN") || dt.includes("HARVEST");
-                  });
-                  if (!rwhDoc) return null;
-                  const docSubType = rwhDoc?.documentType
-                    ? rwhDoc.documentType.split(".").pop().replace(/_/g, " ").toUpperCase()
-                    : "RAIN WATER HARVESTING CERTIFICATE";
-                  const docUid = getCleanDocNumber(
-                    [
-                      rwhDoc?.documentNumber,
-                      rwhDoc?.additionalDetails?.documentNumber,
-                      rwhDoc?.documentUid,
-                      rwhDoc?.additionalDetails?.documentUid,
-                      connectionDetails?.rainWaterHarvestingDocumentNumber,
-                    ],
-                    rwhDoc
-                  );
-                  const isRwhUnmasked = !!unmaskedDocNums["rwh"];
-                  return (
-                    <React.Fragment>
-                      <Row label={t("Rain Water Harvesting Certificate*")} text={docSubType} />
-                      <Row
-                        label={t("Document Number")}
-                        text={
-                          docUid !== "NA" ? (
-                            <span style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
-                              <span>{isRwhUnmasked ? docUid : maskDocNumber(docUid)}</span>
-                              <span
-                                onClick={() => setUnmaskedDocNums((prev) => ({ ...prev, rwh: !prev.rwh }))}
-                                title={isRwhUnmasked ? "Hide" : "Show"}
-                                style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", color: "#505A5F" }}
-                              >
-                                {isRwhUnmasked ? (
-                                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                    <circle cx="12" cy="12" r="3"></circle>
-                                  </svg>
-                                ) : (
-                                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                                    <line x1="1" y1="1" x2="23" y2="23"></line>
-                                  </svg>
-                                )}
-                              </span>
-                            </span>
-                          ) : (
-                            "NA"
-                          )
-                        }
-                      />
-                      {rwhDoc?.fileStoreId && (
-                        <Row
-                          label={t("Upload Document*")}
-                          text={
-                            <span
-                              style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", color: "#f47738" }}
-                              onClick={() => handleViewEmployeeDoc(rwhDoc.fileStoreId)}
-                            >
-                              <GenericFileIcon /> {t("CS_COMMON_VIEW")}
-                            </span>
-                          }
-                        />
-                      )}
-                    </React.Fragment>
-                  );
-                })()}
-              </StatusTable>
-
-              <CardHeader styles={{ fontSize: "28px" }}>
-                {t("WS_SEWER_TREATMENT_PLANT_INFORMATION") && t("WS_SEWER_TREATMENT_PLANT_INFORMATION") !== "WS_SEWER_TREATMENT_PLANT_INFORMATION"
-                  ? t("WS_SEWER_TREATMENT_PLANT_INFORMATION")
-                  : "Sewer Treatment Plant (STP) Information"}
-              </CardHeader>
-              <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
-                <Row
-                  label={
-                    t("WS_SEWER_TREATMENT_PLANT_INFORMATION") && t("WS_SEWER_TREATMENT_PLANT_INFORMATION") !== "WS_SEWER_TREATMENT_PLANT_INFORMATION"
-                      ? t("WS_SEWER_TREATMENT_PLANT_INFORMATION")
-                      : "Sewer Treatment Plant (STP) Information"
-                  }
-                  text={`${
-                    connectionDetails?.hasSewerTreatmentPlant ||
-                    connectionDetails?.isSewerTreatmentPlant ||
-                    connectionDetails?.hasStp
-                      ? t("CORE_COMMON_YES")
-                      : t("CORE_COMMON_NO")
-                  }`}
-                />
-                {(connectionDetails?.hasSewerTreatmentPlant || connectionDetails?.isSewerTreatmentPlant || connectionDetails?.hasStp) && (
-                  <Row
-                    label={
-                      t("WS_SEWER_TREATMENT_PLANT_ADEQUACY_CERTIFICATE") && t("WS_SEWER_TREATMENT_PLANT_ADEQUACY_CERTIFICATE") !== "WS_SEWER_TREATMENT_PLANT_ADEQUACY_CERTIFICATE"
-                        ? t("WS_SEWER_TREATMENT_PLANT_ADEQUACY_CERTIFICATE")
-                        : "Having STP certificate issued by DPCC?"
-                    }
-                    text={`${
-                      connectionDetails?.hasSewerTreatmentPlantAdequacyCertificate ||
-                      connectionDetails?.hasStpAdequacyCertificate ||
-                      connectionDetails?.applyForStpAdequacyCertificate
-                        ? t("CORE_COMMON_YES")
-                        : t("CORE_COMMON_NO")
-                    }`}
-                  />
-                )}
-                {(connectionDetails?.hasSewerTreatmentPlant || connectionDetails?.isSewerTreatmentPlant || connectionDetails?.hasStp) &&
-                  (connectionDetails?.hasSewerTreatmentPlantAdequacyCertificate || connectionDetails?.hasStpAdequacyCertificate || connectionDetails?.applyForStpAdequacyCertificate) &&
-                  (connectionDetails?.stpValidityDate || connectionDetails?.sewerTreatmentPlantValidityDate || connectionDetails?.stpValidityUpTo) && (
-                    <Row
-                      label={
-                        t("WS_SEWER_TREATMENT_PLANT_VALIDITY_DATE") && t("WS_SEWER_TREATMENT_PLANT_VALIDITY_DATE") !== "WS_SEWER_TREATMENT_PLANT_VALIDITY_DATE"
-                          ? t("WS_SEWER_TREATMENT_PLANT_VALIDITY_DATE")
-                          : "Validity up to date"
-                      }
-                      text={
-                        connectionDetails?.stpValidityDate ||
-                        connectionDetails?.sewerTreatmentPlantValidityDate ||
-                        connectionDetails?.stpValidityUpTo ||
-                        "NA"
-                      }
-                    />
-                  )}
-                {(() => {
-                  const allDocs = [...(data?.WaterConnection?.[0]?.documents || []), ...(data?.SewerageConnections?.[0]?.documents || [])];
-                  const stpDoc = allDocs.find((doc) => {
-                    const dt = (doc?.documentType || "").toUpperCase();
-                    return dt.includes("SEWER") || dt.includes("STP");
-                  });
-                  if (!stpDoc) return null;
-                  const docSubType = stpDoc?.documentType
-                    ? stpDoc.documentType.split(".").pop().replace(/_/g, " ").toUpperCase()
-                    : "SEWER TREATMENT PLANT";
-                  const docUid = getCleanDocNumber(
-                    [
-                      stpDoc?.documentNumber,
-                      stpDoc?.additionalDetails?.documentNumber,
-                      stpDoc?.documentUid,
-                      stpDoc?.additionalDetails?.documentUid,
-                      connectionDetails?.sewerTreatmentPlantDocumentNumber,
-                      connectionDetails?.otherDocumentNumber,
-                    ],
-                    stpDoc
-                  );
-                  const isStpUnmasked = !!unmaskedDocNums["stp"];
-                  return (
-                    <React.Fragment>
-                      <Row label={t("Sewer Treatment Plant (STP) Certificate*")} text={docSubType} />
-                      <Row
-                        label={t("Document Number")}
-                        text={
-                          docUid !== "NA" ? (
-                            <span style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
-                              <span>{isStpUnmasked ? docUid : maskDocNumber(docUid)}</span>
-                              <span
-                                onClick={() => setUnmaskedDocNums((prev) => ({ ...prev, stp: !prev.stp }))}
-                                title={isStpUnmasked ? "Hide" : "Show"}
-                                style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", color: "#505A5F" }}
-                              >
-                                {isStpUnmasked ? (
-                                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                    <circle cx="12" cy="12" r="3"></circle>
-                                  </svg>
-                                ) : (
-                                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                                    <line x1="1" y1="1" x2="23" y2="23"></line>
-                                  </svg>
-                                )}
-                              </span>
-                            </span>
-                          ) : (
-                            "NA"
-                          )
-                        }
-                      />
-                      {stpDoc?.fileStoreId && (
-                        <Row
-                          label={t("Upload Document*")}
-                          text={
-                            <span
-                              style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", color: "#f47738" }}
-                              onClick={() => handleViewEmployeeDoc(stpDoc.fileStoreId)}
-                            >
-                              <GenericFileIcon /> {t("CS_COMMON_VIEW")}
-                            </span>
-                          }
-                        />
-                      )}
-                    </React.Fragment>
-                  );
-                })()}
-              </StatusTable>
-
-              {applicationData?.dueVerification?.length > 0 && (
-                <React.Fragment>
-                  <CardHeader styles={{ fontSize: "28px" }}>{t("WS_DUE_VERIFICATION_DETAILS")}</CardHeader>
-                  <div style={{ overflowX: "auto", marginTop: "10px", marginBottom: "30px" }}>
-                    <table style={{ width: "100%", textAlign: "left", borderCollapse: "collapse", border: "1px solid #e0e0e0" }}>
-                      <thead>
-                        <tr style={{ backgroundColor: "#f4f7fb", borderBottom: "2px solid #e0e0e0" }}>
-                          <th style={{ padding: "12px 8px", borderBottom: "1px solid #e0e0e0" }}>{t("K No.")}</th>
-                          <th style={{ padding: "12px 8px", borderBottom: "1px solid #e0e0e0" }}>{t("Full Name")}</th>
-                          <th style={{ padding: "12px 8px", borderBottom: "1px solid #e0e0e0" }}>{t("Full Address")}</th>
-                          <th style={{ padding: "12px 8px", borderBottom: "1px solid #e0e0e0" }}>{t("Due Amount")}</th>
-                          <th style={{ padding: "12px 8px", borderBottom: "1px solid #e0e0e0" }}>{t("Total Amount")}</th>
-                          <th style={{ padding: "12px 8px", borderBottom: "1px solid #e0e0e0" }}>{t("Remarks")}</th>
-                          <th style={{ padding: "12px 8px", borderBottom: "1px solid #e0e0e0" }}>{t("ABG_COMMON_TABLE_COL_ACTION")}</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {applicationData.dueVerification.map((dueItem, index) => (
-                          <tr key={`due-${index}`} style={{ borderBottom: "1px solid #e0e0e0" }}>
-                            <td style={{ padding: "12px 8px" }}>{checkForNA(dueItem?.kno)}</td>
-                            <td style={{ padding: "12px 8px" }}>{checkForNA(dueItem?.fullName)}</td>
-                            <td style={{ padding: "12px 8px" }}>{checkForNA(dueItem?.fullAddress)}</td>
-                            <td style={{ padding: "12px 8px" }}>{checkForNA(dueItem?.dueAmount)}</td>
-                            <td style={{ padding: "12px 8px" }}>{checkForNA(dueItem?.totalAmount)}</td>
-                            <td style={{ padding: "12px 8px" }}>{checkForNA(dueItem?.remarks)}</td>
-                            <td style={{ padding: "12px 8px" }}>
-                              {Number(dueItem?.dueAmount) > 0 || Number(dueItem?.totalAmount) > 0 ? // <span className="link">
-                                //   <Link
-                                //     to={{
-                                //       pathname: `/digit-ui/citizen/payment/collect/${
-                                //         applicationData?.serviceType === "WATER" || applicationData?.applicationType?.includes("WATER") ? "WS" : "SW"
-                                //       }/${dueItem?.kno?.replaceAll("/", "+")}`,
-                                //       search: `?workflow=WNS&tenantId=${applicationData?.tenantId}&ConsumerName=${dueItem?.fullName}&consumerCode=${dueItem?.kno}`,
-                                //       state: { fromApplicationDetails: true },
-                                //     }}
-                                //   >
-                                //     {t("MAKE_PAYMENT")}
-                                //   </Link>
-                                // </span>
-                                null : (
-                                  <span style={{ color: "green", fontWeight: "bold" }}>{t("BILL_ALREADY_PAID")}</span>
-                                )}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </React.Fragment>
-              )}
-
-              {!isMutation && (
-                <React.Fragment>
-                  <CardHeader styles={{ fontSize: "28px" }}>{t("WS_BANK_DETAILS")}</CardHeader>
-                  <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
-                    <Row label={t("WS_NAME_OF_BANK")} text={`${t(checkForNA(bankDetails?.bankName))}`} />
-                    <Row label={t("WS_NAME_OF_BRANCH")} text={`${t(checkForNA(bankDetails?.bankBranchName || bankDetails?.branchName))}`} />
-                    <Row label={t("WS_IFSC_CODE")} text={`${t(checkForNA(bankDetails?.ifscCode))}`} />
-                    <Row label={t("WS_BANK_ACCOUNT_NO")} text={`${t(checkForNA(bankDetails?.bankAccountNumber || bankDetails?.accountNumber))}`} />
+                      );
+                    })()}
                   </StatusTable>
-                </React.Fragment>
-              )}
-              {(connData?.applicationStatus === "PENDING_FOR_CONNECTION_ACTIVATION" ||
-                connData?.applicationStatus === "CONNECTION_ACTIVATED" ||
-                meterPhotoDoc?.fileStoreId ||
-                meterWarrantyDoc?.fileStoreId ||
-                connData?.meterId ||
-                connData?.additionalDetails?.meterId ||
-                connData?.meterInstallationDate ||
-                connData?.additionalDetails?.meterInstallationDate ||
-                connData?.connectionExecutionDate ||
-                connData?.additionalDetails?.connectionExecutionDate) && (
-                <React.Fragment>
-                  <CardHeader styles={{ fontSize: "28px", marginTop: "24px" }}>
-                    {t("WS_ACTIVATION_DETAILS") && t("WS_ACTIVATION_DETAILS") !== "WS_ACTIVATION_DETAILS"
-                      ? t("WS_ACTIVATION_DETAILS")
-                      : "Activate Connection Details"}
+
+                  <CardHeader styles={{ fontSize: "28px" }}>
+                    {t("WS_SEWER_TREATMENT_PLANT_INFORMATION") && t("WS_SEWER_TREATMENT_PLANT_INFORMATION") !== "WS_SEWER_TREATMENT_PLANT_INFORMATION"
+                      ? t("WS_SEWER_TREATMENT_PLANT_INFORMATION")
+                      : "Sewer Treatment Plant (STP) Information"}
                   </CardHeader>
                   <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
                     <Row
-                      label={t("WS_SERV_DETAIL_CONN_TYPE")}
-                      text={
-                        connData?.connectionType
-                          ? t(`WS_CONNECTIONTYPE_${connData?.connectionType?.toUpperCase()}`) && t(`WS_CONNECTIONTYPE_${connData?.connectionType?.toUpperCase()}`) !== `WS_CONNECTIONTYPE_${connData?.connectionType?.toUpperCase()}`
-                            ? t(`WS_CONNECTIONTYPE_${connData?.connectionType?.toUpperCase()}`)
-                            : connData?.connectionType
-                          : "Metered"
+                      label={
+                        t("WS_SEWER_TREATMENT_PLANT_INFORMATION") &&
+                        t("WS_SEWER_TREATMENT_PLANT_INFORMATION") !== "WS_SEWER_TREATMENT_PLANT_INFORMATION"
+                          ? t("WS_SEWER_TREATMENT_PLANT_INFORMATION")
+                          : "Sewer Treatment Plant (STP) Information"
                       }
+                      text={`${
+                        connectionDetails?.hasSewerTreatmentPlant || connectionDetails?.isSewerTreatmentPlant || connectionDetails?.hasStp
+                          ? t("CORE_COMMON_YES")
+                          : t("CORE_COMMON_NO")
+                      }`}
                     />
-                    {/* <Row
+                    {(connectionDetails?.hasSewerTreatmentPlant || connectionDetails?.isSewerTreatmentPlant || connectionDetails?.hasStp) && (
+                      <Row
+                        label={
+                          t("WS_SEWER_TREATMENT_PLANT_ADEQUACY_CERTIFICATE") &&
+                          t("WS_SEWER_TREATMENT_PLANT_ADEQUACY_CERTIFICATE") !== "WS_SEWER_TREATMENT_PLANT_ADEQUACY_CERTIFICATE"
+                            ? t("WS_SEWER_TREATMENT_PLANT_ADEQUACY_CERTIFICATE")
+                            : "Having STP certificate issued by DPCC?"
+                        }
+                        text={`${
+                          connectionDetails?.hasSewerTreatmentPlantAdequacyCertificate ||
+                          connectionDetails?.hasStpAdequacyCertificate ||
+                          connectionDetails?.applyForStpAdequacyCertificate
+                            ? t("CORE_COMMON_YES")
+                            : t("CORE_COMMON_NO")
+                        }`}
+                      />
+                    )}
+                    {(connectionDetails?.hasSewerTreatmentPlant || connectionDetails?.isSewerTreatmentPlant || connectionDetails?.hasStp) &&
+                      (connectionDetails?.hasSewerTreatmentPlantAdequacyCertificate ||
+                        connectionDetails?.hasStpAdequacyCertificate ||
+                        connectionDetails?.applyForStpAdequacyCertificate) &&
+                      (connectionDetails?.stpValidityDate ||
+                        connectionDetails?.sewerTreatmentPlantValidityDate ||
+                        connectionDetails?.stpValidityUpTo) && (
+                        <Row
+                          label={
+                            t("WS_SEWER_TREATMENT_PLANT_VALIDITY_DATE") &&
+                            t("WS_SEWER_TREATMENT_PLANT_VALIDITY_DATE") !== "WS_SEWER_TREATMENT_PLANT_VALIDITY_DATE"
+                              ? t("WS_SEWER_TREATMENT_PLANT_VALIDITY_DATE")
+                              : "Validity up to date"
+                          }
+                          text={
+                            connectionDetails?.stpValidityDate ||
+                            connectionDetails?.sewerTreatmentPlantValidityDate ||
+                            connectionDetails?.stpValidityUpTo ||
+                            "NA"
+                          }
+                        />
+                      )}
+                    {(() => {
+                      const allDocs = [...(data?.WaterConnection?.[0]?.documents || []), ...(data?.SewerageConnections?.[0]?.documents || [])];
+                      const stpDoc = allDocs.find((doc) => {
+                        const dt = (doc?.documentType || "").toUpperCase();
+                        return dt.includes("SEWER") || dt.includes("STP");
+                      });
+                      if (!stpDoc) return null;
+                      const docSubType = stpDoc?.documentType
+                        ? stpDoc.documentType.split(".").pop().replace(/_/g, " ").toUpperCase()
+                        : "SEWER TREATMENT PLANT";
+                      const docUid = getCleanDocNumber(
+                        [
+                          stpDoc?.documentNumber,
+                          stpDoc?.additionalDetails?.documentNumber,
+                          stpDoc?.documentUid,
+                          stpDoc?.additionalDetails?.documentUid,
+                          connectionDetails?.sewerTreatmentPlantDocumentNumber,
+                          connectionDetails?.otherDocumentNumber,
+                        ],
+                        stpDoc
+                      );
+                      const isStpUnmasked = !!unmaskedDocNums["stp"];
+                      return (
+                        <React.Fragment>
+                          <Row label={t("Sewer Treatment Plant (STP) Certificate*")} text={docSubType} />
+                          <Row
+                            label={t("Document Number")}
+                            text={
+                              docUid !== "NA" ? (
+                                <span style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+                                  <span>{isStpUnmasked ? docUid : maskDocNumber(docUid)}</span>
+                                  <span
+                                    onClick={() => setUnmaskedDocNums((prev) => ({ ...prev, stp: !prev.stp }))}
+                                    title={isStpUnmasked ? "Hide" : "Show"}
+                                    style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", color: "#505A5F" }}
+                                  >
+                                    {isStpUnmasked ? (
+                                      <svg
+                                        width="18"
+                                        height="18"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                      >
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                      </svg>
+                                    ) : (
+                                      <svg
+                                        width="18"
+                                        height="18"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                      >
+                                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                        <line x1="1" y1="1" x2="23" y2="23"></line>
+                                      </svg>
+                                    )}
+                                  </span>
+                                </span>
+                              ) : (
+                                "NA"
+                              )
+                            }
+                          />
+                          {stpDoc?.fileStoreId && (
+                            <Row
+                              label={t("Upload Document*")}
+                              text={
+                                <span
+                                  style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", color: "#f47738" }}
+                                  onClick={() => handleViewEmployeeDoc(stpDoc.fileStoreId)}
+                                >
+                                  <GenericFileIcon /> {t("CS_COMMON_VIEW")}
+                                </span>
+                              }
+                            />
+                          )}
+                        </React.Fragment>
+                      );
+                    })()}
+                  </StatusTable>
+
+                  {applicationData?.dueVerification?.length > 0 && (
+                    <React.Fragment>
+                      <CardHeader styles={{ fontSize: "28px" }}>{t("WS_DUE_VERIFICATION_DETAILS")}</CardHeader>
+                      <div style={{ overflowX: "auto", marginTop: "10px", marginBottom: "30px" }}>
+                        <table style={{ width: "100%", textAlign: "left", borderCollapse: "collapse", border: "1px solid #e0e0e0" }}>
+                          <thead>
+                            <tr style={{ backgroundColor: "#f4f7fb", borderBottom: "2px solid #e0e0e0" }}>
+                              <th style={{ padding: "12px 8px", borderBottom: "1px solid #e0e0e0" }}>{t("K No.")}</th>
+                              <th style={{ padding: "12px 8px", borderBottom: "1px solid #e0e0e0" }}>{t("Full Name")}</th>
+                              <th style={{ padding: "12px 8px", borderBottom: "1px solid #e0e0e0" }}>{t("Full Address")}</th>
+                              <th style={{ padding: "12px 8px", borderBottom: "1px solid #e0e0e0" }}>{t("Due Amount")}</th>
+                              <th style={{ padding: "12px 8px", borderBottom: "1px solid #e0e0e0" }}>{t("Total Amount")}</th>
+                              <th style={{ padding: "12px 8px", borderBottom: "1px solid #e0e0e0" }}>{t("Remarks")}</th>
+                              <th style={{ padding: "12px 8px", borderBottom: "1px solid #e0e0e0" }}>{t("ABG_COMMON_TABLE_COL_ACTION")}</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {applicationData.dueVerification.map((dueItem, index) => (
+                              <tr key={`due-${index}`} style={{ borderBottom: "1px solid #e0e0e0" }}>
+                                <td style={{ padding: "12px 8px" }}>{checkForNA(dueItem?.kno)}</td>
+                                <td style={{ padding: "12px 8px" }}>{checkForNA(dueItem?.fullName)}</td>
+                                <td style={{ padding: "12px 8px" }}>{checkForNA(dueItem?.fullAddress)}</td>
+                                <td style={{ padding: "12px 8px" }}>{checkForNA(dueItem?.dueAmount)}</td>
+                                <td style={{ padding: "12px 8px" }}>{checkForNA(dueItem?.totalAmount)}</td>
+                                <td style={{ padding: "12px 8px" }}>{checkForNA(dueItem?.remarks)}</td>
+                                <td style={{ padding: "12px 8px" }}>
+                                  {Number(dueItem?.dueAmount) > 0 || Number(dueItem?.totalAmount) > 0 ? //   <Link // <span className="link">
+                                  //     to={{
+                                  //       pathname: `/digit-ui/citizen/payment/collect/${
+                                  //         applicationData?.serviceType === "WATER" || applicationData?.applicationType?.includes("WATER") ? "WS" : "SW"
+                                  //       }/${dueItem?.kno?.replaceAll("/", "+")}`,
+                                  //       search: `?workflow=WNS&tenantId=${applicationData?.tenantId}&ConsumerName=${dueItem?.fullName}&consumerCode=${dueItem?.kno}`,
+                                  //       state: { fromApplicationDetails: true },
+                                  //     }}
+                                  //   >
+                                  //     {t("MAKE_PAYMENT")}
+                                  //   </Link>
+                                  // </span>
+                                  null : (
+                                    <span style={{ color: "green", fontWeight: "bold" }}>{t("BILL_ALREADY_PAID")}</span>
+                                  )}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </React.Fragment>
+                  )}
+
+                  {!isMutation && (
+                    <React.Fragment>
+                      <CardHeader styles={{ fontSize: "28px" }}>{t("WS_BANK_DETAILS")}</CardHeader>
+                      <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
+                        <Row label={t("WS_NAME_OF_BANK")} text={`${t(checkForNA(bankDetails?.bankName))}`} />
+                        <Row label={t("WS_NAME_OF_BRANCH")} text={`${t(checkForNA(bankDetails?.bankBranchName || bankDetails?.branchName))}`} />
+                        <Row label={t("WS_IFSC_CODE")} text={`${t(checkForNA(bankDetails?.ifscCode))}`} />
+                        <Row
+                          label={t("WS_BANK_ACCOUNT_NO")}
+                          text={`${t(checkForNA(bankDetails?.bankAccountNumber || bankDetails?.accountNumber))}`}
+                        />
+                      </StatusTable>
+                    </React.Fragment>
+                  )}
+                  {(connData?.applicationStatus === "PENDING_FOR_CONNECTION_ACTIVATION" ||
+                    connData?.applicationStatus === "CONNECTION_ACTIVATED" ||
+                    meterPhotoDoc?.fileStoreId ||
+                    meterWarrantyDoc?.fileStoreId ||
+                    connData?.meterId ||
+                    connData?.additionalDetails?.meterId ||
+                    connData?.meterInstallationDate ||
+                    connData?.additionalDetails?.meterInstallationDate ||
+                    connData?.connectionExecutionDate ||
+                    connData?.additionalDetails?.connectionExecutionDate) && (
+                    <React.Fragment>
+                      <CardHeader styles={{ fontSize: "28px", marginTop: "24px" }}>
+                        {t("WS_ACTIVATION_DETAILS") && t("WS_ACTIVATION_DETAILS") !== "WS_ACTIVATION_DETAILS"
+                          ? t("WS_ACTIVATION_DETAILS")
+                          : "Activate Connection Details"}
+                      </CardHeader>
+                      <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
+                        <Row
+                          label={t("WS_SERV_DETAIL_CONN_TYPE")}
+                          text={
+                            connData?.connectionType
+                              ? t(`WS_CONNECTIONTYPE_${connData?.connectionType?.toUpperCase()}`) &&
+                                t(`WS_CONNECTIONTYPE_${connData?.connectionType?.toUpperCase()}`) !==
+                                  `WS_CONNECTIONTYPE_${connData?.connectionType?.toUpperCase()}`
+                                ? t(`WS_CONNECTIONTYPE_${connData?.connectionType?.toUpperCase()}`)
+                                : connData?.connectionType
+                              : "Metered"
+                          }
+                        />
+                        {/* <Row
                       label={t("WS_ADDN_DETAILS_PLUMBER_PROVIDED_BY")}
                       text={
                         (() => {
@@ -2328,206 +2396,208 @@ const WSApplicationDetails = () => {
                         })()
                       }
                     /> */}
-                    {(() => {
-                      const pPref = connData?.additionalDetails?.detailsProvidedBy || connData?.additionalDetails?.plumberProvidedBy;
-                      const isUlb =
-                        pPref?.toUpperCase() === "ULB" ||
-                        pPref?.toUpperCase() === "DJB" ||
-                        pPref === "Delhi Jal Board" ||
-                        (typeof pPref === "string" && pPref.toLowerCase().includes("jal board"));
-                      if (!isUlb) {
-                        return (
-                          <React.Fragment>
-                            <Row
-                              label={t("WS_ADDN_DETAILS_PLUMBER_NAME_LABEL")}
-                              text={connData?.additionalDetails?.plumberName || connData?.plumberInfo?.[0]?.name || t("NA")}
-                            />
-                            <Row
-                              label={t("WS_ADDN_DETAILS_PLUMBER_LICENCE_NO_LABEL")}
-                              text={connData?.additionalDetails?.plumberLicenseNo || connData?.plumberInfo?.[0]?.licenseNo || t("NA")}
-                            />
-                            <Row
-                              label={t("WS_PLUMBER_MOBILE_NO_LABEL")}
-                              text={connData?.additionalDetails?.plumberMobileNo || connData?.plumberInfo?.[0]?.mobileNumber || t("NA")}
-                            />
-                          </React.Fragment>
-                        );
-                      } else {
-                        return (
+                        {(() => {
+                          const pPref = connData?.additionalDetails?.detailsProvidedBy || connData?.additionalDetails?.plumberProvidedBy;
+                          const isUlb =
+                            pPref?.toUpperCase() === "ULB" ||
+                            pPref?.toUpperCase() === "DJB" ||
+                            pPref === "Delhi Jal Board" ||
+                            (typeof pPref === "string" && pPref.toLowerCase().includes("jal board"));
+                          if (!isUlb) {
+                            return (
+                              <React.Fragment>
+                                <Row
+                                  label={t("WS_ADDN_DETAILS_PLUMBER_NAME_LABEL")}
+                                  text={connData?.additionalDetails?.plumberName || connData?.plumberInfo?.[0]?.name || t("NA")}
+                                />
+                                <Row
+                                  label={t("WS_ADDN_DETAILS_PLUMBER_LICENCE_NO_LABEL")}
+                                  text={connData?.additionalDetails?.plumberLicenseNo || connData?.plumberInfo?.[0]?.licenseNo || t("NA")}
+                                />
+                                <Row
+                                  label={t("WS_PLUMBER_MOBILE_NO_LABEL")}
+                                  text={connData?.additionalDetails?.plumberMobileNo || connData?.plumberInfo?.[0]?.mobileNumber || t("NA")}
+                                />
+                              </React.Fragment>
+                            );
+                          } else {
+                            return (
+                              <Row
+                                label={t("WS_NAME_OF_JE_OR_FIRM")}
+                                text={
+                                  connData?.additionalDetails?.nameOfJEOrFirm ||
+                                  connData?.additionalDetails?.jeOrFirmName ||
+                                  connData?.nameOfJEOrFirm ||
+                                  connData?.plumberInfo?.[0]?.name ||
+                                  t("NA")
+                                }
+                              />
+                            );
+                          }
+                        })()}
+                        {(() => {
+                          const isMetered =
+                            !connData?.connectionType ||
+                            connData?.connectionType?.toUpperCase() === "METERED" ||
+                            connData?.additionalDetails?.connectionType?.toUpperCase() === "METERED";
+                          if (isMetered) {
+                            return (
+                              <React.Fragment>
+                                <Row
+                                  label={t("WS_METER_MAKE_LABEL")}
+                                  text={connData?.additionalDetails?.meterMake || connData?.meterMake || t("NA")}
+                                />
+                                <Row
+                                  label={t("WS_METER_NO_LABEL")}
+                                  text={
+                                    connData?.meterId ||
+                                    connData?.meterNo ||
+                                    connData?.additionalDetails?.meterId ||
+                                    connData?.additionalDetails?.meterNo ||
+                                    t("NA")
+                                  }
+                                />
+                                <Row
+                                  label={t("WS_METER_SIZE_LABEL")}
+                                  text={connData?.additionalDetails?.meterSize || connData?.meterSize || t("NA")}
+                                />
+                                <Row
+                                  label={t("WS_FERRULE_SIZE_LABEL")}
+                                  text={connData?.additionalDetails?.ferruleSize || connData?.ferruleSize || t("NA")}
+                                />
+                                <Row
+                                  label={t("WS_INSTALLATION_DATE_LABEL")}
+                                  text={
+                                    connData?.meterInstallationDate
+                                      ? convertEpochToDate(connData?.meterInstallationDate)
+                                      : connData?.additionalDetails?.meterInstallationDate
+                                      ? convertEpochToDate(connData?.additionalDetails?.meterInstallationDate)
+                                      : t("NA")
+                                  }
+                                />
+                                <Row
+                                  label={t("WS_INITIAL_METER_READING_LABEL")}
+                                  text={
+                                    connData?.additionalDetails?.initialMeterReading !== undefined &&
+                                    connData?.additionalDetails?.initialMeterReading !== null &&
+                                    connData?.additionalDetails?.initialMeterReading !== "" &&
+                                    connData?.additionalDetails?.initialMeterReading !== "null"
+                                      ? String(connData?.additionalDetails?.initialMeterReading)
+                                      : connData?.initialMeterReading !== undefined &&
+                                        connData?.initialMeterReading !== null &&
+                                        connData?.initialMeterReading !== "" &&
+                                        connData?.initialMeterReading !== "null"
+                                      ? String(connData?.initialMeterReading)
+                                      : "0"
+                                  }
+                                />
+                              </React.Fragment>
+                            );
+                          }
+                          return null;
+                        })()}
+                        <Row
+                          label={t("WS_SERV_DETAIL_CONN_EXECUTION_DATE")}
+                          text={
+                            connData?.connectionExecutionDate
+                              ? convertEpochToDate(connData?.connectionExecutionDate)
+                              : connData?.additionalDetails?.connectionExecutionDate
+                              ? convertEpochToDate(connData?.additionalDetails?.connectionExecutionDate)
+                              : t("NA")
+                          }
+                        />
+                        {(connData?.comment || connData?.comments || connData?.additionalDetails?.comments) && (
                           <Row
-                            label={t("WS_NAME_OF_JE_OR_FIRM")}
+                            label={t("WS_COMMON_COMMENTS")}
+                            text={connData?.comment || connData?.comments || connData?.additionalDetails?.comments || t("NA")}
+                          />
+                        )}
+                        {meterPhotoDoc && (
+                          <Row
+                            label={t("WS_METER_PHOTO_UPLOAD_LABEL")}
                             text={
-                              connData?.additionalDetails?.nameOfJEOrFirm ||
-                              connData?.additionalDetails?.jeOrFirmName ||
-                              connData?.nameOfJEOrFirm ||
-                              connData?.plumberInfo?.[0]?.name ||
-                              t("NA")
+                              <div style={{ display: "flex", alignItems: "center", gap: "12px", marginTop: "4px" }}>
+                                {meterPhotoUrl ? (
+                                  <a href={meterPhotoUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block" }}>
+                                    <img
+                                      src={meterPhotoUrl}
+                                      alt={t("WS_METER_PHOTO_UPLOAD_LABEL")}
+                                      style={{
+                                        width: "100px",
+                                        height: "100px",
+                                        objectFit: "cover",
+                                        borderRadius: "6px",
+                                        border: "1px solid #d6d5d4",
+                                        boxShadow: "0 2px 6px rgba(0,0,0,0.08)",
+                                        cursor: "pointer",
+                                      }}
+                                    />
+                                  </a>
+                                ) : (
+                                  <WSDocument value={[meterPhotoDoc]} Code="METER_PHOTO" index={0} />
+                                )}
+                              </div>
                             }
                           />
-                        );
-                      }
-                    })()}
-                    {(() => {
-                      const isMetered =
-                        !connData?.connectionType ||
-                        connData?.connectionType?.toUpperCase() === "METERED" ||
-                        connData?.additionalDetails?.connectionType?.toUpperCase() === "METERED";
-                      if (isMetered) {
-                        return (
-                          <React.Fragment>
-                            <Row
-                              label={t("WS_METER_MAKE_LABEL")}
-                              text={connData?.additionalDetails?.meterMake || connData?.meterMake || t("NA")}
-                            />
-                            <Row
-                              label={t("WS_METER_NO_LABEL")}
-                              text={connData?.meterId || connData?.meterNo || connData?.additionalDetails?.meterId || connData?.additionalDetails?.meterNo || t("NA")}
-                            />
-                            <Row
-                              label={t("WS_METER_SIZE_LABEL")}
-                              text={connData?.additionalDetails?.meterSize || connData?.meterSize || t("NA")}
-                            />
-                            <Row
-                              label={t("WS_FERRULE_SIZE_LABEL")}
-                              text={connData?.additionalDetails?.ferruleSize || connData?.ferruleSize || t("NA")}
-                            />
-                            <Row
-                              label={t("WS_INSTALLATION_DATE_LABEL")}
-                              text={
-                                connData?.meterInstallationDate
-                                  ? convertEpochToDate(connData?.meterInstallationDate)
-                                  : connData?.additionalDetails?.meterInstallationDate
-                                  ? convertEpochToDate(connData?.additionalDetails?.meterInstallationDate)
-                                  : t("NA")
-                              }
-                            />
-                            <Row
-                              label={t("WS_INITIAL_METER_READING_LABEL")}
-                              text={
-                                connData?.additionalDetails?.initialMeterReading !== undefined &&
-                                connData?.additionalDetails?.initialMeterReading !== null &&
-                                connData?.additionalDetails?.initialMeterReading !== "" &&
-                                connData?.additionalDetails?.initialMeterReading !== "null"
-                                  ? String(connData?.additionalDetails?.initialMeterReading)
-                                  : (connData?.initialMeterReading !== undefined &&
-                                     connData?.initialMeterReading !== null &&
-                                     connData?.initialMeterReading !== "" &&
-                                     connData?.initialMeterReading !== "null"
-                                    ? String(connData?.initialMeterReading)
-                                    : "0")
-                              }
-                            />
-                          </React.Fragment>
-                        );
-                      }
-                      return null;
-                    })()}
-                    <Row
-                      label={t("WS_SERV_DETAIL_CONN_EXECUTION_DATE")}
-                      text={
-                        connData?.connectionExecutionDate
-                          ? convertEpochToDate(connData?.connectionExecutionDate)
-                          : connData?.additionalDetails?.connectionExecutionDate
-                          ? convertEpochToDate(connData?.additionalDetails?.connectionExecutionDate)
-                          : t("NA")
-                      }
-                    />
-                    {(connData?.comment || connData?.comments || connData?.additionalDetails?.comments) && (
-                      <Row
-                        label={t("WS_COMMON_COMMENTS")}
-                        text={
-                          connData?.comment ||
-                          connData?.comments ||
-                          connData?.additionalDetails?.comments ||
-                          t("NA")
-                        }
-                      />
-                    )}
-                    {meterPhotoDoc && (
-                      <Row
-                        label={t("WS_METER_PHOTO_UPLOAD_LABEL")}
-                        text={
-                          <div style={{ display: "flex", alignItems: "center", gap: "12px", marginTop: "4px" }}>
-                            {meterPhotoUrl ? (
-                              <a
-                                href={meterPhotoUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                style={{ display: "inline-block" }}
-                              >
-                                <img
-                                  src={meterPhotoUrl}
-                                  alt={t("WS_METER_PHOTO_UPLOAD_LABEL")}
-                                  style={{
-                                    width: "100px",
-                                    height: "100px",
-                                    objectFit: "cover",
-                                    borderRadius: "6px",
-                                    border: "1px solid #d6d5d4",
-                                    boxShadow: "0 2px 6px rgba(0,0,0,0.08)",
-                                    cursor: "pointer",
-                                  }}
-                                />
-                              </a>
-                            ) : (
-                              <WSDocument value={[meterPhotoDoc]} Code="METER_PHOTO" index={0} />
-                            )}
-                          </div>
-                        }
-                      />
-                    )}
-                    {meterWarrantyDoc && (
-                      <Row
-                        label={t("WS_METER_WARRANTY_REPORT_INVOICE_LABEL")}
-                        text={
-                          <div style={{ display: "flex", alignItems: "center", gap: "12px", marginTop: "4px" }}>
-                            {meterWarrantyUrl ? (
-                              <a
-                                href={meterWarrantyUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                style={{ display: "inline-flex", alignItems: "center", color: "#a82227", textDecoration: "none", fontWeight: "600", cursor: "pointer" }}
-                              >
-                                <PDFSvg style={{ width: "24px", height: "24px", marginRight: "8px" }} />
-                                <span>{t("CS_COMMON_VIEW") || "View"}</span>
-                              </a>
-                            ) : (
-                              <WSDocument value={[meterWarrantyDoc]} Code="METER_WARRANTY_CARD_TESTING_REPORT_INVOICE" index={1} />
-                            )}
-                          </div>
-                        }
-                      />
-                    )}
-                  </StatusTable>
-                </React.Fragment>
-              )}
+                        )}
+                        {meterWarrantyDoc && (
+                          <Row
+                            label={t("WS_METER_WARRANTY_REPORT_INVOICE_LABEL")}
+                            text={
+                              <div style={{ display: "flex", alignItems: "center", gap: "12px", marginTop: "4px" }}>
+                                {meterWarrantyUrl ? (
+                                  <a
+                                    href={meterWarrantyUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    style={{
+                                      display: "inline-flex",
+                                      alignItems: "center",
+                                      color: "#a82227",
+                                      textDecoration: "none",
+                                      fontWeight: "600",
+                                      cursor: "pointer",
+                                    }}
+                                  >
+                                    <PDFSvg style={{ width: "24px", height: "24px", marginRight: "8px" }} />
+                                    <span>{t("CS_COMMON_VIEW") || "View"}</span>
+                                  </a>
+                                ) : (
+                                  <WSDocument value={[meterWarrantyDoc]} Code="METER_WARRANTY_CARD_TESTING_REPORT_INVOICE" index={1} />
+                                )}
+                              </div>
+                            }
+                          />
+                        )}
+                      </StatusTable>
+                    </React.Fragment>
+                  )}
                 </React.Fragment>
               ) : (
                 <React.Fragment>
                   {/* Existing Consumer / Connection Details */}
-                  <CardHeader styles={{ fontSize: "28px" }}>{t("WS_EXISTING_CONSUMER_DETAILS_HEADER", "Existing Consumer / Connection Details")}</CardHeader>
+                  <CardHeader styles={{ fontSize: "28px" }}>
+                    {t("WS_EXISTING_CONSUMER_DETAILS_HEADER", "Existing Consumer / Connection Details")}
+                  </CardHeader>
                   <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
-                    <Row
-                      label={t("WS_ACK_COMMON_CONNECTION_NO", "Consumer Number")}
-                      text={applicationData?.connectionNo || t("NA")}
-                    />
+                    <Row label={t("WS_ACK_COMMON_CONNECTION_NO", "Consumer Number")} text={applicationData?.connectionNo || t("NA")} />
                     <Row
                       label={t("WS_REGISTERED_CONSUMER_NAME", "Registered Consumer Name")}
                       text={getMaskedName(
                         additionalDetails?.existingUser ||
-                        additionalDetails?.ownerName ||
-                        PTData?.Properties?.[0]?.owners?.[0]?.name ||
-                        applicationData?.connectionHolders?.find((h) => h?.isPrimaryOwner)?.name ||
-                        applicationData?.connectionHolders?.[0]?.name
+                          additionalDetails?.ownerName ||
+                          PTData?.Properties?.[0]?.owners?.[0]?.name ||
+                          applicationData?.connectionHolders?.find((h) => h?.isPrimaryOwner)?.name ||
+                          applicationData?.connectionHolders?.[0]?.name
                       )}
                     />
                     <Row
                       label={t("WS_REGISTERED_MOBILE_NUMBER", "Registered Mobile Number")}
                       text={getMaskedPhone(
                         additionalDetails?.ownerContactNumber ||
-                        PTData?.Properties?.[0]?.owners?.[0]?.mobileNumber ||
-                        additionalDetails?.ownerMobileNumber ||
-                        applicationData?.mobileNumber
+                          PTData?.Properties?.[0]?.owners?.[0]?.mobileNumber ||
+                          additionalDetails?.ownerMobileNumber ||
+                          applicationData?.mobileNumber
                       )}
                     />
                     <Row
@@ -2557,7 +2627,9 @@ const WSApplicationDetails = () => {
                   </StatusTable>
 
                   {/* Transferee (New Owner) Details */}
-                  <CardHeader styles={{ fontSize: "28px" }}>{t("WS_MUTATION_NEW_CONSUMER_DETAILS_HEADER", "Transferee (New Owner) Details")}</CardHeader>
+                  <CardHeader styles={{ fontSize: "28px" }}>
+                    {t("WS_MUTATION_NEW_CONSUMER_DETAILS_HEADER", "Transferee (New Owner) Details")}
+                  </CardHeader>
                   <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
                     <Row
                       label={t("WS_NEW_CONSUMER_NAME", "New Consumer Name")}
@@ -2641,7 +2713,13 @@ const WSApplicationDetails = () => {
                             <div>
                               <CardSectionHeader>{getDocumentSectionHeader(doc?.documentType)}</CardSectionHeader>
                               <StatusTable>
-                                {<WSDocument value={getEnrichedDocuments(data?.WaterConnection?.[0]?.documents)} Code={doc?.documentType} index={index} />}
+                                {
+                                  <WSDocument
+                                    value={getEnrichedDocuments(data?.WaterConnection?.[0]?.documents)}
+                                    Code={doc?.documentType}
+                                    index={index}
+                                  />
+                                }
                                 {array.length != index + 1 ? (
                                   <hr
                                     style={{ color: "#cccccc", backgroundColor: "#cccccc", height: "2px", marginTop: "20px", marginBottom: "20px" }}
@@ -2693,7 +2771,13 @@ const WSApplicationDetails = () => {
                             <div>
                               <CardSectionHeader>{getDocumentSectionHeader(doc?.documentType)}</CardSectionHeader>
                               <StatusTable>
-                                {<WSDocument value={getEnrichedDocuments(data?.SewerageConnections?.[0]?.documents)} Code={doc?.documentType} index={index} />}
+                                {
+                                  <WSDocument
+                                    value={getEnrichedDocuments(data?.SewerageConnections?.[0]?.documents)}
+                                    Code={doc?.documentType}
+                                    index={index}
+                                  />
+                                }
                                 {array.length != index + 1 ? (
                                   <hr style={{ color: "white", backgroundColor: "white", height: "2px", marginTop: "20px", marginBottom: "20px" }} />
                                 ) : null}
@@ -2705,20 +2789,18 @@ const WSApplicationDetails = () => {
                 </React.Fragment>
               )}
 
-
-
               {data?.WaterConnection?.[0]?.applicationStatus === "PENDING_FOR_PAYMENT" ||
-                data?.WaterConnection?.[0]?.applicationStatus === "PENDING_FOR_FINAL_PAYMENT" ||
-                data?.WaterConnection?.[0]?.applicationStatus === "PENDING_FOR_ADDITIONAL_PAYMENT" ||
-                data?.WaterConnection?.[0]?.applicationStatus === "PENDING_FOR_INFRA_PAYMENT_ZRO" ||
-                data?.WaterConnection?.[0]?.applicationStatus === "PENDING_FOR_INFRA_PAYMENT_EE" ||
-                data?.WaterConnection?.[0]?.applicationStatus?.includes?.("PENDING_FOR_INFRA_PAYMENT") ||
-                data?.SewerageConnections?.[0]?.applicationStatus === "PENDING_FOR_PAYMENT" ||
-                data?.SewerageConnections?.[0]?.applicationStatus === "PENDING_FOR_FINAL_PAYMENT" ||
-                data?.SewerageConnections?.[0]?.applicationStatus === "PENDING_FOR_ADDITIONAL_PAYMENT" ||
-                data?.SewerageConnections?.[0]?.applicationStatus === "PENDING_FOR_INFRA_PAYMENT_ZRO" ||
-                data?.SewerageConnections?.[0]?.applicationStatus === "PENDING_FOR_INFRA_PAYMENT_EE" ||
-                data?.SewerageConnections?.[0]?.applicationStatus?.includes?.("PENDING_FOR_INFRA_PAYMENT") ? (
+              data?.WaterConnection?.[0]?.applicationStatus === "PENDING_FOR_FINAL_PAYMENT" ||
+              data?.WaterConnection?.[0]?.applicationStatus === "PENDING_FOR_ADDITIONAL_PAYMENT" ||
+              data?.WaterConnection?.[0]?.applicationStatus === "PENDING_FOR_INFRA_PAYMENT_ZRO" ||
+              data?.WaterConnection?.[0]?.applicationStatus === "PENDING_FOR_INFRA_PAYMENT_EE" ||
+              data?.WaterConnection?.[0]?.applicationStatus?.includes?.("PENDING_FOR_INFRA_PAYMENT") ||
+              data?.SewerageConnections?.[0]?.applicationStatus === "PENDING_FOR_PAYMENT" ||
+              data?.SewerageConnections?.[0]?.applicationStatus === "PENDING_FOR_FINAL_PAYMENT" ||
+              data?.SewerageConnections?.[0]?.applicationStatus === "PENDING_FOR_ADDITIONAL_PAYMENT" ||
+              data?.SewerageConnections?.[0]?.applicationStatus === "PENDING_FOR_INFRA_PAYMENT_ZRO" ||
+              data?.SewerageConnections?.[0]?.applicationStatus === "PENDING_FOR_INFRA_PAYMENT_EE" ||
+              data?.SewerageConnections?.[0]?.applicationStatus?.includes?.("PENDING_FOR_INFRA_PAYMENT") ? (
                 <div style={{ marginTop: "10px" }}>
                   <SubmitBar
                     label={t("MAKE_PAYMENT")}
@@ -2728,17 +2810,14 @@ const WSApplicationDetails = () => {
                         (applicationNobyData?.includes("SW") ? "SW.ONE_TIME_FEE" : "WS.ONE_TIME_FEE");
                       const cCode = paymentDetails?.data?.Bill?.[0]?.consumerCode || applicationNobyData;
                       history.push({
-                        pathname: `/digit-ui/citizen/payment/collect/${bService}/${stringReplaceAll(
-                          cCode,
-                          "/",
-                          "+"
-                        )}`,
-                        search: `?workflow=WNS&tenantId=${data?.WaterConnection?.[0]?.tenantId || data?.SewerageConnections?.[0]?.tenantId
-                          }&ConsumerName=${data?.WaterConnection?.[0]?.connectionHolders?.map((owner) => owner.name).join(",") ||
+                        pathname: `/digit-ui/citizen/payment/collect/${bService}/${stringReplaceAll(cCode, "/", "+")}`,
+                        search: `?workflow=WNS&tenantId=${
+                          data?.WaterConnection?.[0]?.tenantId || data?.SewerageConnections?.[0]?.tenantId
+                        }&ConsumerName=${
+                          data?.WaterConnection?.[0]?.connectionHolders?.map((owner) => owner.name).join(",") ||
                           data?.SewerageConnections?.[0]?.connectionHolders?.map((owner) => owner.name).join(",") ||
                           PTData?.Properties?.[0]?.owners?.map((owner) => owner.name).join(",")
-                          }&isDisoconnectFlow=${applicationNobyData?.includes("DC") ? true : false}&consumerCode=${cCode
-                          }`,
+                        }&isDisoconnectFlow=${applicationNobyData?.includes("DC") ? true : false}&consumerCode=${cCode}`,
                         state: { fromApplicationDetails: true },
                       });
                     }}
@@ -2747,17 +2826,19 @@ const WSApplicationDetails = () => {
               ) : null}
               {(!data?.WaterConnection?.[0]?.applicationType?.includes("DISCONNECT") &&
                 data?.WaterConnection?.[0]?.applicationStatus.includes("PENDING_FOR_CITIZEN_ACTION")) ||
-                (!data?.SewerageConnections?.[0]?.applicationType?.includes("DISCONNECT") &&
-                  data?.SewerageConnections?.[0]?.applicationStatus.includes("PENDING_FOR_CITIZEN_ACTION")) ? (
+              (!data?.SewerageConnections?.[0]?.applicationType?.includes("DISCONNECT") &&
+                data?.SewerageConnections?.[0]?.applicationStatus.includes("PENDING_FOR_CITIZEN_ACTION")) ? (
                 <Link
                   to={{
                     pathname: isMutation
                       ? `/digit-ui/citizen/ws/mutation-application`
                       : `/digit-ui/citizen/ws/edit-application/${data?.WaterConnection?.[0]?.tenantId || data?.SewerageConnections?.[0]?.tenantId}`,
                     search: isMutation
-                      ? `?applicationNumber=${data?.WaterConnection?.[0]?.applicationNo || data?.SewerageConnections?.[0]?.applicationNo}&tenantId=${data?.WaterConnection?.[0]?.tenantId || data?.SewerageConnections?.[0]?.tenantId
-                      }&service=${data?.WaterConnection?.[0] ? "WATER" : "SEWERAGE"}&propertyId=${data?.WaterConnection?.[0]?.propertyId || data?.SewerageConnections?.[0]?.propertyId
-                      }`
+                      ? `?applicationNumber=${data?.WaterConnection?.[0]?.applicationNo || data?.SewerageConnections?.[0]?.applicationNo}&tenantId=${
+                          data?.WaterConnection?.[0]?.tenantId || data?.SewerageConnections?.[0]?.tenantId
+                        }&service=${data?.WaterConnection?.[0] ? "WATER" : "SEWERAGE"}&propertyId=${
+                          data?.WaterConnection?.[0]?.propertyId || data?.SewerageConnections?.[0]?.propertyId
+                        }`
                       : "",
                     state: { id: `${data?.WaterConnection?.[0]?.applicationNo || data?.SewerageConnections?.[0]?.applicationNo}` },
                   }}
@@ -2767,8 +2848,8 @@ const WSApplicationDetails = () => {
               ) : null}
               {(data?.WaterConnection?.[0]?.applicationType?.includes("DISCONNECT") &&
                 data?.WaterConnection?.[0]?.applicationStatus.includes("PENDING_FOR_CITIZEN_ACTION")) ||
-                (data?.SewerageConnections?.[0]?.applicationType?.includes("DISCONNECT") &&
-                  data?.SewerageConnections?.[0]?.applicationStatus.includes("PENDING_FOR_CITIZEN_ACTION")) ? (
+              (data?.SewerageConnections?.[0]?.applicationType?.includes("DISCONNECT") &&
+                data?.SewerageConnections?.[0]?.applicationStatus.includes("PENDING_FOR_CITIZEN_ACTION")) ? (
                 <Link
                   to={{
                     pathname: `/digit-ui/citizen/ws/resubmit-disconnect-application`,
@@ -2781,80 +2862,79 @@ const WSApplicationDetails = () => {
                       "WS_DISCONNECTION",
                       applicationNobyData?.includes("SW")
                         ? {
-                          applicationData: data?.SewerageConnections?.[0],
-                          serviceType: "SEWERAGE",
-                          WSDisconnectionForm: {
-                            type: data?.SewerageConnections?.[0]?.isDisconnectionTemporary
-                              ? {
-                                code: "type",
-                                value: {
-                                  name: "Temporary",
-                                  i18nKey: "WS_DISCONNECTIONTYPE_TEMPORARY",
-                                  active: true,
-                                  code: "Temporary",
-                                },
-                              }
-                              : {
-                                code: "type",
-                                value: {
-                                  name: "Permanent",
-                                  i18nKey: "WS_DISCONNECTIONTYPE_PERMANENT",
-                                  active: true,
-                                  code: "Permanent",
-                                },
+                            applicationData: data?.SewerageConnections?.[0],
+                            serviceType: "SEWERAGE",
+                            WSDisconnectionForm: {
+                              type: data?.SewerageConnections?.[0]?.isDisconnectionTemporary
+                                ? {
+                                    code: "type",
+                                    value: {
+                                      name: "Temporary",
+                                      i18nKey: "WS_DISCONNECTIONTYPE_TEMPORARY",
+                                      active: true,
+                                      code: "Temporary",
+                                    },
+                                  }
+                                : {
+                                    code: "type",
+                                    value: {
+                                      name: "Permanent",
+                                      i18nKey: "WS_DISCONNECTIONTYPE_PERMANENT",
+                                      active: true,
+                                      code: "Permanent",
+                                    },
+                                  },
+                              date: convertEpochToDateDMY(data?.SewerageConnections?.[0]?.dateEffectiveFrom, true),
+                              reason: {
+                                code: "reason",
+                                value: data?.SewerageConnections?.[0]?.disconnectionReason,
                               },
-                            date: convertEpochToDateDMY(data?.SewerageConnections?.[0]?.dateEffectiveFrom, true),
-                            reason: {
-                              code: "reason",
-                              value: data?.SewerageConnections?.[0]?.disconnectionReason,
+                              documents: data?.SewerageConnections?.[0]?.documents,
                             },
-                            documents: data?.SewerageConnections?.[0]?.documents,
-                          },
-                        }
+                          }
                         : {
-                          applicationData: data?.WaterConnection?.[0],
-                          serviceType: "WATER",
-                          WSDisconnectionForm: {
-                            type: data?.WaterConnection?.[0]?.isDisconnectionTemporary
-                              ? {
-                                code: "type",
-                                value: {
-                                  name: "Temporary",
-                                  i18nKey: "WS_DISCONNECTIONTYPE_TEMPORARY",
-                                  active: true,
-                                  code: "Temporary",
-                                },
-                              }
-                              : {
-                                code: "type",
-                                value: {
-                                  name: "Permanent",
-                                  i18nKey: "WS_DISCONNECTIONTYPE_PERMANENT",
-                                  active: true,
-                                  code: "Permanent",
-                                },
+                            applicationData: data?.WaterConnection?.[0],
+                            serviceType: "WATER",
+                            WSDisconnectionForm: {
+                              type: data?.WaterConnection?.[0]?.isDisconnectionTemporary
+                                ? {
+                                    code: "type",
+                                    value: {
+                                      name: "Temporary",
+                                      i18nKey: "WS_DISCONNECTIONTYPE_TEMPORARY",
+                                      active: true,
+                                      code: "Temporary",
+                                    },
+                                  }
+                                : {
+                                    code: "type",
+                                    value: {
+                                      name: "Permanent",
+                                      i18nKey: "WS_DISCONNECTIONTYPE_PERMANENT",
+                                      active: true,
+                                      code: "Permanent",
+                                    },
+                                  },
+                              date: convertEpochToDateDMY(data?.WaterConnection?.[0]?.dateEffectiveFrom, true),
+                              reason: {
+                                code: "reason",
+                                value: data?.WaterConnection?.[0]?.disconnectionReason,
                               },
-                            date: convertEpochToDateDMY(data?.WaterConnection?.[0]?.dateEffectiveFrom, true),
-                            reason: {
-                              code: "reason",
-                              value: data?.WaterConnection?.[0]?.disconnectionReason,
+                              documents: data?.WaterConnection?.[0]?.documents,
                             },
-                            documents: data?.WaterConnection?.[0]?.documents,
-                          },
-                        }
+                          }
                     )}
                   />
                 </Link>
               ) : null}
               {(() => {
                 const targetApp = data?.WaterConnection?.[0] || data?.SewerageConnections?.[0];
-                const isDisconnectionApp =
-                  targetApp?.applicationType?.includes("DISCONNECT") || targetApp?.applicationNo?.includes("DC");
+                const isDisconnectionApp = targetApp?.applicationType?.includes("DISCONNECT") || targetApp?.applicationNo?.includes("DC");
                 const appt = isDisconnectionApp
                   ? targetApp?.additionalDetails?.disconnectionAppointment || localAppointment
                   : isBulkConnection(targetApp)
-                    ? targetApp?.additionalDetails?.connectionAppointment || localConnectionAppointment
-                    : null;
+                  ? targetApp?.additionalDetails?.connectionAppointment || localConnectionAppointment
+                  : null;
                 if (!appt || (appt.status !== "SCHEDULED" && !appt.isConfirmed)) return null;
 
                 const fmt = (ep) =>
@@ -2863,8 +2943,7 @@ const WSApplicationDetails = () => {
                     minute: "2-digit",
                     hour12: true,
                   });
-                const slotText =
-                  appt.slotStartEpoch && appt.slotEndEpoch ? `${fmt(appt.slotStartEpoch)} – ${fmt(appt.slotEndEpoch)}` : t("NA");
+                const slotText = appt.slotStartEpoch && appt.slotEndEpoch ? `${fmt(appt.slotStartEpoch)} – ${fmt(appt.slotEndEpoch)}` : t("NA");
                 const dateText = appt.slotStartEpoch ? convertEpochToDate(appt.slotStartEpoch) : t("NA");
 
                 return (
@@ -2917,9 +2996,7 @@ const WSApplicationDetails = () => {
                 if (!isDisconnectionPending) return null;
 
                 const appointment = disconnectionApp?.additionalDetails?.disconnectionAppointment || localAppointment;
-                const isAppointmentScheduled = Boolean(
-                  appointment?.status === "SCHEDULED" || appointment?.isConfirmed
-                );
+                const isAppointmentScheduled = Boolean(appointment?.status === "SCHEDULED" || appointment?.isConfirmed);
 
                 return (
                   <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
@@ -2954,66 +3031,70 @@ const WSApplicationDetails = () => {
                 );
               })()}
               {data?.WaterConnection?.[0]?.applicationStatus?.includes("PENDING_FOR_METER_INSTALLATION") ||
-                data?.SewerageConnections?.[0]?.applicationStatus?.includes("PENDING_FOR_METER_INSTALLATION") ||
-                data?.WaterConnection?.[0]?.applicationStatus?.includes("PENDING_FOR_RECONNECTION_EXECUTION") ||
-                data?.SewerageConnections?.[0]?.applicationStatus?.includes("PENDING_FOR_RECONNECTION_EXECUTION") ? (() => {
-                const isPendingMeter =
-                  data?.WaterConnection?.[0]?.applicationStatus?.includes("PENDING_FOR_METER_INSTALLATION") ||
-                  data?.SewerageConnections?.[0]?.applicationStatus?.includes("PENDING_FOR_METER_INSTALLATION");
-                const targetApp = data?.WaterConnection?.[0] || data?.SewerageConnections?.[0];
-                const isBulkMeterPending = isPendingMeter && isBulkConnection(targetApp);
-                const connAppt = targetApp?.additionalDetails?.connectionAppointment || localConnectionAppointment;
-                const isConnAppointmentScheduled = Boolean(connAppt?.status === "SCHEDULED" || connAppt?.isConfirmed);
-                const isMeterDisabled = isBulkMeterPending && !isConnAppointmentScheduled;
+              data?.SewerageConnections?.[0]?.applicationStatus?.includes("PENDING_FOR_METER_INSTALLATION") ||
+              data?.WaterConnection?.[0]?.applicationStatus?.includes("PENDING_FOR_RECONNECTION_EXECUTION") ||
+              data?.SewerageConnections?.[0]?.applicationStatus?.includes("PENDING_FOR_RECONNECTION_EXECUTION")
+                ? (() => {
+                    const isPendingMeter =
+                      data?.WaterConnection?.[0]?.applicationStatus?.includes("PENDING_FOR_METER_INSTALLATION") ||
+                      data?.SewerageConnections?.[0]?.applicationStatus?.includes("PENDING_FOR_METER_INSTALLATION");
+                    const targetApp = data?.WaterConnection?.[0] || data?.SewerageConnections?.[0];
+                    const isBulkMeterPending = isPendingMeter && isBulkConnection(targetApp);
+                    const connAppt = targetApp?.additionalDetails?.connectionAppointment || localConnectionAppointment;
+                    const isConnAppointmentScheduled = Boolean(connAppt?.status === "SCHEDULED" || connAppt?.isConfirmed);
+                    const isMeterDisabled = isBulkMeterPending && !isConnAppointmentScheduled;
 
-                return (
-                  <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", alignItems: "center" }}>
-                      {isBulkMeterPending && (
-                        <SubmitBar
-                          label={isConnAppointmentScheduled ? t("Reschedule Connection") : t("Schedule Connection")}
-                          onSubmit={() => setShowConnectionModal(true)}
-                        />
-                      )}
-                      <button
-                        type="button"
-                        disabled={isMeterDisabled}
-                        style={{
-                          padding: "12px 24px",
-                          background: isMeterDisabled ? "#9CA3AF" : "#1f5fa8",
-                          color: "#ffffff",
-                          border: "none",
-                          borderRadius: "4px",
-                          fontWeight: 700,
-                          fontSize: "14px",
-                          letterSpacing: "0.04em",
-                          cursor: isMeterDisabled ? "not-allowed" : "pointer",
-                          display: "inline-block",
-                        }}
-                        onClick={() => {
-                          if (isMeterDisabled) return;
-                          const currentAction = isPendingMeter ? "ENTER_METER_DETAILS" : "ACTIVATE_CONNECTION";
-                          history.push({
-                            pathname: `/digit-ui/citizen/ws/activate-connection`,
-                            search: `?applicationNumber=${data?.WaterConnection?.[0]?.applicationNo || data?.SewerageConnections?.[0]?.applicationNo}&service=${data?.WaterConnection?.[0] ? "WATER" : "SEWERAGE"}&action=${currentAction}`,
-                            state: {
-                              applicationData: data?.WaterConnection?.[0] || data?.SewerageConnections?.[0],
-                              action: currentAction,
-                            },
-                          });
-                        }}
-                      >
-                        {isPendingMeter ? t("CS_PENDING_FOR_METER_INSTALLATION") : t("WS_ACTIVATE_CONNECTION")}
-                      </button>
-                    </div>
-                    {isMeterDisabled && (
-                      <span style={{ fontSize: "13px", color: "#B45309", fontWeight: "500" }}>
-                        {t("Please schedule a connection appointment first to enable Meter Installation.")}
-                      </span>
-                    )}
-                  </div>
-                );
-              })() : null}
+                    return (
+                      <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", alignItems: "center" }}>
+                          {isBulkMeterPending && (
+                            <SubmitBar
+                              label={isConnAppointmentScheduled ? t("Reschedule Connection") : t("Schedule Connection")}
+                              onSubmit={() => setShowConnectionModal(true)}
+                            />
+                          )}
+                          <button
+                            type="button"
+                            disabled={isMeterDisabled}
+                            style={{
+                              padding: "12px 24px",
+                              background: isMeterDisabled ? "#9CA3AF" : "#1f5fa8",
+                              color: "#ffffff",
+                              border: "none",
+                              borderRadius: "4px",
+                              fontWeight: 700,
+                              fontSize: "14px",
+                              letterSpacing: "0.04em",
+                              cursor: isMeterDisabled ? "not-allowed" : "pointer",
+                              display: "inline-block",
+                            }}
+                            onClick={() => {
+                              if (isMeterDisabled) return;
+                              const currentAction = isPendingMeter ? "ENTER_METER_DETAILS" : "ACTIVATE_CONNECTION";
+                              history.push({
+                                pathname: `/digit-ui/citizen/ws/activate-connection`,
+                                search: `?applicationNumber=${
+                                  data?.WaterConnection?.[0]?.applicationNo || data?.SewerageConnections?.[0]?.applicationNo
+                                }&service=${data?.WaterConnection?.[0] ? "WATER" : "SEWERAGE"}&action=${currentAction}`,
+                                state: {
+                                  applicationData: data?.WaterConnection?.[0] || data?.SewerageConnections?.[0],
+                                  action: currentAction,
+                                },
+                              });
+                            }}
+                          >
+                            {isPendingMeter ? t("CS_PENDING_FOR_METER_INSTALLATION") : t("WS_ACTIVATE_CONNECTION")}
+                          </button>
+                        </div>
+                        {isMeterDisabled && (
+                          <span style={{ fontSize: "13px", color: "#B45309", fontWeight: "500" }}>
+                            {t("Please schedule a connection appointment first to enable Meter Installation.")}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })()
+                : null}
             </div>
           </Card>
         </div>
