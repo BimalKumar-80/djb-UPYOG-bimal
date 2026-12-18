@@ -93,16 +93,14 @@ const OLDApplication = () => {
   );
 
   const timelineConfig = useMemo(() => {
-    const holderLabel = isAuthorizedRep
-      ? t("WS_APPLICANT_DETAILS_AUTHORIZED_REPRESENTATIVE")
-      : t("WS_CONNECTION_HOLDER_DETAILS");
+    const holderLabel = isAuthorizedRep ? t("WS_APPLICANT_DETAILS_AUTHORIZED_REPRESENTATIVE") : t("WS_CONNECTION_HOLDER_DETAILS");
 
     return [
       { label: "WS_COMMON_PROPERTY_DETAILS" },
       { label: "WS_COMMON_CONNECTION_DETAIL" },
       { label: holderLabel },
       ...(isAuthorizedRep ? [] : [{ label: "Divyangjan Information" }, { label: "DJB Employee Information" }]),
-      { label: "Rain Water Harvesting Information" },
+      { label: "WS_RAIN_WATER_HARVESTING_INFORMATION" },
       { label: "PT_LOCATION_DETAILS" },
       { label: "WS_PROPERTY_AND_WATER_CONNECTION_USE_DETAILS" },
       { label: "WS_BANK_DETAILS" },
@@ -254,7 +252,7 @@ const OLDApplication = () => {
               component: "WSRainWaterHarvesting",
               withoutLabel: true,
               texts: {
-                header: "Rain Water Harvesting Information",
+                header: "WS_RAIN_WATER_HARVESTING_INFORMATION",
               },
             },
           ],
@@ -662,26 +660,16 @@ const OLDApplication = () => {
     const propAddDet = combinedData?.cpt?.details?.additionalDetails || combinedData?.additionalDetails || {};
     if (propAddDet?.isInfraChargesPaid === "YES") {
       const hasInfraReceipt = allSubmitDocs.some(
-        (d) =>
-          (d?.documentType === "INFRA_CHARGES_RECEIPT" || d?.documentType?.includes("PRE_EXISTING_CONSTRUCTION")) &&
-          (d?.fileStoreId || d?.file)
+        (d) => (d?.documentType === "INFRA_CHARGES_RECEIPT" || d?.documentType?.includes("PRE_EXISTING_CONSTRUCTION")) && (d?.fileStoreId || d?.file)
       );
       if (!hasInfraReceipt) {
         setShowToast({ key: "error", message: t("WS_INFRA_RECEIPT_MANDATORY") || "Please upload Receipt for Infra Document" });
         return;
       }
     } else if (propAddDet?.isInfraChargesPaid === "NO" && propAddDet?.isPreviousWaterConnectionExist === "YES") {
-      const prevProofTypes = [
-        "PREV_WATER_CONN_BILL",
-        "PROPERTY_TAX_RECEIPT",
-        "ELECTRICITY_BILL",
-        "SALE_DEED_REGISTRY",
-        "OTHER_PREEXISTENCE_PROOF",
-      ];
+      const prevProofTypes = ["PREV_WATER_CONN_BILL", "PROPERTY_TAX_RECEIPT", "ELECTRICITY_BILL", "SALE_DEED_REGISTRY", "OTHER_PREEXISTENCE_PROOF"];
       const hasPrevProof = allSubmitDocs.some(
-        (d) =>
-          (d?.documentType?.includes("PRE_EXISTING_CONSTRUCTION") || prevProofTypes.includes(d?.documentType)) &&
-          (d?.fileStoreId || d?.file)
+        (d) => (d?.documentType?.includes("PRE_EXISTING_CONSTRUCTION") || prevProofTypes.includes(d?.documentType)) && (d?.fileStoreId || d?.file)
       );
       if (!hasPrevProof) {
         setShowToast({
@@ -764,10 +752,8 @@ const OLDApplication = () => {
         "";
       const rwhDoc = docs.find((d) => isRwhDoc(d));
       const stpDoc = docs.find((d) => isStpDoc(d));
-      const rwhValDate =
-        rwhDoc?.validityDate || rwhDoc?.validityUpTo || rwhDoc?.date || rwhDoc?.additionalDetails?.validityDate || "";
-      const stpValDate =
-        stpDoc?.validityDate || stpDoc?.validityUpTo || stpDoc?.date || stpDoc?.additionalDetails?.validityDate || "";
+      const rwhValDate = rwhDoc?.validityDate || rwhDoc?.validityUpTo || rwhDoc?.date || rwhDoc?.additionalDetails?.validityDate || "";
+      const stpValDate = stpDoc?.validityDate || stpDoc?.validityUpTo || stpDoc?.date || stpDoc?.additionalDetails?.validityDate || "";
 
       data.documents = {
         documents: docs,
@@ -894,7 +880,13 @@ const OLDApplication = () => {
 
     if (data?.rainWaterHarvesting) {
       const isRwh = !!(data?.rainWaterHarvesting?.hasCertificate || data?.rainWaterHarvesting?.isRainwaterHarvesting);
-      const isAdequacy = isRwh && !!(data?.rainWaterHarvesting?.hasAdequacyCertificate || data?.rainWaterHarvesting?.hasRainWaterHarvestingAdequacyCertificate || data?.rainWaterHarvesting?.applyForAdequacyCertificate);
+      const isAdequacy =
+        isRwh &&
+        !!(
+          data?.rainWaterHarvesting?.hasAdequacyCertificate ||
+          data?.rainWaterHarvesting?.hasRainWaterHarvestingAdequacyCertificate ||
+          data?.rainWaterHarvesting?.applyForAdequacyCertificate
+        );
       const rwhDocNum = rwhDocFromList?.documentUid || rwhDocFromList?.documentNumber || data?.additionalDetails?.rainWaterHarvestingDocumentNumber;
       data.additionalDetails = {
         ...data.additionalDetails,
@@ -922,8 +914,20 @@ const OLDApplication = () => {
     }
 
     if (data?.sewerTreatmentPlant) {
-      const isStp = !!(data?.sewerTreatmentPlant?.hasCertificate || data?.sewerTreatmentPlant?.hasStp || data?.sewerTreatmentPlant?.isSewerTreatmentPlant);
-      const isAdequacy = isStp && !!(data?.sewerTreatmentPlant?.hasAdequacyCertificate || data?.sewerTreatmentPlant?.hasStpAdequacyCertificate || data?.sewerTreatmentPlant?.hasSewerTreatmentPlantAdequacyCertificate || data?.sewerTreatmentPlant?.applyForAdequacyCertificate || data?.sewerTreatmentPlant?.applyForStpAdequacyCertificate);
+      const isStp = !!(
+        data?.sewerTreatmentPlant?.hasCertificate ||
+        data?.sewerTreatmentPlant?.hasStp ||
+        data?.sewerTreatmentPlant?.isSewerTreatmentPlant
+      );
+      const isAdequacy =
+        isStp &&
+        !!(
+          data?.sewerTreatmentPlant?.hasAdequacyCertificate ||
+          data?.sewerTreatmentPlant?.hasStpAdequacyCertificate ||
+          data?.sewerTreatmentPlant?.hasSewerTreatmentPlantAdequacyCertificate ||
+          data?.sewerTreatmentPlant?.applyForAdequacyCertificate ||
+          data?.sewerTreatmentPlant?.applyForStpAdequacyCertificate
+        );
       data.additionalDetails = {
         ...data.additionalDetails,
         ...data.sewerTreatmentPlant,

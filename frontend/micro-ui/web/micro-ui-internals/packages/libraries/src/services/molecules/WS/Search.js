@@ -30,9 +30,11 @@ const convertEpochToDate = (dateEpoch) => {
 };
 
 const getAddress = (address, t) => {
-  const result = `${address?.doorNo ? `${address?.doorNo}, ` : ""} ${address?.street ? `${address?.street}, ` : ""}${address?.landmark ? `${address?.landmark}, ` : ""
-    }${t(Digit.Utils.pt.getMohallaLocale(address?.locality.code, address?.tenantId))}, ${t(Digit.Utils.pt.getCityLocale(address?.tenantId))}${address?.pincode && t(address?.pincode) ? `, ${address.pincode}` : " "
-    }`;
+  const result = `${address?.doorNo ? `${address?.doorNo}, ` : ""} ${address?.street ? `${address?.street}, ` : ""}${
+    address?.landmark ? `${address?.landmark}, ` : ""
+  }${t(Digit.Utils.pt.getMohallaLocale(address?.locality.code, address?.tenantId))}, ${t(Digit.Utils.pt.getCityLocale(address?.tenantId))}${
+    address?.pincode && t(address?.pincode) ? `, ${address.pincode}` : " "
+  }`;
   return result;
 };
 
@@ -183,7 +185,11 @@ export const WSSearch = {
 
     if ((actualPropertyIds === "" || actualPropertyIds === "undefined") && wsData?.[0]?.connectionNo) {
       try {
-        const parentConnResponse = await WSSearch.application(tenantId, { connectionNumber: wsData[0].connectionNo, searchType: "CONNECTION", isConnectionSearch: true }, serviceType);
+        const parentConnResponse = await WSSearch.application(
+          tenantId,
+          { connectionNumber: wsData[0].connectionNo, searchType: "CONNECTION", isConnectionSearch: true },
+          serviceType
+        );
         const parentConn = serviceType === "WATER" ? parentConnResponse?.WaterConnection?.[0] : parentConnResponse?.SewerageConnections?.[0];
         if (parentConn?.propertyId) {
           actualPropertyIds = parentConn.propertyId;
@@ -237,19 +243,19 @@ export const WSSearch = {
       CalculationCriteria:
         serviceType == "WATER"
           ? [
-            {
-              applicationNo: filters?.applicationNumber,
-              tenantId: wsData?.[0]?.tenantId ? wsData?.[0]?.tenantId : tenantId,
-              waterConnection: { ...wsData?.[0], property: properties?.Properties?.[0] },
-            },
-          ]
+              {
+                applicationNo: filters?.applicationNumber,
+                tenantId: wsData?.[0]?.tenantId ? wsData?.[0]?.tenantId : tenantId,
+                waterConnection: { ...wsData?.[0], property: properties?.Properties?.[0] },
+              },
+            ]
           : [
-            {
-              applicationNo: filters?.applicationNumber,
-              tenantId: wsData?.[0]?.tenantId ? wsData?.[0]?.tenantId : tenantId,
-              sewerageConnection: { ...wsData?.[0], property: properties?.Properties?.[0], service: "SEWERAGE" },
-            },
-          ],
+              {
+                applicationNo: filters?.applicationNumber,
+                tenantId: wsData?.[0]?.tenantId ? wsData?.[0]?.tenantId : tenantId,
+                sewerageConnection: { ...wsData?.[0], property: properties?.Properties?.[0], service: "SEWERAGE" },
+              },
+            ],
       isconnectionCalculation: false,
       isDisconnectionRequest: isDisconnection,
     };
@@ -257,25 +263,27 @@ export const WSSearch = {
     tenantId = wsData?.[0]?.tenantId ? wsData?.[0]?.tenantId : tenantId;
     const isMutationApplication = Boolean(
       wsData?.[0]?.applicationType?.includes("MUTATION") ||
-      wsData?.[0]?.applicationStatus?.includes("MUTATION") ||
-      wsData?.[0]?.additionalDetails?.reasonForNameChange ||
-      workflowDetails?.ProcessInstances?.[0]?.businessService?.toLowerCase()?.includes("mutation") ||
-      workflowDetails?.ProcessInstances?.[0]?.state?.state?.includes("MUTATION") ||
-      workflowDetails?.ProcessInstances?.[0]?.state?.applicationStatus?.includes("MUTATION")
+        wsData?.[0]?.applicationStatus?.includes("MUTATION") ||
+        wsData?.[0]?.additionalDetails?.reasonForNameChange ||
+        workflowDetails?.ProcessInstances?.[0]?.businessService?.toLowerCase()?.includes("mutation") ||
+        workflowDetails?.ProcessInstances?.[0]?.state?.state?.includes("MUTATION") ||
+        workflowDetails?.ProcessInstances?.[0]?.state?.applicationStatus?.includes("MUTATION")
     );
     const serviceTypeOfData = isDisconnection
-      ? (serviceType == "WATER" ? "WS.DISCONNECTION" : "SW.DISCONNECTION")
-      : (serviceType == "WATER"
-        ? workflowDetails?.ProcessInstances[0]?.businessService === "WSReconnection"
-          ? "WSReconnection"
-          : isMutationApplication
-            ? "WS.MUTATION"
-            : "WS.ONE_TIME_FEE"
-        : workflowDetails?.ProcessInstances[0]?.businessService == "SWReconnection"
-          ? "SWReconnection"
-          : isMutationApplication
-            ? "SW.MUTATION"
-            : "SW.ONE_TIME_FEE");
+      ? serviceType == "WATER"
+        ? "WS.DISCONNECTION"
+        : "SW.DISCONNECTION"
+      : serviceType == "WATER"
+      ? workflowDetails?.ProcessInstances[0]?.businessService === "WSReconnection"
+        ? "WSReconnection"
+        : isMutationApplication
+        ? "WS.MUTATION"
+        : "WS.ONE_TIME_FEE"
+      : workflowDetails?.ProcessInstances[0]?.businessService == "SWReconnection"
+      ? "SWReconnection"
+      : isMutationApplication
+      ? "SW.MUTATION"
+      : "SW.ONE_TIME_FEE";
     const collectionNumber = filters?.applicationNumber;
 
     let fetchBillData = {},
@@ -375,9 +383,10 @@ export const WSSearch = {
 
     if (true) {
       if (isVisible) {
-        if (serviceType == "WATER" || serviceType == "SWEWERAGE") if (response?.WaterConnection?.length > 0 && response?.WaterConnection?.length > 0) {
-          estimationResponse = await WSSearch.wsEstimationDetails(data, serviceType);
-        }
+        if (serviceType == "WATER" || serviceType == "SWEWERAGE")
+          if (response?.WaterConnection?.length > 0 && response?.WaterConnection?.length > 0) {
+            estimationResponse = await WSSearch.wsEstimationDetails(data, serviceType);
+          }
         if (serviceType !== "WATER" && response?.SewerageConnections?.length > 0) {
           estimationResponse = await WSSearch.wsEstimationDetails(data, serviceType);
         }
@@ -400,8 +409,8 @@ export const WSSearch = {
 
     const isMutationHeader = Boolean(
       wsDataDetails?.applicationType?.includes("MUTATION") ||
-      wsDataDetails?.applicationStatus?.includes("MUTATION") ||
-      wsDataDetails?.additionalDetails?.reasonForNameChange
+        wsDataDetails?.applicationStatus?.includes("MUTATION") ||
+        wsDataDetails?.additionalDetails?.reasonForNameChange
     );
 
     const applicationHeaderDetails = {
@@ -410,7 +419,7 @@ export const WSSearch = {
       values: isMutationHeader
         ? [{ title: "PDF_STATIC_LABEL_APPLICATION_NUMBER_LABEL", value: wsDataDetails?.applicationNo || t("NA") }]
         : serviceType == "WATER"
-          ? [
+        ? [
             { title: "PDF_STATIC_LABEL_APPLICATION_NUMBER_LABEL", value: wsDataDetails?.applicationNo || t("NA") },
             {
               title: "WS_SERVICE_NAME_LABEL",
@@ -426,7 +435,7 @@ export const WSSearch = {
             // { title: "WS_NO_OF_CONNECTIONS_PROPOSED_LABEL", value: wsDataDetails?.proposedTaps || t("NA") },
             // { title: "WS_PROPOSED_PIPE_SIZE", value: wsDataDetails?.proposedPipeSize || t("NA") },
           ]
-          : [
+        : [
             { title: "PDF_STATIC_LABEL_APPLICATION_NUMBER_LABEL", value: wsDataDetails?.applicationNo || t("NA") },
             {
               title: "WS_SERVICE_NAME_LABEL",
@@ -471,13 +480,11 @@ export const WSSearch = {
     }
 
     const billAccountDetails = fetchBillData?.Bill?.[0]?.billDetails?.[0]?.billAccountDetails || fetchBillData?.Bill?.[0]?.taxHeadEstimates || [];
-    const hasAdditionalInfraCharge = billAccountDetails.some(
-      (b) => b?.taxHeadCode === "WS_ADDITIONAL_INFRASTRUCTURE_CHARGE"
-    );
+    const hasAdditionalInfraCharge = billAccountDetails.some((b) => b?.taxHeadCode === "WS_ADDITIONAL_INFRASTRUCTURE_CHARGE");
     const isPropUpdated = Boolean(
       hasAdditionalInfraCharge ||
-      wsDataDetails?.additionalDetails?.isPropertyUpdated === true ||
-      wsDataDetails?.additionalDetails?.isPropUpdated === true
+        wsDataDetails?.additionalDetails?.isPropertyUpdated === true ||
+        wsDataDetails?.additionalDetails?.isPropUpdated === true
     );
     const hasUnpaidCharge = billAccountDetails.some((b) => {
       const st = String(b?.status || "").toUpperCase();
@@ -486,19 +493,32 @@ export const WSSearch = {
       return false;
     });
 
-    const feeValues = billAccountDetails.length > 0
-      ? billAccountDetails.map((bill) => ({
-        title: bill?.taxHeadCode,
-        value: <span>&#8377;{Number(bill?.amount ?? bill?.estimateAmount ?? 0).toFixed(2)}</span>,
-        status: bill?.status,
-        taxHeadCode: bill?.taxHeadCode,
-        amount: bill?.amount ?? bill?.estimateAmount ?? 0,
-      }))
-      : [
-        { title: "WS_APPLICATION_FEE_HEADER", value: <span>&#8377;{fetchBillData?.Bill?.[0]?.fee || 0}</span>, amount: fetchBillData?.Bill?.[0]?.fee || 0 },
-        { title: "WS_SERVICE_FEE_HEADER", value: <span>&#8377;{fetchBillData?.Bill?.[0]?.charge || 0}</span>, amount: fetchBillData?.Bill?.[0]?.charge || 0 },
-        { title: "WS_TAX_HEADER", value: <span>&#8377;{fetchBillData?.Bill?.[0]?.taxAmount || 0}</span>, amount: fetchBillData?.Bill?.[0]?.taxAmount || 0 },
-      ];
+    const feeValues =
+      billAccountDetails.length > 0
+        ? billAccountDetails.map((bill) => ({
+            title: bill?.taxHeadCode,
+            value: <span>&#8377;{Number(bill?.amount ?? bill?.estimateAmount ?? 0).toFixed(2)}</span>,
+            status: bill?.status,
+            taxHeadCode: bill?.taxHeadCode,
+            amount: bill?.amount ?? bill?.estimateAmount ?? 0,
+          }))
+        : [
+            {
+              title: "WS_APPLICATION_FEE_HEADER",
+              value: <span>&#8377;{fetchBillData?.Bill?.[0]?.fee || 0}</span>,
+              amount: fetchBillData?.Bill?.[0]?.fee || 0,
+            },
+            {
+              title: "WS_SERVICE_FEE_HEADER",
+              value: <span>&#8377;{fetchBillData?.Bill?.[0]?.charge || 0}</span>,
+              amount: fetchBillData?.Bill?.[0]?.charge || 0,
+            },
+            {
+              title: "WS_TAX_HEADER",
+              value: <span>&#8377;{fetchBillData?.Bill?.[0]?.taxAmount || 0}</span>,
+              amount: fetchBillData?.Bill?.[0]?.taxAmount || 0,
+            },
+          ];
 
     const appStatus =
       wsDataDetails?.applicationStatus ||
@@ -531,18 +551,10 @@ export const WSSearch = {
       ? feeValues.filter((bill) => bill?.title === "WS_DISCONNECTION_FEE" || bill?.title === "SW_DISCONNECTION_FEE")
       : feeValues;
 
-    const timeline =
-      workFlowDataDetails?.ProcessInstances ||
-      workflowDetails?.ProcessInstances ||
-      [];
+    const timeline = workFlowDataDetails?.ProcessInstances || workflowDetails?.ProcessInstances || [];
 
     const isSendBackToCitizen =
-      Array.isArray(timeline) &&
-      timeline.some(
-        (step) =>
-          step?.action === "SEND_BACK_TO_CITIZEN" ||
-          step?.action === "SEND_BACK_TO_CITIZEN_DIRECT"
-      );
+      Array.isArray(timeline) && timeline.some((step) => step?.action === "SEND_BACK_TO_CITIZEN" || step?.action === "SEND_BACK_TO_CITIZEN_DIRECT");
 
     const hasPaymentInTimeline =
       Array.isArray(timeline) &&
@@ -558,8 +570,7 @@ export const WSSearch = {
       );
 
     const isCitizenActionPostPayment =
-      (appStatus === "PENDING_FOR_CITIZEN_ACTION" || appStatus === "PENDING FOR CITIZEN ACTION") &&
-      (isSendBackToCitizen || hasPaymentInTimeline);
+      (appStatus === "PENDING_FOR_CITIZEN_ACTION" || appStatus === "PENDING FOR CITIZEN ACTION") && (isSendBackToCitizen || hasPaymentInTimeline);
 
     const isWorkflowPaid =
       appStatus &&
@@ -645,7 +656,14 @@ export const WSSearch = {
         //     propertyDataDetails?.address?.additionalDetails?.zroLocation ||
         //     t("NA"),
         // },
-        { title: "CITY", value: propertyDataDetails?.address?.city ? (propertyDataDetails.address.city === "dl.djb" ? "Delhi" : propertyDataDetails.address.city) : t("NA") },
+        {
+          title: "CITY",
+          value: propertyDataDetails?.address?.city
+            ? propertyDataDetails.address.city === "dl.djb"
+              ? "Delhi"
+              : propertyDataDetails.address.city
+            : t("NA"),
+        },
         { title: "PINCODE", value: propertyDataDetails?.address?.pincode || t("NA") },
         { title: "COMMON_COLONY_MCD_CATEGORY", value: propertyDataDetails?.address?.colonyMcdCategory || t("NA") },
         {
@@ -880,9 +898,7 @@ export const WSSearch = {
           if (actualWrd) {
             rows.push({
               title:
-                t("COMMON_CURRENT_WARD") &&
-                t("COMMON_CURRENT_WARD") !== "Ward" &&
-                t("COMMON_CURRENT_WARD") !== "COMMON_CURRENT_WARD"
+                t("COMMON_CURRENT_WARD") && t("COMMON_CURRENT_WARD") !== "Ward" && t("COMMON_CURRENT_WARD") !== "COMMON_CURRENT_WARD"
                   ? t("COMMON_CURRENT_WARD")
                   : "Actual Ward",
               value: t(actualWrd),
@@ -891,9 +907,7 @@ export const WSSearch = {
           if (actualZn) {
             rows.push({
               title:
-                t("COMMON_CURRENT_ZONE") &&
-                t("COMMON_CURRENT_ZONE") !== "Zone" &&
-                t("COMMON_CURRENT_ZONE") !== "COMMON_CURRENT_ZONE"
+                t("COMMON_CURRENT_ZONE") && t("COMMON_CURRENT_ZONE") !== "Zone" && t("COMMON_CURRENT_ZONE") !== "COMMON_CURRENT_ZONE"
                   ? t("COMMON_CURRENT_ZONE")
                   : "Actual Zone",
               value: t(actualZn),
@@ -1010,21 +1024,29 @@ export const WSSearch = {
       "BuiltUp.JJSLUMS",
       "BuiltUp.IndividualHouse",
     ];
-    const isPropResidential =
-      String(
-        propertyDataDetails?.additionalDetails?.propertyCategory?.code ||
-          propertyDataDetails?.additionalDetails?.propertyCategory?.name ||
-          propertyDataDetails?.additionalDetails?.propertyCategory ||
-          propertyDataDetails?.propertyCategory ||
-          propertyDataDetails?.usageCategory ||
-          propertyDataDetails?.propertyType ||
-          ""
-      ).toUpperCase().includes("RESIDENTIAL");
+    const isPropResidential = String(
+      propertyDataDetails?.additionalDetails?.propertyCategory?.code ||
+        propertyDataDetails?.additionalDetails?.propertyCategory?.name ||
+        propertyDataDetails?.additionalDetails?.propertyCategory ||
+        propertyDataDetails?.propertyCategory ||
+        propertyDataDetails?.usageCategory ||
+        propertyDataDetails?.propertyType ||
+        ""
+    )
+      .toUpperCase()
+      .includes("RESIDENTIAL");
     const dwellingUnitsVal =
       propertyDataDetails?.additionalDetails?.numberOfDwellingUnits ??
       propertyDataDetails?.additionalDetails?.noOfDwellingUnits ??
       propertyDataDetails?.additionalDetails?.NumberofDwellingUnits;
-    if (isPropResidential && dwellingUnitsVal !== undefined && dwellingUnitsVal !== null && dwellingUnitsVal !== "" && dwellingUnitsVal !== "NA" && dwellingUnitsVal !== "N/A") {
+    if (
+      isPropResidential &&
+      dwellingUnitsVal !== undefined &&
+      dwellingUnitsVal !== null &&
+      dwellingUnitsVal !== "" &&
+      dwellingUnitsVal !== "NA" &&
+      dwellingUnitsVal !== "N/A"
+    ) {
       propertyWaterConnectionUseDetails.values.push({
         title: "WS_NUMBER_OF_DWELLING_UNITS",
         value: dwellingUnitsVal,
@@ -1052,7 +1074,10 @@ export const WSSearch = {
     if (Array.isArray(rawQuestions) && rawQuestions.length > 0) {
       rawQuestions.forEach((item, index) => {
         if (!item) return;
-        let qText = typeof item === "object" ? item.question || item.questionText || item.title || item.name || `Question ${index + 1}` : `Question ${index + 1}`;
+        let qText =
+          typeof item === "object"
+            ? item.question || item.questionText || item.title || item.name || `Question ${index + 1}`
+            : `Question ${index + 1}`;
         let aText = "";
         const rawAns = typeof item === "object" ? (item.answer !== undefined ? item.answer : item.value !== undefined ? item.value : "") : item;
         if (typeof rawAns === "object" && rawAns !== null) {
@@ -1062,7 +1087,10 @@ export const WSSearch = {
         }
         const trimmedQ = String(qText || "").trim();
         const directTrans = t(trimmedQ);
-        const snakeKey = `WS_${trimmedQ.replace(/([a-z0-9])([A-Z])/g, "$1_$2").replace(/[\s-]+/g, "_").toUpperCase()}`;
+        const snakeKey = `WS_${trimmedQ
+          .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+          .replace(/[\s-]+/g, "_")
+          .toUpperCase()}`;
         const snakeTrans = t(snakeKey);
         const displayLabel =
           directTrans && directTrans !== trimmedQ
@@ -1118,7 +1146,9 @@ export const WSSearch = {
         wsDataDetails?.property?.additionalDetails?.propertyCategory ||
         wsDataDetails?.property?.propertyCategory ||
         ""
-    ).toUpperCase().trim();
+    )
+      .toUpperCase()
+      .trim();
     const isInst = propCatCode === "INSTITUTIONAL";
     const mixedOccupancyRows =
       (Array.isArray(propertyDataDetails?.additionalDetails?.mixedOccupancyDetails) &&
@@ -1171,15 +1201,15 @@ export const WSSearch = {
 
     const isMutationApp = Boolean(
       wsDataDetails?.applicationType?.includes("MUTATION") ||
-      wsDataDetails?.applicationStatus?.includes("MUTATION") ||
-      wsDataDetails?.additionalDetails?.reasonForNameChange ||
-      wsDataDetails?.additionalDetails?.relationshipWithExistingConsumer ||
-      workFlowDataDetails?.ProcessInstances?.[0]?.businessService?.toLowerCase()?.includes("mutation") ||
-      workFlowDataDetails?.ProcessInstances?.[0]?.state?.state?.includes("MUTATION") ||
-      workFlowDataDetails?.ProcessInstances?.[0]?.state?.applicationStatus?.includes("MUTATION") ||
-      workflowDetails?.ProcessInstances?.[0]?.businessService?.toLowerCase()?.includes("mutation") ||
-      workflowDetails?.ProcessInstances?.[0]?.state?.state?.includes("MUTATION") ||
-      workflowDetails?.ProcessInstances?.[0]?.state?.applicationStatus?.includes("MUTATION")
+        wsDataDetails?.applicationStatus?.includes("MUTATION") ||
+        wsDataDetails?.additionalDetails?.reasonForNameChange ||
+        wsDataDetails?.additionalDetails?.relationshipWithExistingConsumer ||
+        workFlowDataDetails?.ProcessInstances?.[0]?.businessService?.toLowerCase()?.includes("mutation") ||
+        workFlowDataDetails?.ProcessInstances?.[0]?.state?.state?.includes("MUTATION") ||
+        workFlowDataDetails?.ProcessInstances?.[0]?.state?.applicationStatus?.includes("MUTATION") ||
+        workflowDetails?.ProcessInstances?.[0]?.businessService?.toLowerCase()?.includes("mutation") ||
+        workflowDetails?.ProcessInstances?.[0]?.state?.state?.includes("MUTATION") ||
+        workflowDetails?.ProcessInstances?.[0]?.state?.applicationStatus?.includes("MUTATION")
     );
     const uuid = wsDataDetails?.connectionHolders?.[0]?.uuid;
     const applicationNoForPrivacy = wsDataDetails?.applicationNo;
@@ -1190,12 +1220,8 @@ export const WSSearch = {
       wsDataDetails?.additionalDetails?.applicantType ||
       wsDataDetails?.applicantType ||
       "";
-    const isAuthRepApp =
-      String(appTypeRaw).toLowerCase().includes("authorized") ||
-      String(appTypeRaw).toLowerCase().includes("representative");
-    const connectionHolderTitle = isAuthRepApp
-      ? t("WS_APPLICANT_DETAILS_AUTHORIZED_REPRESENTATIVE")
-      : t("WS_CONNECTION_HOLDER_DETAILS");
+    const isAuthRepApp = String(appTypeRaw).toLowerCase().includes("authorized") || String(appTypeRaw).toLowerCase().includes("representative");
+    const connectionHolderTitle = isAuthRepApp ? t("WS_APPLICANT_DETAILS_AUTHORIZED_REPRESENTATIVE") : t("WS_CONNECTION_HOLDER_DETAILS");
 
     const connectionHolderDetails = {
       title: connectionHolderTitle,
@@ -1203,59 +1229,62 @@ export const WSSearch = {
       values:
         wsDataDetails?.connectionHolders?.length > 0
           ? [
-            { title: "WS_OWN_DETAIL_NAME", value: wsDataDetails?.connectionHolders?.[0]?.name || t("NA") },
-            ...(!isMutationApp ? [
+              { title: "WS_OWN_DETAIL_NAME", value: wsDataDetails?.connectionHolders?.[0]?.name || t("NA") },
+              ...(!isMutationApp
+                ? [
+                    {
+                      title: "WS_OWN_DETAIL_MIDDLE_NAME",
+                      value: wsDataDetails?.connectionHolders?.[0]?.middleName || t("NA"),
+                    },
+                    {
+                      title: "WS_OWN_DETAIL_LAST_NAME",
+                      value: wsDataDetails?.connectionHolders?.[0]?.lastName || t("NA"),
+                    },
+                  ]
+                : []),
               {
-                title: "WS_OWN_DETAIL_MIDDLE_NAME",
-                value: wsDataDetails?.connectionHolders?.[0]?.middleName || t("NA"),
-              },
-              {
-                title: "WS_OWN_DETAIL_LAST_NAME",
-                value: wsDataDetails?.connectionHolders?.[0]?.lastName || t("NA"),
-              },
-            ] : []),
-            {
-              title: "WS_CONN_HOLDER_OWN_DETAIL_GENDER_LABEL",
-              value: wsDataDetails?.connectionHolders?.[0]?.gender,
-              privacy: {
-                uuid: uuid,
-                fieldName: ["gender"],
-                model: "WnSConnectionOwner",
-                showValue: false,
-                loadData: {
-                  serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
-                  requestBody: {},
-                  requestParam: { tenantId, applicationNumber },
-                  jsonPath:
-                    serviceType === "WATER"
-                      ? "WaterConnection[0].connectionHolders[0].gender"
-                      : "SewerageConnections[0].connectionHolders[0].gender",
-                  isArray: false,
+                title: "WS_CONN_HOLDER_OWN_DETAIL_GENDER_LABEL",
+                value: wsDataDetails?.connectionHolders?.[0]?.gender,
+                privacy: {
+                  uuid: uuid,
+                  fieldName: ["gender"],
+                  model: "WnSConnectionOwner",
+                  showValue: false,
+                  loadData: {
+                    serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
+                    requestBody: {},
+                    requestParam: { tenantId, applicationNumber },
+                    jsonPath:
+                      serviceType === "WATER"
+                        ? "WaterConnection[0].connectionHolders[0].gender"
+                        : "SewerageConnections[0].connectionHolders[0].gender",
+                    isArray: false,
+                  },
                 },
               },
-            },
-            {
-              title: "CORE_COMMON_MOBILE_NUMBER",
-              value: wsDataDetails?.connectionHolders?.[0]?.mobileNumber,
-              privacy: {
-                uuid: uuid,
-                fieldName: ["connectionHoldersMobileNumber"],
-                model: "WnSConnectionOwner",
-                showValue: false,
-                loadData: {
-                  serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
-                  requestBody: {},
-                  requestParam: { tenantId, applicationNumber },
-                  jsonPath:
-                    serviceType === "WATER"
-                      ? "WaterConnection[0].connectionHolders[0].mobileNumber"
-                      : "SewerageConnections[0].connectionHolders[0].mobileNumber",
-                  isArray: false,
+              {
+                title: "CORE_COMMON_MOBILE_NUMBER",
+                value: wsDataDetails?.connectionHolders?.[0]?.mobileNumber,
+                privacy: {
+                  uuid: uuid,
+                  fieldName: ["connectionHoldersMobileNumber"],
+                  model: "WnSConnectionOwner",
+                  showValue: false,
+                  loadData: {
+                    serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
+                    requestBody: {},
+                    requestParam: { tenantId, applicationNumber },
+                    jsonPath:
+                      serviceType === "WATER"
+                        ? "WaterConnection[0].connectionHolders[0].mobileNumber"
+                        : "SewerageConnections[0].connectionHolders[0].mobileNumber",
+                    isArray: false,
+                  },
                 },
               },
-            },
-            ...(!isMutationApp ? [
-              /*
+              ...(!isMutationApp
+                ? [
+                    /*
               {
                 title: "WS_OWN_DETAIL_GUARDIAN_LABEL",
                 value: wsDataDetails?.connectionHolders?.[0]?.fatherOrHusbandName,
@@ -1297,66 +1326,96 @@ export const WSSearch = {
                 },
               },
               */
-            ] : []),
-            {
-              title: "WS_EMAIL_ID",
-              value: wsDataDetails?.connectionHolders?.[0]?.emailId,
-              privacy: {
-                uuid: uuid,
-                fieldName: ["connectionHoldersEmailId"],
-                model: "WnSConnectionOwner",
-                showValue: false,
-                loadData: {
-                  serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
-                  requestBody: {},
-                  requestParam: { tenantId, applicationNumber },
-                  jsonPath:
-                    serviceType === "WATER"
-                      ? "WaterConnection[0].connectionHolders[0].emailId"
-                      : "SewerageConnections[0].connectionHolders[0].emailId",
-                  isArray: false,
+                  ]
+                : []),
+              {
+                title: "WS_EMAIL_ID",
+                value: wsDataDetails?.connectionHolders?.[0]?.emailId,
+                privacy: {
+                  uuid: uuid,
+                  fieldName: ["connectionHoldersEmailId"],
+                  model: "WnSConnectionOwner",
+                  showValue: false,
+                  loadData: {
+                    serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
+                    requestBody: {},
+                    requestParam: { tenantId, applicationNumber },
+                    jsonPath:
+                      serviceType === "WATER"
+                        ? "WaterConnection[0].connectionHolders[0].emailId"
+                        : "SewerageConnections[0].connectionHolders[0].emailId",
+                    isArray: false,
+                  },
                 },
               },
-            },
-          ]
+            ]
           : [{ title: "WS_CONN_HOLDER_SAME_AS_OWNER_DETAILS", value: t("SCORE_YES") }],
     };
 
     // Group documents by category for structured display
     const allDocs = wsDataDetails?.documents || [];
-    let identityDoc = allDocs.find((d) => d?.documentType?.includes("IDENTITYPROOF") || d?.documentType?.includes("IDENTITY") || ["AADHAAR", "PAN_CARD", "PASSPORT", "VOTER_ID_CARD", "DRIVING_LICENSE", "ANY_OTHER_GOVT_ID"].includes(d?.documentType));
+    let identityDoc = allDocs.find(
+      (d) =>
+        d?.documentType?.includes("IDENTITYPROOF") ||
+        d?.documentType?.includes("IDENTITY") ||
+        ["AADHAAR", "PAN_CARD", "PASSPORT", "VOTER_ID_CARD", "DRIVING_LICENSE", "ANY_OTHER_GOVT_ID"].includes(d?.documentType)
+    );
     let ownershipDoc = allDocs.find(
-      (d) => d?.documentType?.includes("ADDRESSPROOF") || d?.documentType?.includes("OWNERSHIP") || d?.documentType?.includes("PROPERTY") || ["REGISTERED_SALE_DEED", "CONVEYANCE_DEED", "GIFT_DEED", "WILL", "RELINQUISHMENT_DEED", "MUTATION_CERTIFICATE", "GPA", "ALLOTMENT_LETTER", "ELECTRICITY_BILL", "WATER_BILL"].includes(d?.documentType)
+      (d) =>
+        d?.documentType?.includes("ADDRESSPROOF") ||
+        d?.documentType?.includes("OWNERSHIP") ||
+        d?.documentType?.includes("PROPERTY") ||
+        [
+          "REGISTERED_SALE_DEED",
+          "CONVEYANCE_DEED",
+          "GIFT_DEED",
+          "WILL",
+          "RELINQUISHMENT_DEED",
+          "MUTATION_CERTIFICATE",
+          "GPA",
+          "ALLOTMENT_LETTER",
+          "ELECTRICITY_BILL",
+          "WATER_BILL",
+        ].includes(d?.documentType)
     );
     // Applicant Photo is captured in the citizen upload flow but is not displayed in employee application details.
     const applicantPhoto = null;
-    const signatureDoc = allDocs.find(
-      (d) => d?.documentType?.includes("SIGNATURE") || d?.documentType?.includes("SIGN")
-    ) || (wsDataDetails?.additionalDetails?.signatureFileStoreId ? {
-      documentType: "OWNER.SIGNATURE",
-      fileStoreId: wsDataDetails?.additionalDetails?.signatureFileStoreId,
-      fileName: wsDataDetails?.additionalDetails?.signatureFileName || "signature.png"
-    } : (wsDataDetails?.additionalDetails?.signature ? {
-      documentType: "OWNER.SIGNATURE",
-      fileStoreId: wsDataDetails?.additionalDetails?.signature,
-      fileName: wsDataDetails?.additionalDetails?.signatureFileName || "signature.png"
-    } : null));
+    const signatureDoc =
+      allDocs.find((d) => d?.documentType?.includes("SIGNATURE") || d?.documentType?.includes("SIGN")) ||
+      (wsDataDetails?.additionalDetails?.signatureFileStoreId
+        ? {
+            documentType: "OWNER.SIGNATURE",
+            fileStoreId: wsDataDetails?.additionalDetails?.signatureFileStoreId,
+            fileName: wsDataDetails?.additionalDetails?.signatureFileName || "signature.png",
+          }
+        : wsDataDetails?.additionalDetails?.signature
+        ? {
+            documentType: "OWNER.SIGNATURE",
+            fileStoreId: wsDataDetails?.additionalDetails?.signature,
+            fileName: wsDataDetails?.additionalDetails?.signatureFileName || "signature.png",
+          }
+        : null);
 
-    const employeeIdDoc = allDocs.find(
-      (d) => d?.documentType === "OWNER.DJB_EMPLOYEE_ID" || d?.documentType?.includes("DJB_EMPLOYEE") || d?.documentType?.includes("EMPLOYEE_ID")
-    ) || (wsDataDetails?.additionalDetails?.employeeDocumentId || wsDataDetails?.additionalDetails?.employeeDocument ? {
-      documentType: "OWNER.DJB_EMPLOYEE_ID",
-      fileStoreId: wsDataDetails?.additionalDetails?.employeeDocumentId || wsDataDetails?.additionalDetails?.employeeDocument,
-      fileName: "Employee_ID_Document"
-    } : null);
+    const employeeIdDoc =
+      allDocs.find(
+        (d) => d?.documentType === "OWNER.DJB_EMPLOYEE_ID" || d?.documentType?.includes("DJB_EMPLOYEE") || d?.documentType?.includes("EMPLOYEE_ID")
+      ) ||
+      (wsDataDetails?.additionalDetails?.employeeDocumentId || wsDataDetails?.additionalDetails?.employeeDocument
+        ? {
+            documentType: "OWNER.DJB_EMPLOYEE_ID",
+            fileStoreId: wsDataDetails?.additionalDetails?.employeeDocumentId || wsDataDetails?.additionalDetails?.employeeDocument,
+            fileName: "Employee_ID_Document",
+          }
+        : null);
 
     if (isMutationApp) {
       // Strictly use documents from wsDataDetails.documents API array only
     }
 
-    const unmappedDocs = allDocs.filter(d => 
-        d?.id !== identityDoc?.id && 
-        d?.id !== ownershipDoc?.id && 
+    const unmappedDocs = allDocs.filter(
+      (d) =>
+        d?.id !== identityDoc?.id &&
+        d?.id !== ownershipDoc?.id &&
         d?.id !== applicantPhoto?.id &&
         d?.id !== signatureDoc?.id &&
         d?.id !== employeeIdDoc?.id &&
@@ -1447,7 +1506,7 @@ export const WSSearch = {
       return map[code] || t(code);
     };
 
-    const otherDocsValues = unmappedDocs.map(d => {
+    const otherDocsValues = unmappedDocs.map((d) => {
       const isPreExistingDoc = d?.documentType?.includes("PRE_EXISTING_CONSTRUCTION") || d?.documentType === "INFRA_CHARGES_RECEIPT";
       const isInfraPaidDoc =
         (propertyDataDetails?.additionalDetails?.isInfraChargesPaid ||
@@ -1455,26 +1514,45 @@ export const WSSearch = {
           wsDataDetails?.additionalDetails?.isInfraChargesPaid) === "YES";
       const isStp = !isPreExistingDoc && (d?.documentType?.includes("SEWER") || d?.documentType?.includes("STP"));
       const isRwh = !isPreExistingDoc && (d?.documentType?.includes("RAIN") || d?.documentType?.includes("HARVEST"));
-      const isOtherDoc = !isPreExistingDoc && (d?.documentType?.includes("OTHER_DOCUMENTS") || d?.documentType?.includes("OTHERDOCUMENTS") || d?.documentType?.includes("OTHER"));
-      const cleanNum = getCleanDocNumber([
-        d?.documentUid,
-        d?.documentNumber,
-        (isPreExistingDoc ? wsDataDetails?.additionalDetails?.infraReceiptNumber || wsDataDetails?.additionalDetails?.preExistenceProofNumber : null),
-        (isOtherDoc || isStp ? wsDataDetails?.additionalDetails?.otherDocumentNumber || wsDataDetails?.additionalDetails?.otherDocumentRemark : null)
-      ], d);
+      const isOtherDoc =
+        !isPreExistingDoc &&
+        (d?.documentType?.includes("OTHER_DOCUMENTS") || d?.documentType?.includes("OTHERDOCUMENTS") || d?.documentType?.includes("OTHER"));
+      const cleanNum = getCleanDocNumber(
+        [
+          d?.documentUid,
+          d?.documentNumber,
+          isPreExistingDoc ? wsDataDetails?.additionalDetails?.infraReceiptNumber || wsDataDetails?.additionalDetails?.preExistenceProofNumber : null,
+          isOtherDoc || isStp ? wsDataDetails?.additionalDetails?.otherDocumentNumber || wsDataDetails?.additionalDetails?.otherDocumentRemark : null,
+        ],
+        d
+      );
       return {
         title: isPreExistingDoc
-               ? (isInfraPaidDoc ? "WS_INFRA_RECEIPT_DOC_TYPE" : "WS_PREEXISTENCE_PROOF_DOC_TYPE") :
-               d?.documentType?.includes("ELECTRICITY") ? "WS_ELECTRICITY_BILL" : 
-               d?.documentType?.includes("PLUMBER") ? "WS_PLUMBER_REPORT" :
-               d?.documentType?.includes("BUILDING") ? "WS_BUILDING_PLAN" :
-               d?.documentType?.includes("TAX") ? "WS_PROPERTY_TAX" : 
-               isStp ? "WS_SEWER_TREATMENT_PLANT_CERTIFICATE" :
-               isRwh ? "WS_RAIN_WATER_HARVESTING_CERTIFICATE" : "WS_OTHER_DOCUMENTS",
+          ? isInfraPaidDoc
+            ? "WS_INFRA_RECEIPT_DOC_TYPE"
+            : "WS_PREEXISTENCE_PROOF_DOC_TYPE"
+          : d?.documentType?.includes("ELECTRICITY")
+          ? "WS_ELECTRICITY_BILL"
+          : d?.documentType?.includes("PLUMBER")
+          ? "WS_PLUMBER_REPORT"
+          : d?.documentType?.includes("BUILDING")
+          ? "WS_BUILDING_PLAN"
+          : d?.documentType?.includes("TAX")
+          ? "WS_PROPERTY_TAX"
+          : isStp
+          ? "WS_SEWER_TREATMENT_PLANT_CERTIFICATE"
+          : isRwh
+          ? "WS_RAIN_WATER_HARVESTING_CERTIFICATE"
+          : "WS_OTHER_DOCUMENTS",
         categoryLabel: isPreExistingDoc
-                       ? (isInfraPaidDoc ? "Receipt for Infra Document" : "Document Proving Property Pre-existed at Time of Connection") :
-                       isStp ? "Sewer Treatment Plant (STP) Certificate" :
-                       isRwh ? "Rain Water Harvesting Certificate" : "Other Documents",
+          ? isInfraPaidDoc
+            ? "Receipt for Infra Document"
+            : "Document Proving Property Pre-existed at Time of Connection"
+          : isStp
+          ? "Sewer Treatment Plant (STP) Certificate"
+          : isRwh
+          ? "Rain Water Harvesting Certificate"
+          : "Other Documents",
         documentType: d?.documentType,
         documentUid: isPreExistingDoc ? cleanNum : "",
         documentNumber: isPreExistingDoc ? cleanNum : "",
@@ -1484,27 +1562,44 @@ export const WSSearch = {
       };
     });
 
-    const employeeIdDocValue = employeeIdDoc ? {
-      title: "WS_DJB_EMPLOYEE_ID",
-      categoryLabel: "Employee ID Card",
-      documentType: employeeIdDoc?.documentType || "OWNER.DJB_EMPLOYEE_ID",
-      documentUid: "",
-      documentNumber: "",
-      fileStoreId: employeeIdDoc?.fileStoreId,
-      numberLabel: "",
-      isPhoto: false,
-      originalDoc: employeeIdDoc,
-    } : null;
+    const employeeIdDocValue = employeeIdDoc
+      ? {
+          title: "WS_DJB_EMPLOYEE_ID",
+          categoryLabel: "Employee ID Card",
+          documentType: employeeIdDoc?.documentType || "OWNER.DJB_EMPLOYEE_ID",
+          documentUid: "",
+          documentNumber: "",
+          fileStoreId: employeeIdDoc?.fileStoreId,
+          numberLabel: "",
+          isPhoto: false,
+          originalDoc: employeeIdDoc,
+        }
+      : null;
 
     const meterPhotoDocObj =
       (wsDataDetails?.documents || []).find((d) => d?.documentType === "METER_PHOTO" || d?.documentType?.includes("METER_PHOTO")) ||
-      (wsDataDetails?.additionalDetails?.meterPhotoFileStoreId ? { fileStoreId: wsDataDetails?.additionalDetails?.meterPhotoFileStoreId, documentType: "METER_PHOTO" } : null) ||
-      (wsDataDetails?.additionalDetails?.meterPhoto?.fileStoreId ? { fileStoreId: wsDataDetails?.additionalDetails?.meterPhoto?.fileStoreId, documentType: "METER_PHOTO" } : null);
+      (wsDataDetails?.additionalDetails?.meterPhotoFileStoreId
+        ? { fileStoreId: wsDataDetails?.additionalDetails?.meterPhotoFileStoreId, documentType: "METER_PHOTO" }
+        : null) ||
+      (wsDataDetails?.additionalDetails?.meterPhoto?.fileStoreId
+        ? { fileStoreId: wsDataDetails?.additionalDetails?.meterPhoto?.fileStoreId, documentType: "METER_PHOTO" }
+        : null);
 
     const meterWarrantyDocObj =
-      (wsDataDetails?.documents || []).find((d) => d?.documentType === "METER_WARRANTY_CARD_TESTING_REPORT_INVOICE" || d?.documentType?.includes("METER_WARRANTY") || d?.documentType?.includes("WARRANTY") || d?.documentType?.includes("TESTING_REPORT") || d?.documentType?.includes("INVOICE")) ||
-      (wsDataDetails?.additionalDetails?.meterWarrantyFileStoreId ? { fileStoreId: wsDataDetails?.additionalDetails?.meterWarrantyFileStoreId, documentType: "METER_WARRANTY_CARD_TESTING_REPORT_INVOICE" } : null) ||
-      (wsDataDetails?.additionalDetails?.meterWarranty?.fileStoreId ? { fileStoreId: wsDataDetails?.additionalDetails?.meterWarranty?.fileStoreId, documentType: "METER_WARRANTY_CARD_TESTING_REPORT_INVOICE" } : null);
+      (wsDataDetails?.documents || []).find(
+        (d) =>
+          d?.documentType === "METER_WARRANTY_CARD_TESTING_REPORT_INVOICE" ||
+          d?.documentType?.includes("METER_WARRANTY") ||
+          d?.documentType?.includes("WARRANTY") ||
+          d?.documentType?.includes("TESTING_REPORT") ||
+          d?.documentType?.includes("INVOICE")
+      ) ||
+      (wsDataDetails?.additionalDetails?.meterWarrantyFileStoreId
+        ? { fileStoreId: wsDataDetails?.additionalDetails?.meterWarrantyFileStoreId, documentType: "METER_WARRANTY_CARD_TESTING_REPORT_INVOICE" }
+        : null) ||
+      (wsDataDetails?.additionalDetails?.meterWarranty?.fileStoreId
+        ? { fileStoreId: wsDataDetails?.additionalDetails?.meterWarranty?.fileStoreId, documentType: "METER_WARRANTY_CARD_TESTING_REPORT_INVOICE" }
+        : null);
 
     const meterPhotoDocValue = meterPhotoDocObj?.fileStoreId
       ? {
@@ -1576,18 +1671,24 @@ export const WSSearch = {
                         title: "WS_IDENTITY_PROOF",
                         categoryLabel: "Proof of Identity",
                         documentType: identityDoc?.documentType,
-                        documentUid: getCleanDocNumber([
-                          wsDataDetails?.additionalDetails?.identityProofDocumentNumber,
-                          wsDataDetails?.additionalDetails?.identityProofNumber,
-                          identityDoc?.documentNumber,
-                          identityDoc?.documentUid,
-                        ], identityDoc),
-                        documentNumber: getCleanDocNumber([
-                          wsDataDetails?.additionalDetails?.identityProofDocumentNumber,
-                          wsDataDetails?.additionalDetails?.identityProofNumber,
-                          identityDoc?.documentNumber,
-                          identityDoc?.documentUid,
-                        ], identityDoc),
+                        documentUid: getCleanDocNumber(
+                          [
+                            wsDataDetails?.additionalDetails?.identityProofDocumentNumber,
+                            wsDataDetails?.additionalDetails?.identityProofNumber,
+                            identityDoc?.documentNumber,
+                            identityDoc?.documentUid,
+                          ],
+                          identityDoc
+                        ),
+                        documentNumber: getCleanDocNumber(
+                          [
+                            wsDataDetails?.additionalDetails?.identityProofDocumentNumber,
+                            wsDataDetails?.additionalDetails?.identityProofNumber,
+                            identityDoc?.documentNumber,
+                            identityDoc?.documentUid,
+                          ],
+                          identityDoc
+                        ),
                         fileStoreId: identityDoc?.fileStoreId,
                         numberLabel: "Identity Proof Document Number",
                         originalDoc: identityDoc,
@@ -1598,16 +1699,14 @@ export const WSSearch = {
                         title: "WS_OWNERSHIP_PROOF",
                         categoryLabel: "Proof of Ownership",
                         documentType: ownershipDoc?.documentType || "",
-                        documentUid: getCleanDocNumber([
-                          wsDataDetails?.additionalDetails?.ownershipDocumentNumber,
-                          ownershipDoc?.documentNumber,
-                          ownershipDoc?.documentUid,
-                        ], ownershipDoc),
-                        documentNumber: getCleanDocNumber([
-                          wsDataDetails?.additionalDetails?.ownershipDocumentNumber,
-                          ownershipDoc?.documentNumber,
-                          ownershipDoc?.documentUid,
-                        ], ownershipDoc),
+                        documentUid: getCleanDocNumber(
+                          [wsDataDetails?.additionalDetails?.ownershipDocumentNumber, ownershipDoc?.documentNumber, ownershipDoc?.documentUid],
+                          ownershipDoc
+                        ),
+                        documentNumber: getCleanDocNumber(
+                          [wsDataDetails?.additionalDetails?.ownershipDocumentNumber, ownershipDoc?.documentNumber, ownershipDoc?.documentUid],
+                          ownershipDoc
+                        ),
                         fileStoreId: ownershipDoc?.fileStoreId,
                         numberLabel: "Ownership Proof Document Number",
                         originalDoc: ownershipDoc,
@@ -1664,8 +1763,8 @@ export const WSSearch = {
                       wsDataDetails?.additionalDetails?.serviceType?.code.replace(/_/g, " ")
                   )
                 : wsDataDetails?.applicationType
-                  ? t(`WS_APPLICATION_TYPE_${wsDataDetails?.applicationType}`)
-                  : t("NA"),
+                ? t(`WS_APPLICATION_TYPE_${wsDataDetails?.applicationType}`)
+                : t("NA"),
             },
             /* {
               title: "WS_CATEGORY_TYPE",
@@ -1691,12 +1790,12 @@ export const WSSearch = {
               value: wsDataDetails?.additionalDetails?.temporaryType?.code
                 ? t(wsDataDetails?.additionalDetails?.temporaryType?.code)
                 : wsDataDetails?.additionalDetails?.temporaryType
-                  ? t(wsDataDetails?.additionalDetails?.temporaryType)
-                  : wsDataDetails?.additionalDetails?.temporaryConnection?.code
-                    ? t(wsDataDetails?.additionalDetails?.temporaryConnection?.code)
-                    : wsDataDetails?.additionalDetails?.temporaryConnection
-                      ? t(wsDataDetails?.additionalDetails?.temporaryConnection)
-                      : t("NA"),
+                ? t(wsDataDetails?.additionalDetails?.temporaryType)
+                : wsDataDetails?.additionalDetails?.temporaryConnection?.code
+                ? t(wsDataDetails?.additionalDetails?.temporaryConnection?.code)
+                : wsDataDetails?.additionalDetails?.temporaryConnection
+                ? t(wsDataDetails?.additionalDetails?.temporaryConnection)
+                : t("NA"),
             });
           }
 
@@ -1714,8 +1813,8 @@ export const WSSearch = {
             value: wsDataDetails?.additionalDetails?.applicantType?.code
               ? t(`WS_APPLICANT_${wsDataDetails?.additionalDetails?.applicantType?.code}`)
               : wsDataDetails?.additionalDetails?.applicantType
-                ? t(`WS_APPLICANT_${wsDataDetails?.additionalDetails?.applicantType}`)
-                : t("NA"),
+              ? t(`WS_APPLICANT_${wsDataDetails?.additionalDetails?.applicantType}`)
+              : t("NA"),
           });
 
           const authRepName =
@@ -1759,9 +1858,7 @@ export const WSSearch = {
           }
 
           const rawAddressType =
-            wsDataDetails?.additionalDetails?.addressType ||
-            wsDataDetails?.ConnectionDetails?.[0]?.addressType ||
-            wsDataDetails?.addressType;
+            wsDataDetails?.additionalDetails?.addressType || wsDataDetails?.ConnectionDetails?.[0]?.addressType || wsDataDetails?.addressType;
           if (rawAddressType) {
             const addrType = String(rawAddressType?.code || rawAddressType).toUpperCase();
             fields.push({
@@ -1781,8 +1878,8 @@ export const WSSearch = {
               value: wsDataDetails?.additionalDetails?.departmentType?.code
                 ? t(`WS_DEPARTMENT_TYPE_${wsDataDetails?.additionalDetails?.departmentType?.code}`)
                 : wsDataDetails?.additionalDetails?.departmentType
-                  ? t(`WS_DEPARTMENT_TYPE_${wsDataDetails?.additionalDetails?.departmentType}`)
-                  : t("NA"),
+                ? t(`WS_DEPARTMENT_TYPE_${wsDataDetails?.additionalDetails?.departmentType}`)
+                : t("NA"),
             });
             fields.push({
               title: "WS_ORGANIZATION_DEPARTMENT_NAME",
@@ -1799,85 +1896,85 @@ export const WSSearch = {
         plumberDetails:
           wsDataDetails?.additionalDetails?.detailsProvidedBy === "ULB"
             ? [
-              // {
-              //   title: "WS_ADDN_DETAILS_PLUMBER_PROVIDED_BY",
-              //   value: wsDataDetails?.additionalDetails?.detailsProvidedBy
-              //     ? t(`WS_PLUMBER_${wsDataDetails?.additionalDetails?.detailsProvidedBy?.toUpperCase()}`)
-              //     : t("NA"),
-              // },
-              { title: "WS_ADDN_DETAILS_PLUMBER_LICENCE_NO_LABEL", value: wsDataDetails?.plumberInfo?.[0]?.licenseNo || t("NA") },
-              { title: "WS_ADDN_DETAILS_PLUMBER_NAME_LABEL", value: wsDataDetails?.plumberInfo?.[0]?.name || t("NA") },
-              {
-                title: "WS_PLUMBER_MOBILE_NO_LABEL",
-                value: wsDataDetails?.plumberInfo?.[0]?.mobileNumber || t("NA"),
-                privacy: {
-                  uuid: wsDataDetails?.applicationNo,
-                  fieldName: ["plumberInfoMobileNumber"],
-                  model: "WnSConnectionPlumber",
-                  showValue: false,
-                  loadData: {
-                    serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
-                    requestBody: {},
-                    requestParam: { tenantId, applicationNumber },
-                    jsonPath:
-                      serviceType === "WATER"
-                        ? "WaterConnection[0].plumberInfo[0].mobileNumber"
-                        : "SewerageConnections[0].plumberInfo[0].mobileNumber",
-                    isArray: false,
+                // {
+                //   title: "WS_ADDN_DETAILS_PLUMBER_PROVIDED_BY",
+                //   value: wsDataDetails?.additionalDetails?.detailsProvidedBy
+                //     ? t(`WS_PLUMBER_${wsDataDetails?.additionalDetails?.detailsProvidedBy?.toUpperCase()}`)
+                //     : t("NA"),
+                // },
+                { title: "WS_ADDN_DETAILS_PLUMBER_LICENCE_NO_LABEL", value: wsDataDetails?.plumberInfo?.[0]?.licenseNo || t("NA") },
+                { title: "WS_ADDN_DETAILS_PLUMBER_NAME_LABEL", value: wsDataDetails?.plumberInfo?.[0]?.name || t("NA") },
+                {
+                  title: "WS_PLUMBER_MOBILE_NO_LABEL",
+                  value: wsDataDetails?.plumberInfo?.[0]?.mobileNumber || t("NA"),
+                  privacy: {
+                    uuid: wsDataDetails?.applicationNo,
+                    fieldName: ["plumberInfoMobileNumber"],
+                    model: "WnSConnectionPlumber",
+                    showValue: false,
+                    loadData: {
+                      serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
+                      requestBody: {},
+                      requestParam: { tenantId, applicationNumber },
+                      jsonPath:
+                        serviceType === "WATER"
+                          ? "WaterConnection[0].plumberInfo[0].mobileNumber"
+                          : "SewerageConnections[0].plumberInfo[0].mobileNumber",
+                      isArray: false,
+                    },
                   },
+                  //privacy:{}
                 },
-                //privacy:{}
-              },
-            ]
+              ]
             : [
-              // {
-              //   title: "WS_ADDN_DETAILS_PLUMBER_PROVIDED_BY",
-              //   value: wsDataDetails?.additionalDetails?.detailsProvidedBy
-              //     ? t(`WS_PLUMBER_${wsDataDetails?.additionalDetails?.detailsProvidedBy?.toUpperCase()}`)
-              //     : t("NA"),
-              // },
-            ],
+                // {
+                //   title: "WS_ADDN_DETAILS_PLUMBER_PROVIDED_BY",
+                //   value: wsDataDetails?.additionalDetails?.detailsProvidedBy
+                //     ? t(`WS_PLUMBER_${wsDataDetails?.additionalDetails?.detailsProvidedBy?.toUpperCase()}`)
+                //     : t("NA"),
+                // },
+              ],
         roadCuttingDetails: wsDataDetails?.roadCuttingInfo
           ? wsDataDetails?.roadCuttingInfo
-            ?.filter((e) => e?.status !== "INACTIVE")
-            ?.map((info, index) => {
-              return {
+              ?.filter((e) => e?.status !== "INACTIVE")
+              ?.map((info, index) => {
+                return {
+                  title: "WS_ROAD_CUTTING_DETAIL",
+                  values: [
+                    { title: "WS_ADDN_DETAIL_ROAD_TYPE", value: t(`WS_ROADTYPE_${info?.roadType}`) },
+                    { title: "WS_ROAD_CUTTING_AREA_LABEL", value: info?.roadCuttingArea },
+                  ],
+                };
+              })
+          : [
+              {
                 title: "WS_ROAD_CUTTING_DETAIL",
                 values: [
-                  { title: "WS_ADDN_DETAIL_ROAD_TYPE", value: t(`WS_ROADTYPE_${info?.roadType}`) },
-                  { title: "WS_ROAD_CUTTING_AREA_LABEL", value: info?.roadCuttingArea },
+                  { title: "WS_ADDN_DETAIL_ROAD_TYPE", value: t("NA") },
+                  { title: "WS_ROAD_CUTTING_AREA_LABEL", value: t("NA") },
                 ],
-              };
-            })
-          : [
-            {
-              title: "WS_ROAD_CUTTING_DETAIL",
-              values: [
-                { title: "WS_ADDN_DETAIL_ROAD_TYPE", value: t("NA") },
-                { title: "WS_ROAD_CUTTING_AREA_LABEL", value: t("NA") },
-              ],
-            },
-          ],
+              },
+            ],
         activationDetails:
           wsDataDetails?.connectionType == "Metered"
             ? [
-              { title: "WS_SERV_DETAIL_METER_ID", value: wsDataDetails?.meterId || t("NA") },
-              { title: "WS_INITIAL_METER_READING_LABEL", value: wsDataDetails?.additionalDetails?.initialMeterReading || t("NA") },
-              {
-                title: "WS_INSTALLATION_DATE_LABEL",
-                value: wsDataDetails?.meterInstallationDate ? convertEpochToDate(wsDataDetails?.meterInstallationDate) : t("NA"),
-              },
-              {
-                title: "WS_SERV_DETAIL_CONN_EXECUTION_DATE",
-                value: wsDataDetails?.connectionExecutionDate ? convertEpochToDate(wsDataDetails?.connectionExecutionDate) : t("NA"),
-              },
-            ]
+                { title: "WS_SERV_DETAIL_METER_ID", value: wsDataDetails?.meterId || t("NA") },
+                { title: "WS_INITIAL_METER_READING_LABEL", value: wsDataDetails?.additionalDetails?.initialMeterReading || t("NA") },
+                {
+                  title: "WS_INSTALLATION_DATE_LABEL",
+                  value: wsDataDetails?.meterInstallationDate ? convertEpochToDate(wsDataDetails?.meterInstallationDate) : t("NA"),
+                },
+                {
+                  title: "WS_SERV_DETAIL_CONN_EXECUTION_DATE",
+                  value: wsDataDetails?.connectionExecutionDate ? convertEpochToDate(wsDataDetails?.connectionExecutionDate) : t("NA"),
+                },
+              ]
             : [
-              {
-                title: "WS_SERV_DETAIL_CONN_EXECUTION_DATE",
-                value: wsDataDetails?.connectionExecutionDate ? convertEpochToDate(wsDataDetails?.connectionExecutionDate) : t("NA"),
-              },
-            ],
+                {
+                  title: "WS_SERV_DETAIL_CONN_EXECUTION_DATE",
+                  value: wsDataDetails?.connectionExecutionDate ? convertEpochToDate(wsDataDetails?.connectionExecutionDate) : t("NA"),
+                },
+              ],
       },
     };
 
@@ -1919,10 +2016,7 @@ export const WSSearch = {
             value: t("CORE_COMMON_YES"),
           },
           {
-            title:
-              t("WS_EMPLOYEE_ID") && t("WS_EMPLOYEE_ID") !== "WS_EMPLOYEE_ID"
-                ? t("WS_EMPLOYEE_ID")
-                : "Employee ID",
+            title: t("WS_EMPLOYEE_ID") && t("WS_EMPLOYEE_ID") !== "WS_EMPLOYEE_ID" ? t("WS_EMPLOYEE_ID") : "Employee ID",
             value: wsDataDetails?.additionalDetails?.employeeId || t("NA"),
           },
           {
@@ -1969,10 +2063,7 @@ export const WSSearch = {
       String(wsDataDetails?.rainWaterHarvesting?.hasCertificate) === "true" ||
       String(wsDataDetails?.rainWaterHarvesting?.hasCertificate).toLowerCase() === "yes";
 
-    const rwhLabel =
-      t("WS_RAIN_WATER_HARVESTING_INFORMATION") && t("WS_RAIN_WATER_HARVESTING_INFORMATION") !== "WS_RAIN_WATER_HARVESTING_INFORMATION"
-        ? t("WS_RAIN_WATER_HARVESTING_INFORMATION")
-        : "Rain Water Harvesting Information";
+    const rwhLabel = t("WS_RAIN_WATER_HARVESTING_INFORMATION");
 
     const hasRwhAdequacy =
       wsDataDetails?.additionalDetails?.hasRainWaterHarvestingAdequacyCertificate === true ||
@@ -2012,13 +2103,16 @@ export const WSSearch = {
         return dt.includes("RAIN") || dt.includes("HARVEST");
       });
       if (rwhDoc) {
-        const cleanNum = getCleanDocNumber([
-          rwhDoc?.documentNumber,
-          rwhDoc?.additionalDetails?.documentNumber,
-          rwhDoc?.documentUid,
-          rwhDoc?.additionalDetails?.documentUid,
-          wsDataDetails?.additionalDetails?.rainWaterHarvestingDocumentNumber,
-        ], rwhDoc);
+        const cleanNum = getCleanDocNumber(
+          [
+            rwhDoc?.documentNumber,
+            rwhDoc?.additionalDetails?.documentNumber,
+            rwhDoc?.documentUid,
+            rwhDoc?.additionalDetails?.documentUid,
+            wsDataDetails?.additionalDetails?.rainWaterHarvestingDocumentNumber,
+          ],
+          rwhDoc
+        );
         const subType = rwhDoc?.documentType
           ? rwhDoc.documentType.split(".").pop().replace(/_/g, " ").toUpperCase()
           : "RAIN WATER HARVESTING CERTIFICATE";
@@ -2026,7 +2120,8 @@ export const WSSearch = {
           title: "Rain Water Harvesting Certificate*",
           value: subType || "RAIN WATER HARVESTING CERTIFICATE",
         });
-        const rawRwhNum = cleanNum !== "NA" ? cleanNum : getCleanDocNumber([wsDataDetails?.additionalDetails?.rainWaterHarvestingDocumentNumber], rwhDoc);
+        const rawRwhNum =
+          cleanNum !== "NA" ? cleanNum : getCleanDocNumber([wsDataDetails?.additionalDetails?.rainWaterHarvestingDocumentNumber], rwhDoc);
         rwhValues.push({
           title: "Document Number",
           value: rawRwhNum !== "NA" ? maskDocNumber(rawRwhNum) : "NA",
@@ -2093,22 +2188,24 @@ export const WSSearch = {
         return dt.includes("SEWER") || dt.includes("STP");
       });
       if (stpDoc) {
-        const cleanNum = getCleanDocNumber([
-          stpDoc?.documentNumber,
-          stpDoc?.additionalDetails?.documentNumber,
-          stpDoc?.documentUid,
-          stpDoc?.additionalDetails?.documentUid,
-          wsDataDetails?.additionalDetails?.sewerTreatmentPlantDocumentNumber,
-          wsDataDetails?.additionalDetails?.otherDocumentNumber,
-        ], stpDoc);
-        const subType = stpDoc?.documentType
-          ? stpDoc.documentType.split(".").pop().replace(/_/g, " ").toUpperCase()
-          : "SEWER TREATMENT PLANT";
+        const cleanNum = getCleanDocNumber(
+          [
+            stpDoc?.documentNumber,
+            stpDoc?.additionalDetails?.documentNumber,
+            stpDoc?.documentUid,
+            stpDoc?.additionalDetails?.documentUid,
+            wsDataDetails?.additionalDetails?.sewerTreatmentPlantDocumentNumber,
+            wsDataDetails?.additionalDetails?.otherDocumentNumber,
+          ],
+          stpDoc
+        );
+        const subType = stpDoc?.documentType ? stpDoc.documentType.split(".").pop().replace(/_/g, " ").toUpperCase() : "SEWER TREATMENT PLANT";
         stpValues.push({
           title: "Sewer Treatment Plant (STP) Certificate*",
           value: subType || "SEWER TREATMENT PLANT",
         });
-        const rawStpNum = cleanNum !== "NA" ? cleanNum : getCleanDocNumber([wsDataDetails?.additionalDetails?.sewerTreatmentPlantDocumentNumber], stpDoc);
+        const rawStpNum =
+          cleanNum !== "NA" ? cleanNum : getCleanDocNumber([wsDataDetails?.additionalDetails?.sewerTreatmentPlantDocumentNumber], stpDoc);
         stpValues.push({
           title: "Document Number",
           value: rawStpNum !== "NA" ? maskDocNumber(rawStpNum) : "NA",
@@ -2176,13 +2273,28 @@ export const WSSearch = {
     };
     const meterPhotoDoc =
       (wsDataDetails?.documents || []).find((d) => d?.documentType === "METER_PHOTO" || d?.documentType?.includes("METER_PHOTO")) ||
-      (wsDataDetails?.additionalDetails?.meterPhotoFileStoreId ? { fileStoreId: wsDataDetails?.additionalDetails?.meterPhotoFileStoreId, documentType: "METER_PHOTO" } : null) ||
-      (wsDataDetails?.additionalDetails?.meterPhoto?.fileStoreId ? { fileStoreId: wsDataDetails?.additionalDetails?.meterPhoto?.fileStoreId, documentType: "METER_PHOTO" } : null);
+      (wsDataDetails?.additionalDetails?.meterPhotoFileStoreId
+        ? { fileStoreId: wsDataDetails?.additionalDetails?.meterPhotoFileStoreId, documentType: "METER_PHOTO" }
+        : null) ||
+      (wsDataDetails?.additionalDetails?.meterPhoto?.fileStoreId
+        ? { fileStoreId: wsDataDetails?.additionalDetails?.meterPhoto?.fileStoreId, documentType: "METER_PHOTO" }
+        : null);
 
     const meterWarrantyDoc =
-      (wsDataDetails?.documents || []).find((d) => d?.documentType === "METER_WARRANTY_CARD_TESTING_REPORT_INVOICE" || d?.documentType?.includes("METER_WARRANTY") || d?.documentType?.includes("WARRANTY") || d?.documentType?.includes("TESTING_REPORT") || d?.documentType?.includes("INVOICE")) ||
-      (wsDataDetails?.additionalDetails?.meterWarrantyFileStoreId ? { fileStoreId: wsDataDetails?.additionalDetails?.meterWarrantyFileStoreId, documentType: "METER_WARRANTY_CARD_TESTING_REPORT_INVOICE" } : null) ||
-      (wsDataDetails?.additionalDetails?.meterWarranty?.fileStoreId ? { fileStoreId: wsDataDetails?.additionalDetails?.meterWarranty?.fileStoreId, documentType: "METER_WARRANTY_CARD_TESTING_REPORT_INVOICE" } : null);
+      (wsDataDetails?.documents || []).find(
+        (d) =>
+          d?.documentType === "METER_WARRANTY_CARD_TESTING_REPORT_INVOICE" ||
+          d?.documentType?.includes("METER_WARRANTY") ||
+          d?.documentType?.includes("WARRANTY") ||
+          d?.documentType?.includes("TESTING_REPORT") ||
+          d?.documentType?.includes("INVOICE")
+      ) ||
+      (wsDataDetails?.additionalDetails?.meterWarrantyFileStoreId
+        ? { fileStoreId: wsDataDetails?.additionalDetails?.meterWarrantyFileStoreId, documentType: "METER_WARRANTY_CARD_TESTING_REPORT_INVOICE" }
+        : null) ||
+      (wsDataDetails?.additionalDetails?.meterWarranty?.fileStoreId
+        ? { fileStoreId: wsDataDetails?.additionalDetails?.meterWarranty?.fileStoreId, documentType: "METER_WARRANTY_CARD_TESTING_REPORT_INVOICE" }
+        : null);
 
     let activateConnectionDetails = null;
     if (
@@ -2205,15 +2317,15 @@ export const WSSearch = {
         wsDataDetails?.additionalDetails?.plumberProvidedBy === "Self" ||
         wsDataDetails?.plumberInfo?.[0]?.providedBy?.code === "Self" ||
         wsDataDetails?.plumberInfo?.[0]?.providedBy === "Self";
-      const isMetered =
-        wsDataDetails?.connectionType === "Metered" ||
-        wsDataDetails?.additionalDetails?.connectionType === "Metered";
+      const isMetered = wsDataDetails?.connectionType === "Metered" || wsDataDetails?.additionalDetails?.connectionType === "Metered";
 
       const activationValues = [
         {
           title: "WS_SERV_DETAIL_CONN_TYPE",
           value: wsDataDetails?.connectionType
-            ? t(`WS_CONNECTIONTYPE_${wsDataDetails?.connectionType?.toUpperCase()}`) && t(`WS_CONNECTIONTYPE_${wsDataDetails?.connectionType?.toUpperCase()}`) !== `WS_CONNECTIONTYPE_${wsDataDetails?.connectionType?.toUpperCase()}`
+            ? t(`WS_CONNECTIONTYPE_${wsDataDetails?.connectionType?.toUpperCase()}`) &&
+              t(`WS_CONNECTIONTYPE_${wsDataDetails?.connectionType?.toUpperCase()}`) !==
+                `WS_CONNECTIONTYPE_${wsDataDetails?.connectionType?.toUpperCase()}`
               ? t(`WS_CONNECTIONTYPE_${wsDataDetails?.connectionType?.toUpperCase()}`)
               : wsDataDetails?.connectionType
             : "Metered",
@@ -2228,24 +2340,15 @@ export const WSSearch = {
           ? [
               {
                 title: "WS_ADDN_DETAILS_PLUMBER_NAME_LABEL",
-                value:
-                  wsDataDetails?.additionalDetails?.plumberName ||
-                  wsDataDetails?.plumberInfo?.[0]?.name ||
-                  t("NA"),
+                value: wsDataDetails?.additionalDetails?.plumberName || wsDataDetails?.plumberInfo?.[0]?.name || t("NA"),
               },
               {
                 title: "WS_ADDN_DETAILS_PLUMBER_LICENCE_NO_LABEL",
-                value:
-                  wsDataDetails?.additionalDetails?.plumberLicenseNo ||
-                  wsDataDetails?.plumberInfo?.[0]?.licenseNo ||
-                  t("NA"),
+                value: wsDataDetails?.additionalDetails?.plumberLicenseNo || wsDataDetails?.plumberInfo?.[0]?.licenseNo || t("NA"),
               },
               {
                 title: "WS_PLUMBER_MOBILE_NO_LABEL",
-                value:
-                  wsDataDetails?.additionalDetails?.plumberMobileNo ||
-                  wsDataDetails?.plumberInfo?.[0]?.mobileNumber ||
-                  t("NA"),
+                value: wsDataDetails?.additionalDetails?.plumberMobileNo || wsDataDetails?.plumberInfo?.[0]?.mobileNumber || t("NA"),
               },
             ]
           : []),
@@ -2266,10 +2369,7 @@ export const WSSearch = {
           ? [
               {
                 title: "WS_METER_MAKE_LABEL",
-                value:
-                  wsDataDetails?.additionalDetails?.meterMake ||
-                  wsDataDetails?.meterMake ||
-                  t("NA"),
+                value: wsDataDetails?.additionalDetails?.meterMake || wsDataDetails?.meterMake || t("NA"),
               },
               {
                 title: "WS_METER_NO_LABEL",
@@ -2282,25 +2382,19 @@ export const WSSearch = {
               },
               {
                 title: "WS_METER_SIZE_LABEL",
-                value:
-                  wsDataDetails?.additionalDetails?.meterSize ||
-                  wsDataDetails?.meterSize ||
-                  t("NA"),
+                value: wsDataDetails?.additionalDetails?.meterSize || wsDataDetails?.meterSize || t("NA"),
               },
               {
                 title: "WS_FERRULE_SIZE_LABEL",
-                value:
-                  wsDataDetails?.additionalDetails?.ferruleSize ||
-                  wsDataDetails?.ferruleSize ||
-                  t("NA"),
+                value: wsDataDetails?.additionalDetails?.ferruleSize || wsDataDetails?.ferruleSize || t("NA"),
               },
               {
                 title: "WS_INSTALLATION_DATE_LABEL",
                 value: wsDataDetails?.meterInstallationDate
                   ? convertEpochToDate(wsDataDetails?.meterInstallationDate)
-                  : (wsDataDetails?.additionalDetails?.meterInstallationDate
-                    ? convertEpochToDate(wsDataDetails?.additionalDetails?.meterInstallationDate)
-                    : t("NA")),
+                  : wsDataDetails?.additionalDetails?.meterInstallationDate
+                  ? convertEpochToDate(wsDataDetails?.additionalDetails?.meterInstallationDate)
+                  : t("NA"),
               },
               {
                 title: "WS_INITIAL_METER_READING_LABEL",
@@ -2310,12 +2404,12 @@ export const WSSearch = {
                   wsDataDetails?.additionalDetails?.initialMeterReading !== "" &&
                   wsDataDetails?.additionalDetails?.initialMeterReading !== "null"
                     ? String(wsDataDetails?.additionalDetails?.initialMeterReading)
-                    : (wsDataDetails?.initialMeterReading !== undefined &&
-                       wsDataDetails?.initialMeterReading !== null &&
-                       wsDataDetails?.initialMeterReading !== "" &&
-                       wsDataDetails?.initialMeterReading !== "null"
-                      ? String(wsDataDetails?.initialMeterReading)
-                      : "0"),
+                    : wsDataDetails?.initialMeterReading !== undefined &&
+                      wsDataDetails?.initialMeterReading !== null &&
+                      wsDataDetails?.initialMeterReading !== "" &&
+                      wsDataDetails?.initialMeterReading !== "null"
+                    ? String(wsDataDetails?.initialMeterReading)
+                    : "0",
               },
             ]
           : []),
@@ -2323,17 +2417,14 @@ export const WSSearch = {
           title: "WS_SERV_DETAIL_CONN_EXECUTION_DATE",
           value: wsDataDetails?.connectionExecutionDate
             ? convertEpochToDate(wsDataDetails?.connectionExecutionDate)
-            : (wsDataDetails?.additionalDetails?.connectionExecutionDate
-              ? convertEpochToDate(wsDataDetails?.additionalDetails?.connectionExecutionDate)
-              : t("NA")),
+            : wsDataDetails?.additionalDetails?.connectionExecutionDate
+            ? convertEpochToDate(wsDataDetails?.additionalDetails?.connectionExecutionDate)
+            : t("NA"),
         },
       ];
 
       const activationComment =
-        wsDataDetails?.comment ||
-        wsDataDetails?.comments ||
-        wsDataDetails?.processInstance?.comment ||
-        wsDataDetails?.additionalDetails?.comments;
+        wsDataDetails?.comment || wsDataDetails?.comments || wsDataDetails?.processInstance?.comment || wsDataDetails?.additionalDetails?.comments;
       if (activationComment) {
         activationValues.push({
           title: "WS_COMMON_COMMENTS",
@@ -2383,27 +2474,25 @@ export const WSSearch = {
           title: t("WS_REGISTERED_CONSUMER_NAME", "Registered Consumer Name"),
           value: getMaskedName(
             wsDataDetails?.additionalDetails?.existingUser ||
-            wsDataDetails?.additionalDetails?.ownerName ||
-            propertyDataDetails?.owners?.[0]?.name ||
-            wsDataDetails?.connectionHolders?.find((h) => h?.isPrimaryOwner)?.name ||
-            wsDataDetails?.connectionHolders?.[0]?.name
+              wsDataDetails?.additionalDetails?.ownerName ||
+              propertyDataDetails?.owners?.[0]?.name ||
+              wsDataDetails?.connectionHolders?.find((h) => h?.isPrimaryOwner)?.name ||
+              wsDataDetails?.connectionHolders?.[0]?.name
           ),
         },
         {
           title: t("WS_REGISTERED_MOBILE_NUMBER", "Registered Mobile Number"),
           value: getMaskedPhone(
             wsDataDetails?.additionalDetails?.ownerContactNumber ||
-            propertyDataDetails?.owners?.[0]?.mobileNumber ||
-            wsDataDetails?.additionalDetails?.ownerMobileNumber ||
-            wsDataDetails?.mobileNumber
+              propertyDataDetails?.owners?.[0]?.mobileNumber ||
+              wsDataDetails?.additionalDetails?.ownerMobileNumber ||
+              wsDataDetails?.mobileNumber
           ),
         },
         {
           title: t("WS_SERV_DETAIL_METER_NO", "Meter Number"),
           value: getMaskedMeterNumber(
-            wsDataDetails?.meterId ||
-            wsDataDetails?.additionalDetails?.meterNo ||
-            wsDataDetails?.additionalDetails?.meterId
+            wsDataDetails?.meterId || wsDataDetails?.additionalDetails?.meterNo || wsDataDetails?.additionalDetails?.meterId
           ),
         },
         {
@@ -2418,10 +2507,7 @@ export const WSSearch = {
     };
 
     const transfereeHolder = wsDataDetails?.connectionHolders?.[0] || {};
-    const reasonChange =
-      wsDataDetails?.additionalDetails?.reasonForNameChange ||
-      wsDataDetails?.additionalDetails?.reason ||
-      t("NA");
+    const reasonChange = wsDataDetails?.additionalDetails?.reasonForNameChange || wsDataDetails?.additionalDetails?.reason || t("NA");
     const relationShip =
       transfereeHolder?.relationship ||
       wsDataDetails?.additionalDetails?.relationshipWithExistingConsumer ||
@@ -2449,9 +2535,7 @@ export const WSSearch = {
         },
         {
           title: t("WS_CONN_HOLDER_OWN_DETAIL_GENDER_LABEL", "Gender"),
-          value: transfereeHolder?.gender
-            ? t(`GENDER_${transfereeHolder?.gender}`, transfereeHolder?.gender)
-            : t("NA"),
+          value: transfereeHolder?.gender ? t(`GENDER_${transfereeHolder?.gender}`, transfereeHolder?.gender) : t("NA"),
         },
         {
           title: t("WS_REASON_FOR_TRANSFER", "Reason for Name Change / Mutation"),
@@ -2490,27 +2574,22 @@ export const WSSearch = {
     }
 
     const isNewConnSearch =
-      !isMutationApp && (
-        wsDataDetails?.applicationType?.includes("NEW_") ||
+      !isMutationApp &&
+      (wsDataDetails?.applicationType?.includes("NEW_") ||
         wsDataDetails?.applicationType === "NEW_WATER_CONNECTION" ||
         wsDataDetails?.applicationNo?.includes("WS_AP") ||
         wsDataDetails?.applicationNo?.includes("SW_AP") ||
-        (typeof window !== "undefined" && window.location.href.includes("WS_AP"))
-      );
+        (typeof window !== "undefined" && window.location.href.includes("WS_AP")));
 
     const isDAStatusSearch =
       wsDataDetails?.applicationStatus === "PENDING_FOR_DEALING_ASSISTENCE_VERIFICATION" ||
       wsDataDetails?.applicationStatus === "PENDING_FOR_DEALING_ASSISTANT_VERIFICATION" ||
       wsDataDetails?.applicationStatus === "PENDING_FOR_DA_VERIFICATION";
 
-    const isZROStatusSearch =
-      wsDataDetails?.applicationStatus === "PENDING_FOR_ZRO_APPROVAL";
+    const isZROStatusSearch = wsDataDetails?.applicationStatus === "PENDING_FOR_ZRO_APPROVAL";
 
     const hasDAVerifiedSearch = (() => {
-      const processInstances = [
-        ...(workFlowDataDetails?.ProcessInstances || []),
-        ...(workflowDetails?.ProcessInstances || []),
-      ];
+      const processInstances = [...(workFlowDataDetails?.ProcessInstances || []), ...(workflowDetails?.ProcessInstances || [])];
       const isDAStateName = (st) => {
         if (!st || typeof st !== "string") return false;
         const upper = st.trim().toUpperCase();
@@ -2536,8 +2615,7 @@ export const WSSearch = {
     })();
 
     const isDueRemovedSearch =
-      wsDataDetails?.additionalDetails?.isDueVerificationRemoved === true ||
-      wsDataDetails?.additionalDetails?.hasDueVerification === false;
+      wsDataDetails?.additionalDetails?.isDueVerificationRemoved === true || wsDataDetails?.additionalDetails?.hasDueVerification === false;
 
     const hasDueRecordsSearch =
       !isDueRemovedSearch &&
@@ -2552,7 +2630,7 @@ export const WSSearch = {
           wsDataDetails?.applicationStatus === "PENDING_FOR_DEALING_ASSISTENCE_VERIFICATION" ||
           wsDataDetails?.applicationStatus === "PENDING_FOR_DEALING_ASSISTANT_VERIFICATION" ||
           wsDataDetails?.applicationStatus === "PENDING_FOR_JE_VERIFICATION")) ||
-      (isNewConnSearch && (isDAStatusSearch || (isZROStatusSearch && hasDAVerifiedSearch && hasDueRecordsSearch))))
+        (isNewConnSearch && (isDAStatusSearch || (isZROStatusSearch && hasDAVerifiedSearch && hasDueRecordsSearch))))
     ) {
       const dueVerificationDetails = {
         title: " ",
@@ -2576,7 +2654,7 @@ export const WSSearch = {
     return {
       applicationData: {
         ...wsDataDetails,
-        applicationType: isMutationApp ? (wsDataDetails?.applicationType || "MUTATION_WATER_CONNECTION") : wsDataDetails?.applicationType,
+        applicationType: isMutationApp ? wsDataDetails?.applicationType || "MUTATION_WATER_CONNECTION" : wsDataDetails?.applicationType,
       },
       applicationDetails: details,
       tenantId: wsDataDetails?.tenantId,
@@ -2639,8 +2717,8 @@ export const WSSearch = {
 
     const isMutationHeader = Boolean(
       wsDataDetails?.applicationType?.includes("MUTATION") ||
-      wsDataDetails?.applicationStatus?.includes("MUTATION") ||
-      wsDataDetails?.additionalDetails?.reasonForNameChange
+        wsDataDetails?.applicationStatus?.includes("MUTATION") ||
+        wsDataDetails?.additionalDetails?.reasonForNameChange
     );
 
     const applicationHeaderDetails = {
@@ -2649,7 +2727,7 @@ export const WSSearch = {
       values: isMutationHeader
         ? [{ title: "PDF_STATIC_LABEL_APPLICATION_NUMBER_LABEL", value: wsDataDetails?.applicationNo || t("NA") }]
         : serviceType == "WATER"
-          ? [
+        ? [
             { title: "PDF_STATIC_LABEL_APPLICATION_NUMBER_LABEL", value: wsDataDetails?.applicationNo || t("NA") },
             {
               title: "WS_SERVICE_NAME_LABEL",
@@ -2658,7 +2736,7 @@ export const WSSearch = {
             { title: "WS_NO_OF_CONNECTIONS_PROPOSED_LABEL", value: wsDataDetails?.proposedTaps || t("NA") },
             { title: "WS_PROPOSED_PIPE_SIZE", value: wsDataDetails?.proposedPipeSize || t("NA") },
           ]
-          : [
+        : [
             { title: "PDF_STATIC_LABEL_APPLICATION_NUMBER_LABEL", value: wsDataDetails?.applicationNo || t("NA") },
             {
               title: "WS_SERVICE_NAME_LABEL",
@@ -2694,13 +2772,13 @@ export const WSSearch = {
           oldValue:
             getOwnerNames(propertyDataDetails, t) != getOwnerNames(oldPropertyDetails, t)
               ? [
-                { value: getOwnerNames(propertyDataDetails, t), className: "newValue", style: { display: "inline" } },
-                {
-                  value: `${t("WS_OLD_LABEL_NAME")} ${getOwnerNames(oldPropertyDetails, t)}`,
-                  style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
-                  className: "oldValue",
-                },
-              ]
+                  { value: getOwnerNames(propertyDataDetails, t), className: "newValue", style: { display: "inline" } },
+                  {
+                    value: `${t("WS_OLD_LABEL_NAME")} ${getOwnerNames(oldPropertyDetails, t)}`,
+                    style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
+                    className: "oldValue",
+                  },
+                ]
               : null,
         },
         {
@@ -2753,20 +2831,22 @@ export const WSSearch = {
           oldValue:
             getAddress(propertyDataDetails?.address, t) != getAddress(oldPropertyDetails?.address, t)
               ? [
-                { value: getAddress(propertyDataDetails?.address, t), className: "newValue", style: { display: "inline" } },
-                {
-                  value: `${t("WS_OLD_LABEL_NAME")} ${getAddress(oldPropertyDetails?.address, t)}`,
-                  style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
-                  className: "oldValue",
-                },
-              ]
+                  { value: getAddress(propertyDataDetails?.address, t), className: "newValue", style: { display: "inline" } },
+                  {
+                    value: `${t("WS_OLD_LABEL_NAME")} ${getAddress(oldPropertyDetails?.address, t)}`,
+                    style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
+                    className: "oldValue",
+                  },
+                ]
               : null,
         },
       ],
       additionalDetails: {
         redirectUrl: {
           title: t("WS_VIEW_PROPERTY_DETAILS"),
-          url: `/digit-ui/employee/commonpt/view-property?propertyId=${propertyDataDetails?.propertyId}&tenantId=${propertyDataDetails?.tenantId || tenantId}&from=WS_APPLICATION_DETAILS_HEADER`,
+          url: `/digit-ui/employee/commonpt/view-property?propertyId=${propertyDataDetails?.propertyId}&tenantId=${
+            propertyDataDetails?.tenantId || tenantId
+          }&from=WS_APPLICATION_DETAILS_HEADER`,
         },
       },
     };
@@ -2782,175 +2862,178 @@ export const WSSearch = {
       values:
         wsDataDetails?.connectionHolders?.length > 0
           ? [
-            { title: "WS_OWN_DETAIL_NAME",
-              value: wsDataDetails?.connectionHolders?.[0]?.name || t("NA"),
-              oldValue:
-                wsDataDetails?.connectionHolders?.[0]?.name != wsOldData?.connectionHolders?.[0]?.name
-                  ? [
-                    { value: wsDataDetails?.connectionHolders?.[0]?.name || t("NA"), className: "newValue", style: { display: "inline" } },
-                    {
-                      value: `${t("WS_OLD_LABEL_NAME")} ${wsOldData?.connectionHolders?.[0]?.name || t("NA")}`,
-                      style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
-                      className: "oldValue",
-                    },
-                  ]
-                  : null,
-            },
-            {
-              title: "WS_OWN_DETAIL_MIDDLE_NAME",
-              value: wsDataDetails?.connectionHolders?.[0]?.middleName || t("NA"),
-              oldValue:
-                wsDataDetails?.connectionHolders?.[0]?.middleName != wsOldData?.connectionHolders?.[0]?.middleName
-                  ? [
-                    { value: wsDataDetails?.connectionHolders?.[0]?.middleName || t("NA"), className: "newValue", style: { display: "inline" } },
-                    {
-                      value: `${t("WS_OLD_LABEL_NAME")} ${wsOldData?.connectionHolders?.[0]?.middleName || t("NA")}`,
-                      style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
-                      className: "oldValue",
-                    },
-                  ]
-                  : null,
-            },
-            {
-              title: "WS_OWN_DETAIL_LAST_NAME",
-              value: wsDataDetails?.connectionHolders?.[0]?.lastName || t("NA"),
-              oldValue:
-                wsDataDetails?.connectionHolders?.[0]?.lastName != wsOldData?.connectionHolders?.[0]?.lastName
-                  ? [
-                    { value: wsDataDetails?.connectionHolders?.[0]?.lastName || t("NA"), className: "newValue", style: { display: "inline" } },
-                    {
-                      value: `${t("WS_OLD_LABEL_NAME")} ${wsOldData?.connectionHolders?.[0]?.lastName || t("NA")}`,
-                      style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
-                      className: "oldValue",
-                    },
-                  ]
-                  : null,
-            },
-            {
-              title: "WS_CONN_HOLDER_OWN_DETAIL_GENDER_LABEL",
-              value: wsDataDetails?.connectionHolders?.[0]?.gender,
-              privacy: [
-                {
-                  uuid: uuid,
-                  fieldName: ["gender"],
-                  model: "WnSConnectionOwner",
-                  showValue: false,
-                  loadData: {
-                    serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
-                    requestBody: {},
-                    requestParam: { tenantId, applicationNumber },
-                    jsonPath:
-                      serviceType === "WATER"
-                        ? "WaterConnection[0].connectionHolders[0].gender"
-                        : "SewerageConnections[0].connectionHolders[0].gender",
-                    isArray: false,
-                  },
-                },
-                {
-                  uuid: olduuid,
-                  fieldName: ["gender"],
-                  model: "WnSConnectionOwner",
-                  showValue: false,
-                  loadData: {
-                    serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
-                    requestBody: {},
-                    requestParam: { tenantId, applicationNumber: OldapplicationNo },
-                    jsonPath:
-                      serviceType === "WATER"
-                        ? "WaterConnection[0].connectionHolders[0].gender"
-                        : "SewerageConnections[0].connectionHolders[0].gender",
-                    isArray: false,
-                    oldValue: true,
-                    d: (res) => {
-                      let resultString = res?.WaterConnection?.[0]
-                        ? `${t("WS_OLD_LABEL_NAME")} ${t(res?.WaterConnection?.[0]?.connectionHolders?.[0]?.gender)}`
-                        : `${t("WS_OLD_LABEL_NAME")} ${t(res?.SewerageConnections?.[0]?.connectionHolders?.[0]?.gender)}`;
-                      return resultString;
+              {
+                title: "WS_OWN_DETAIL_NAME",
+                value: wsDataDetails?.connectionHolders?.[0]?.name || t("NA"),
+                oldValue:
+                  wsDataDetails?.connectionHolders?.[0]?.name != wsOldData?.connectionHolders?.[0]?.name
+                    ? [
+                        { value: wsDataDetails?.connectionHolders?.[0]?.name || t("NA"), className: "newValue", style: { display: "inline" } },
+                        {
+                          value: `${t("WS_OLD_LABEL_NAME")} ${wsOldData?.connectionHolders?.[0]?.name || t("NA")}`,
+                          style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
+                          className: "oldValue",
+                        },
+                      ]
+                    : null,
+              },
+              {
+                title: "WS_OWN_DETAIL_MIDDLE_NAME",
+                value: wsDataDetails?.connectionHolders?.[0]?.middleName || t("NA"),
+                oldValue:
+                  wsDataDetails?.connectionHolders?.[0]?.middleName != wsOldData?.connectionHolders?.[0]?.middleName
+                    ? [
+                        { value: wsDataDetails?.connectionHolders?.[0]?.middleName || t("NA"), className: "newValue", style: { display: "inline" } },
+                        {
+                          value: `${t("WS_OLD_LABEL_NAME")} ${wsOldData?.connectionHolders?.[0]?.middleName || t("NA")}`,
+                          style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
+                          className: "oldValue",
+                        },
+                      ]
+                    : null,
+              },
+              {
+                title: "WS_OWN_DETAIL_LAST_NAME",
+                value: wsDataDetails?.connectionHolders?.[0]?.lastName || t("NA"),
+                oldValue:
+                  wsDataDetails?.connectionHolders?.[0]?.lastName != wsOldData?.connectionHolders?.[0]?.lastName
+                    ? [
+                        { value: wsDataDetails?.connectionHolders?.[0]?.lastName || t("NA"), className: "newValue", style: { display: "inline" } },
+                        {
+                          value: `${t("WS_OLD_LABEL_NAME")} ${wsOldData?.connectionHolders?.[0]?.lastName || t("NA")}`,
+                          style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
+                          className: "oldValue",
+                        },
+                      ]
+                    : null,
+              },
+              {
+                title: "WS_CONN_HOLDER_OWN_DETAIL_GENDER_LABEL",
+                value: wsDataDetails?.connectionHolders?.[0]?.gender,
+                privacy: [
+                  {
+                    uuid: uuid,
+                    fieldName: ["gender"],
+                    model: "WnSConnectionOwner",
+                    showValue: false,
+                    loadData: {
+                      serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
+                      requestBody: {},
+                      requestParam: { tenantId, applicationNumber },
+                      jsonPath:
+                        serviceType === "WATER"
+                          ? "WaterConnection[0].connectionHolders[0].gender"
+                          : "SewerageConnections[0].connectionHolders[0].gender",
+                      isArray: false,
                     },
                   },
-                },
-              ],
-              oldValue:
-                wsDataDetails?.connectionHolders?.[0]?.gender != wsOldData?.connectionHolders?.[0]?.gender
-                  ? [
-                    {
-                      value: wsDataDetails?.connectionHolders?.[0]?.gender ? t(`${wsDataDetails?.connectionHolders?.[0]?.gender}`) : t("NA"),
-                      className: "newValue",
-                      style: { display: "inline" },
-                    },
-                    {
-                      value: `${t("WS_OLD_LABEL_NAME")} ${wsOldData?.connectionHolders?.[0]?.gender ? t(`${wsOldData?.connectionHolders?.[0]?.gender}`) : t("NA")
-                        }`,
-                      style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
-                      className: "oldValue",
-                    },
-                  ]
-                  : null,
-            },
-            {
-              title: "CORE_COMMON_MOBILE_NUMBER",
-              value: wsDataDetails?.connectionHolders?.[0]?.mobileNumber,
-              privacy: [
-                {
-                  uuid: uuid,
-                  fieldName: ["connectionHoldersMobileNumber"],
-                  model: "WnSConnectionOwner",
-                  showValue: false,
-                  loadData: {
-                    serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
-                    requestBody: {},
-                    requestParam: { tenantId, applicationNumber },
-                    jsonPath:
-                      serviceType === "WATER"
-                        ? "WaterConnection[0].connectionHolders[0].mobileNumber"
-                        : "SewerageConnections[0].connectionHolders[0].mobileNumber",
-                    isArray: false,
-                  },
-                },
-                {
-                  uuid: olduuid,
-                  fieldName: ["connectionHoldersMobileNumber"],
-                  model: "WnSConnectionOwner",
-                  showValue: false,
-                  loadData: {
-                    serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
-                    requestBody: {},
-                    requestParam: { tenantId, applicationNumber: OldapplicationNo },
-                    jsonPath:
-                      serviceType === "WATER"
-                        ? "WaterConnection[0].connectionHolders[0].mobileNumber"
-                        : "SewerageConnections[0].connectionHolders[0].mobileNumber",
-                    isArray: false,
-                    oldValue: true,
-                    d: (res) => {
-                      let resultString = res?.WaterConnection?.[0]
-                        ? `${t("WS_OLD_LABEL_NAME")} ${res?.WaterConnection?.[0]?.connectionHolders?.[0]?.mobileNumber}`
-                        : `${t("WS_OLD_LABEL_NAME")} ${res?.SewerageConnections?.[0]?.connectionHolders?.[0]?.mobileNumber}`;
-                      return resultString;
+                  {
+                    uuid: olduuid,
+                    fieldName: ["gender"],
+                    model: "WnSConnectionOwner",
+                    showValue: false,
+                    loadData: {
+                      serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
+                      requestBody: {},
+                      requestParam: { tenantId, applicationNumber: OldapplicationNo },
+                      jsonPath:
+                        serviceType === "WATER"
+                          ? "WaterConnection[0].connectionHolders[0].gender"
+                          : "SewerageConnections[0].connectionHolders[0].gender",
+                      isArray: false,
+                      oldValue: true,
+                      d: (res) => {
+                        let resultString = res?.WaterConnection?.[0]
+                          ? `${t("WS_OLD_LABEL_NAME")} ${t(res?.WaterConnection?.[0]?.connectionHolders?.[0]?.gender)}`
+                          : `${t("WS_OLD_LABEL_NAME")} ${t(res?.SewerageConnections?.[0]?.connectionHolders?.[0]?.gender)}`;
+                        return resultString;
+                      },
                     },
                   },
-                },
-              ],
-              oldValue:
-                wsDataDetails?.connectionHolders?.[0]?.mobileNumber != wsOldData?.connectionHolders?.[0]?.mobileNumber
-                  ? [
-                    {
-                      value: wsDataDetails?.connectionHolders?.[0]?.mobileNumber
-                        ? t(`${wsDataDetails?.connectionHolders?.[0]?.mobileNumber}`)
-                        : t("NA"),
-                      className: "newValue",
-                      style: { display: "inline" },
+                ],
+                oldValue:
+                  wsDataDetails?.connectionHolders?.[0]?.gender != wsOldData?.connectionHolders?.[0]?.gender
+                    ? [
+                        {
+                          value: wsDataDetails?.connectionHolders?.[0]?.gender ? t(`${wsDataDetails?.connectionHolders?.[0]?.gender}`) : t("NA"),
+                          className: "newValue",
+                          style: { display: "inline" },
+                        },
+                        {
+                          value: `${t("WS_OLD_LABEL_NAME")} ${
+                            wsOldData?.connectionHolders?.[0]?.gender ? t(`${wsOldData?.connectionHolders?.[0]?.gender}`) : t("NA")
+                          }`,
+                          style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
+                          className: "oldValue",
+                        },
+                      ]
+                    : null,
+              },
+              {
+                title: "CORE_COMMON_MOBILE_NUMBER",
+                value: wsDataDetails?.connectionHolders?.[0]?.mobileNumber,
+                privacy: [
+                  {
+                    uuid: uuid,
+                    fieldName: ["connectionHoldersMobileNumber"],
+                    model: "WnSConnectionOwner",
+                    showValue: false,
+                    loadData: {
+                      serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
+                      requestBody: {},
+                      requestParam: { tenantId, applicationNumber },
+                      jsonPath:
+                        serviceType === "WATER"
+                          ? "WaterConnection[0].connectionHolders[0].mobileNumber"
+                          : "SewerageConnections[0].connectionHolders[0].mobileNumber",
+                      isArray: false,
                     },
-                    {
-                      value: `${t("WS_OLD_LABEL_NAME")} ${wsOldData?.connectionHolders?.[0]?.mobileNumber ? t(`${wsOldData?.connectionHolders?.[0]?.mobileNumber}`) : t("NA")
-                        }`,
-                      style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
-                      className: "oldValue",
+                  },
+                  {
+                    uuid: olduuid,
+                    fieldName: ["connectionHoldersMobileNumber"],
+                    model: "WnSConnectionOwner",
+                    showValue: false,
+                    loadData: {
+                      serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
+                      requestBody: {},
+                      requestParam: { tenantId, applicationNumber: OldapplicationNo },
+                      jsonPath:
+                        serviceType === "WATER"
+                          ? "WaterConnection[0].connectionHolders[0].mobileNumber"
+                          : "SewerageConnections[0].connectionHolders[0].mobileNumber",
+                      isArray: false,
+                      oldValue: true,
+                      d: (res) => {
+                        let resultString = res?.WaterConnection?.[0]
+                          ? `${t("WS_OLD_LABEL_NAME")} ${res?.WaterConnection?.[0]?.connectionHolders?.[0]?.mobileNumber}`
+                          : `${t("WS_OLD_LABEL_NAME")} ${res?.SewerageConnections?.[0]?.connectionHolders?.[0]?.mobileNumber}`;
+                        return resultString;
+                      },
                     },
-                  ]
-                  : null,
-            },
-            /*
+                  },
+                ],
+                oldValue:
+                  wsDataDetails?.connectionHolders?.[0]?.mobileNumber != wsOldData?.connectionHolders?.[0]?.mobileNumber
+                    ? [
+                        {
+                          value: wsDataDetails?.connectionHolders?.[0]?.mobileNumber
+                            ? t(`${wsDataDetails?.connectionHolders?.[0]?.mobileNumber}`)
+                            : t("NA"),
+                          className: "newValue",
+                          style: { display: "inline" },
+                        },
+                        {
+                          value: `${t("WS_OLD_LABEL_NAME")} ${
+                            wsOldData?.connectionHolders?.[0]?.mobileNumber ? t(`${wsOldData?.connectionHolders?.[0]?.mobileNumber}`) : t("NA")
+                          }`,
+                          style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
+                          className: "oldValue",
+                        },
+                      ]
+                    : null,
+              },
+              /*
             {
               title: "WS_OWN_DETAIL_GUARDIAN_LABEL",
               value: wsDataDetails?.connectionHolders?.[0]?.fatherOrHusbandName,
@@ -3083,150 +3166,153 @@ export const WSSearch = {
             },
             */
 
-            {
-              title: "WS_OWNER_SPECIAL_CATEGORY",
-              value: wsDataDetails?.connectionHolders?.[0]?.ownerType
-                ? wsDataDetails?.connectionHolders?.[0]?.ownerType?.includes("*")
-                  ? wsDataDetails?.connectionHolders?.[0]?.ownerType
-                  : t(`PROPERTYTAX_OWNERTYPE_${wsDataDetails?.connectionHolders?.[0]?.ownerType?.toUpperCase()}`)
-                : "NA",
-              privacy: [
-                {
-                  uuid: uuid,
-                  fieldName: ["ownerType"],
-                  model: "WnSConnection",
-                  showValue: false,
-                  loadData: {
-                    serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
-                    requestBody: {},
-                    requestParam: { tenantId, applicationNumber },
-                    jsonPath:
-                      serviceType === "WATER"
-                        ? "WaterConnection[0].connectionHolders[0].ownerType"
-                        : "SewerageConnections[0].connectionHolders[0].ownerType",
-                    isArray: false,
-                    d: (res) => {
-                      let resultString = res?.WaterConnection?.[0]
-                        ? t(`PROPERTYTAX_OWNERTYPE_${res?.WaterConnection?.[0]?.connectionHolders?.[0]?.ownerType?.toUpperCase()}`)
-                        : t(`PROPERTYTAX_OWNERTYPE_${res?.SewerageConnections?.[0]?.connectionHolders?.[0]?.ownerType?.toUpperCase()}`);
-                      return resultString;
+              {
+                title: "WS_OWNER_SPECIAL_CATEGORY",
+                value: wsDataDetails?.connectionHolders?.[0]?.ownerType
+                  ? wsDataDetails?.connectionHolders?.[0]?.ownerType?.includes("*")
+                    ? wsDataDetails?.connectionHolders?.[0]?.ownerType
+                    : t(`PROPERTYTAX_OWNERTYPE_${wsDataDetails?.connectionHolders?.[0]?.ownerType?.toUpperCase()}`)
+                  : "NA",
+                privacy: [
+                  {
+                    uuid: uuid,
+                    fieldName: ["ownerType"],
+                    model: "WnSConnection",
+                    showValue: false,
+                    loadData: {
+                      serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
+                      requestBody: {},
+                      requestParam: { tenantId, applicationNumber },
+                      jsonPath:
+                        serviceType === "WATER"
+                          ? "WaterConnection[0].connectionHolders[0].ownerType"
+                          : "SewerageConnections[0].connectionHolders[0].ownerType",
+                      isArray: false,
+                      d: (res) => {
+                        let resultString = res?.WaterConnection?.[0]
+                          ? t(`PROPERTYTAX_OWNERTYPE_${res?.WaterConnection?.[0]?.connectionHolders?.[0]?.ownerType?.toUpperCase()}`)
+                          : t(`PROPERTYTAX_OWNERTYPE_${res?.SewerageConnections?.[0]?.connectionHolders?.[0]?.ownerType?.toUpperCase()}`);
+                        return resultString;
+                      },
                     },
                   },
-                },
-                {
-                  uuid: olduuid,
-                  fieldName: ["ownerType"],
-                  model: "WnSConnection",
-                  showValue: false,
-                  loadData: {
-                    serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
-                    requestBody: {},
-                    requestParam: { tenantId, applicationNumber: OldapplicationNo },
-                    jsonPath:
-                      serviceType === "WATER"
-                        ? "WaterConnection[0].connectionHolders[0].ownerType"
-                        : "SewerageConnections[0].connectionHolders[0].ownerType",
-                    isArray: false,
-                    oldValue: true,
-                    d: (res) => {
-                      let resultString = res?.WaterConnection?.[0]
-                        ? `${t("WS_OLD_LABEL_NAME")} ${t(
-                          `PROPERTYTAX_OWNERTYPE_${res?.WaterConnection?.[0]?.connectionHolders?.[0]?.ownerType?.toUpperCase()}`
-                        )}`
-                        : `${t("WS_OLD_LABEL_NAME")} ${t(
-                          `PROPERTYTAX_OWNERTYPE_${res?.SewerageConnections?.[0]?.connectionHolders?.[0]?.ownerType?.toUpperCase()}`
-                        )}`;
-                      return resultString;
+                  {
+                    uuid: olduuid,
+                    fieldName: ["ownerType"],
+                    model: "WnSConnection",
+                    showValue: false,
+                    loadData: {
+                      serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
+                      requestBody: {},
+                      requestParam: { tenantId, applicationNumber: OldapplicationNo },
+                      jsonPath:
+                        serviceType === "WATER"
+                          ? "WaterConnection[0].connectionHolders[0].ownerType"
+                          : "SewerageConnections[0].connectionHolders[0].ownerType",
+                      isArray: false,
+                      oldValue: true,
+                      d: (res) => {
+                        let resultString = res?.WaterConnection?.[0]
+                          ? `${t("WS_OLD_LABEL_NAME")} ${t(
+                              `PROPERTYTAX_OWNERTYPE_${res?.WaterConnection?.[0]?.connectionHolders?.[0]?.ownerType?.toUpperCase()}`
+                            )}`
+                          : `${t("WS_OLD_LABEL_NAME")} ${t(
+                              `PROPERTYTAX_OWNERTYPE_${res?.SewerageConnections?.[0]?.connectionHolders?.[0]?.ownerType?.toUpperCase()}`
+                            )}`;
+                        return resultString;
+                      },
                     },
                   },
-                },
-              ],
-              oldValue:
-                wsDataDetails?.connectionHolders?.[0]?.ownerType != wsOldData?.connectionHolders?.[0]?.ownerType
-                  ? [
-                    {
-                      value: `${wsDataDetails?.connectionHolders?.[0]?.ownerType ? t(`${wsDataDetails?.connectionHolders?.[0]?.ownerType}`) : t("NA")
-                        }`,
-                      className: "newValue",
-                      style: { display: "inline" },
-                    },
-                    {
-                      value: `${`${t("WS_OLD_LABEL_NAME")} ${wsOldData?.connectionHolders?.[0]?.ownerType ? t(`${wsOldData?.connectionHolders?.[0]?.ownerType}`) : t("NA")
-                        }`}`,
-                      style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
-                      className: "oldValue",
-                    },
-                  ]
-                  : null,
-            },
-            {
-              title: "CORE_COMMON_EMAIL_ID",
-              value: wsDataDetails?.connectionHolders?.[0]?.emailId,
-              privacy: [
-                {
-                  uuid: uuid,
-                  fieldName: ["connectionHoldersEmailId"],
-                  model: "WnSConnectionOwner",
-                  showValue: false,
-                  loadData: {
-                    serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
-                    requestBody: {},
-                    requestParam: { tenantId, applicationNumber },
-                    jsonPath:
-                      serviceType === "WATER"
-                        ? "WaterConnection[0].connectionHolders[0].emailId"
-                        : "SewerageConnections[0].connectionHolders[0].emailId",
-                    isArray: false,
-                  },
-                },
-                {
-                  uuid: olduuid,
-                  fieldName: ["connectionHoldersEmailId"],
-                  model: "WnSConnectionOwner",
-                  showValue: false,
-                  loadData: {
-                    serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
-                    requestBody: {},
-                    requestParam: { tenantId, applicationNumber: OldapplicationNo },
-                    jsonPath:
-                      serviceType === "WATER"
-                        ? "WaterConnection[0].connectionHolders[0].emailId"
-                        : "SewerageConnections[0].connectionHolders[0].emailId",
-                    isArray: false,
-                    oldValue: true,
-                    d: (res) => {
-                      let resultString = res?.WaterConnection?.[0]
-                        ? `${t("WS_OLD_LABEL_NAME")} ${res?.WaterConnection?.[0]?.connectionHolders?.[0]?.emailId}`
-                        : `${t("WS_OLD_LABEL_NAME")} ${res?.SewerageConnections?.[0]?.connectionHolders?.[0]?.emailId}`;
-                      return resultString;
+                ],
+                oldValue:
+                  wsDataDetails?.connectionHolders?.[0]?.ownerType != wsOldData?.connectionHolders?.[0]?.ownerType
+                    ? [
+                        {
+                          value: `${
+                            wsDataDetails?.connectionHolders?.[0]?.ownerType ? t(`${wsDataDetails?.connectionHolders?.[0]?.ownerType}`) : t("NA")
+                          }`,
+                          className: "newValue",
+                          style: { display: "inline" },
+                        },
+                        {
+                          value: `${`${t("WS_OLD_LABEL_NAME")} ${
+                            wsOldData?.connectionHolders?.[0]?.ownerType ? t(`${wsOldData?.connectionHolders?.[0]?.ownerType}`) : t("NA")
+                          }`}`,
+                          style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
+                          className: "oldValue",
+                        },
+                      ]
+                    : null,
+              },
+              {
+                title: "CORE_COMMON_EMAIL_ID",
+                value: wsDataDetails?.connectionHolders?.[0]?.emailId,
+                privacy: [
+                  {
+                    uuid: uuid,
+                    fieldName: ["connectionHoldersEmailId"],
+                    model: "WnSConnectionOwner",
+                    showValue: false,
+                    loadData: {
+                      serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
+                      requestBody: {},
+                      requestParam: { tenantId, applicationNumber },
+                      jsonPath:
+                        serviceType === "WATER"
+                          ? "WaterConnection[0].connectionHolders[0].emailId"
+                          : "SewerageConnections[0].connectionHolders[0].emailId",
+                      isArray: false,
                     },
                   },
-                },
-              ],
-              oldValue:
-                wsDataDetails?.connectionHolders?.[0]?.emailId != wsOldData?.connectionHolders?.[0]?.emailId
-                  ? [
-                    {
-                      value: wsDataDetails?.connectionHolders?.[0]?.emailId ? t(`${wsDataDetails?.connectionHolders?.[0]?.emailId}`) : t("NA"),
-                      className: "newValue",
-                      style: { display: "inline" },
+                  {
+                    uuid: olduuid,
+                    fieldName: ["connectionHoldersEmailId"],
+                    model: "WnSConnectionOwner",
+                    showValue: false,
+                    loadData: {
+                      serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
+                      requestBody: {},
+                      requestParam: { tenantId, applicationNumber: OldapplicationNo },
+                      jsonPath:
+                        serviceType === "WATER"
+                          ? "WaterConnection[0].connectionHolders[0].emailId"
+                          : "SewerageConnections[0].connectionHolders[0].emailId",
+                      isArray: false,
+                      oldValue: true,
+                      d: (res) => {
+                        let resultString = res?.WaterConnection?.[0]
+                          ? `${t("WS_OLD_LABEL_NAME")} ${res?.WaterConnection?.[0]?.connectionHolders?.[0]?.emailId}`
+                          : `${t("WS_OLD_LABEL_NAME")} ${res?.SewerageConnections?.[0]?.connectionHolders?.[0]?.emailId}`;
+                        return resultString;
+                      },
                     },
-                    {
-                      value: `${t("WS_OLD_LABEL_NAME")} ${wsOldData?.connectionHolders?.[0]?.emailId ? t(`${wsOldData?.connectionHolders?.[0]?.emailId}`) : t("NA")
-                        }`,
-                      style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
-                      className: "oldValue",
-                    },
-                  ]
-                  : null,
-            },
-          ]
+                  },
+                ],
+                oldValue:
+                  wsDataDetails?.connectionHolders?.[0]?.emailId != wsOldData?.connectionHolders?.[0]?.emailId
+                    ? [
+                        {
+                          value: wsDataDetails?.connectionHolders?.[0]?.emailId ? t(`${wsDataDetails?.connectionHolders?.[0]?.emailId}`) : t("NA"),
+                          className: "newValue",
+                          style: { display: "inline" },
+                        },
+                        {
+                          value: `${t("WS_OLD_LABEL_NAME")} ${
+                            wsOldData?.connectionHolders?.[0]?.emailId ? t(`${wsOldData?.connectionHolders?.[0]?.emailId}`) : t("NA")
+                          }`,
+                          style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
+                          className: "oldValue",
+                        },
+                      ]
+                    : null,
+              },
+            ]
           : [
-            {
-              title: "WS_CONN_HOLDER_SAME_AS_OWNER_DETAILS",
-              value: t("SCORE_YES"),
-            },
-          ],
+              {
+                title: "WS_CONN_HOLDER_SAME_AS_OWNER_DETAILS",
+                value: t("SCORE_YES"),
+              },
+            ],
     };
 
     const documentDetails = {
@@ -3255,175 +3341,179 @@ export const WSSearch = {
       values:
         serviceType == "WATER"
           ? [
-            {
-              title: "WS_SERV_DETAIL_CONN_TYPE",
-              value: wsDataDetails?.connectionType
-                ? t(`WS_SERVICES_MASTERS_WATERSOURCE_${stringReplaceAll(wsDataDetails?.connectionType?.toUpperCase(), " ", "_")}`)
-                : t("NA"),
-              oldValue:
-                wsDataDetails?.connectionType != wsOldData?.connectionType
-                  ? [
-                    {
-                      value: wsDataDetails?.connectionType
-                        ? t(`WS_SERVICES_MASTERS_WATERSOURCE_${stringReplaceAll(wsDataDetails?.connectionType?.toUpperCase(), " ", "_")}`)
-                        : t("NA"),
-                      className: "newValue",
-                      style: { display: "inline" },
-                    },
-                    {
-                      value: `${t("WS_OLD_LABEL_NAME")} ${wsOldData?.connectionType
-                        ? t(`WS_SERVICES_MASTERS_WATERSOURCE_${stringReplaceAll(wsOldData?.connectionType?.toUpperCase(), " ", "_")}`)
-                        : t("NA")
-                        }`,
-                      style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
-                      className: "oldValue",
-                    },
-                  ]
-                  : null,
-            },
-            {
-              title: "WS_SERV_DETAIL_NO_OF_TAPS",
-              value: wsDataDetails?.noOfTaps || t("NA"),
-              oldValue:
-                wsDataDetails?.noOfTaps != wsOldData?.noOfTaps
-                  ? [
-                    { value: wsDataDetails?.noOfTaps || t("NA"), className: "newValue", style: { display: "inline" } },
-                    {
-                      value: `${t("WS_OLD_LABEL_NAME")} ${wsOldData?.noOfTaps || t("NA")}`,
-                      style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
-                      className: "oldValue",
-                    },
-                  ]
-                  : null,
-            },
-            {
-              title: "WS_SERV_DETAIL_WATER_SOURCE",
-              value: wsDataDetails?.waterSource
-                ? t(`WS_SERVICES_MASTERS_WATERSOURCE_${wsDataDetails?.waterSource?.toUpperCase()?.split(".")[0]}`)
-                : t("NA"),
-              oldValue:
-                wsDataDetails?.waterSource != wsOldData?.waterSource
-                  ? [
-                    {
-                      value: wsDataDetails?.waterSource
-                        ? t(`WS_SERVICES_MASTERS_WATERSOURCE_${wsDataDetails?.waterSource?.toUpperCase()?.split(".")[0]}`)
-                        : t("NA"),
-                      className: "newValue",
-                      style: { display: "inline" },
-                    },
-                    {
-                      value: `${t("WS_OLD_LABEL_NAME")} ${wsOldData?.waterSource
-                        ? t(`WS_SERVICES_MASTERS_WATERSOURCE_${wsOldData?.waterSource?.toUpperCase()?.split(".")[0]}`)
-                        : t("NA")
-                        }`,
-                      style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
-                      className: "oldValue",
-                    },
-                  ]
-                  : null,
-            },
-            {
-              title: "WS_PIPE_SIZE_IN_INCHES_LABEL",
-              value: wsDataDetails?.pipeSize || t("NA"),
-              oldValue:
-                wsDataDetails?.pipeSize != wsOldData?.pipeSize
-                  ? [
-                    { value: wsDataDetails?.pipeSize || t("NA"), className: "newValue", style: { display: "inline" } },
-                    {
-                      value: `${t("WS_OLD_LABEL_NAME")} ${wsOldData?.pipeSize || t("NA")}`,
-                      style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
-                      className: "oldValue",
-                    },
-                  ]
-                  : null,
-            },
-            {
-              title: "WS_SERV_DETAIL_WATER_SUB_SOURCE",
-              value: wsDataDetails?.waterSource ? t(`${wsDataDetails?.waterSource?.toUpperCase()?.split(".")[1]}`) : t("NA"),
-              oldValue:
-                wsDataDetails?.waterSource != wsOldData?.waterSource
-                  ? [
-                    {
-                      value: wsDataDetails?.waterSource ? t(`${wsDataDetails?.waterSource?.toUpperCase()?.split(".")[1]}`) : t("NA"),
-                      className: "newValue",
-                      style: { display: "inline" },
-                    },
-                    {
-                      value: `${t("WS_OLD_LABEL_NAME")} ${wsOldData?.waterSource ? t(`${wsOldData?.waterSource?.toUpperCase()?.split(".")[1]}`) : t("NA")
-                        }`,
-                      style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
-                      className: "oldValue",
-                    },
-                  ]
-                  : null,
-            },
-          ]
+              {
+                title: "WS_SERV_DETAIL_CONN_TYPE",
+                value: wsDataDetails?.connectionType
+                  ? t(`WS_SERVICES_MASTERS_WATERSOURCE_${stringReplaceAll(wsDataDetails?.connectionType?.toUpperCase(), " ", "_")}`)
+                  : t("NA"),
+                oldValue:
+                  wsDataDetails?.connectionType != wsOldData?.connectionType
+                    ? [
+                        {
+                          value: wsDataDetails?.connectionType
+                            ? t(`WS_SERVICES_MASTERS_WATERSOURCE_${stringReplaceAll(wsDataDetails?.connectionType?.toUpperCase(), " ", "_")}`)
+                            : t("NA"),
+                          className: "newValue",
+                          style: { display: "inline" },
+                        },
+                        {
+                          value: `${t("WS_OLD_LABEL_NAME")} ${
+                            wsOldData?.connectionType
+                              ? t(`WS_SERVICES_MASTERS_WATERSOURCE_${stringReplaceAll(wsOldData?.connectionType?.toUpperCase(), " ", "_")}`)
+                              : t("NA")
+                          }`,
+                          style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
+                          className: "oldValue",
+                        },
+                      ]
+                    : null,
+              },
+              {
+                title: "WS_SERV_DETAIL_NO_OF_TAPS",
+                value: wsDataDetails?.noOfTaps || t("NA"),
+                oldValue:
+                  wsDataDetails?.noOfTaps != wsOldData?.noOfTaps
+                    ? [
+                        { value: wsDataDetails?.noOfTaps || t("NA"), className: "newValue", style: { display: "inline" } },
+                        {
+                          value: `${t("WS_OLD_LABEL_NAME")} ${wsOldData?.noOfTaps || t("NA")}`,
+                          style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
+                          className: "oldValue",
+                        },
+                      ]
+                    : null,
+              },
+              {
+                title: "WS_SERV_DETAIL_WATER_SOURCE",
+                value: wsDataDetails?.waterSource
+                  ? t(`WS_SERVICES_MASTERS_WATERSOURCE_${wsDataDetails?.waterSource?.toUpperCase()?.split(".")[0]}`)
+                  : t("NA"),
+                oldValue:
+                  wsDataDetails?.waterSource != wsOldData?.waterSource
+                    ? [
+                        {
+                          value: wsDataDetails?.waterSource
+                            ? t(`WS_SERVICES_MASTERS_WATERSOURCE_${wsDataDetails?.waterSource?.toUpperCase()?.split(".")[0]}`)
+                            : t("NA"),
+                          className: "newValue",
+                          style: { display: "inline" },
+                        },
+                        {
+                          value: `${t("WS_OLD_LABEL_NAME")} ${
+                            wsOldData?.waterSource
+                              ? t(`WS_SERVICES_MASTERS_WATERSOURCE_${wsOldData?.waterSource?.toUpperCase()?.split(".")[0]}`)
+                              : t("NA")
+                          }`,
+                          style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
+                          className: "oldValue",
+                        },
+                      ]
+                    : null,
+              },
+              {
+                title: "WS_PIPE_SIZE_IN_INCHES_LABEL",
+                value: wsDataDetails?.pipeSize || t("NA"),
+                oldValue:
+                  wsDataDetails?.pipeSize != wsOldData?.pipeSize
+                    ? [
+                        { value: wsDataDetails?.pipeSize || t("NA"), className: "newValue", style: { display: "inline" } },
+                        {
+                          value: `${t("WS_OLD_LABEL_NAME")} ${wsOldData?.pipeSize || t("NA")}`,
+                          style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
+                          className: "oldValue",
+                        },
+                      ]
+                    : null,
+              },
+              {
+                title: "WS_SERV_DETAIL_WATER_SUB_SOURCE",
+                value: wsDataDetails?.waterSource ? t(`${wsDataDetails?.waterSource?.toUpperCase()?.split(".")[1]}`) : t("NA"),
+                oldValue:
+                  wsDataDetails?.waterSource != wsOldData?.waterSource
+                    ? [
+                        {
+                          value: wsDataDetails?.waterSource ? t(`${wsDataDetails?.waterSource?.toUpperCase()?.split(".")[1]}`) : t("NA"),
+                          className: "newValue",
+                          style: { display: "inline" },
+                        },
+                        {
+                          value: `${t("WS_OLD_LABEL_NAME")} ${
+                            wsOldData?.waterSource ? t(`${wsOldData?.waterSource?.toUpperCase()?.split(".")[1]}`) : t("NA")
+                          }`,
+                          style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
+                          className: "oldValue",
+                        },
+                      ]
+                    : null,
+              },
+            ]
           : [
-            {
-              title: "WS_SERV_DETAIL_CONN_TYPE",
-              value: wsDataDetails?.connectionType
-                ? t(`WS_SERVICES_MASTERS_WATERSOURCE_${stringReplaceAll(wsDataDetails?.connectionType?.toUpperCase(), " ", "_")}`)
-                : t("NA"),
-              oldValue:
-                wsDataDetails?.connectionType != wsOldData?.connectionType
-                  ? [
-                    {
-                      value: wsDataDetails?.connectionType
-                        ? t(`WS_SERVICES_MASTERS_WATERSOURCE_${stringReplaceAll(wsDataDetails?.connectionType?.toUpperCase(), " ", "_")}`)
-                        : t("NA"),
-                      className: "newValue",
-                      style: { display: "inline" },
-                    },
-                    {
-                      value: `${t("WS_OLD_LABEL_NAME")} ${wsOldData?.connectionType
-                        ? t(`WS_SERVICES_MASTERS_WATERSOURCE_${stringReplaceAll(wsOldData?.connectionType?.toUpperCase(), " ", "_")}`)
-                        : t("NA")
-                        }`,
-                      style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
-                      className: "oldValue",
-                    },
-                  ]
-                  : null,
-            },
-            {
-              title: "WS_NUMBER_WATER_CLOSETS_LABEL",
-              value: wsDataDetails?.noOfWaterClosets || t("NA"),
-              oldValue:
-                wsDataDetails?.noOfWaterClosets != wsOldData?.noOfWaterClosets
-                  ? [
-                    {
-                      value: wsDataDetails?.noOfWaterClosets || t("NA"),
-                      className: "newValue",
-                      style: { display: "inline" },
-                    },
-                    {
-                      value: `${t("WS_OLD_LABEL_NAME")} ${wsOldData?.noOfWaterClosets || t("NA")}`,
-                      style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
-                      className: "oldValue",
-                    },
-                  ]
-                  : null,
-            },
-            {
-              title: "WS_SERV_DETAIL_NO_OF_TOILETS",
-              value: wsDataDetails?.noOfToilets || t("NA"),
-              oldValue:
-                wsDataDetails?.noOfToilets != wsOldData?.noOfToilets
-                  ? [
-                    {
-                      value: wsDataDetails?.noOfToilets || t("NA"),
-                      className: "newValue",
-                      style: { display: "inline" },
-                    },
-                    {
-                      value: `${t("WS_OLD_LABEL_NAME")} ${wsOldData?.noOfToilets || t("NA")}`,
-                      style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
-                      className: "oldValue",
-                    },
-                  ]
-                  : null,
-            },
-          ],
+              {
+                title: "WS_SERV_DETAIL_CONN_TYPE",
+                value: wsDataDetails?.connectionType
+                  ? t(`WS_SERVICES_MASTERS_WATERSOURCE_${stringReplaceAll(wsDataDetails?.connectionType?.toUpperCase(), " ", "_")}`)
+                  : t("NA"),
+                oldValue:
+                  wsDataDetails?.connectionType != wsOldData?.connectionType
+                    ? [
+                        {
+                          value: wsDataDetails?.connectionType
+                            ? t(`WS_SERVICES_MASTERS_WATERSOURCE_${stringReplaceAll(wsDataDetails?.connectionType?.toUpperCase(), " ", "_")}`)
+                            : t("NA"),
+                          className: "newValue",
+                          style: { display: "inline" },
+                        },
+                        {
+                          value: `${t("WS_OLD_LABEL_NAME")} ${
+                            wsOldData?.connectionType
+                              ? t(`WS_SERVICES_MASTERS_WATERSOURCE_${stringReplaceAll(wsOldData?.connectionType?.toUpperCase(), " ", "_")}`)
+                              : t("NA")
+                          }`,
+                          style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
+                          className: "oldValue",
+                        },
+                      ]
+                    : null,
+              },
+              {
+                title: "WS_NUMBER_WATER_CLOSETS_LABEL",
+                value: wsDataDetails?.noOfWaterClosets || t("NA"),
+                oldValue:
+                  wsDataDetails?.noOfWaterClosets != wsOldData?.noOfWaterClosets
+                    ? [
+                        {
+                          value: wsDataDetails?.noOfWaterClosets || t("NA"),
+                          className: "newValue",
+                          style: { display: "inline" },
+                        },
+                        {
+                          value: `${t("WS_OLD_LABEL_NAME")} ${wsOldData?.noOfWaterClosets || t("NA")}`,
+                          style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
+                          className: "oldValue",
+                        },
+                      ]
+                    : null,
+              },
+              {
+                title: "WS_SERV_DETAIL_NO_OF_TOILETS",
+                value: wsDataDetails?.noOfToilets || t("NA"),
+                oldValue:
+                  wsDataDetails?.noOfToilets != wsOldData?.noOfToilets
+                    ? [
+                        {
+                          value: wsDataDetails?.noOfToilets || t("NA"),
+                          className: "newValue",
+                          style: { display: "inline" },
+                        },
+                        {
+                          value: `${t("WS_OLD_LABEL_NAME")} ${wsOldData?.noOfToilets || t("NA")}`,
+                          style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
+                          className: "oldValue",
+                        },
+                      ]
+                    : null,
+              },
+            ],
     };
 
     const activationDetails = {
@@ -3432,168 +3522,174 @@ export const WSSearch = {
       values:
         wsDataDetails?.connectionType == "Metered"
           ? [
-            {
-              title: "WS_SERV_DETAIL_METER_ID",
-              value: wsDataDetails?.meterId || t("NA"),
-              oldValue:
-                wsDataDetails?.meterId != wsOldData?.meterId
-                  ? [
-                    {
-                      value: wsDataDetails?.meterId || t("NA"),
-                      className: "newValue",
-                      style: { display: "inline" },
-                    },
-                    {
-                      value: `${t("WS_OLD_LABEL_NAME")} ${wsOldData?.meterId || t("NA")}`,
-                      style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
-                      className: "oldValue",
-                    },
-                  ]
-                  : null,
-            },
-            {
-              title: "WS_INITIAL_METER_READING_LABEL",
-              value: wsDataDetails?.additionalDetails?.initialMeterReading || t("NA"),
-              oldValue:
-                wsDataDetails?.additionalDetails?.initialMeterReading != wsOldData?.additionalDetails?.initialMeterReading
-                  ? [
-                    {
-                      value: wsDataDetails?.additionalDetails?.initialMeterReading || t("NA"),
-                      className: "newValue",
-                      style: { display: "inline" },
-                    },
-                    {
-                      value: `${t("WS_OLD_LABEL_NAME")} ${wsOldData?.additionalDetails?.initialMeterReading || t("NA")}`,
-                      style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
-                      className: "oldValue",
-                    },
-                  ]
-                  : null,
-            },
-            {
-              title: "WS_INSTALLATION_DATE_LABEL",
-              value: wsDataDetails?.meterInstallationDate ? convertEpochToDate(wsDataDetails?.meterInstallationDate) : t("NA"),
-              oldValue:
-                wsDataDetails?.meterInstallationDate != wsOldData?.meterInstallationDate
-                  ? [
-                    {
-                      value: wsDataDetails?.meterInstallationDate ? convertEpochToDate(wsDataDetails?.meterInstallationDate) : t("NA"),
-                      className: "newValue",
-                      style: { display: "inline" },
-                    },
-                    {
-                      value: `${t("WS_OLD_LABEL_NAME")} ${wsOldData?.meterInstallationDate ? convertEpochToDate(wsOldData?.meterInstallationDate) : t("NA")
-                        }`,
-                      style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
-                      className: "oldValue",
-                    },
-                  ]
-                  : null,
-            },
-            {
-              title: "WS_SERV_DETAIL_CONN_EXECUTION_DATE",
-              value: wsDataDetails?.connectionExecutionDate ? convertEpochToDate(wsDataDetails?.connectionExecutionDate) : t("NA"),
-              oldValue:
-                wsDataDetails?.connectionExecutionDate != wsOldData?.connectionExecutionDate
-                  ? [
-                    {
-                      value: wsDataDetails?.connectionExecutionDate ? convertEpochToDate(wsDataDetails?.connectionExecutionDate) : t("NA"),
-                      className: "newValue",
-                      style: { display: "inline" },
-                    },
-                    {
-                      value: `${t("WS_OLD_LABEL_NAME")} ${wsOldData?.connectionExecutionDate ? convertEpochToDate(wsOldData?.connectionExecutionDate) : t("NA")
-                        }`,
-                      style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
-                      className: "oldValue",
-                    },
-                  ]
-                  : null,
-            },
-            ...(wsDataDetails?.dateEffectiveFrom
-              ? [
-                {
-                  title: "WS_MODIFICATIONS_EFFECTIVE_FROM",
-                  value: wsDataDetails?.dateEffectiveFrom ? convertEpochToDate(wsDataDetails?.dateEffectiveFrom) : t("NA"),
-                  oldValue:
-                    wsDataDetails?.dateEffectiveFrom != wsOldData?.dateEffectiveFrom
-                      ? [
+              {
+                title: "WS_SERV_DETAIL_METER_ID",
+                value: wsDataDetails?.meterId || t("NA"),
+                oldValue:
+                  wsDataDetails?.meterId != wsOldData?.meterId
+                    ? [
                         {
-                          value: wsDataDetails?.dateEffectiveFrom ? convertEpochToDate(wsDataDetails?.dateEffectiveFrom) : t("NA"),
+                          value: wsDataDetails?.meterId || t("NA"),
                           className: "newValue",
                           style: { display: "inline" },
                         },
                         {
-                          value: `${t("WS_OLD_LABEL_NAME")} ${wsOldData?.dateEffectiveFrom ? convertEpochToDate(wsOldData?.dateEffectiveFrom) : t("NA")
-                            }`,
+                          value: `${t("WS_OLD_LABEL_NAME")} ${wsOldData?.meterId || t("NA")}`,
                           style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
                           className: "oldValue",
                         },
                       ]
-                      : null,
-                },
-              ]
-              : []),
-          ]
+                    : null,
+              },
+              {
+                title: "WS_INITIAL_METER_READING_LABEL",
+                value: wsDataDetails?.additionalDetails?.initialMeterReading || t("NA"),
+                oldValue:
+                  wsDataDetails?.additionalDetails?.initialMeterReading != wsOldData?.additionalDetails?.initialMeterReading
+                    ? [
+                        {
+                          value: wsDataDetails?.additionalDetails?.initialMeterReading || t("NA"),
+                          className: "newValue",
+                          style: { display: "inline" },
+                        },
+                        {
+                          value: `${t("WS_OLD_LABEL_NAME")} ${wsOldData?.additionalDetails?.initialMeterReading || t("NA")}`,
+                          style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
+                          className: "oldValue",
+                        },
+                      ]
+                    : null,
+              },
+              {
+                title: "WS_INSTALLATION_DATE_LABEL",
+                value: wsDataDetails?.meterInstallationDate ? convertEpochToDate(wsDataDetails?.meterInstallationDate) : t("NA"),
+                oldValue:
+                  wsDataDetails?.meterInstallationDate != wsOldData?.meterInstallationDate
+                    ? [
+                        {
+                          value: wsDataDetails?.meterInstallationDate ? convertEpochToDate(wsDataDetails?.meterInstallationDate) : t("NA"),
+                          className: "newValue",
+                          style: { display: "inline" },
+                        },
+                        {
+                          value: `${t("WS_OLD_LABEL_NAME")} ${
+                            wsOldData?.meterInstallationDate ? convertEpochToDate(wsOldData?.meterInstallationDate) : t("NA")
+                          }`,
+                          style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
+                          className: "oldValue",
+                        },
+                      ]
+                    : null,
+              },
+              {
+                title: "WS_SERV_DETAIL_CONN_EXECUTION_DATE",
+                value: wsDataDetails?.connectionExecutionDate ? convertEpochToDate(wsDataDetails?.connectionExecutionDate) : t("NA"),
+                oldValue:
+                  wsDataDetails?.connectionExecutionDate != wsOldData?.connectionExecutionDate
+                    ? [
+                        {
+                          value: wsDataDetails?.connectionExecutionDate ? convertEpochToDate(wsDataDetails?.connectionExecutionDate) : t("NA"),
+                          className: "newValue",
+                          style: { display: "inline" },
+                        },
+                        {
+                          value: `${t("WS_OLD_LABEL_NAME")} ${
+                            wsOldData?.connectionExecutionDate ? convertEpochToDate(wsOldData?.connectionExecutionDate) : t("NA")
+                          }`,
+                          style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
+                          className: "oldValue",
+                        },
+                      ]
+                    : null,
+              },
+              ...(wsDataDetails?.dateEffectiveFrom
+                ? [
+                    {
+                      title: "WS_MODIFICATIONS_EFFECTIVE_FROM",
+                      value: wsDataDetails?.dateEffectiveFrom ? convertEpochToDate(wsDataDetails?.dateEffectiveFrom) : t("NA"),
+                      oldValue:
+                        wsDataDetails?.dateEffectiveFrom != wsOldData?.dateEffectiveFrom
+                          ? [
+                              {
+                                value: wsDataDetails?.dateEffectiveFrom ? convertEpochToDate(wsDataDetails?.dateEffectiveFrom) : t("NA"),
+                                className: "newValue",
+                                style: { display: "inline" },
+                              },
+                              {
+                                value: `${t("WS_OLD_LABEL_NAME")} ${
+                                  wsOldData?.dateEffectiveFrom ? convertEpochToDate(wsOldData?.dateEffectiveFrom) : t("NA")
+                                }`,
+                                style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
+                                className: "oldValue",
+                              },
+                            ]
+                          : null,
+                    },
+                  ]
+                : []),
+            ]
           : [
-            {
-              title: "WS_SERV_DETAIL_CONN_EXECUTION_DATE",
-              value: wsDataDetails?.connectionExecutionDate ? convertEpochToDate(wsDataDetails?.connectionExecutionDate) : t("NA"),
-              oldValue:
-                wsDataDetails?.connectionExecutionDate != wsOldData?.connectionExecutionDate
-                  ? [
-                    {
-                      value: wsDataDetails?.connectionExecutionDate ? convertEpochToDate(wsDataDetails?.connectionExecutionDate) : t("NA"),
-                      className: "newValue",
-                      style: { display: "inline" },
-                    },
-                    {
-                      value: `${t("WS_OLD_LABEL_NAME")} ${wsOldData?.connectionExecutionDate ? convertEpochToDate(wsOldData?.connectionExecutionDate) : t("NA")
-                        }`,
-                      style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
-                      className: "oldValue",
-                    },
-                  ]
-                  : null,
-            },
-            ...(wsDataDetails?.dateEffectiveFrom
-              ? [
-                {
-                  title: "WS_MODIFICATIONS_EFFECTIVE_FROM",
-                  value: wsDataDetails?.dateEffectiveFrom ? convertEpochToDate(wsDataDetails?.dateEffectiveFrom) : t("NA"),
-                  oldValue:
-                    wsDataDetails?.dateEffectiveFrom != wsOldData?.dateEffectiveFrom
-                      ? [
+              {
+                title: "WS_SERV_DETAIL_CONN_EXECUTION_DATE",
+                value: wsDataDetails?.connectionExecutionDate ? convertEpochToDate(wsDataDetails?.connectionExecutionDate) : t("NA"),
+                oldValue:
+                  wsDataDetails?.connectionExecutionDate != wsOldData?.connectionExecutionDate
+                    ? [
                         {
-                          value: wsDataDetails?.dateEffectiveFrom ? convertEpochToDate(wsDataDetails?.dateEffectiveFrom) : t("NA"),
+                          value: wsDataDetails?.connectionExecutionDate ? convertEpochToDate(wsDataDetails?.connectionExecutionDate) : t("NA"),
                           className: "newValue",
                           style: { display: "inline" },
                         },
                         {
-                          value: `${t("WS_OLD_LABEL_NAME")} ${wsOldData?.dateEffectiveFrom ? convertEpochToDate(wsOldData?.dateEffectiveFrom) : t("NA")
-                            }`,
+                          value: `${t("WS_OLD_LABEL_NAME")} ${
+                            wsOldData?.connectionExecutionDate ? convertEpochToDate(wsOldData?.connectionExecutionDate) : t("NA")
+                          }`,
                           style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
                           className: "oldValue",
                         },
                       ]
-                      : null,
-                },
-              ]
-              : []),
-          ],
+                    : null,
+              },
+              ...(wsDataDetails?.dateEffectiveFrom
+                ? [
+                    {
+                      title: "WS_MODIFICATIONS_EFFECTIVE_FROM",
+                      value: wsDataDetails?.dateEffectiveFrom ? convertEpochToDate(wsDataDetails?.dateEffectiveFrom) : t("NA"),
+                      oldValue:
+                        wsDataDetails?.dateEffectiveFrom != wsOldData?.dateEffectiveFrom
+                          ? [
+                              {
+                                value: wsDataDetails?.dateEffectiveFrom ? convertEpochToDate(wsDataDetails?.dateEffectiveFrom) : t("NA"),
+                                className: "newValue",
+                                style: { display: "inline" },
+                              },
+                              {
+                                value: `${t("WS_OLD_LABEL_NAME")} ${
+                                  wsOldData?.dateEffectiveFrom ? convertEpochToDate(wsOldData?.dateEffectiveFrom) : t("NA")
+                                }`,
+                                style: { color: "gray", paddingLeft: "10px", display: "inline", fontSize: "13px" },
+                                className: "oldValue",
+                              },
+                            ]
+                          : null,
+                    },
+                  ]
+                : []),
+            ],
     };
 
-    const djbEmployeeDetails = (wsDataDetails?.additionalDetails?.isDjbEmployee === true || String(wsDataDetails?.additionalDetails?.isDjbEmployee) === "true")
-      ? {
-        title: "WS_DJB_EMPLOYEE",
-        asSectionHeader: true,
-        values: [
-          { title: "WS_DJB_EMPLOYEE", value: t("CORE_COMMON_YES") },
-          { title: "WS_EMPLOYEE_ID", value: wsDataDetails?.additionalDetails?.employeeId || t("NA") },
-          { title: "WS_EMPLOYEE_DESIGNATION", value: wsDataDetails?.additionalDetails?.designation || t("NA") },
-        ],
-      }
-      : null;
+    const djbEmployeeDetails =
+      wsDataDetails?.additionalDetails?.isDjbEmployee === true || String(wsDataDetails?.additionalDetails?.isDjbEmployee) === "true"
+        ? {
+            title: "WS_DJB_EMPLOYEE",
+            asSectionHeader: true,
+            values: [
+              { title: "WS_DJB_EMPLOYEE", value: t("CORE_COMMON_YES") },
+              { title: "WS_EMPLOYEE_ID", value: wsDataDetails?.additionalDetails?.employeeId || t("NA") },
+              { title: "WS_EMPLOYEE_DESIGNATION", value: wsDataDetails?.additionalDetails?.designation || t("NA") },
+            ],
+          }
+        : null;
 
     let details = [];
     const isLabelShow = {
@@ -3713,7 +3809,10 @@ export const WSSearch = {
           title: e?.taxHeadMasterCode,
           value: `₹ ${e?.taxAmount}`,
         })) || []),
-        { title: "WS_REVISED_DEMAND", value: `₹ ${Math.round(actualFieldsAndAmountOfBillDetails?.reduce((acc, curr) => (curr?.taxAmount || 0) + acc, 0) || 0)}` },
+        {
+          title: "WS_REVISED_DEMAND",
+          value: `₹ ${Math.round(actualFieldsAndAmountOfBillDetails?.reduce((acc, curr) => (curr?.taxAmount || 0) + acc, 0) || 0)}`,
+        },
       ],
     };
 
@@ -3817,7 +3916,7 @@ export const WSSearch = {
       businessServiceWf,
     };
   },
-  applicationDetailsBillAmendmentv2: async () => { },
+  applicationDetailsBillAmendmentv2: async () => {},
   connectionDetails: async (t, tenantId, connectionNumber, serviceType = "WATER", config = {}) => {
     const filters = { connectionNumber, searchType: "CONNECTION" };
 
@@ -3883,61 +3982,63 @@ export const WSSearch = {
       values:
         serviceType == "WATER"
           ? [
-            { title: "PDF_STATIC_LABEL_CONSUMER_NUMBER_LABEL", value: wsDataDetails?.connectionNo || t("NA") },
-            {
-              title: "WS_SERVICE_NAME_LABEL",
-              value: t(`WS_APPLICATION_TYPE_${wsDataDetails?.applicationType ? wsDataDetails?.applicationType : wsDataDetails?.serviceType}`),
-            },
-            {
-              title: "WS_SERV_DETAIL_CONN_TYPE",
-              value: wsDataDetails?.connectionType
-                ? t(`WS_SERVICES_MASTERS_WATERSOURCE_${stringReplaceAll(wsDataDetails?.connectionType?.toUpperCase(), " ", "_")}`)
-                : t("NA"),
-            },
-            { title: "WS_SERV_DETAIL_NO_OF_TAPS", value: wsDataDetails?.noOfTaps || t("NA") },
-            { title: "WS_PIPE_SIZE_IN_INCHES_LABEL", value: wsDataDetails?.pipeSize || t("NA") },
-            {
-              title: "WS_SERV_DETAIL_WATER_SOURCE",
-              value: wsDataDetails?.waterSource
-                ? t(`WS_SERVICES_MASTERS_WATERSOURCE_${wsDataDetails?.waterSource?.toUpperCase()?.split(".")[0]}`)
-                : t("NA"),
-            },
-            {
-              title: "WS_SERV_DETAIL_WATER_SUB_SOURCE",
-              value: wsDataDetails?.waterSource ? t(`${wsDataDetails?.waterSource?.toUpperCase()?.split(".")[1]}`) : t("NA"),
-            },
-            {
-              title: "WS_SERV_DETAIL_CONN_EXECUTION_DATE",
-              value: wsDataDetails?.connectionExecutionDate ? convertEpochToDate(wsDataDetails?.connectionExecutionDate) : t("NA"),
-            },
-            { title: "WS_SERV_DETAIL_METER_ID", value: wsDataDetails?.meterId || t("NA") },
-            {
-              title: "WS_INSTALLATION_DATE_LABEL",
-              value: wsDataDetails?.meterInstallationDate ? convertEpochToDate(wsDataDetails?.meterInstallationDate) : t("NA"),
-            },
-            { title: "WS_INITIAL_METER_READING_LABEL", value: wsDataDetails?.additionalDetails?.initialMeterReading || t("NA") },
-            {
-              title: "WS_VIEW_CONSUMPTION_DETAIL",
-              to: `/digit-ui/employee/ws/consumption-details?applicationNo=${wsDataDetails?.connectionNo}&tenantId=${wsDataDetails?.tenantId
-                }&service=${serviceType}&from=${window.location.href.includes("bill-details") ? "ABG_BILL_DETAILS_HEADER" : "WS_COMMON_CONNECTION_DETAIL"
+              { title: "PDF_STATIC_LABEL_CONSUMER_NUMBER_LABEL", value: wsDataDetails?.connectionNo || t("NA") },
+              {
+                title: "WS_SERVICE_NAME_LABEL",
+                value: t(`WS_APPLICATION_TYPE_${wsDataDetails?.applicationType ? wsDataDetails?.applicationType : wsDataDetails?.serviceType}`),
+              },
+              {
+                title: "WS_SERV_DETAIL_CONN_TYPE",
+                value: wsDataDetails?.connectionType
+                  ? t(`WS_SERVICES_MASTERS_WATERSOURCE_${stringReplaceAll(wsDataDetails?.connectionType?.toUpperCase(), " ", "_")}`)
+                  : t("NA"),
+              },
+              { title: "WS_SERV_DETAIL_NO_OF_TAPS", value: wsDataDetails?.noOfTaps || t("NA") },
+              { title: "WS_PIPE_SIZE_IN_INCHES_LABEL", value: wsDataDetails?.pipeSize || t("NA") },
+              {
+                title: "WS_SERV_DETAIL_WATER_SOURCE",
+                value: wsDataDetails?.waterSource
+                  ? t(`WS_SERVICES_MASTERS_WATERSOURCE_${wsDataDetails?.waterSource?.toUpperCase()?.split(".")[0]}`)
+                  : t("NA"),
+              },
+              {
+                title: "WS_SERV_DETAIL_WATER_SUB_SOURCE",
+                value: wsDataDetails?.waterSource ? t(`${wsDataDetails?.waterSource?.toUpperCase()?.split(".")[1]}`) : t("NA"),
+              },
+              {
+                title: "WS_SERV_DETAIL_CONN_EXECUTION_DATE",
+                value: wsDataDetails?.connectionExecutionDate ? convertEpochToDate(wsDataDetails?.connectionExecutionDate) : t("NA"),
+              },
+              { title: "WS_SERV_DETAIL_METER_ID", value: wsDataDetails?.meterId || t("NA") },
+              {
+                title: "WS_INSTALLATION_DATE_LABEL",
+                value: wsDataDetails?.meterInstallationDate ? convertEpochToDate(wsDataDetails?.meterInstallationDate) : t("NA"),
+              },
+              { title: "WS_INITIAL_METER_READING_LABEL", value: wsDataDetails?.additionalDetails?.initialMeterReading || t("NA") },
+              {
+                title: "WS_VIEW_CONSUMPTION_DETAIL",
+                to: `/digit-ui/employee/ws/consumption-details?applicationNo=${wsDataDetails?.connectionNo}&tenantId=${
+                  wsDataDetails?.tenantId
+                }&service=${serviceType}&from=${
+                  window.location.href.includes("bill-details") ? "ABG_BILL_DETAILS_HEADER" : "WS_COMMON_CONNECTION_DETAIL"
                 }`,
-              value: "",
-              isLink: wsDataDetails?.connectionType === "Metered" ? true : false,
-            },
-          ]
+                value: "",
+                isLink: wsDataDetails?.connectionType === "Metered" ? true : false,
+              },
+            ]
           : [
-            { title: "PDF_STATIC_LABEL_CONSUMER_NUMBER_LABEL", value: wsDataDetails?.connectionNo || t("NA") },
-            {
-              title: "WS_SERVICE_NAME_LABEL",
-              value: t(`WS_APPLICATION_TYPE_${wsDataDetails?.applicationType ? wsDataDetails?.applicationType : wsDataDetails?.serviceType}`),
-            },
-            { title: "WS_NUMBER_WATER_CLOSETS_LABEL", value: wsDataDetails?.noOfWaterClosets || t("NA") },
-            { title: "WS_SERV_DETAIL_NO_OF_TOILETS", value: wsDataDetails?.noOfToilets || t("NA") },
-            {
-              title: "WS_SERV_DETAIL_CONN_EXECUTION_DATE",
-              value: wsDataDetails?.connectionExecutionDate ? convertEpochToDate(wsDataDetails?.connectionExecutionDate) : t("NA"),
-            },
-          ],
+              { title: "PDF_STATIC_LABEL_CONSUMER_NUMBER_LABEL", value: wsDataDetails?.connectionNo || t("NA") },
+              {
+                title: "WS_SERVICE_NAME_LABEL",
+                value: t(`WS_APPLICATION_TYPE_${wsDataDetails?.applicationType ? wsDataDetails?.applicationType : wsDataDetails?.serviceType}`),
+              },
+              { title: "WS_NUMBER_WATER_CLOSETS_LABEL", value: wsDataDetails?.noOfWaterClosets || t("NA") },
+              { title: "WS_SERV_DETAIL_NO_OF_TOILETS", value: wsDataDetails?.noOfToilets || t("NA") },
+              {
+                title: "WS_SERV_DETAIL_CONN_EXECUTION_DATE",
+                value: wsDataDetails?.connectionExecutionDate ? convertEpochToDate(wsDataDetails?.connectionExecutionDate) : t("NA"),
+              },
+            ],
     };
 
     const propertyDetails = {
@@ -3980,8 +4081,9 @@ export const WSSearch = {
         },
         {
           title: "WS_VIEW_PROPERTY_DETAIL",
-          to: `/digit-ui/employee/commonpt/view-property?propertyId=${propertyDataDetails?.propertyId}&tenantId=${propertyDataDetails?.tenantId || tenantId}&from=${window.location.href.includes("bill-details") ? "ABG_BILL_DETAILS_HEADER" : "WS_COMMON_CONNECTION_DETAIL"
-            }`,
+          to: `/digit-ui/employee/commonpt/view-property?propertyId=${propertyDataDetails?.propertyId}&tenantId=${
+            propertyDataDetails?.tenantId || tenantId
+          }&from=${window.location.href.includes("bill-details") ? "ABG_BILL_DETAILS_HEADER" : "WS_COMMON_CONNECTION_DETAIL"}`,
           value: "",
           isLink: true,
         },
@@ -3995,12 +4097,8 @@ export const WSSearch = {
       wsDataDetails?.additionalDetails?.applicantType ||
       wsDataDetails?.applicantType ||
       "";
-    const isAuthRepApp =
-      String(appTypeRaw).toLowerCase().includes("authorized") ||
-      String(appTypeRaw).toLowerCase().includes("representative");
-    const connectionHolderTitle = isAuthRepApp
-      ? t("WS_APPLICANT_DETAILS_AUTHORIZED_REPRESENTATIVE")
-      : t("WS_CONNECTION_HOLDER_DETAILS");
+    const isAuthRepApp = String(appTypeRaw).toLowerCase().includes("authorized") || String(appTypeRaw).toLowerCase().includes("representative");
+    const connectionHolderTitle = isAuthRepApp ? t("WS_APPLICANT_DETAILS_AUTHORIZED_REPRESENTATIVE") : t("WS_CONNECTION_HOLDER_DETAILS");
 
     const connectionHolderDetails = {
       title: connectionHolderTitle,
@@ -4008,154 +4106,155 @@ export const WSSearch = {
       values:
         wsDataDetails?.connectionHolders != null && wsDataDetails?.connectionHolders.length > 0
           ? [
-            { title: "WS_OWN_DETAIL_NAME",
-              value: wsDataDetails?.connectionHolders?.[0]?.name || t("NA"),
-              privacy: {
-                uuid: wsDataDetails?.connectionHolders?.[0]?.uuid,
-                fieldName: "name",
-                model: "WnSConnectionOwner",
-              },
-            },
-            {
-              title: "WS_OWN_DETAIL_MIDDLE_NAME",
-              value: wsDataDetails?.connectionHolders?.[0]?.middleName || t("NA"),
-            },
-            {
-              title: "WS_OWN_DETAIL_LAST_NAME",
-              value: wsDataDetails?.connectionHolders?.[0]?.lastName || t("NA"),
-            },
-            {
-              title: "WS_CONN_HOLDER_OWN_DETAIL_GENDER_LABEL",
-              value: wsDataDetails?.connectionHolders?.[0]?.gender,
-              privacy: {
-                uuid: wsDataDetails?.connectionHolders?.[0]?.uuid,
-                fieldName: "gender",
-                model: "WnSConnectionOwner",
-                showValue: false,
-                loadData: {
-                  serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
-                  requestBody: {},
-                  requestParam: { tenantId, connectionNumber, searchType: "CONNECTION" },
-                  jsonPath:
-                    serviceType === "WATER"
-                      ? "WaterConnection[0].connectionHolders[0].gender"
-                      : "SewerageConnections[0].connectionHolders[0].gender",
-                  isArray: false,
+              {
+                title: "WS_OWN_DETAIL_NAME",
+                value: wsDataDetails?.connectionHolders?.[0]?.name || t("NA"),
+                privacy: {
+                  uuid: wsDataDetails?.connectionHolders?.[0]?.uuid,
+                  fieldName: "name",
+                  model: "WnSConnectionOwner",
                 },
               },
-            },
-            {
-              title: "CORE_COMMON_MOBILE_NUMBER",
-              value: wsDataDetails?.connectionHolders?.[0]?.mobileNumber,
-              privacy: {
-                uuid: wsDataDetails?.connectionHolders?.[0]?.uuid,
-                fieldName: "connectionHoldersMobileNumber",
-                model: "WnSConnectionOwner",
-                showValue: false,
-                loadData: {
-                  serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
-                  requestBody: {},
-                  requestParam: { tenantId, connectionNumber, searchType: "CONNECTION" },
-                  jsonPath:
-                    serviceType === "WATER"
-                      ? "WaterConnection[0].connectionHolders[0].mobileNumber"
-                      : "SewerageConnections[0].connectionHolders[0].mobileNumber",
-                  isArray: false,
-                },
+              {
+                title: "WS_OWN_DETAIL_MIDDLE_NAME",
+                value: wsDataDetails?.connectionHolders?.[0]?.middleName || t("NA"),
               },
-            },
-            {
-              title: "WS_CONN_HOLDER_COMMON_FATHER_OR_HUSBAND_NAME",
-              value: wsDataDetails?.connectionHolders?.[0]?.fatherOrHusbandName,
-              privacy: {
-                uuid: wsDataDetails?.connectionHolders?.[0]?.uuid,
-                fieldName: "fatherOrHusbandName",
-                model: "WnSConnectionOwner",
-                showValue: false,
-                loadData: {
-                  serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
-                  requestBody: {},
-                  requestParam: { tenantId, connectionNumber, searchType: "CONNECTION" },
-                  jsonPath:
-                    serviceType === "WATER"
-                      ? "WaterConnection[0].connectionHolders[0].fatherOrHusbandName"
-                      : "SewerageConnections[0].connectionHolders[0].fatherOrHusbandName",
-                  isArray: false,
-                },
+              {
+                title: "WS_OWN_DETAIL_LAST_NAME",
+                value: wsDataDetails?.connectionHolders?.[0]?.lastName || t("NA"),
               },
-            },
-            {
-              title: "WS_CONN_HOLDER_OWN_DETAIL_RELATION_LABEL",
-              value: wsDataDetails?.connectionHolders?.[0]?.relationship,
-              privacy: {
-                uuid: wsDataDetails?.connectionHolders?.[0]?.uuid,
-                fieldName: ["relationship"],
-                model: "WnSConnection",
-                showValue: false,
-                loadData: {
-                  serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
-                  requestBody: {},
-                  requestParam: { tenantId, connectionNumber, searchType: "CONNECTION" },
-                  jsonPath:
-                    serviceType === "WATER"
-                      ? "WaterConnection[0].connectionHolders[0].relationship"
-                      : "SewerageConnections[0].connectionHolders[0].relationship",
-                  isArray: false,
-                },
-              },
-            },
-
-            {
-              title: "WS_OWNER_SPECIAL_CATEGORY",
-              value: wsDataDetails?.connectionHolders?.[0]?.ownerType
-                ? !wsDataDetails?.connectionHolders?.[0]?.ownerType?.includes("*")
-                  ? `PROPERTYTAX_OWNERTYPE_${wsDataDetails?.connectionHolders?.[0]?.ownerType?.toUpperCase()}`
-                  : wsDataDetails?.connectionHolders?.[0]?.ownerType
-                : "NA",
-              privacy: {
-                uuid: wsDataDetails?.connectionHolders?.[0]?.uuid,
-                fieldName: ["ownerType"],
-                model: "WnSConnection",
-                showValue: false,
-                loadData: {
-                  serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
-                  requestBody: {},
-                  requestParam: { tenantId, connectionNumber, searchType: "CONNECTION" },
-                  jsonPath:
-                    serviceType === "WATER"
-                      ? "WaterConnection[0].connectionHolders[0].ownerType"
-                      : "SewerageConnections[0].connectionHolders[0].ownerType",
-                  isArray: false,
-                  d: (res) => {
-                    let resultString = res?.WaterConnection?.[0]
-                      ? t(`PROPERTYTAX_OWNERTYPE_${res?.WaterConnection?.[0]?.connectionHolders?.[0]?.ownerType?.toUpperCase()}`)
-                      : t(`PROPERTYTAX_OWNERTYPE_${res?.SewerageConnections?.[0]?.connectionHolders?.[0]?.ownerType?.toUpperCase()}`);
-                    return resultString;
+              {
+                title: "WS_CONN_HOLDER_OWN_DETAIL_GENDER_LABEL",
+                value: wsDataDetails?.connectionHolders?.[0]?.gender,
+                privacy: {
+                  uuid: wsDataDetails?.connectionHolders?.[0]?.uuid,
+                  fieldName: "gender",
+                  model: "WnSConnectionOwner",
+                  showValue: false,
+                  loadData: {
+                    serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
+                    requestBody: {},
+                    requestParam: { tenantId, connectionNumber, searchType: "CONNECTION" },
+                    jsonPath:
+                      serviceType === "WATER"
+                        ? "WaterConnection[0].connectionHolders[0].gender"
+                        : "SewerageConnections[0].connectionHolders[0].gender",
+                    isArray: false,
                   },
                 },
               },
-            },
-            {
-              title: "CORE_COMMON_EMAIL_ID",
-              value: wsDataDetails?.connectionHolders?.[0]?.emailId,
-              privacy: {
-                uuid: wsDataDetails?.connectionHolders?.[0]?.uuid,
-                fieldName: "connectionHoldersEmailId",
-                model: "WnSConnectionOwner",
-                showValue: false,
-                loadData: {
-                  serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
-                  requestBody: {},
-                  requestParam: { tenantId, connectionNumber, searchType: "CONNECTION" },
-                  jsonPath:
-                    serviceType === "WATER"
-                      ? "WaterConnection[0].connectionHolders[0].emailId"
-                      : "SewerageConnections[0].connectionHolders[0].emailId",
-                  isArray: false,
+              {
+                title: "CORE_COMMON_MOBILE_NUMBER",
+                value: wsDataDetails?.connectionHolders?.[0]?.mobileNumber,
+                privacy: {
+                  uuid: wsDataDetails?.connectionHolders?.[0]?.uuid,
+                  fieldName: "connectionHoldersMobileNumber",
+                  model: "WnSConnectionOwner",
+                  showValue: false,
+                  loadData: {
+                    serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
+                    requestBody: {},
+                    requestParam: { tenantId, connectionNumber, searchType: "CONNECTION" },
+                    jsonPath:
+                      serviceType === "WATER"
+                        ? "WaterConnection[0].connectionHolders[0].mobileNumber"
+                        : "SewerageConnections[0].connectionHolders[0].mobileNumber",
+                    isArray: false,
+                  },
                 },
               },
-            },
-          ]
+              {
+                title: "WS_CONN_HOLDER_COMMON_FATHER_OR_HUSBAND_NAME",
+                value: wsDataDetails?.connectionHolders?.[0]?.fatherOrHusbandName,
+                privacy: {
+                  uuid: wsDataDetails?.connectionHolders?.[0]?.uuid,
+                  fieldName: "fatherOrHusbandName",
+                  model: "WnSConnectionOwner",
+                  showValue: false,
+                  loadData: {
+                    serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
+                    requestBody: {},
+                    requestParam: { tenantId, connectionNumber, searchType: "CONNECTION" },
+                    jsonPath:
+                      serviceType === "WATER"
+                        ? "WaterConnection[0].connectionHolders[0].fatherOrHusbandName"
+                        : "SewerageConnections[0].connectionHolders[0].fatherOrHusbandName",
+                    isArray: false,
+                  },
+                },
+              },
+              {
+                title: "WS_CONN_HOLDER_OWN_DETAIL_RELATION_LABEL",
+                value: wsDataDetails?.connectionHolders?.[0]?.relationship,
+                privacy: {
+                  uuid: wsDataDetails?.connectionHolders?.[0]?.uuid,
+                  fieldName: ["relationship"],
+                  model: "WnSConnection",
+                  showValue: false,
+                  loadData: {
+                    serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
+                    requestBody: {},
+                    requestParam: { tenantId, connectionNumber, searchType: "CONNECTION" },
+                    jsonPath:
+                      serviceType === "WATER"
+                        ? "WaterConnection[0].connectionHolders[0].relationship"
+                        : "SewerageConnections[0].connectionHolders[0].relationship",
+                    isArray: false,
+                  },
+                },
+              },
+
+              {
+                title: "WS_OWNER_SPECIAL_CATEGORY",
+                value: wsDataDetails?.connectionHolders?.[0]?.ownerType
+                  ? !wsDataDetails?.connectionHolders?.[0]?.ownerType?.includes("*")
+                    ? `PROPERTYTAX_OWNERTYPE_${wsDataDetails?.connectionHolders?.[0]?.ownerType?.toUpperCase()}`
+                    : wsDataDetails?.connectionHolders?.[0]?.ownerType
+                  : "NA",
+                privacy: {
+                  uuid: wsDataDetails?.connectionHolders?.[0]?.uuid,
+                  fieldName: ["ownerType"],
+                  model: "WnSConnection",
+                  showValue: false,
+                  loadData: {
+                    serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
+                    requestBody: {},
+                    requestParam: { tenantId, connectionNumber, searchType: "CONNECTION" },
+                    jsonPath:
+                      serviceType === "WATER"
+                        ? "WaterConnection[0].connectionHolders[0].ownerType"
+                        : "SewerageConnections[0].connectionHolders[0].ownerType",
+                    isArray: false,
+                    d: (res) => {
+                      let resultString = res?.WaterConnection?.[0]
+                        ? t(`PROPERTYTAX_OWNERTYPE_${res?.WaterConnection?.[0]?.connectionHolders?.[0]?.ownerType?.toUpperCase()}`)
+                        : t(`PROPERTYTAX_OWNERTYPE_${res?.SewerageConnections?.[0]?.connectionHolders?.[0]?.ownerType?.toUpperCase()}`);
+                      return resultString;
+                    },
+                  },
+                },
+              },
+              {
+                title: "CORE_COMMON_EMAIL_ID",
+                value: wsDataDetails?.connectionHolders?.[0]?.emailId,
+                privacy: {
+                  uuid: wsDataDetails?.connectionHolders?.[0]?.uuid,
+                  fieldName: "connectionHoldersEmailId",
+                  model: "WnSConnectionOwner",
+                  showValue: false,
+                  loadData: {
+                    serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
+                    requestBody: {},
+                    requestParam: { tenantId, connectionNumber, searchType: "CONNECTION" },
+                    jsonPath:
+                      serviceType === "WATER"
+                        ? "WaterConnection[0].connectionHolders[0].emailId"
+                        : "SewerageConnections[0].connectionHolders[0].emailId",
+                    isArray: false,
+                  },
+                },
+              },
+            ]
           : [{ title: "WS_CONN_HOLDER_SAME_AS_OWNER_DETAILS", value: t("SCORE_YES") }],
     };
 
@@ -4168,17 +4267,18 @@ export const WSSearch = {
     };
 
     let details = [];
-    const djbEmployeeDetails = (wsDataDetails?.additionalDetails?.isDjbEmployee === true || String(wsDataDetails?.additionalDetails?.isDjbEmployee) === "true")
-      ? {
-        title: "WS_DJB_EMPLOYEE",
-        asSectionHeader: true,
-        values: [
-          { title: "WS_DJB_EMPLOYEE", value: t("CORE_COMMON_YES") },
-          { title: "WS_EMPLOYEE_ID", value: wsDataDetails?.additionalDetails?.employeeId || t("NA") },
-          { title: "WS_EMPLOYEE_DESIGNATION", value: wsDataDetails?.additionalDetails?.designation || t("NA") },
-        ],
-      }
-      : null;
+    const djbEmployeeDetails =
+      wsDataDetails?.additionalDetails?.isDjbEmployee === true || String(wsDataDetails?.additionalDetails?.isDjbEmployee) === "true"
+        ? {
+            title: "WS_DJB_EMPLOYEE",
+            asSectionHeader: true,
+            values: [
+              { title: "WS_DJB_EMPLOYEE", value: t("CORE_COMMON_YES") },
+              { title: "WS_EMPLOYEE_ID", value: wsDataDetails?.additionalDetails?.employeeId || t("NA") },
+              { title: "WS_EMPLOYEE_DESIGNATION", value: wsDataDetails?.additionalDetails?.designation || t("NA") },
+            ],
+          }
+        : null;
 
     details = [
       ...details,
@@ -4329,7 +4429,9 @@ export const WSSearch = {
       additionalDetails: {
         redirectUrl: {
           title: t("WS_VIEW_PROPERTY_DETAILS"),
-          url: `/digit-ui/employee/commonpt/view-property?propertyId=${propertyDataDetails?.propertyId}&tenantId=${propertyDataDetails?.tenantId || tenantId}&from=WS_APPLICATION_DETAILS_HEADER`,
+          url: `/digit-ui/employee/commonpt/view-property?propertyId=${propertyDataDetails?.propertyId}&tenantId=${
+            propertyDataDetails?.tenantId || tenantId
+          }&from=WS_APPLICATION_DETAILS_HEADER`,
         },
       },
     };
@@ -4341,12 +4443,8 @@ export const WSSearch = {
       wsDataDetails?.additionalDetails?.applicantType ||
       wsDataDetails?.applicantType ||
       "";
-    const isAuthRepApp =
-      String(appTypeRaw).toLowerCase().includes("authorized") ||
-      String(appTypeRaw).toLowerCase().includes("representative");
-    const connectionHolderTitle = isAuthRepApp
-      ? t("WS_APPLICANT_DETAILS_AUTHORIZED_REPRESENTATIVE")
-      : t("WS_CONNECTION_HOLDER_DETAILS");
+    const isAuthRepApp = String(appTypeRaw).toLowerCase().includes("authorized") || String(appTypeRaw).toLowerCase().includes("representative");
+    const connectionHolderTitle = isAuthRepApp ? t("WS_APPLICANT_DETAILS_AUTHORIZED_REPRESENTATIVE") : t("WS_CONNECTION_HOLDER_DETAILS");
 
     const connectionHolderDetails = {
       title: connectionHolderTitle,
@@ -4354,154 +4452,155 @@ export const WSSearch = {
       values:
         wsDataDetails?.connectionHolders?.length > 0
           ? [
-            { title: "WS_OWN_DETAIL_NAME",
-              value: wsDataDetails?.connectionHolders?.[0]?.name || t("NA"),
-              privacy: {
-                uuid: wsDataDetails?.connectionHolders?.[0]?.uuid,
-                fieldName: ["name"],
-                model: "WnSConnectionOwner",
-              },
-            },
-            {
-              title: "WS_OWN_DETAIL_MIDDLE_NAME",
-              value: wsDataDetails?.connectionHolders?.[0]?.middleName || t("NA"),
-            },
-            {
-              title: "WS_OWN_DETAIL_LAST_NAME",
-              value: wsDataDetails?.connectionHolders?.[0]?.lastName || t("NA"),
-            },
-            {
-              title: "WS_CONN_HOLDER_OWN_DETAIL_GENDER_LABEL",
-              value: wsDataDetails?.connectionHolders?.[0]?.gender,
-              privacy: {
-                uuid: wsDataDetails?.connectionHolders?.[0]?.uuid,
-                fieldName: ["gender"],
-                model: "WnSConnectionOwner",
-                showValue: false,
-                loadData: {
-                  serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
-                  requestBody: {},
-                  requestParam: { tenantId, applicationNumber },
-                  jsonPath:
-                    serviceType === "WATER"
-                      ? "WaterConnection[0].connectionHolders[0].gender"
-                      : "SewerageConnections[0].connectionHolders[0].gender",
-                  isArray: false,
+              {
+                title: "WS_OWN_DETAIL_NAME",
+                value: wsDataDetails?.connectionHolders?.[0]?.name || t("NA"),
+                privacy: {
+                  uuid: wsDataDetails?.connectionHolders?.[0]?.uuid,
+                  fieldName: ["name"],
+                  model: "WnSConnectionOwner",
                 },
               },
-            },
-            {
-              title: "CORE_COMMON_MOBILE_NUMBER",
-              value: wsDataDetails?.connectionHolders?.[0]?.mobileNumber,
-              privacy: {
-                uuid: wsDataDetails?.connectionHolders?.[0]?.uuid,
-                fieldName: ["connectionHoldersMobileNumber"],
-                model: "WnSConnectionOwner",
-                showValue: false,
-                loadData: {
-                  serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
-                  requestBody: {},
-                  requestParam: { tenantId, applicationNumber },
-                  jsonPath:
-                    serviceType === "WATER"
-                      ? "WaterConnection[0].connectionHolders[0].mobileNumber"
-                      : "SewerageConnections[0].connectionHolders[0].mobileNumber",
-                  isArray: false,
-                },
+              {
+                title: "WS_OWN_DETAIL_MIDDLE_NAME",
+                value: wsDataDetails?.connectionHolders?.[0]?.middleName || t("NA"),
               },
-            },
-            {
-              title: "WS_CONN_HOLDER_COMMON_FATHER_OR_HUSBAND_NAME",
-              value: wsDataDetails?.connectionHolders?.[0]?.fatherOrHusbandName,
-              privacy: {
-                uuid: wsDataDetails?.connectionHolders?.[0]?.uuid,
-                fieldName: ["fatherOrHusbandName"],
-                model: "WnSConnectionOwner",
-                showValue: false,
-                loadData: {
-                  serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
-                  requestBody: {},
-                  requestParam: { tenantId, applicationNumber },
-                  jsonPath:
-                    serviceType === "WATER"
-                      ? "WaterConnection[0].connectionHolders[0].fatherOrHusbandName"
-                      : "SewerageConnections[0].connectionHolders[0].fatherOrHusbandName",
-                  isArray: false,
-                },
+              {
+                title: "WS_OWN_DETAIL_LAST_NAME",
+                value: wsDataDetails?.connectionHolders?.[0]?.lastName || t("NA"),
               },
-            },
-            {
-              title: "WS_CONN_HOLDER_OWN_DETAIL_RELATION_LABEL",
-              value: wsDataDetails?.connectionHolders?.[0]?.relationship,
-              privacy: {
-                uuid: wsDataDetails?.connectionHolders?.[0]?.uuid,
-                fieldName: ["relationship"],
-                model: "WnSConnection",
-                showValue: false,
-                loadData: {
-                  serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
-                  requestBody: {},
-                  requestParam: { tenantId, applicationNumber },
-                  jsonPath:
-                    serviceType === "WATER"
-                      ? "WaterConnection[0].connectionHolders[0].relationship"
-                      : "SewerageConnections[0].connectionHolders[0].relationship",
-                  isArray: false,
-                },
-              },
-            },
-
-            {
-              title: "WS_OWNER_SPECIAL_CATEGORY",
-              value: wsDataDetails?.connectionHolders?.[0]?.ownerType
-                ? !wsDataDetails?.connectionHolders?.[0]?.ownerType?.includes("*")
-                  ? `PROPERTYTAX_OWNERTYPE_${wsDataDetails?.connectionHolders?.[0]?.ownerType?.toUpperCase()}`
-                  : wsDataDetails?.connectionHolders?.[0]?.ownerType
-                : "NA",
-              privacy: {
-                uuid: wsDataDetails?.connectionHolders?.[0]?.uuid,
-                fieldName: ["ownerType"],
-                model: "WnSConnection",
-                showValue: false,
-                loadData: {
-                  serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
-                  requestBody: {},
-                  requestParam: { tenantId, applicationNumber },
-                  jsonPath:
-                    serviceType === "WATER"
-                      ? "WaterConnection[0].connectionHolders[0].ownerType"
-                      : "SewerageConnections[0].connectionHolders[0].ownerType",
-                  isArray: false,
-                  d: (res) => {
-                    let resultString = res?.WaterConnection?.[0]
-                      ? t(`PROPERTYTAX_OWNERTYPE_${res?.WaterConnection?.[0]?.connectionHolders?.[0]?.ownerType?.toUpperCase()}`)
-                      : t(`PROPERTYTAX_OWNERTYPE_${res?.SewerageConnections?.[0]?.connectionHolders?.[0]?.ownerType?.toUpperCase()}`);
-                    return resultString;
+              {
+                title: "WS_CONN_HOLDER_OWN_DETAIL_GENDER_LABEL",
+                value: wsDataDetails?.connectionHolders?.[0]?.gender,
+                privacy: {
+                  uuid: wsDataDetails?.connectionHolders?.[0]?.uuid,
+                  fieldName: ["gender"],
+                  model: "WnSConnectionOwner",
+                  showValue: false,
+                  loadData: {
+                    serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
+                    requestBody: {},
+                    requestParam: { tenantId, applicationNumber },
+                    jsonPath:
+                      serviceType === "WATER"
+                        ? "WaterConnection[0].connectionHolders[0].gender"
+                        : "SewerageConnections[0].connectionHolders[0].gender",
+                    isArray: false,
                   },
                 },
               },
-            },
-            {
-              title: "CORE_COMMON_EMAIL_ID",
-              value: wsDataDetails?.connectionHolders?.[0]?.emailId,
-              privacy: {
-                uuid: wsDataDetails?.connectionHolders?.[0]?.uuid,
-                fieldName: ["connectionHoldersMobileNumber"],
-                model: "WnSConnectionOwner",
-                showValue: false,
-                loadData: {
-                  serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
-                  requestBody: {},
-                  requestParam: { tenantId, applicationNumber },
-                  jsonPath:
-                    serviceType === "WATER"
-                      ? "WaterConnection[0].connectionHolders[0].emailId"
-                      : "SewerageConnections[0].connectionHolders[0].emailId",
-                  isArray: false,
+              {
+                title: "CORE_COMMON_MOBILE_NUMBER",
+                value: wsDataDetails?.connectionHolders?.[0]?.mobileNumber,
+                privacy: {
+                  uuid: wsDataDetails?.connectionHolders?.[0]?.uuid,
+                  fieldName: ["connectionHoldersMobileNumber"],
+                  model: "WnSConnectionOwner",
+                  showValue: false,
+                  loadData: {
+                    serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
+                    requestBody: {},
+                    requestParam: { tenantId, applicationNumber },
+                    jsonPath:
+                      serviceType === "WATER"
+                        ? "WaterConnection[0].connectionHolders[0].mobileNumber"
+                        : "SewerageConnections[0].connectionHolders[0].mobileNumber",
+                    isArray: false,
+                  },
                 },
               },
-            },
-          ]
+              {
+                title: "WS_CONN_HOLDER_COMMON_FATHER_OR_HUSBAND_NAME",
+                value: wsDataDetails?.connectionHolders?.[0]?.fatherOrHusbandName,
+                privacy: {
+                  uuid: wsDataDetails?.connectionHolders?.[0]?.uuid,
+                  fieldName: ["fatherOrHusbandName"],
+                  model: "WnSConnectionOwner",
+                  showValue: false,
+                  loadData: {
+                    serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
+                    requestBody: {},
+                    requestParam: { tenantId, applicationNumber },
+                    jsonPath:
+                      serviceType === "WATER"
+                        ? "WaterConnection[0].connectionHolders[0].fatherOrHusbandName"
+                        : "SewerageConnections[0].connectionHolders[0].fatherOrHusbandName",
+                    isArray: false,
+                  },
+                },
+              },
+              {
+                title: "WS_CONN_HOLDER_OWN_DETAIL_RELATION_LABEL",
+                value: wsDataDetails?.connectionHolders?.[0]?.relationship,
+                privacy: {
+                  uuid: wsDataDetails?.connectionHolders?.[0]?.uuid,
+                  fieldName: ["relationship"],
+                  model: "WnSConnection",
+                  showValue: false,
+                  loadData: {
+                    serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
+                    requestBody: {},
+                    requestParam: { tenantId, applicationNumber },
+                    jsonPath:
+                      serviceType === "WATER"
+                        ? "WaterConnection[0].connectionHolders[0].relationship"
+                        : "SewerageConnections[0].connectionHolders[0].relationship",
+                    isArray: false,
+                  },
+                },
+              },
+
+              {
+                title: "WS_OWNER_SPECIAL_CATEGORY",
+                value: wsDataDetails?.connectionHolders?.[0]?.ownerType
+                  ? !wsDataDetails?.connectionHolders?.[0]?.ownerType?.includes("*")
+                    ? `PROPERTYTAX_OWNERTYPE_${wsDataDetails?.connectionHolders?.[0]?.ownerType?.toUpperCase()}`
+                    : wsDataDetails?.connectionHolders?.[0]?.ownerType
+                  : "NA",
+                privacy: {
+                  uuid: wsDataDetails?.connectionHolders?.[0]?.uuid,
+                  fieldName: ["ownerType"],
+                  model: "WnSConnection",
+                  showValue: false,
+                  loadData: {
+                    serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
+                    requestBody: {},
+                    requestParam: { tenantId, applicationNumber },
+                    jsonPath:
+                      serviceType === "WATER"
+                        ? "WaterConnection[0].connectionHolders[0].ownerType"
+                        : "SewerageConnections[0].connectionHolders[0].ownerType",
+                    isArray: false,
+                    d: (res) => {
+                      let resultString = res?.WaterConnection?.[0]
+                        ? t(`PROPERTYTAX_OWNERTYPE_${res?.WaterConnection?.[0]?.connectionHolders?.[0]?.ownerType?.toUpperCase()}`)
+                        : t(`PROPERTYTAX_OWNERTYPE_${res?.SewerageConnections?.[0]?.connectionHolders?.[0]?.ownerType?.toUpperCase()}`);
+                      return resultString;
+                    },
+                  },
+                },
+              },
+              {
+                title: "CORE_COMMON_EMAIL_ID",
+                value: wsDataDetails?.connectionHolders?.[0]?.emailId,
+                privacy: {
+                  uuid: wsDataDetails?.connectionHolders?.[0]?.uuid,
+                  fieldName: ["connectionHoldersMobileNumber"],
+                  model: "WnSConnectionOwner",
+                  showValue: false,
+                  loadData: {
+                    serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
+                    requestBody: {},
+                    requestParam: { tenantId, applicationNumber },
+                    jsonPath:
+                      serviceType === "WATER"
+                        ? "WaterConnection[0].connectionHolders[0].emailId"
+                        : "SewerageConnections[0].connectionHolders[0].emailId",
+                    isArray: false,
+                  },
+                },
+              },
+            ]
           : [{ title: "WS_CONN_HOLDER_SAME_AS_OWNER_DETAILS", value: t("SCORE_YES") }],
     };
 
@@ -4511,43 +4610,43 @@ export const WSSearch = {
       values:
         wsDataDetails?.additionalDetails?.detailsProvidedBy === "ULB"
           ? [
-            // {
-            //   title: "WS_ADDN_DETAILS_PLUMBER_PROVIDED_BY",
-            //   value: wsDataDetails?.additionalDetails?.detailsProvidedBy
-            //     ? t(`WS_PLUMBER_${wsDataDetails?.additionalDetails?.detailsProvidedBy?.toUpperCase()}`)
-            //     : t("NA"),
-            // },
-            { title: "WS_ADDN_DETAILS_PLUMBER_LICENCE_NO_LABEL", value: wsDataDetails?.plumberInfo?.[0]?.licenseNo || t("NA") },
-            { title: "WS_ADDN_DETAILS_PLUMBER_NAME_LABEL", value: wsDataDetails?.plumberInfo?.[0]?.name || t("NA") },
-            {
-              title: "WS_PLUMBER_MOBILE_NO_LABEL",
-              value: wsDataDetails?.plumberInfo?.[0]?.mobileNumber || t("NA"),
-              privacy: {
-                uuid: wsDataDetails?.applicationNo,
-                fieldName: ["plumberInfoMobileNumber"],
-                model: "WnSConnectionPlumber",
-                showValue: false,
-                loadData: {
-                  serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
-                  requestBody: {},
-                  requestParam: { tenantId, applicationNumber },
-                  jsonPath:
-                    serviceType === "WATER"
-                      ? "WaterConnection[0].plumberInfo[0].mobileNumber"
-                      : "SewerageConnections[0].plumberInfo[0].mobileNumber",
-                  isArray: false,
+              // {
+              //   title: "WS_ADDN_DETAILS_PLUMBER_PROVIDED_BY",
+              //   value: wsDataDetails?.additionalDetails?.detailsProvidedBy
+              //     ? t(`WS_PLUMBER_${wsDataDetails?.additionalDetails?.detailsProvidedBy?.toUpperCase()}`)
+              //     : t("NA"),
+              // },
+              { title: "WS_ADDN_DETAILS_PLUMBER_LICENCE_NO_LABEL", value: wsDataDetails?.plumberInfo?.[0]?.licenseNo || t("NA") },
+              { title: "WS_ADDN_DETAILS_PLUMBER_NAME_LABEL", value: wsDataDetails?.plumberInfo?.[0]?.name || t("NA") },
+              {
+                title: "WS_PLUMBER_MOBILE_NO_LABEL",
+                value: wsDataDetails?.plumberInfo?.[0]?.mobileNumber || t("NA"),
+                privacy: {
+                  uuid: wsDataDetails?.applicationNo,
+                  fieldName: ["plumberInfoMobileNumber"],
+                  model: "WnSConnectionPlumber",
+                  showValue: false,
+                  loadData: {
+                    serviceName: serviceType === "WATER" ? "/ws-services/wc/_search" : "/sw-services/swc/_search",
+                    requestBody: {},
+                    requestParam: { tenantId, applicationNumber },
+                    jsonPath:
+                      serviceType === "WATER"
+                        ? "WaterConnection[0].plumberInfo[0].mobileNumber"
+                        : "SewerageConnections[0].plumberInfo[0].mobileNumber",
+                    isArray: false,
+                  },
                 },
               },
-            },
-          ]
+            ]
           : [
-            // {
-            //   title: "WS_ADDN_DETAILS_PLUMBER_PROVIDED_BY",
-            //   value: wsDataDetails?.additionalDetails?.detailsProvidedBy
-            //     ? t(`WS_PLUMBER_${wsDataDetails?.additionalDetails?.detailsProvidedBy?.toUpperCase()}`)
-            //     : t("NA"),
-            // },
-          ],
+              // {
+              //   title: "WS_ADDN_DETAILS_PLUMBER_PROVIDED_BY",
+              //   value: wsDataDetails?.additionalDetails?.detailsProvidedBy
+              //     ? t(`WS_PLUMBER_${wsDataDetails?.additionalDetails?.detailsProvidedBy?.toUpperCase()}`)
+              //     : t("NA"),
+              // },
+            ],
     };
 
     const documentDetails = {
@@ -4573,21 +4672,30 @@ export const WSSearch = {
     };
 
     let details = [];
-    const djbEmployeeDetails = (wsDataDetails?.additionalDetails?.isDjbEmployee === true || String(wsDataDetails?.additionalDetails?.isDjbEmployee) === "true")
-      ? {
-        title: "WS_DJB_EMPLOYEE",
-        asSectionHeader: true,
-        values: [
-          { title: "WS_DJB_EMPLOYEE", value: t("CORE_COMMON_YES") },
-          { title: "WS_EMPLOYEE_ID", value: wsDataDetails?.additionalDetails?.employeeId || t("NA") },
-          { title: "WS_EMPLOYEE_DESIGNATION", value: wsDataDetails?.additionalDetails?.designation || t("NA") },
-        ],
-      }
-      : null;
+    const djbEmployeeDetails =
+      wsDataDetails?.additionalDetails?.isDjbEmployee === true || String(wsDataDetails?.additionalDetails?.isDjbEmployee) === "true"
+        ? {
+            title: "WS_DJB_EMPLOYEE",
+            asSectionHeader: true,
+            values: [
+              { title: "WS_DJB_EMPLOYEE", value: t("CORE_COMMON_YES") },
+              { title: "WS_EMPLOYEE_ID", value: wsDataDetails?.additionalDetails?.employeeId || t("NA") },
+              { title: "WS_EMPLOYEE_DESIGNATION", value: wsDataDetails?.additionalDetails?.designation || t("NA") },
+            ],
+          }
+        : null;
 
     const isDisconnectionApplication = wsApplicationType?.includes("DISCONNECT");
     const filteredConnectionHolderDetails = isDisconnectionApplication
-      ? { ...connectionHolderDetails, values: connectionHolderDetails.values?.filter(({ title }) => !["WS_CONN_HOLDER_COMMON_FATHER_OR_HUSBAND_NAME", "WS_CONN_HOLDER_OWN_DETAIL_RELATION_LABEL", "WS_OWNER_SPECIAL_CATEGORY"].includes(title)) }
+      ? {
+          ...connectionHolderDetails,
+          values: connectionHolderDetails.values?.filter(
+            ({ title }) =>
+              !["WS_CONN_HOLDER_COMMON_FATHER_OR_HUSBAND_NAME", "WS_CONN_HOLDER_OWN_DETAIL_RELATION_LABEL", "WS_OWNER_SPECIAL_CATEGORY"].includes(
+                title
+              )
+          ),
+        }
       : connectionHolderDetails;
     details = [
       ...details,
