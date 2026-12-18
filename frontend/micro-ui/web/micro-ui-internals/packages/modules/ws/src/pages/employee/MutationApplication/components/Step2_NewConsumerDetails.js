@@ -75,7 +75,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
     return existingMobileNumbers.some((num) => num === cleanVal);
   };
 
-  const { control, handleSubmit, formState: { errors }, trigger, setError, clearErrors, setValue } = useForm({
+  const { control, handleSubmit, formState: { errors }, trigger, setError, clearErrors, setValue, getValues } = useForm({
     defaultValues: initialValues,
     mode: "onBlur"
   });
@@ -88,11 +88,20 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
     name: "reasonForNameChange"
   });
 
+  const reasonCode = selectedReason?.code || selectedReason;
   const isInheritance =
-    selectedReason?.code === "DEVOLUTION_INHERITANCE" ||
-    selectedReason === "DEVOLUTION_INHERITANCE" ||
-    String(selectedReason?.code || "").toUpperCase().includes("INHERITANCE") ||
+    reasonCode === "DEVOLUTION_INHERITANCE" ||
+    String(reasonCode || "").toUpperCase().includes("INHERITANCE") ||
     String(selectedReason?.i18nKey || "").toUpperCase().includes("INHERITANCE");
+  const isWill =
+    reasonCode === "WILL" ||
+    String(reasonCode || "").toUpperCase() === "WILL" ||
+    String(selectedReason?.i18nKey || "").toUpperCase() === "WILL";
+  const isDevolution =
+    reasonCode === "OTHER" ||
+    String(reasonCode || "").toUpperCase() === "OTHER" ||
+    String(selectedReason?.i18nKey || "").toUpperCase().includes("DEVOLUTION");
+  const isRelationshipEnabled = isInheritance || isWill || isDevolution;
 
   const genderOptions = [
     { code: "MALE", i18nKey: "Male" },
@@ -102,7 +111,8 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
 
   const reasonOptions = [
     { code: "SALE_PURCHASE", i18nKey: "Purchase of Property" },
-    { code: "DEVOLUTION_INHERITANCE", i18nKey: "Inheritance Will" },
+    { code: "DEVOLUTION_INHERITANCE", i18nKey: "Inheritance" },
+    { code: "WILL", i18nKey: "Will" },
     { code: "OTHER", i18nKey: "Devolution/Other" }
   ];
 
@@ -112,15 +122,22 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
       if (key === "Devolution/Other" || String(key).includes("Devolution")) return "zzz_Devolution/Other";
       if (key === "Purchase of Property" || String(key).includes("Purchase")) return "aaa_Purchase of Property";
       if (key === "Inheritance" || String(key).includes("Inheritance")) return "bbb_Inheritance";
+      if (key === "Will" || String(key).includes("Will")) return "ccc_Will";
     }
     return t(key);
   };
 
-  const relationshipOptions = [
-    { code: "BLOOD_RELATION", i18nKey: "Blood Relation (Son / Daughter / Spouse)" },
+  const allRelationshipOptions = [
+    { code: "BLOOD_RELATION", i18nKey: "Blood Relation (Son / Daughter)" },
     { code: "LEGAL_HEIR", i18nKey: "Legal heir" },
     { code: "OTHER", i18nKey: "Other" }
   ];
+
+  const relationshipOptions = isInheritance
+    ? allRelationshipOptions.filter((opt) => opt.code === "BLOOD_RELATION" || opt.code === "LEGAL_HEIR")
+    : isWill || isDevolution
+    ? allRelationshipOptions.filter((opt) => opt.code === "BLOOD_RELATION" || opt.code === "OTHER")
+    : allRelationshipOptions;
 
   const isMobileView = window.innerWidth < 768;
   const errorStyle = { width: "100%", marginLeft: "0px", fontSize: "12px", marginTop: "4px", color: "#d32f2f" };
@@ -346,9 +363,29 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
                   select={(val) => { 
                     props.onChange(val); 
                     setTouched(p => ({...p, reasonForNameChange: true})); 
-                    const isInherit = val?.code === "DEVOLUTION_INHERITANCE" || val === "DEVOLUTION_INHERITANCE" || String(val?.code || "").toUpperCase().includes("INHERITANCE") || String(val?.i18nKey || "").toUpperCase().includes("INHERITANCE");
-                    if (!isInherit) {
+                    const nextCode = val?.code || val;
+                    const nextIsInherit =
+                      nextCode === "DEVOLUTION_INHERITANCE" ||
+                      String(nextCode || "").toUpperCase().includes("INHERITANCE") ||
+                      String(val?.i18nKey || "").toUpperCase().includes("INHERITANCE");
+                    const nextIsWill =
+                      nextCode === "WILL" ||
+                      String(nextCode || "").toUpperCase() === "WILL" ||
+                      String(val?.i18nKey || "").toUpperCase() === "WILL";
+                    const nextIsDevolution =
+                      nextCode === "OTHER" ||
+                      String(nextCode || "").toUpperCase() === "OTHER" ||
+                      String(val?.i18nKey || "").toUpperCase().includes("DEVOLUTION");
+                    if (!nextIsInherit && !nextIsWill && !nextIsDevolution) {
                       setValue("relationshipWithExistingConsumer", null);
+                    } else {
+                      const currentRel = getValues("relationshipWithExistingConsumer");
+                      const currentRelCode = currentRel?.code || currentRel;
+                      if (nextIsInherit && currentRelCode === "OTHER") {
+                        setValue("relationshipWithExistingConsumer", null);
+                      } else if ((nextIsWill || nextIsDevolution) && currentRelCode === "LEGAL_HEIR") {
+                        setValue("relationshipWithExistingConsumer", null);
+                      }
                     }
                   }}
                   optionKey="i18nKey"
@@ -362,11 +399,11 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
           </div>
 
           <div>
-            <CardLabel style={{ fontWeight: "bold", color: isInheritance ? "inherit" : "#999" }}>Relationship with Existing Consumer {isInheritance && mandatoryIndicator}</CardLabel>
+            <CardLabel style={{ fontWeight: "bold", color: isRelationshipEnabled ? "inherit" : "#999" }}>Relationship with Existing Consumer {isRelationshipEnabled && mandatoryIndicator}</CardLabel>
             <Controller
               control={control}
               name="relationshipWithExistingConsumer"
-              rules={{ required: isInheritance ? "Relationship is required when 'Inheritance' is selected" : false }}
+              rules={{ required: isRelationshipEnabled ? "Relationship is required for the selected reason" : false }}
               render={(props) => (
                 <Dropdown
                   selected={props.value}
@@ -375,14 +412,14 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
                   optionKey="i18nKey"
                   t={t}
                   placeholder="Select relationship"
-                  disable={!isInheritance}
+                  disable={!isRelationshipEnabled}
                   disableSort={true}
                 />
               )}
             />
-            {!isInheritance && (
+            {!isRelationshipEnabled && (
               <span style={{ fontSize: "11px", color: "#999", marginTop: "4px", display: "block" }}>
-                Enabled only when "Inheritance" is selected above
+                Enabled only when "Inheritance", "Will", or "Devolution/Other" is selected above
               </span>
             )}
             {errors?.relationshipWithExistingConsumer && <CardLabelError style={errorStyle}>{errors?.relationshipWithExistingConsumer?.message}</CardLabelError>}

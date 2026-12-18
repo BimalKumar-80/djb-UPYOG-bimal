@@ -65,10 +65,20 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
 
       let detectedServiceType = "WATER";
       const wsResponse = await Digit.WSService.search({ tenantId, filters: params, businessService: "WS" }).catch(() => null);
+      if (wsResponse?.WaterConnection?.some((c) => c.applicationStatus === "DISCONNECTION_EXECUTED")) {
+        setIsLoading(false);
+        setShowToast({ key: "error", message: "This connection is deactivated. Please try with another one" });
+        return;
+      }
       let connection = wsResponse?.WaterConnection?.find(c => c.applicationStatus === 'CONNECTION_ACTIVATED');
 
       if (!connection) {
         const swResponse = await Digit.WSService.search({ tenantId, filters: params, businessService: "SW" }).catch(() => null);
+        if (swResponse?.SewerageConnections?.some((c) => c.applicationStatus === "DISCONNECTION_EXECUTED")) {
+          setIsLoading(false);
+          setShowToast({ key: "error", message: "This connection is deactivated. Please try with another one" });
+          return;
+        }
         connection = swResponse?.SewerageConnections?.find(c => c.applicationStatus === 'CONNECTION_ACTIVATED');
         if (connection) detectedServiceType = "SEWERAGE";
       }

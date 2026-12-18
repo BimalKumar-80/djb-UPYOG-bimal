@@ -1,7 +1,6 @@
 import React from "react";
 import { Switch, Route, useRouteMatch, useLocation } from "react-router-dom";
 import { PrivateRoute, ModuleHeader, ArrowLeft, AppContainer, HomeIcon } from "@djb25/digit-ui-react-components";
-import PayersDetails from "./payers-details";
 import { MyBills } from "./bills";
 import { SelectPaymentType } from "./payment-type/index";
 import { SuccessfulPayment, FailedPayment } from "./response";
@@ -30,13 +29,8 @@ const CitizenPayment = ({ stateCode, cityCode, moduleCode }) => {
     },
     {
       path: pathname,
-      label: t("PAYERS_DETAILS_HEADER"),
-      show: pathname.includes("/billDetails") || pathname.includes("/collect") || pathname.includes("/success") || pathname.includes("/failure"),
-    },
-    {
-      path: pathname,
       label: t("PAYMENT_CS_HEADER"),
-      show: pathname.includes("/collect") || pathname.includes("/success") || pathname.includes("/failure"),
+      show: pathname.includes("/billDetails") || pathname.includes("/collect") || pathname.includes("/success") || pathname.includes("/failure"),
     },
     {
       path: pathname,
@@ -116,7 +110,7 @@ const CitizenPayment = ({ stateCode, cityCode, moduleCode }) => {
                   <MyBills stateCode={stateCode} />
                 </PrivateRoute>
                 <PrivateRoute path={`${currentPath}/billDetails/:businessService/:consumerCode/:paymentAmt`}>
-                  <PayersDetails {...commonProps} stateCode={stateCode} basePath={currentPath} />
+                  <SelectPaymentType {...commonProps} stateCode={stateCode} basePath={currentPath} />
                 </PrivateRoute>
                 <PrivateRoute path={`${currentPath}/collect/:businessService/:consumerCode`}>
                   <SelectPaymentType {...commonProps} stateCode={stateCode} basePath={currentPath} />

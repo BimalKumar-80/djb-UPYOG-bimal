@@ -223,6 +223,7 @@ const MutationApplication = () => {
           [
             "Purchase of Property Proof",
             "Inheritance Proof",
+            "Will Proof",
             "Devolution/Other Proof",
             "Supporting Document",
             "REGISTERED_SALE_DEED",
@@ -231,14 +232,18 @@ const MutationApplication = () => {
             "WILL",
           ].includes(d.documentType)
         );
+        const survivalDoc = documents.find((d) =>
+          ["SURVIVAL_MEMBER_CERTIFICATE", "Survival Member Certificate"].includes(d.documentType)
+        );
 
         const reasonOptions = [
           { code: "SALE_PURCHASE", i18nKey: "Purchase of Property" },
           { code: "DEVOLUTION_INHERITANCE", i18nKey: "Inheritance" },
+          { code: "WILL", i18nKey: "Will" },
           { code: "OTHER", i18nKey: "Devolution/Other" },
         ];
         const relationshipOptions = [
-          { code: "BLOOD_RELATION", i18nKey: "Blood Relation (Son / Daughter / Spouse)" },
+          { code: "BLOOD_RELATION", i18nKey: "Blood Relation (Son / Daughter)" },
           { code: "LEGAL_HEIR", i18nKey: "Legal Heir" },
           { code: "OTHER", i18nKey: "Other" },
         ];
@@ -263,6 +268,7 @@ const MutationApplication = () => {
 
           saleDeedDocumentId: additionalDetails.saleDeedDocumentId || mutationDoc?.fileStoreId || "",
           identityProofDocumentId: additionalDetails.identityProofDocumentId || identityDoc?.fileStoreId || "",
+          survivalMemberDocumentId: additionalDetails.survivalMemberDocumentId || survivalDoc?.fileStoreId || "",
           identityProofType: additionalDetails.identityProofDocumentName
             ? { code: additionalDetails.identityProofDocumentName, i18nKey: additionalDetails.identityProofDocumentName }
             : identityDoc?.documentType
@@ -388,6 +394,7 @@ const MutationApplication = () => {
           const reasonDocTypeMap = {
             SALE_PURCHASE: "Purchase of Property Proof",
             DEVOLUTION_INHERITANCE: "Inheritance Proof",
+            WILL: "Will Proof",
             OTHER: "Devolution/Other Proof",
           };
           const mutationDocType = reasonDocTypeMap[reasonCode] || "Supporting Document";
@@ -412,6 +419,18 @@ const MutationApplication = () => {
           convertAppData.additionalDetails.identityProofDocumentNumber = mutDetails.documentNumber || "";
           convertAppData.additionalDetails.identityProofDocumentName = mutDetails.identityProofType?.code || "IDENTITY_PROOF";
           convertAppData.additionalDetails.identityProofDocumentId = mutDetails.identityProofDocumentId || "";
+        }
+
+        if (mutDetails.survivalMemberDocumentId) {
+          if (!convertAppData.documents) convertAppData.documents = [];
+          convertAppData.documents.push({
+            documentType: "SURVIVAL_MEMBER_CERTIFICATE",
+            fileStoreId: mutDetails.survivalMemberDocumentId,
+            documentUid: mutDetails.survivalMemberDocumentId,
+            status: "ACTIVE",
+          });
+          if (!convertAppData.additionalDetails) convertAppData.additionalDetails = {};
+          convertAppData.additionalDetails.survivalMemberDocumentId = mutDetails.survivalMemberDocumentId;
         }
       }
 
