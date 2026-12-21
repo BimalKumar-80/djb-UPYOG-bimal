@@ -21,7 +21,7 @@
     "@djb25/digit-ui-module-finance": "1.0.0",
     "@djb25/digit-ui-module-pgr": "1.0.4",
     "@djb25/digit-ui-module-formio": "1.0.0",
-    "@djb25/digit-ui-module-ekyc": "1.0.90",
+    "@djb25/digit-ui-module-ekyc": "1.0.91",
     "http-proxy-middleware": "1.0.5",
     "@djb25/digit-ui-module-wt": "1.0.84",
     "@djb25/digit-ui-module-asset": "1.0.7",
