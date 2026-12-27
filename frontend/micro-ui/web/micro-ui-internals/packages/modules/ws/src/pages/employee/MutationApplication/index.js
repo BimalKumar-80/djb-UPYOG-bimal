@@ -233,15 +233,23 @@ const MutationApplication = () => {
           ].includes(d.documentType),
         );
 
+        const deathCertDoc = documents.find((d) =>
+          ["Death Certificate", "DEATH_CERTIFICATE"].includes(d.documentType),
+        );
+        const survivalDoc = documents.find((d) =>
+          ["Survival Member Certificate", "SURVIVAL_MEMBER_CERTIFICATE"].includes(d.documentType),
+        );
+
         const reasonOptions = [
           { code: "SALE_PURCHASE", i18nKey: "Purchase of Property" },
           { code: "DEVOLUTION_INHERITANCE", i18nKey: "Inheritance" },
+          { code: "WILL", i18nKey: "Will" },
           { code: "OTHER", i18nKey: "Devolution/Other" },
         ];
         const relationshipOptions = [
-          { code: "BLOOD_RELATION", i18nKey: "Blood Relation (Son / Daughter / Spouse)" },
+          { code: "BLOOD_RELATION", i18nKey: "Blood Relation (Son / Daughter)" },
           { code: "LEGAL_HEIR", i18nKey: "Legal Heir" },
-          { code: "OTHER", i18nKey: "Other" },
+          { code: "OTHER", i18nKey: "Others" },
         ];
 
         const reasonCode = additionalDetails.reasonForNameChange;
@@ -263,6 +271,8 @@ const MutationApplication = () => {
           relationshipWithExistingConsumer: relationObj,
 
           saleDeedDocumentId: additionalDetails.saleDeedDocumentId || mutationDoc?.fileStoreId || "",
+          deathCertificateDocumentId: additionalDetails.deathCertificateDocumentId || deathCertDoc?.fileStoreId || "",
+          survivalMemberDocumentId: additionalDetails.survivalMemberDocumentId || survivalDoc?.fileStoreId || "",
           identityProofDocumentId: additionalDetails.identityProofDocumentId || identityDoc?.fileStoreId || "",
           identityProofType: additionalDetails.identityProofDocumentName
             ? { code: additionalDetails.identityProofDocumentName, i18nKey: additionalDetails.identityProofDocumentName }
@@ -309,6 +319,8 @@ const MutationApplication = () => {
         reasonForNameChange: formData.reasonForNameChange,
         relationshipWithExistingConsumer: formData.relationshipWithExistingConsumer,
         saleDeedDocumentId: formData.saleDeedDocumentId,
+        deathCertificateDocumentId: formData.deathCertificateDocumentId,
+        survivalMemberDocumentId: formData.survivalMemberDocumentId,
         identityProofType: formData.identityProofType,
         identityProofDocumentId: formData.identityProofDocumentId,
         documentNumber: formData.documentNumber,
@@ -389,6 +401,7 @@ const MutationApplication = () => {
           const reasonDocTypeMap = {
             SALE_PURCHASE: "Purchase of Property Proof",
             DEVOLUTION_INHERITANCE: "Inheritance Proof",
+            WILL: "Will Proof",
             OTHER: "Devolution/Other Proof",
           };
           const mutationDocType = reasonDocTypeMap[reasonCode] || "Supporting Document";
@@ -396,6 +409,28 @@ const MutationApplication = () => {
             documentType: mutationDocType,
             fileStoreId: mutDetails.saleDeedDocumentId,
             documentUid: mutDetails.saleDeedDocumentId,
+            status: "ACTIVE",
+          });
+        }
+
+        if (mutDetails.deathCertificateDocumentId) {
+          convertAppData.additionalDetails.deathCertificateDocumentId = mutDetails.deathCertificateDocumentId;
+          if (!convertAppData.documents) convertAppData.documents = [];
+          convertAppData.documents.push({
+            documentType: "Death Certificate",
+            fileStoreId: mutDetails.deathCertificateDocumentId,
+            documentUid: mutDetails.deathCertificateDocumentId,
+            status: "ACTIVE",
+          });
+        }
+
+        if (mutDetails.survivalMemberDocumentId) {
+          convertAppData.additionalDetails.survivalMemberDocumentId = mutDetails.survivalMemberDocumentId;
+          if (!convertAppData.documents) convertAppData.documents = [];
+          convertAppData.documents.push({
+            documentType: "Survival Member Certificate",
+            fileStoreId: mutDetails.survivalMemberDocumentId,
+            documentUid: mutDetails.survivalMemberDocumentId,
             status: "ACTIVE",
           });
         }

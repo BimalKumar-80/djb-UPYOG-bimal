@@ -91,6 +91,8 @@ const Step4_Preview = ({
     documentNumber,
     identityProofDocumentId,
     saleDeedDocumentId,
+    deathCertificateDocumentId,
+    deathCertificateFileName,
     survivalMemberDocumentId,
     survivalMemberFileName,
   } = formData;
@@ -525,7 +527,55 @@ const Step4_Preview = ({
             </div>
           </div>
 
-          {/* Document 3: Survival Member Certificate (when Blood Relation is selected) */}
+          {/* Document 3: Death Certificate (when Inheritance or Will is selected) */}
+          {["DEVOLUTION_INHERITANCE", "WILL"].includes(reasonForNameChange?.code || reasonForNameChange) && (
+            <div
+              style={{
+                padding: "12px 14px",
+                backgroundColor: "#f9fbfd",
+                borderRadius: "6px",
+                border: "1px solid #e1effa",
+                display: "grid",
+                gridTemplateColumns: isMobileView ? "1fr" : "1fr 2.5fr",
+                gap: isMobileView ? "8px" : "16px",
+                alignItems: "center",
+              }}
+            >
+              <div>
+                <div style={labelStyle}>{t("Mandatory Document Type")}</div>
+                <div style={valueStyle}>{t("Death Certificate")}</div>
+              </div>
+
+              <div>
+                <div style={labelStyle}>{t("Uploaded File")}</div>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                  <span style={{ fontSize: isMobileView ? "12px" : "13px", fontWeight: "600", color: "#333", wordBreak: "break-all" }}>
+                    {deathCertificateFileName || t("Death Certificate")}
+                  </span>
+                  {deathCertificateDocumentId && (
+                    <button
+                      type="button"
+                      onClick={() => viewDocument(deathCertificateDocumentId)}
+                      style={{
+                        color: "#00497e",
+                        background: "none",
+                        border: "none",
+                        textDecoration: "underline",
+                        cursor: "pointer",
+                        fontSize: isMobileView ? "12px" : "13px",
+                        fontWeight: "bold",
+                        padding: 0,
+                      }}
+                    >
+                      {t("View")}
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Document 4 (or 3): Survival Member Certificate (when Blood Relation is selected) */}
           {(relationshipWithExistingConsumer?.code || relationshipWithExistingConsumer) === "BLOOD_RELATION" && (
             <div
               style={{
