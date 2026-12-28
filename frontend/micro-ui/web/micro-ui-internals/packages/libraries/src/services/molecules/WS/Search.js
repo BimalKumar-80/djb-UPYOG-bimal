@@ -1436,14 +1436,14 @@ export const WSSearch = {
     const getRelationshipName = (code) => {
       if (!code) return t("NA");
       if (code?.code) return t(code.i18nKey || code.name || code.code);
-      const map = { BLOOD_RELATION: t("Blood Relation"), LEGAL_HEIR: t("Legal Heir"), OTHER: t("Other") };
+      const map = { BLOOD_RELATION: t("Blood Relation"), LEGAL_HEIR: t("Legal Heir"), OTHER: t("Others") };
       return map[code] || t(code);
     };
 
     const getReasonName = (code) => {
       if (!code) return t("NA");
       if (code?.code) return t(code.i18nKey || code.name || code.code);
-      const map = { SALE_PURCHASE: t("Purchase of Property"), DEVOLUTION_INHERITANCE: t("Inheritance"), OTHER: t("Devolution/Other") };
+      const map = { SALE_PURCHASE: t("Purchase of Property"), DEVOLUTION_INHERITANCE: t("Inheritance"), WILL: t("Will"), OTHER: t("Devolution/Other") };
       return map[code] || t(code);
     };
 
@@ -2428,6 +2428,16 @@ export const WSSearch = {
       wsDataDetails?.additionalDetails?.relationship ||
       t("NA");
 
+    const reasonCode = String(reasonChange?.code || reasonChange || "").trim().toUpperCase();
+    const isRelationshipApplicable = reasonCode === "DEVOLUTION_INHERITANCE" || reasonCode === "WILL";
+    const mutationRelationship = wsDataDetails?.additionalDetails?.relationshipWithExistingConsumer;
+    const reasonDisplay = getReasonName(reasonChange);
+    const relationshipDisplay =
+      isRelationshipApplicable && mutationRelationship && String(mutationRelationship).trim().toUpperCase() !== "NA"
+        ? getRelationshipName(mutationRelationship)
+        : "";
+    const reasonWithRelationship = relationshipDisplay ? `${reasonDisplay} (${relationshipDisplay})` : reasonDisplay;
+
     const newConsumerDetails = {
       title: t("WS_MUTATION_NEW_CONSUMER_DETAILS_HEADER", "Transferee (New Owner) Details"),
       asSectionHeader: true,
@@ -2455,7 +2465,7 @@ export const WSSearch = {
         },
         {
           title: t("WS_REASON_FOR_TRANSFER", "Reason for Name Change / Mutation"),
-          value: getReasonName(reasonChange),
+          value: reasonWithRelationship,
         },
       ],
     };
