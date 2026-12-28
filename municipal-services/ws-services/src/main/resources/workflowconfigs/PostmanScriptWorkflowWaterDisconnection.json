@@ -67,10 +67,28 @@ curl --location --request POST 'https://dev.digit.org/egov-workflow-v2/egov-wf/b
 					"actions": [
 						{
 							"action": "PAY",
-							"nextState": "PENDING_APPROVAL_FOR_DISCONNECTION",
+							"nextState": "PENDING_FOR_DEALING_ASSISTENCE_VERIFICATION",
 							"roles": [
 								"CITIZEN"
 								
+							]
+						}
+					]
+				},
+				{
+					"sla": null,
+					"state": "PENDING_FOR_DEALING_ASSISTENCE_VERIFICATION",
+					"applicationStatus": "PENDING_FOR_DEALING_ASSISTENCE_VERIFICATION",
+					"docUploadRequired": false,
+					"isStartState": false,
+					"isTerminateState": false,
+					"isStateUpdatable": true,
+					"actions": [
+						{
+							"action": "FORWARD_TO_ZRO",
+							"nextState": "PENDING_APPROVAL_FOR_DISCONNECTION",
+							"roles": [
+								"WS_DEALING_CLERK"
 							]
 						}
 					]
@@ -84,6 +102,13 @@ curl --location --request POST 'https://dev.digit.org/egov-workflow-v2/egov-wf/b
 					"isTerminateState": false,
 					"isStateUpdatable": false,
 					"actions": [
+						{
+							"action": "SEND_BACK_TO_DEALING_ASSISTENCE",
+							"nextState": "PENDING_FOR_DEALING_ASSISTENCE_VERIFICATION",
+							"roles": [
+								"WS_ZRO"
+							]
+						},
 						{
 							"action": "APPROVE_FOR_DISCONNECTION",
 							"nextState": "PENDING_FOR_DISCONNECTION_EXECUTION",
@@ -118,7 +143,7 @@ curl --location --request POST 'https://dev.digit.org/egov-workflow-v2/egov-wf/b
 					"actions": [
 						{
 							"action": "RESUBMIT_APPLICATION",
-							"nextState": "PENDING_APPROVAL_FOR_DISCONNECTION",
+							"nextState": "PENDING_FOR_DEALING_ASSISTENCE_VERIFICATION",
 							"roles": [
 								"CITIZEN"
 								

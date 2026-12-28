@@ -251,6 +251,11 @@ export const WSMyApplications = () => {
         },
       },
       {
+        Header: t("WS_MYCONNECTIONS_CONSUMER_NO"),
+        disableSortBy: true,
+        Cell: ({ row }) => GetCell(row.original?.connectionNo || "-"),
+      },
+      {
         Header: t("WS_SERVICE_NAME"),
         disableSortBy: true,
         Cell: ({ row }) => {
