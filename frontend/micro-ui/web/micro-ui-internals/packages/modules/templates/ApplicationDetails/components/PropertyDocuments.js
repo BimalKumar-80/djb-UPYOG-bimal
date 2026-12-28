@@ -334,6 +334,7 @@ function PropertyDocuments({
     const fileUrl = pdfFiles[value.fileStoreId]?.split(",")[0];
     const docSubType = getDocSubType(value?.documentType);
     const docUid = getDocNumber(value);
+    const hasValidDocUid = Boolean(docUid && docUid !== "NA" && docUid !== t("NA"));
     const maskedDocUid = maskDocNumber(docUid);
     const isPhoto = value?.isPhoto;
 
@@ -387,7 +388,7 @@ function PropertyDocuments({
           {!isPhoto && value.title !== "WS_APPLICANT_SIGNATURE" && value.title !== "WS_DJB_EMPLOYEE_ID" && !value?.documentType?.includes("DJB_EMPLOYEE") && !value?.documentType?.includes("EMPLOYEE_ID") && (
             <React.Fragment>
               {typeLabel ? <Row label={typeLabel} text={docSubType || t("NA")} /> : null}
-              {numLabel ? (
+              {numLabel && (!isMutation || hasValidDocUid) ? (
                 <Row
                   label={numLabel}
                   text={
