@@ -46,8 +46,9 @@ const WSZROVerificationDetails = () => {
   const [comments, setComments] = useState("");
   const [toast, setToast] = useState(null);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [isError, setIsError] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
   const [apiResponse, setApiResponse] = useState(null);
-  const [showConfirmation, setShowConfirmation] = useState(false);
 
   useEffect(() => {
     let timer;
@@ -60,10 +61,6 @@ const WSZROVerificationDetails = () => {
       if (timer) clearTimeout(timer);
     };
   }, [isSuccess, history]);
-
-  const requestActionConfirmation = () => {
-    setShowConfirmation(true);
-  };
 
   const caseDataFromState = location.state?.caseData;
   const searchParams = new URLSearchParams(location.search);
@@ -87,7 +84,7 @@ const WSZROVerificationDetails = () => {
 
   if (!caseDetails) {
     return (
-      <Card>
+      <Card className="employeeCard-override">
         <div style={{ textAlign: "center" }}>{t("CS_COMMON_NO_DATA")}</div>
       </Card>
     );
@@ -121,28 +118,57 @@ const WSZROVerificationDetails = () => {
       };
 
       const res = await Digit.WSService.updateZROVerification(payload, tenantId);
-      setApiResponse(res);
+      const isApiFailure =
+        !res ||
+        res instanceof Error ||
+        res?.isAxiosError ||
+        (Array.isArray(res?.Errors) && res.Errors.length > 0) ||
+        (Array.isArray(res?.response?.data?.Errors) && res.response.data.Errors.length > 0) ||
+        (typeof res?.status === "number" && res.status >= 400);
 
+      if (isApiFailure) {
+        const apiErr = res?.response?.data?.Errors?.[0] || res?.Errors?.[0];
+        const errMsg = apiErr?.description || apiErr?.message || res?.message || t("CS_ACTION_ERROR");
+        setIsError(true);
+        setErrorMessage(errMsg);
+        setApiResponse(null);
+        setShowModal(false);
+        setIsSuccess(true);
+        return;
+      }
+
+      setIsError(false);
+      setErrorMessage("");
+      setApiResponse(res);
       setToast({ key: "success", error: false, message: t("WF_ZRO_ACTION_SUCCESS") });
       setShowModal(false); // only close modal, do not clear state
       setIsSuccess(true);
     } catch (err) {
       console.error(err);
-      setToast({ key: "error", error: true, message: err?.response?.data?.Errors?.[0]?.message || t("CS_ACTION_ERROR") });
-      closeModal();
+      const apiErr = err?.response?.data?.Errors?.[0] || err?.Errors?.[0];
+      const errMsg = apiErr?.description || apiErr?.message || err?.message || t("CS_ACTION_ERROR");
+      setIsError(true);
+      setErrorMessage(errMsg);
+      setApiResponse(null);
+      setShowModal(false);
+      setIsSuccess(true);
     }
   };
 
   if (isSuccess) {
     return (
-      <Card>
+      <Card className="employeeCard-override">
         <Banner
-          message={t(selectedAction === "VERIFY" ? "WF_ZRO_VERIFY_SUCCESS" : "WF_ZRO_REJECT_SUCCESS")}
+          message={
+            isError
+              ? t(selectedAction === "VERIFY" ? "WF_ZRO_VERIFY_FAILED" : "WF_ZRO_REJECT_FAILED", "ZRO Verification Failed")
+              : t(selectedAction === "VERIFY" ? "WF_ZRO_VERIFY_SUCCESS" : "WF_ZRO_REJECT_SUCCESS")
+          }
           applicationNumber={apiResponse?.connectionno ? apiResponse.connectionno : connectionNumber}
-          info={apiResponse?.connectionno ? t("WS_CONNECTION_NO_LABEL") : t("WS_CONNECTION_NO_LABEL")}
-          successful={selectedAction === "VERIFY"}
+          info={t("WS_CONNECTION_NO_LABEL")}
+          successful={!isError && selectedAction === "VERIFY"}
         />
-        <CardText>{apiResponse?.message ? apiResponse.message : t("WF_ZRO_SUCCESS_MESSAGE_MAIN")}</CardText>
+        <CardText>{isError ? errorMessage : apiResponse?.message ? apiResponse.message : t("WF_ZRO_SUCCESS_MESSAGE_MAIN")}</CardText>
         <ActionBar>
           <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} onSubmit={() => navigate("/digit-ui/employee/ws/zro-application")} />
         </ActionBar>
@@ -152,7 +178,7 @@ const WSZROVerificationDetails = () => {
 
   return (
     <React.Fragment>
-      <Card>
+      <Card className="employeeCard-override">
         {/* Verification Details Section */}
         <CardSubHeader>{t("WS_VERIFICATION_DETAILS")}</CardSubHeader>
         <StatusTable>
@@ -201,29 +227,11 @@ const WSZROVerificationDetails = () => {
           actionCancelLabel={t("CS_COMMON_CANCEL")}
           actionCancelOnSubmit={closeModal}
           actionSaveLabel={selectedAction === "VERIFY" ? t("WF_ZRO_VERIFY") : t("WF_ZRO_REJECT")}
-          actionSaveOnSubmit={requestActionConfirmation}
+          actionSaveOnSubmit={submitAction}
         >
           <div style={{ marginBottom: "16px" }}>
             <CardLabel>{t("WF_COMMON_COMMENTS")}</CardLabel>
             <TextArea name="comments" value={comments} onChange={(e) => setComments(e.target.value)} />
-          </div>
-        </Modal>
-      )}
-
-      {showConfirmation && (
-        <Modal
-          headerBarMain={<Heading label="Confirmation" />}
-          headerBarEnd={<CloseBtn onClick={() => setShowConfirmation(false)} />}
-          actionCancelLabel={t("CS_COMMON_CANCEL")}
-          actionCancelOnSubmit={() => setShowConfirmation(false)}
-          actionSaveLabel="Yes"
-          actionSaveOnSubmit={() => {
-            setShowConfirmation(false);
-            submitAction();
-          }}
-        >
-          <div style={{ padding: "16px" }}>
-            <p style={{ fontSize: "16px" }}>Are you sure you want to {selectedAction?.toLowerCase() || "this action"} ?</p>
           </div>
         </Modal>
       )}

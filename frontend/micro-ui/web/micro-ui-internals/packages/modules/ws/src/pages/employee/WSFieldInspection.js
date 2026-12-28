@@ -1366,6 +1366,25 @@ const WSFieldInspection = () => {
           .field-inspection-print-view {
             display: none !important;
           }
+          .field-inspection-screen-view {
+            width: 100%;
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 0 80px 0;
+            box-sizing: border-box;
+          }
+          .field-inspection-screen-view .card {
+            width: 100%;
+            max-width: 100%;
+            margin-left: 0;
+            margin-right: 0;
+            margin-bottom: 16px;
+            box-sizing: border-box;
+          }
+          .field-inspection-screen-view .card-label {
+            width: 100%;
+            margin-bottom: 6px;
+          }
         }
         @media print {
           @page {
@@ -1448,24 +1467,26 @@ const WSFieldInspection = () => {
 
       {/* Interactive Screen View */}
       <div className="field-inspection-screen-view">
-        <Header>{t("WS_SITE_INSPECTION_TITLE")}</Header>
-        <div style={{ color: "#505a5f", fontSize: "14px", marginTop: "-8px", marginBottom: "16px" }}>{t("WS_SITE_INSPECTION_SUBTITLE")}</div>
+        {/* <Header>{t("WS_SITE_INSPECTION_TITLE")}</Header>
+        <div style={{ color: "#505a5f", fontSize: "14px", marginTop: "-8px", marginBottom: "16px" }}>{t("WS_SITE_INSPECTION_SUBTITLE")}</div> */}
 
-        {/* Workflow Info Box */}
-        <Card style={{ backgroundColor: "#fffbe6", border: "1px solid #ffe58f", marginBottom: "16px" }}>
-          <CardText style={{ margin: 0, color: "#595959", fontSize: "14px", lineHeight: "1.5" }}>
-            <strong>Workflow:</strong> KNO issuance, property, consumer and plot details are fetched from the application record. The site inspector
-            completes the checklist, uploads site photographs and submits the inspection report. No approval process is included.
-          </CardText>
-        </Card>
-
-        {/* Section 1: Search KNO */}
+        {/* Single Card Container */}
         <Card>
-          <CardSubHeader>{t("WS_SEARCH_KNO_SECTION")}</CardSubHeader>
-          <div style={{ maxWidth: "600px", marginTop: "12px" }}>
-            <LabelFieldPair>
-              <CardLabel style={{ fontWeight: "600", width: "120px" }}>{`${t("WS_KNO_LABEL")} *`}</CardLabel>
-              <div className="field" style={{ display: "flex", gap: "12px", width: "100%" }}>
+          {/* Workflow Info Box */}
+          <div style={{ backgroundColor: "#fffbe6", border: "1px solid #ffe58f", borderRadius: "4px", padding: "12px 16px", marginBottom: "20px" }}>
+            <CardText style={{ margin: 0, color: "#595959", fontSize: "14px", lineHeight: "1.5" }}>
+              <strong>Workflow:</strong> KNO issuance, property, consumer and plot details are fetched from the application record. The site inspector
+              completes the checklist, uploads site photographs and submits the inspection report. No approval process is included.
+            </CardText>
+          </div>
+
+          {/* Section 1: Search KNO */}
+          <div style={{ marginBottom: "24px" }}>
+            <CardSubHeader>{t("WS_SEARCH_KNO_SECTION")}</CardSubHeader>
+          <div style={{ maxWidth: "680px", marginTop: "12px" }}>
+            <CardLabel style={{ fontWeight: "600", width: "auto", marginBottom: "8px" }}>{`${t("WS_KNO_LABEL")} *`}</CardLabel>
+            <div style={{ display: "flex", alignItems: "center", gap: "12px", width: "100%", flexWrap: "wrap" }}>
+              <div style={{ flex: 1, minWidth: "240px" }}>
                 <TextInput
                   name="searchKno"
                   value={searchKno}
@@ -1473,16 +1494,21 @@ const WSFieldInspection = () => {
                   placeholder={t("WS_ENTER_KNO_PLACEHOLDER")}
                   onKeyDown={(e) => e.key === "Enter" && handleSearch(e)}
                 />
-                <SubmitBar label={isSearching ? t("COMMON_SEARCHING") : t("WS_FETCH_KNO_DETAILS")} onSubmit={handleSearch} disabled={isSearching} />
               </div>
-            </LabelFieldPair>
-            <CardSectionSubText style={{ marginTop: "4px", fontSize: "12px" }}>{t("WS_SEARCH_KNO_HELPER")}</CardSectionSubText>
+              <SubmitBar
+                label={isSearching ? t("COMMON_SEARCHING") : t("WS_FETCH_KNO_DETAILS")}
+                onSubmit={handleSearch}
+                disabled={isSearching}
+                style={{ width: "auto", minWidth: "180px", padding: "0 16px", whiteSpace: "nowrap" }}
+              />
+            </div>
+            <CardSectionSubText style={{ marginTop: "6px", fontSize: "12px" }}>{t("WS_SEARCH_KNO_HELPER")}</CardSectionSubText>
           </div>
-        </Card>
+          </div>
 
-        {/* Section 2: KNO Issuance Details (Read-only) */}
-        <Card>
-          <CardSubHeader>{t("WS_KNO_ISSUANCE_DETAILS")}</CardSubHeader>
+          {/* Section 2: KNO Issuance Details (Read-only) */}
+          <div style={{ marginBottom: "24px" }}>
+            <CardSubHeader>{t("WS_KNO_ISSUANCE_DETAILS")}</CardSubHeader>
           <CardSectionSubText>{t("WS_KNO_ISSUANCE_SUBTEXT")}</CardSectionSubText>
           <div style={grid3Style}>
             <div>
@@ -1522,11 +1548,11 @@ const WSFieldInspection = () => {
               <TextInput disabled={true} value={connectionDetails.assignedLicensedPlumber} />
             </div>
           </div>
-        </Card>
+          </div>
 
-        {/* Section 3: Property Details (Read-only) */}
-        <Card>
-          <CardSubHeader>{t("WS_PROPERTY_DETAILS")}</CardSubHeader>
+          {/* Section 3: Property Details (Read-only) */}
+          <div style={{ marginBottom: "24px" }}>
+            <CardSubHeader>{t("WS_PROPERTY_DETAILS")}</CardSubHeader>
           <CardSectionSubText>{t("WS_PREFILLED_FROM_CITIZEN_APP")}</CardSectionSubText>
           <div style={grid3Style}>
             <div>
@@ -1566,11 +1592,11 @@ const WSFieldInspection = () => {
               <TextInput disabled={true} value={connectionDetails.houseNo} />
             </div>
           </div>
-        </Card>
+          </div>
 
-        {/* Section 4: Consumer Details (Read-only) */}
-        <Card>
-          <CardSubHeader>{t("WS_CONSUMER_DETAILS")}</CardSubHeader>
+          {/* Section 4: Consumer Details (Read-only) */}
+          <div style={{ marginBottom: "24px" }}>
+            <CardSubHeader>{t("WS_CONSUMER_DETAILS")}</CardSubHeader>
           <CardSectionSubText>{t("WS_PREFILLED_FROM_CITIZEN_APP")}</CardSectionSubText>
           <div style={grid3Style}>
             <div>
@@ -1598,11 +1624,11 @@ const WSFieldInspection = () => {
               <TextInput disabled={true} value={connectionDetails.alternateContactNumber} />
             </div>
           </div>
-        </Card>
+          </div>
 
-        {/* Section 5: Plot Details (Read-only) */}
-        <Card>
-          <CardSubHeader>{t("WS_PLOT_DETAILS")}</CardSubHeader>
+          {/* Section 5: Plot Details (Read-only) */}
+          <div style={{ marginBottom: "24px" }}>
+            <CardSubHeader>{t("WS_PLOT_DETAILS")}</CardSubHeader>
           <CardSectionSubText>{t("WS_PREFILLED_PLOT_INFO")}</CardSectionSubText>
           <div style={grid3Style}>
             <div>
@@ -1642,11 +1668,11 @@ const WSFieldInspection = () => {
               <TextInput disabled={true} value={connectionDetails.existingWaterConnection} />
             </div>
           </div>
-        </Card>
+          </div>
 
-        {/* Section 6: Site Inspection Checklist (Editable) */}
-        <Card>
-          <CardSubHeader>{t("WS_SITE_INSPECTION_CHECKLIST")}</CardSubHeader>
+          {/* Section 6: Site Inspection Checklist (Editable) */}
+          <div style={{ marginBottom: "24px" }}>
+            <CardSubHeader>{t("WS_SITE_INSPECTION_CHECKLIST")}</CardSubHeader>
           <CardSectionSubText>{t("WS_CHECKLIST_SUBTEXT")}</CardSectionSubText>
 
           {/* Metadata Row 1 */}
@@ -1821,11 +1847,11 @@ const WSFieldInspection = () => {
               style={{ minHeight: "90px" }}
             />
           </div>
-        </Card>
+          </div>
 
-        {/* Section 7: Site Inspection Evidence (Editable) */}
-        <Card>
-          <CardSubHeader>{t("WS_SITE_INSPECTION_EVIDENCE")}</CardSubHeader>
+          {/* Section 7: Site Inspection Evidence (Editable) */}
+          <div style={{ marginBottom: "24px" }}>
+            <CardSubHeader>{t("WS_SITE_INSPECTION_EVIDENCE")}</CardSubHeader>
           <div style={{ marginTop: "12px" }}>
             <CardLabel>{`${t("WS_UPLOAD_SITE_PHOTOS")} *`}</CardLabel>
             <UploadFile
@@ -1877,11 +1903,11 @@ const WSFieldInspection = () => {
               </div>
             )}
           </div>
-        </Card>
+          </div>
 
-        {/* Section 8: Declaration (Editable) */}
-        <Card>
-          <CardSubHeader>{t("WS_DECLARATION")}</CardSubHeader>
+          {/* Section 8: Declaration (Editable) */}
+          <div>
+            <CardSubHeader>{t("WS_DECLARATION")}</CardSubHeader>
           <div style={{ marginTop: "12px", marginBottom: "16px" }}>
             <CheckBox
               checked={declaration.agreed}
@@ -1904,6 +1930,7 @@ const WSFieldInspection = () => {
               />
             </div>
           </div>
+          </div>
         </Card>
 
         {/* Bottom Actions */}
@@ -1911,14 +1938,19 @@ const WSFieldInspection = () => {
           <SubmitBar
             label={t("WS_PRINT_FORM")}
             onSubmit={handlePrint}
-            style={{ backgroundColor: "#e6f4ff", color: "#003366", border: "1px solid #91caff", marginRight: "12px" }}
+            style={{ backgroundColor: "#e6f4ff", color: "#003366", border: "1px solid #91caff", marginRight: "12px", width: "auto", padding: "0 16px", whiteSpace: "nowrap" }}
           />
           <SubmitBar
             label={t("WS_RESET")}
             onSubmit={handleReset}
-            style={{ backgroundColor: "#fff1f0", color: "#cf1322", border: "1px solid #ffa39e", marginRight: "12px" }}
+            style={{ backgroundColor: "#fff1f0", color: "#cf1322", border: "1px solid #ffa39e", marginRight: "12px", width: "auto", padding: "0 16px", whiteSpace: "nowrap" }}
           />
-          <SubmitBar label={isSubmitting ? t("WS_SUBMITTING") : t("WS_SUBMIT_SITE_INSPECTION")} onSubmit={handleSubmit} disabled={isSubmitting} />
+          <SubmitBar
+            label={isSubmitting ? t("WS_SUBMITTING") : t("WS_SUBMIT_SITE_INSPECTION")}
+            onSubmit={handleSubmit}
+            disabled={isSubmitting}
+            style={{ width: "auto", padding: "0 16px", whiteSpace: "nowrap" }}
+          />
         </ActionBar>
       </div>
 
