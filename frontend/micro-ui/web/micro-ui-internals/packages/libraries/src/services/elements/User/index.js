@@ -60,7 +60,7 @@ export const UserService = {
 
     const isCitizen = user?.info?.type?.toUpperCase() === "CITIZEN" || window.location.pathname.includes("/citizen");
 
-    const redirectUri = window.location.origin + (isCitizen ? "/digit-ui/citizen/login" : "/digit-ui/employee/user/login");
+    const redirectUri = window.location.origin +"/digit-ui/user/login";
 
     try {
       // 1. Call backend logout before clearing the token.

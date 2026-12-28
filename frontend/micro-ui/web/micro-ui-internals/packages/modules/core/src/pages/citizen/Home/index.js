@@ -125,7 +125,7 @@ const Home = () => {
     const kc = window.keycloak;
     if (!kc?.authenticated) {
       navigate({
-        pathname: "/digit-ui/citizen/login",
+        pathname: "/digit-ui/user/login",
         state: { from: navigationUrl },
       });
     } else {

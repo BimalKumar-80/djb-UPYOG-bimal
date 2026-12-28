@@ -135,6 +135,17 @@ const renderApp = () => {
 
 // Application bootstrap
 const bootstrapApp = async () => {
+  // Redirect the bare origin or base path before Keycloak initializes; its SSO check can
+  // otherwise send `/` or `/digit-ui/` through the login callback before React routes mount.
+  if (
+    window.location.pathname === "/" ||
+    window.location.pathname === "/digit-ui" ||
+    window.location.pathname === "/digit-ui/"
+  ) {
+    window.location.replace("/digit-ui/home");
+    return;
+  }
+
   try {
     await initLibraries();
 

@@ -26,7 +26,6 @@ export const logoutEGF = async () => {
 
     const { protocol, hostname, port } = window.location;
     const baseHost = `${protocol}//${hostname}${port ? `:${port}` : ""}`;
-    console.log(baseHost, "url");
     const clearTokenURL = `${baseHost}/services/EGF/rest/logout`;
     const response = await axios.post(clearTokenURL, payload, {
       headers: { "Content-Type": "application/json" },
@@ -51,7 +50,7 @@ export const logoutV2 = async () => {
     if (userType === "citizen") {
       window.location.replace("/digit-ui/citizen");
     } else {
-      window.location.replace("/digit-ui/employee/user/login");
+      window.location.replace("/digit-ui/user/login");
     }
   }
 };

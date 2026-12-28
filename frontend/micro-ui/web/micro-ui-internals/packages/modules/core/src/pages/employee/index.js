@@ -9,7 +9,6 @@ import TopBarSideBar from "../../components/TopBarSideBar";
 import ChangePassword from "./ChangePassword";
 import ForgotPassword from "./ForgotPassword";
 import LanguageSelection from "./LanguageSelection";
-import EmployeeLogin from "./Login";
 
 import UserProfile from "../citizen/Home/UserProfile";
 import ErrorComponent from "../../components/ErrorComponent";
@@ -97,8 +96,6 @@ const EmployeeApp = ({
                   <div className="ground-container employee-app-container form-container" style={{ width: "100%" }}>
                     <div className="login">
                       <Routes>
-                        <Route path="login" element={<EmployeeLogin />} />
-
                         <Route path="forgot-password" element={<ForgotPassword />} />
 
                         <Route path="change-password" element={<ChangePassword />} />
@@ -117,7 +114,7 @@ const EmployeeApp = ({
                         <Route path="language-selection" element={<LanguageSelection />} />
 
                         {/* User routes fallback */}
-                        <Route path="*" element={<Navigate to="/digit-ui/employee/user/language-selection" replace />} />
+                        {/* <Route path="*" element={<Navigate to="/digit-ui/employee/user/language-selection" replace />} /> */}
                       </Routes>
                     </div>
                   </div>

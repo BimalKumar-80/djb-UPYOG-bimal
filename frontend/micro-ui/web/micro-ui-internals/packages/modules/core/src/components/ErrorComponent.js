@@ -28,18 +28,17 @@ const ErrorComponent = (props) => {
     const kc = window.keycloak;
     const pathname = window.location.pathname;
 
-    const isEmployee = pathname.includes("/employee");
-    const isLoginPage = pathname.includes("/employee/user/login") || pathname.includes("/citizen");
+    const isLoginPage = pathname.includes("/user/login") || pathname.includes("/citizen");
 
     // Wait until keycloak is ready
     if (!kc || !kc.didInitialize) return;
 
     // Not authenticated → trigger login
     if (!kc.authenticated && !isLoginPage) {
-      const redirectBase = isEmployee ? "/digit-ui/employee/user/login" : "/digit-ui/citizen";
+      sessionStorage.setItem("post_keycloak_redirect", pathname + window.location.search);
 
       kc.login({
-        redirectUri: window.location.origin + redirectBase + `?from=${encodeURIComponent(pathname + window.location.search)}`,
+        redirectUri: window.location.origin + "/digit-ui/user/login",
       });
       return;
     }

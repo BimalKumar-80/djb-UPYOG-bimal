@@ -357,7 +357,7 @@ const CitizenVendorApp = () => {
                   />
                 </div>
               ) : (
-                <Navigate to="/digit-ui/citizen/login" state={{ from: path, role: "CITIZEN_VENDOR" }} replace />
+                <Navigate to="/digit-ui/user/login" state={{ from: path, role: "CITIZEN_VENDOR" }} replace />
               )
             }
           />

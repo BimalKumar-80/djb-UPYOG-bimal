@@ -1,11 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import {
-  Navigate,
-  Route,
-  Routes,
-  useNavigate,
-  useLocation,
-} from "react-router-dom";
+import { Navigate, Route, Routes, useNavigate, useLocation } from "react-router-dom";
 
 import { AccessibilityProvider } from "./context/AccessibilityContext";
 
@@ -21,14 +15,9 @@ import UserGuide from "./pages/LandingPage/UserGuide";
 import Register from "./pages/citizen/Login/Register";
 
 import useInitializeUser from "./hooks/useInitializeUser";
+import Login from "./auth/Login";
 
-const KeycloakCallback = ({
-  keycloakAuthenticated,
-  userLoading,
-  sessionReady,
-  userType,
-  renderUserInitialization,
-}) => {
+const KeycloakCallback = ({ keycloakAuthenticated, userLoading, sessionReady, userType, renderUserInitialization }) => {
   const navigate = useNavigate();
   const redirectTargetRef = useRef(null);
 
@@ -48,8 +37,7 @@ const KeycloakCallback = ({
         sessionStorage.removeItem("post_keycloak_redirect");
         redirectTargetRef.current = redirectPath;
       } else {
-        redirectTargetRef.current =
-          userType === "CITIZEN" ? "/digit-ui/citizen" : "/digit-ui/employee";
+        redirectTargetRef.current = userType === "CITIZEN" ? "/digit-ui/citizen" : "/digit-ui/employee";
       }
     }
 
@@ -63,13 +51,7 @@ const KeycloakCallback = ({
   return null;
 };
 
-export const DigitApp = ({
-  stateCode,
-  modules,
-  appTenants,
-  logoUrl,
-  initData,
-}) => {
+export const DigitApp = ({ stateCode, modules, appTenants, logoUrl, initData }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
@@ -99,25 +81,13 @@ export const DigitApp = ({
     enabled: keycloakAuthenticated,
   });
 
-  const userType = (
-    userDetails?.info?.type ||
-    keycloak?.idTokenParsed?.type ||
-    keycloak?.tokenParsed?.type ||
-    ""
-  ).toUpperCase();
+  const userType = (userDetails?.info?.type || keycloak?.idTokenParsed?.type || keycloak?.tokenParsed?.type || "").toUpperCase();
 
-  const isEmployee =
-    userType === "EMPLOYEE" ||
-    pathname.split("/").includes("employee");
+  const isEmployee = userType === "EMPLOYEE" || pathname.split("/").includes("employee");
 
-  const CITIZEN = userType
-    ? userType === "CITIZEN"
-    : !isEmployee;
+  const CITIZEN = userType ? userType === "CITIZEN" : !isEmployee;
 
-  const sessionReady =
-    keycloakAuthenticated &&
-    !userLoading &&
-    !!userDetails?.info;
+  const sessionReady = keycloakAuthenticated && !userLoading && !!userDetails?.info;
 
   const DSO = Digit.UserService.hasAccess(["FSM_DSO"]);
 
@@ -197,9 +167,7 @@ export const DigitApp = ({
         <div style={{ padding: 20, textAlign: "center" }}>
           <p>Unable to initialize your session.</p>
 
-          <button onClick={fetchUser}>
-            Retry
-          </button>
+          <button onClick={fetchUser}>Retry</button>
         </div>
       );
     }
@@ -221,13 +189,6 @@ export const DigitApp = ({
       if (appType === "employee") {
         return <EmployeeApp {...commonProps} />;
       }
-
-      return (
-        <Navigate
-          to="/digit-ui/employee/user/login"
-          replace
-        />
-      );
     }
 
     // Wait until application user details are initialized.
@@ -237,28 +198,14 @@ export const DigitApp = ({
 
     // Prevent users from accessing the wrong application.
     if (appType === "employee" && userType === "CITIZEN") {
-      return (
-        <Navigate
-          to="/digit-ui/citizen"
-          replace
-        />
-      );
+      return <Navigate to="/digit-ui/citizen" replace />;
     }
 
     if (appType === "citizen" && userType === "EMPLOYEE") {
-      return (
-        <Navigate
-          to="/digit-ui/employee"
-          replace
-        />
-      );
+      return <Navigate to="/digit-ui/employee" replace />;
     }
 
-    return appType === "employee" ? (
-      <EmployeeApp {...commonProps} />
-    ) : (
-      <CitizenApp {...commonProps} />
-    );
+    return appType === "employee" ? <EmployeeApp {...commonProps} /> : <CitizenApp {...commonProps} />;
   };
 
   // --------------------------------------------------
@@ -269,41 +216,22 @@ export const DigitApp = ({
     <AccessibilityProvider>
       <Routes>
         {/* Employee application */}
-        <Route
-          path="/digit-ui/employee/*"
-          element={renderProtectedApp("employee")}
-        />
+        <Route path="/digit-ui/employee/*" element={renderProtectedApp("employee")} />
 
         {/* Public landing pages */}
-        <Route
-          path="/digit-ui/home"
-          element={<LandingPage {...commonProps} />}
-        />
+        <Route path="/digit-ui/home" element={<LandingPage {...commonProps} />} />
 
-        <Route
-          path="/digit-ui/home/about"
-          element={<About {...commonProps} />}
-        />
+        <Route path="/digit-ui/user/login" element={<Login />} />
 
-        <Route
-          path="/digit-ui/home/contact"
-          element={<ContactUs {...commonProps} />}
-        />
+        <Route path="/digit-ui/home/about" element={<About {...commonProps} />} />
 
-        <Route
-          path="/digit-ui/home/privacy-policy"
-          element={<PrivacyPolicy {...commonProps} />}
-        />
+        <Route path="/digit-ui/home/contact" element={<ContactUs {...commonProps} />} />
 
-        <Route
-          path="/digit-ui/home/user-guide"
-          element={<UserGuide {...commonProps} />}
-        />
+        <Route path="/digit-ui/home/privacy-policy" element={<PrivacyPolicy {...commonProps} />} />
 
-        <Route
-          path="/digit-ui/home/training"
-          element={<UserGuide {...commonProps} />}
-        />
+        <Route path="/digit-ui/home/user-guide" element={<UserGuide {...commonProps} />} />
+
+        <Route path="/digit-ui/home/training" element={<UserGuide {...commonProps} />} />
 
         {/* Keycloak callback */}
         <Route
@@ -320,30 +248,15 @@ export const DigitApp = ({
         />
 
         {/* Citizen public pages */}
-        <Route
-          path="/digit-ui/citizen/about"
-          element={<About {...commonProps} />}
-        />
+        <Route path="/digit-ui/citizen/about" element={<About {...commonProps} />} />
 
-        <Route
-          path="/digit-ui/citizen/contact"
-          element={<ContactUs {...commonProps} />}
-        />
+        <Route path="/digit-ui/citizen/contact" element={<ContactUs {...commonProps} />} />
 
-        <Route
-          path="/digit-ui/citizen/privacy-policy"
-          element={<PrivacyPolicy {...commonProps} />}
-        />
+        <Route path="/digit-ui/citizen/privacy-policy" element={<PrivacyPolicy {...commonProps} />} />
 
-        <Route
-          path="/digit-ui/citizen/user-guide"
-          element={<UserGuide {...commonProps} />}
-        />
+        <Route path="/digit-ui/citizen/user-guide" element={<UserGuide {...commonProps} />} />
 
-        <Route
-          path="/digit-ui/citizen/training"
-          element={<UserGuide {...commonProps} />}
-        />
+        <Route path="/digit-ui/citizen/training" element={<UserGuide {...commonProps} />} />
 
         {/* Citizen public registration */}
         <Route
@@ -352,27 +265,13 @@ export const DigitApp = ({
         />
 
         {/* Citizen application */}
-        <Route
-          path="/digit-ui/citizen/*"
-          element={renderProtectedApp("citizen")}
-        />
+        <Route path="/digit-ui/citizen/*" element={renderProtectedApp("citizen")} />
 
         {/* Access denied */}
-        <Route
-          path="/digit-ui/access-denied"
-          element={<AccessDenied />}
-        />
+        <Route path="/digit-ui/access-denied" element={<AccessDenied />} />
 
         {/* Fallback */}
-        <Route
-          path="*"
-          element={
-            <Navigate
-              to="/digit-ui/home"
-              replace
-            />
-          }
-        />
+        <Route path="*" element={<Navigate to="/digit-ui/home" replace />} />
       </Routes>
     </AccessibilityProvider>
   );

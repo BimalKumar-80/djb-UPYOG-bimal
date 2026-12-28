@@ -125,7 +125,7 @@ const DataReport = () => {
     sewerConnectionYears: "EKYC_SEWER_CONNECTION_YEARS",
     meterLatitude: "EKYC_METER_LATITUDE",
     meterLongitude: "EKYC_METER_LONGITUDE",
-    meterLocationAddress: "EKYC_METER_LOCATION_ADDRESS",
+    // meterLocationAddress: "EKYC_METER_LOCATION_ADDRESS",
     proofOfIdentityType: "EKYC_PROOF_OF_IDENTITY_TYPE",
     pidNumber: "EKYC_PID_NUMBER",
     ...(isEmployee && {

@@ -14,11 +14,7 @@ const PrivateRoute = ({ children }) => {
   const isCitizenRoute = currentPath.includes("/citizen");
 
   const getLoginRedirectionLink = () => {
-    if (isEmployeeRoute) {
-      return "/digit-ui/employee/user/login";
-    }
-
-    return "/digit-ui/citizen/login";
+    return "/digit-ui/user/login";
   };
 
   // Check authentication

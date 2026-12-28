@@ -191,8 +191,8 @@ const BillDetails = ({ paymentRules, businessService }) => {
   if (authorization === "true" && !kc?.authenticated) {
     localStorage.clear();
     sessionStorage.clear();
-    window.location.href = `/digit-ui/citizen/login?from=${encodeURIComponent(pathname + search)}`;
-    window.location.href = `/digit-ui/citizen/login?from=${encodeURIComponent(pathname + search)}`;
+    window.location.href = `/digit-ui/user/login?from=${encodeURIComponent(pathname + search)}`;
+    window.location.href = `/digit-ui/user/login?from=${encodeURIComponent(pathname + search)}`;
   }
   useEffect(() => {
     window.scroll({ top: 0, behavior: "smooth" });

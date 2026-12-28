@@ -19,7 +19,7 @@ const LanguageSelection = () => {
   // const pdfUrl = "https://pg-egov-assets.s3.ap-south-1.amazonaws.com/Upyog+Code+and+Copyright+License_v1.pdf";
 
   const handleSubmit = (event) => {
-    navigate("/digit-ui/employee/user/login");
+    navigate("/digit-ui/user/login");
   };
 
   if (isLoading) return null;

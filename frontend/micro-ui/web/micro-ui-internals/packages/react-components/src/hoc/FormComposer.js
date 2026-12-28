@@ -152,7 +152,7 @@ export const FormComposer = (props) => {
       case "custom":
         return (
           <Controller
-            render={(props) => populators.component({ ...props, ...props.field, setValue }, populators.customProps)}
+            render={({ field, ...rest }) => populators.component({ ...rest, ...field, field, setValue }, populators.customProps)}
             defaultValue={populators.defaultValue}
             name={populators?.name}
             control={control}
@@ -177,7 +177,7 @@ export const FormComposer = (props) => {
                 formData={formData}
                 register={register}
                 errors={errors}
-                props={prop}
+                props={{ ...prop, ...prop.field }}
                 setError={setError}
                 clearErrors={clearErrors}
                 formState={formState}
