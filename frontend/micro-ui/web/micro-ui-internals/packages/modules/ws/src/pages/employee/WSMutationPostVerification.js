@@ -315,10 +315,8 @@ const WSMutationPostVerification = () => {
   const sectionHeadingStyle = { fontSize: "18px", fontWeight: "700", color: "#0B0C0C", margin: "24px 0 12px 0" };
 
   return (
-    <div style={{ padding: "16px" }}>
-      <Header>{t("WS_MUTATION_POST_VERIFICATION", "Mutation Post Verification")}</Header>
-
-      <Card style={{ marginBottom: "20px" }}>
+    <>
+      <Card>
         <form onSubmit={handleSearch} style={{ display: "flex", flexWrap: "wrap", gap: "16px", alignItems: "flex-end" }}>
           <div style={{ flex: "1 1 280px", maxWidth: "420px" }}>
             <label style={{ display: "block", fontWeight: "600", marginBottom: "6px", fontSize: "14px" }}>
@@ -524,7 +522,7 @@ const WSMutationPostVerification = () => {
           isDleteBtn={true}
         />
       )}
-    </div>
+    </>
   );
 };
 

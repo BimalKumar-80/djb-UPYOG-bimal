@@ -1071,7 +1071,9 @@ const App = ({ path }) => {
                 path="zro-verification-details"
                 element={
                   <PrivateRoute>
-                    <WSZROVerificationDetails />
+                    <LayoutWrapper layoutClass="action">
+                      <WSZROVerificationDetails />
+                    </LayoutWrapper>
                   </PrivateRoute>
                 }
               />
