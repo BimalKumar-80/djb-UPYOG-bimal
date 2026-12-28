@@ -63,7 +63,7 @@ export const EkycLinks = ({ matchPath, userType }) => {
     return (
       <Navigate
         to={{
-          pathname: "/digit-ui/citizen/login",
+          pathname: "/digit-ui/user/login",
           state: { from: location.pathname + location.search },
         }}
       />

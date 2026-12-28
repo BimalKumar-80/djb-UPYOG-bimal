@@ -69,7 +69,7 @@ export const processLinkData = (newData, code, t) => {
         });
       else
         newObj?.links?.push({
-          link: `/digit-ui/citizen/login`,
+          link: `/digit-ui/user/login`,
           state: { role: "FSM_DSO", from },
           i18nKey: t(loginLink),
         });
@@ -98,7 +98,7 @@ export const processLinkData = (newData, code, t) => {
       });
     else
       fallbackLinks.push({
-        link: `/digit-ui/citizen/login`,
+        link: `/digit-ui/user/login`,
         state: { role: role, from },
         i18nKey: t(loginLink),
       });

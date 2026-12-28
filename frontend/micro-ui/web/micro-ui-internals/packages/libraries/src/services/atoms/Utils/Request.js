@@ -45,8 +45,7 @@ Axios.interceptors.response.use(
           if (kc?.authenticated) {
             Digit.UserService.logout();
           } else {
-            window.location.href =
-              (isEmployee ? "/digit-ui/employee/user/login" : "/digit-ui/citizen/login") +
+            window.location.href ="/digit-ui/user/login"+
               `?from=${encodeURIComponent(window.location.pathname + window.location.search)}`;
           }
         } else if (

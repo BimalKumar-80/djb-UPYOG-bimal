@@ -215,7 +215,7 @@ export default defineConfig(({ mode }) => {
       const { name, main } = JSON.parse(fs.readFileSync(pkgJsonPath, "utf-8"));
       if (!name) return;
 
-      const packageName = path.basename(pkgDir);
+      const packageName = pkgDir.split("/").pop();
       if (!activeWorkspaces.has(packageName)) return;
 
       const entry = main ? path.join(pkgDir, main) : path.join(pkgDir, "src", "index.js");

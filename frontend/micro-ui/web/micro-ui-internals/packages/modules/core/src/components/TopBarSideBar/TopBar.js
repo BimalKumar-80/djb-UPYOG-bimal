@@ -260,7 +260,7 @@ const TopBar = ({
             </div>
             <div className="vertical-divider hide-on-mobile"></div>
             <div className="left hide-on-mobile">
-              {!window.location.href.includes("employee/user/login") && !window.location.href.includes("employee/user/language-selection") && (
+              {!window.location.href.includes("user/login") && !window.location.href.includes("employee/user/language-selection") && (
                 <ChangeCity dropdown={true} t={t} />
               )}
             </div>

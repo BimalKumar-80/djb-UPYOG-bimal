@@ -21,7 +21,7 @@ export const MyBills = ({ stateCode }) => {
   const tenantId = Digit.UserService.getUser()?.info?.tenantId || location?.state?.tenantId || _tenantId;
 
   if (!tenantId && !location?.state?.fromSearchResults) {
-    navigate(`/digit-ui/citizen/login`, { replace: true, state: { from: url } });
+    navigate(`/digit-ui/user/login`, { replace: true, state: { from: url } });
   }
 
   const { isLoading, data } = Digit.Hooks.useFetchCitizenBillsForBuissnessService(

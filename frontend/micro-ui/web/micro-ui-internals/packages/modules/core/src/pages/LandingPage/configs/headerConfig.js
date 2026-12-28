@@ -80,9 +80,8 @@ const headerConfig = {
     },
     {
       label: "LOGIN",
-      link: `/${contextPath}/employee/user/login`,
       type: "button",
-      reload: true,
+      link: `/${contextPath}/user/login`,
     },
     {
       label: "REGISTER",

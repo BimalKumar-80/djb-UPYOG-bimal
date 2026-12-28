@@ -43,7 +43,7 @@ const TopBarSideBar = ({
       // }
     } catch (e) {
       console.error("Logout failed", e);
-      window.location.replace("/digit-ui/employee/user/login");
+      window.location.replace("/digit-ui/user/login");
     }
 
     setShowDialog(false);
