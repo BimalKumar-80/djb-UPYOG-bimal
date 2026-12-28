@@ -19,6 +19,7 @@ public class FSMQueryBuilder {
 
 	private static final String QUERY = "select count(*) OVER() AS full_count,fsm.*,fsm_address.*,fsm_geo.*,fsm_pit.*,fsm.id as fsm_id, fsm.createdby as fsm_createdby,"
 			+ "  fsm.lastmodifiedby as fsm_lastmodifiedby, fsm.createdtime as fsm_createdtime, fsm.lastmodifiedtime as fsm_lastmodifiedtime,"
+			+ "	 fsm.delivery_date, fsm.slot, fsm.driver_id, fsm.plant_id, fsm.reschedule, fsm.approved_by_citizen, fsm.approved_by_vendor,"
 			+ "	 fsm.additionaldetails,fsm_address.id as fsm_address_id, fsm_address.additionaldetails as addressAdditionalDetails, fsm_geo.id as fsm_geo_id,"
 			+ "	 fsm_pit.id as fsm_pit_id, fsm_pit.additionalDetails as fsm_pit_additionalDetails"
 			+ "  , vendor.name as dso_name, vehicle.registrationnumber as vehicle_number"
@@ -148,6 +149,46 @@ public class FSMQueryBuilder {
 			preparedStmtList.add(dsoId);
 		}
 		return addPaginationWrapper(builder.toString(), preparedStmtList, criteria);
+
+	}
+
+	public String getFSMSearchByDriverQuery(String driverId, Long from_Date, Long to_Date, List<Object> preparedStmtList) {
+
+		StringBuilder builder = new StringBuilder(QUERY);
+		if (from_Date !=null && to_Date != null) {
+			Calendar fromDate = Calendar.getInstance(TimeZone.getDefault());
+			fromDate.setTimeInMillis(from_Date);
+			fromDate.set(Calendar.HOUR_OF_DAY, 0);
+			fromDate.set(Calendar.MINUTE, 0);
+			fromDate.set(Calendar.SECOND, 0);
+
+			Calendar toDate = Calendar.getInstance(TimeZone.getDefault());
+			toDate.setTimeInMillis(to_Date);
+			toDate.set(Calendar.HOUR_OF_DAY, 23);
+			toDate.set(Calendar.MINUTE, 59);
+			toDate.set(Calendar.SECOND, 59);
+			toDate.set(Calendar.MILLISECOND, 0);
+			addClauseIfRequired(preparedStmtList, builder);
+			builder.append(" fsm.createdtime BETWEEN ").append(fromDate.getTimeInMillis()).append(" AND ")
+					.append(toDate.getTimeInMillis());
+		}
+
+		if(org.apache.commons.lang3.StringUtils.isNotBlank(driverId)){
+			addClauseIfRequired(preparedStmtList, builder);
+			builder.append(" fsm.driver_id = ?");
+			preparedStmtList.add(driverId);
+		}
+
+
+
+		// Insert date filter before ORDER BY
+		/*return DRIVER_QUERY.replace(
+				"ORDER BY ursbd.booking_id, urwtfp.createdtime DESC",
+				"AND ursbd.lastmodifiedtime BETWEEN ? AND ? " +
+						"AND ursbd.booking_status = 'TANKER_DELIVERED' " +
+						"ORDER BY ursbd.booking_id, urwtfp.createdtime DESC"
+		);*/
+		return builder.toString();
 
 	}
 
