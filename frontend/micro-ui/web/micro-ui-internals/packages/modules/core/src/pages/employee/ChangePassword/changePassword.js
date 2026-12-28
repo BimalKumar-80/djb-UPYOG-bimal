@@ -79,7 +79,7 @@ const ChangePasswordComponent = ({ config: propsConfig, t }) => {
     }
   };
 
-  const navigateToLogin = () => navigate("/digit-ui/employee/user/login", { replace: true });
+  const navigateToLogin = () => navigate("/digit-ui/user/login", { replace: true });
 
   const [username, password, confirmPassword] = propsConfig.inputs;
 

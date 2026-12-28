@@ -42,7 +42,7 @@ const sidebarHiddenFor = [
   "digit-ui/citizen/register/name",
   "/digit-ui/citizen/select-language",
   "/digit-ui/citizen/select-location",
-  "/digit-ui/citizen/login",
+  "/digit-ui/user/login",
   "/digit-ui/citizen/register/otp",
   "/digit-ui/citizen/verificationsearch-home", // route for verificationsearch component
 ];
@@ -85,7 +85,7 @@ const Home = ({
       }
     } catch (e) {
       console.error("Logout failed", e);
-      window.location.replace("/digit-ui/citizen/login");
+      window.location.replace("/digit-ui/user/login");
     }
     setShowDialog(false);
   };

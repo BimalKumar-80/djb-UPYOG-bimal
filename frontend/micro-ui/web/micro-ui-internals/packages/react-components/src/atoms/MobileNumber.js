@@ -3,10 +3,7 @@ import PropTypes from "prop-types";
 
 const MobileNumber = (props) => {
   const onChange = (e) => {
-    let val = e.target.value;
-    if (isNaN(val) || [" ", "e", "E"].some((e) => val.includes(e)) || val.length > (props.maxLength || 10)) {
-      val = val.slice(0, -1);
-    }
+    const val = e.target.value.replace(/\D/g, "").slice(0, 10);
     props?.onChange?.(val);
   };
 
@@ -28,6 +25,7 @@ const MobileNumber = (props) => {
             type={"text"}
             name={props.name}
             id={props.id || "Mobile"}
+            inputMode="numeric"
             className={`employee-card-input ${props.disable && "disabled"} focus-visible ${props.errorStyle && "employee-card-input-error"}`}
             placeholder={props.placeholder}
             onChange={onChange}
@@ -36,7 +34,7 @@ const MobileNumber = (props) => {
             style={{ ...props.style, borderRadius: "0 6px 6px 0" }}
             // defaultValue={props.defaultValue || ""}
             minLength={props.minlength}
-            maxLength={props.maxlength}
+            maxLength={10}
             max={props.max}
             pattern={props.pattern}
             min={props.min}

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
+import { initKeycloak } from "../../../auth/keyCloak";
 
 // Helper to set user details in localStorage
 const setUserDetail = (userObject, userType) => {
@@ -26,29 +27,19 @@ const Login = () => {
   const [user, setUser] = useState(null);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    const kc = window.keycloak;
-
-    if (!kc) {
-      const isEmployee = window.location.pathname.includes("employee");
-
-      const redirectPath = isEmployee ? "/digit-ui/employee/user/login" : "/digit-ui/citizen";
-
-      const from = encodeURIComponent(window.location.pathname + window.location.search);
-
-      window.location.href = `${redirectPath}?from=${from}`;
-    }
-  }, []);
-
   // Step 2: Fetch user details
   useEffect(() => {
     const loadUser = async () => {
       try {
-        const kc = window.keycloak;
+        const kc = await initKeycloak();
 
-        if (!kc?.authenticated) {
+        if (!kc) {
+          throw new Error("Keycloak is unavailable on this page.");
+        }
+
+        if (!kc.authenticated) {
           kc.login({
-            redirectUri: window.location.origin + "/digit-ui/citizen/login",
+            redirectUri: window.location.origin + "/digit-ui/user/login",
           });
           return;
         }

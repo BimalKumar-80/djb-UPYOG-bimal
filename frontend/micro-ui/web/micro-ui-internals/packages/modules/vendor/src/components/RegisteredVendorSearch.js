@@ -124,20 +124,20 @@ const RegisteredVendorSearch = ({
       case "dropdown":
         return (
           <Controller
-            render={(props) => (
+            name={input.name}
+            control={control}
+            defaultValue={null}
+            render={({ field }) => (
               <Dropdown
                 option={input.options}
                 optionKey={input.optionsKey}
-                value={props.value}
-                selected={props.value}
-                select={props.onChange}
+                value={field.value}
+                selected={field.value}
+                select={field.onChange}
                 t={t}
                 placeholder={input.label}
               />
             )}
-            name={input.name}
-            control={control}
-            defaultValue={null}
           />
         );
       default: {

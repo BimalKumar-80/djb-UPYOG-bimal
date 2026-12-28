@@ -15,20 +15,11 @@ const setUserStorage = (userObject) => {
   localStorage.setItem(`${prefix}.tenant-id`, userObject.tenantId || "");
   localStorage.setItem("tenant-id", userObject.tenantId || "");
 
-  localStorage.setItem(
-    "citizen.userRequestObject",
-    JSON.stringify(userObject)
-  );
-
+  localStorage.setItem("citizen.userRequestObject", JSON.stringify(userObject));
   localStorage.setItem("locale", locale);
   localStorage.setItem("Employee.locale", locale);
-
   localStorage.setItem("user-info", JSON.stringify(userObject));
-
-  localStorage.setItem(
-    `${prefix}.user-info`,
-    JSON.stringify(userObject)
-  );
+  localStorage.setItem(`${prefix}.user-info`, JSON.stringify(userObject));
 };
 
 const initializeUserSession = (userObject) => {
@@ -36,14 +27,11 @@ const initializeUserSession = (userObject) => {
     info: userObject,
   };
 
-  // Initialize application session.
   Digit.SessionStorage.set("User", user);
   Digit.UserService.setUser(user);
 
-  // Restore localStorage.
   setUserStorage(userObject);
 
-  // Set application user type.
   Digit.UserService.setType(
     userObject.type?.toUpperCase() === "CITIZEN"
       ? "citizen"
@@ -51,6 +39,31 @@ const initializeUserSession = (userObject) => {
   );
 
   return user;
+};
+
+const getApiErrors = (response) =>
+  response?.response?.data?.Errors ||
+  response?.data?.Errors ||
+  response?.Errors ||
+  [];
+
+const clearUserSession = () => {
+  Digit.SessionStorage.set("User", null);
+  Digit.UserService.setUser(null);
+
+  // Keep Keycloak from treating a backend-revoked token as an active session.
+  window.keycloak?.clearToken?.();
+
+  localStorage.removeItem("user-info");
+  localStorage.removeItem("Employee.user-info");
+  localStorage.removeItem("Citizen.user-info");
+  localStorage.removeItem("citizen.userRequestObject");
+  localStorage.removeItem("token");
+  localStorage.removeItem("Citizen.token");
+  localStorage.removeItem("Employee.token");
+  localStorage.removeItem("tenant-id");
+  localStorage.removeItem("Employee.tenant-id");
+  localStorage.removeItem("Citizen.tenant-id");
 };
 
 const useInitializeUser = (options = {}) => {
@@ -64,7 +77,10 @@ const useInitializeUser = (options = {}) => {
     const kc = window.keycloak;
 
     if (!kc?.authenticated) {
-      setError(new Error("Keycloak user is not authenticated."));
+      setError({
+        code: "UNAUTHENTICATED",
+        message: "Keycloak user is not authenticated.",
+      });
       return null;
     }
 
@@ -72,10 +88,65 @@ const useInitializeUser = (options = {}) => {
     setError(null);
 
     try {
-      // 1. Fetch user details from Keycloak.
-      const userDetailsResponse =
-        await Digit.UserService.fetchUserDetails(kc);
+      // 1. Fetch user details.
+      let userDetailsResponse;
 
+      try {
+        userDetailsResponse =
+          await Digit.UserService.fetchUserDetails(kc);
+      } catch (err) {
+        userDetailsResponse = err;
+      }
+
+      // 2. Extract API errors.
+      const detailsApiErrors = getApiErrors(userDetailsResponse);
+
+      const isAxiosError =
+        userDetailsResponse?.isAxiosError === true ||
+        userDetailsResponse?.response?.status >= 400;
+
+      if (isAxiosError || detailsApiErrors.length > 0) {
+        const apiError = detailsApiErrors[0];
+
+        const errorCode = apiError?.code;
+        const errorMessage =
+          apiError?.message ||
+          userDetailsResponse?.message ||
+          "Unable to fetch user details.";
+
+        const isInvalidToken =
+          errorCode === "INVALID_TOKEN" ||
+          errorMessage.toLowerCase().includes("invalid or expired authentication token") ||
+          errorMessage.toLowerCase().includes("token has been revoked");
+
+        console.error("USER DETAILS API ERROR:", {
+          status: userDetailsResponse?.response?.status,
+          code: errorCode,
+          message: errorMessage,
+          isInvalidToken,
+        });
+
+        const errorState = {
+          code: errorCode,
+          message: errorMessage,
+          isInvalidToken,
+        };
+
+        setError(errorState);
+
+        // Redirect when the Keycloak token is invalid or revoked.
+        if (isInvalidToken) {
+          clearUserSession();
+          setUser(null);
+
+          window.location.replace("/digit-ui/user/login");
+          return null;
+        }
+
+        return null;
+      }
+
+      // 3. Extract user information.
       const userInfo =
         userDetailsResponse?.user ||
         userDetailsResponse?.UserRequest ||
@@ -85,7 +156,7 @@ const useInitializeUser = (options = {}) => {
         throw new Error("Unable to fetch user information.");
       }
 
-      // 2. Get tenant ID and UUID.
+      // 4. Get tenant ID and UUID.
       const tenantId =
         userInfo.tenantId ||
         kc.idTokenParsed?.tenantId ||
@@ -100,7 +171,7 @@ const useInitializeUser = (options = {}) => {
         throw new Error("User UUID or tenant ID is missing.");
       }
 
-      // 3. Fetch complete application user profile.
+      // 5. Fetch complete application user profile.
       const response = await axios.post(
         "/user/_search",
         {
@@ -122,6 +193,7 @@ const useInitializeUser = (options = {}) => {
       );
 
       const finalUser = response?.data?.user?.[0] || userInfo;
+
       const resolvedType =
         finalUser?.type ||
         userInfo?.type ||
@@ -133,8 +205,7 @@ const useInitializeUser = (options = {}) => {
         throw new Error("User type is missing.");
       }
 
-      // User type may be omitted by the user search response; recover it from
-      // the authenticated Keycloak claims or configured local development type.
+      // 6. Initialize user session.
       const initializedUser = initializeUserSession({
         ...finalUser,
         type: resolvedType.toUpperCase(),
@@ -144,16 +215,22 @@ const useInitializeUser = (options = {}) => {
 
       return initializedUser;
     } catch (err) {
+      const apiErrors = getApiErrors(err);
+      const apiError = apiErrors[0];
+
       console.error("User initialization failed:", err);
 
-      setError(err);
+      setError({
+        code: apiError?.code,
+        message: apiError?.message || err.message,
+      });
+
       return null;
     } finally {
       setLoading(false);
     }
   }, []);
 
-  // Automatically fetch user when the hook is mounted.
   useEffect(() => {
     if (enabled) {
       fetchUser();

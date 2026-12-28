@@ -24,7 +24,7 @@ const WNSMyBills = ({ actionButtonLabel, onCountChange }) => {
   }
 
   if (!tenantId && !location?.state?.fromSearchResults) {
-    navigate(`/digit-ui/citizen/login`, { replace: true, state: { from: location.pathname } });
+    navigate(`/digit-ui/user/login`, { replace: true, state: { from: location.pathname } });
   }
 
   let filters = {};

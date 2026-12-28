@@ -81,7 +81,7 @@ const Profile = ({ info, stateName, t }) => {
       )}
       <div className="profile-divider"></div>
       {window.location.href.includes("/employee") &&
-        !window.location.href.includes("/employee/user/login") &&
+        !window.location.href.includes("/user/login") &&
         !window.location.href.includes("employee/user/language-selection") && <ChangeCity t={t} mobileView={true} />}
       <div id="profile-location" className="label-container loc-Profile">
         <div className="label-text">
