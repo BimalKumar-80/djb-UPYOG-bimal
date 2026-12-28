@@ -67,6 +67,7 @@ const WSApplication = ({ application, onScheduleDisconnection }) => {
   return (
     <Card>
       <KeyNote keyValue={t("WS_MYCONNECTIONS_APPLICATION_NO")} note={application?.applicationNo} />
+      <KeyNote keyValue={t("WS_MYCONNECTIONS_CONSUMER_NO")} note={application?.connectionNo || "-"} />
       <KeyNote keyValue={t("WS_SERVICE_NAME")} note={getServiceTypeDisplay(application, t)} />
       <KeyNote
         keyValue={t("WS_CONSUMER_NAME")}
