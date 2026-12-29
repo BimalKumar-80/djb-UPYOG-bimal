@@ -280,6 +280,7 @@ public class InboxService {
 		}
 
 		Map<String, Long> businessServiceSlaMap = new HashMap<>();
+		Map<String, Map<String, Long>> stateSlaMap = new HashMap<>();
 
 		if (!CollectionUtils.isEmpty(moduleSearchCriteria)) {
 			moduleSearchCriteria.put("tenantId", criteria.getTenantId());
@@ -292,6 +293,15 @@ public class InboxService {
 				bussinessSrvs.add(businessService);
 				businessServiceSlaMap.put(businessService.getBusinessService(),
 						businessService.getBusinessServiceSla());
+				Map<String, Long> stateToSla = new HashMap<>();
+				if (!CollectionUtils.isEmpty(businessService.getStates())) {
+					for (State state : businessService.getStates()) {
+						if (state.getState() != null && state.getSla() != null) {
+							stateToSla.put(state.getState(), state.getSla());
+						}
+					}
+				}
+				stateSlaMap.put(businessService.getBusinessService(), stateToSla);
 			}
 			HashMap<String, String> StatusIdNameMap = workflowService.getActionableStatusesForRole(requestInfo,
 					bussinessSrvs, processCriteria);
@@ -762,6 +772,9 @@ public class InboxService {
 							Long applicationServiceSla = getApplicationServiceSla(businessServiceSlaMap,
 									data.get("Data"));
 							data.put("serviceSLA", applicationServiceSla);
+							Long applicationStateSla = getApplicationStateSla(stateSlaMap,
+									data.get("Data"));
+							data.put("stateSLA", applicationStateSla);
 							result.add(data);
 						}
 					}
@@ -1000,6 +1013,7 @@ public class InboxService {
 						JSONObject jsonObject = new JSONObject();
 						jsonObject.put("Data", jsonNode);
 						jsonObject.put("serviceSLA", res.get("serviceSLA"));
+						jsonObject.put("stateSLA", res.get("stateSLA"));
 						inbox.setBusinessObject(toMap(jsonObject));
 						inboxes.add(inbox);
 					});
@@ -1335,6 +1349,68 @@ public class InboxService {
 					Math.round((businessServiceSLA - (currentDate - createdTime)) / ((double) (24 * 60 * 60 * 1000))));
 		}
 		return null;
+	}
+
+	/**
+	 * Calculate state-level remaining SLA in days for WS and SW inbox items.
+	 */
+	@SuppressWarnings("unchecked")
+	private Long getApplicationStateSla(Map<String, Map<String, Long>> stateSlaMap, Object data) {
+		try {
+			if (data == null) {
+				return null;
+			}
+			Long currentDate = System.currentTimeMillis();
+			Map<String, Object> properties = mapper.convertValue(data, Map.class);
+			if (properties == null || !(properties.get("history") instanceof List)) {
+				return null;
+			}
+			List<Object> historyList = (List<Object>) properties.get("history");
+			if (CollectionUtils.isEmpty(historyList) || !(historyList.get(0) instanceof Map)) {
+				return null;
+			}
+			Map<String, Object> history = (Map<String, Object>) historyList.get(0);
+			if (!(history.get("auditDetails") instanceof Map)) {
+				return null;
+			}
+			Map<String, Object> auditDetails = (Map<String, Object>) history.get("auditDetails");
+			if (!(auditDetails.get("lastModifiedTime") instanceof Number)) {
+				return null;
+			}
+			Long lastModifiedTime = ((Number) auditDetails.get("lastModifiedTime")).longValue();
+
+			Long stateSlaMs = null;
+			if (history.get("stateSla") instanceof Number) {
+				stateSlaMs = ((Number) history.get("stateSla")).longValue();
+			} else {
+				String businessService = history.get("businessService") instanceof String
+						? (String) history.get("businessService")
+						: null;
+				String currentState = null;
+				if (history.get("state") instanceof Map) {
+					Object stateNameObj = ((Map<String, Object>) history.get("state")).get("state");
+					if (stateNameObj instanceof String) {
+						currentState = (String) stateNameObj;
+					}
+				}
+				if (businessService != null && currentState != null && stateSlaMap != null) {
+					stateSlaMs = stateSlaMap.getOrDefault(businessService, Collections.emptyMap()).get(currentState);
+				}
+			}
+
+			if (stateSlaMs == null) {
+				return null;
+			}
+
+			long remainingMs = stateSlaMs - (currentDate - lastModifiedTime);
+			if (remainingMs > 0) {
+				return Long.valueOf((long) Math.ceil(remainingMs / ((double) (24 * 60 * 60 * 1000))));
+			}
+			return Long.valueOf((long) Math.floor(remainingMs / ((double) (24 * 60 * 60 * 1000))));
+		} catch (Exception e) {
+			log.warn("Failed to calculate stateSLA for inbox item: {}", e.getMessage());
+			return null;
+		}
 	}
 
 	public List<String> fetchVehicleStateMap(List<String> inputStatuses, RequestInfo requestInfo, String tenantId,
