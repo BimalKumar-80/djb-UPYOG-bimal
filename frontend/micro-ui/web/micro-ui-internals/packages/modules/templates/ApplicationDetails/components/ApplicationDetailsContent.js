@@ -12,11 +12,13 @@ import {
   PDFSvg,
   EditIcon,
   ViewsIcon,
+  Dropdown,
   // DeleteIcon,
 } from "@djb25/digit-ui-react-components";
 import React, { Fragment, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
+import { MUTATION_REJECTION_REASON_OPTIONS } from "../config/WSApproverApplication";
 import BPADocuments from "./BPADocuments";
 import InspectionReport from "./InspectionReport";
 import NOCDocuments from "./NOCDocuments";
@@ -336,31 +338,6 @@ function ApplicationDetailsContent({
   const documentsDetailIndex = applicationDetails?.applicationDetails?.findIndex((detail) => detail?.additionalDetails?.documents);
   const isDisconnectionExecuted = applicationData?.applicationStatus === "DISCONNECTION_EXECUTED" && applicationData?.applicationType?.includes("DISCONNECT");
 
-  const [docCheckedMap, setDocCheckedMap] = useState({});
-  const [docVerificationMap, setDocVerificationMap] = useState(() => {
-    const saved = applicationData?.additionalDetails?.daDocumentVerification;
-    if (Array.isArray(saved)) {
-      const map = {};
-      saved.forEach((item) => {
-        if (item?.fileStoreId) {
-          map[item.fileStoreId] = {
-            isVerified: item.isVerified,
-            remark: item.remark || "",
-            documentType: item.documentType || "",
-            title: item.title || "",
-          };
-        }
-      });
-      return map;
-    }
-    return {};
-  });
-  const [mutationRecommendationApproved, setMutationRecommendationApproved] = useState(
-    applicationData?.additionalDetails?.mutationRecommendationApproved !== undefined
-      ? applicationData.additionalDetails.mutationRecommendationApproved
-      : null
-  );
-
   const isEmployeeSide = typeof window !== "undefined" && !window.location.href.includes("/citizen");
 
   const currentWorkflowStatus =
@@ -381,6 +358,63 @@ function ApplicationDetailsContent({
     workflowDetails?.data?.timeline?.[0]?.state?.includes("MUTATION")
   );
 
+  const isPendingDAStatus =
+    isEmployeeSide &&
+    (currentWorkflowStatus === "PENDING_FOR_DEALING_ASSISTENCE_VERIFICATION" ||
+      currentWorkflowStatus === "WF_PENDING_FOR_DEALING_ASSISTENCE_VERIFICATION" ||
+      workflowDetails?.data?.actionState?.state === "PENDING_FOR_DEALING_ASSISTENCE_VERIFICATION" ||
+      workflowDetails?.data?.actionState?.state === "WF_PENDING_FOR_DEALING_ASSISTENCE_VERIFICATION" ||
+      workflowDetails?.data?.processInstances?.[0]?.state?.state === "PENDING_FOR_DEALING_ASSISTENCE_VERIFICATION");
+
+  const isMutationPendingDA = isMutation && isPendingDAStatus;
+
+  const [docCheckedMap, setDocCheckedMap] = useState({});
+  const [docVerificationMap, setDocVerificationMap] = useState(() => {
+    if (isMutationPendingDA) return {};
+    const saved = applicationData?.additionalDetails?.daDocumentVerification;
+    if (Array.isArray(saved)) {
+      const map = {};
+      saved.forEach((item) => {
+        if (item?.fileStoreId) {
+          map[item.fileStoreId] = {
+            isVerified: item.isVerified,
+            remark: item.remark || "",
+            documentType: item.documentType || "",
+            title: item.title || "",
+          };
+        }
+      });
+      return map;
+    }
+    return {};
+  });
+  const [mutationRecommendationApproved, setMutationRecommendationApproved] = useState(() =>
+    isMutationPendingDA
+      ? null
+      : applicationData?.additionalDetails?.mutationRecommendationApproved !== undefined
+        ? applicationData.additionalDetails.mutationRecommendationApproved
+        : null
+  );
+  const [mutationRecommendationRemark, setMutationRecommendationRemark] = useState(() =>
+    isMutationPendingDA ? "" : applicationData?.additionalDetails?.mutationRecommendationRemark || ""
+  );
+  const daResetDoneRef = React.useRef(isMutationPendingDA);
+
+  // If workflowDetails resolves asynchronously into Mutation DA state, reset once to keep form fresh
+  useEffect(() => {
+    if (isMutationPendingDA && !daResetDoneRef.current) {
+      daResetDoneRef.current = true;
+      setDocVerificationMap({});
+      setMutationRecommendationApproved(null);
+      setMutationRecommendationRemark("");
+    }
+  }, [isMutationPendingDA]);
+
+  const [zroRecommendationApproved, setZroRecommendationApproved] = useState(null);
+  const [zroRecommendationRemark, setZroRecommendationRemark] = useState("");
+  const [zroSelectedReason, setZroSelectedReason] = useState(null);
+  const [showDaRemarksPanel, setShowDaRemarksPanel] = useState(false);
+
   const isNewConn =
     !isMutation && (
       applicationData?.applicationType?.includes("NEW_") ||
@@ -392,15 +426,14 @@ function ApplicationDetailsContent({
       (typeof window !== "undefined" && window.location.href.includes("WS_AP"))
     );
 
-  const isPendingDAStatus =
-    isEmployeeSide &&
-    (currentWorkflowStatus === "PENDING_FOR_DEALING_ASSISTENCE_VERIFICATION" ||
-      currentWorkflowStatus === "WF_PENDING_FOR_DEALING_ASSISTENCE_VERIFICATION" ||
-      workflowDetails?.data?.actionState?.state === "PENDING_FOR_DEALING_ASSISTENCE_VERIFICATION" ||
-      workflowDetails?.data?.actionState?.state === "WF_PENDING_FOR_DEALING_ASSISTENCE_VERIFICATION" ||
-      workflowDetails?.data?.processInstances?.[0]?.state?.state === "PENDING_FOR_DEALING_ASSISTENCE_VERIFICATION");
-
   const isMutationWaterConnection = applicationData?.applicationType === "MUTATION_WATER_CONNECTION";
+
+  const isMutationZROState =
+    isEmployeeSide &&
+    isMutation &&
+    (currentWorkflowStatus === "PENDING_APPROVAL_FOR_MUTATION" ||
+      workflowDetails?.data?.actionState?.state === "PENDING_APPROVAL_FOR_MUTATION" ||
+      workflowDetails?.data?.processInstances?.[0]?.state?.state === "PENDING_APPROVAL_FOR_MUTATION");
 
   const isDAState =
     currentWorkflowStatus === "PENDING_FOR_DEALING_ASSISTENCE_VERIFICATION" ||
@@ -527,6 +560,9 @@ function ApplicationDetailsContent({
         if (entry.isVerified === true) return true;
         if (entry.isVerified === false) return String(entry.remark || "").trim().length > 0;
       }
+      if (isMutationPendingDA) {
+        return false;
+      }
       if (isPendingDAStatus && !doc?.isDocumentRow) {
         return false;
       }
@@ -537,7 +573,7 @@ function ApplicationDetailsContent({
     !isPendingDAStatus ||
     !isMutationWaterConnection ||
     mutationRecommendationApproved === true ||
-    mutationRecommendationApproved === false;
+    (mutationRecommendationApproved === false && String(mutationRecommendationRemark || "").trim().length > 0);
 
   const isDocVerifState =
     isNewConn
@@ -557,17 +593,29 @@ function ApplicationDetailsContent({
     window.isDocumentsVerified = finalVerified;
   }
 
+  const visibleDocIdsKey = allRequiredDocs.map((d) => d.fileStoreId).filter(Boolean).join(",");
+
   useEffect(() => {
     if (isEmployeeSide && isPendingDAStatus) {
+      const visibleDocIds = new Set(visibleDocIdsKey ? visibleDocIdsKey.split(",") : []);
       window.daVerificationPayload = {
-        daDocumentVerification: Object.entries(docVerificationMap).map(([fileStoreId, info]) => ({
-          fileStoreId,
-          documentType: info?.documentType || "",
-          title: info?.title || "",
-          isVerified: info?.isVerified,
-          ...(info?.isVerified === false ? { remark: String(info?.remark || "").trim() } : {}),
-        })),
-        ...(isMutationWaterConnection ? { mutationRecommendationApproved } : {}),
+        daDocumentVerification: Object.entries(docVerificationMap)
+          .filter(([fileStoreId]) => visibleDocIds.has(fileStoreId))
+          .map(([fileStoreId, info]) => ({
+            fileStoreId,
+            documentType: info?.documentType || "",
+            title: info?.title || "",
+            isVerified: info?.isVerified,
+            ...(info?.isVerified === false ? { remark: String(info?.remark || "").trim() } : {}),
+          })),
+        ...(isMutationWaterConnection
+          ? {
+              mutationRecommendationApproved,
+              ...(mutationRecommendationApproved === false
+                ? { mutationRecommendationRemark: String(mutationRecommendationRemark || "").trim() }
+                : {}),
+            }
+          : {}),
       };
     } else if (typeof window !== "undefined") {
       delete window.daVerificationPayload;
@@ -577,14 +625,73 @@ function ApplicationDetailsContent({
         delete window.daVerificationPayload;
       }
     };
-  }, [isEmployeeSide, isPendingDAStatus, docVerificationMap, isMutationWaterConnection, mutationRecommendationApproved]);
+  }, [isEmployeeSide, isPendingDAStatus, docVerificationMap, visibleDocIdsKey, isMutationWaterConnection, mutationRecommendationApproved, mutationRecommendationRemark]);
 
   useEffect(() => {
     if (isEmployeeSide && isDocVerifState) {
       window.isDocumentsVerified = finalVerified;
       window.dispatchEvent(new CustomEvent("DOCUMENTS_VERIFIED", { detail: finalVerified }));
     }
-  }, [docCheckedMap, docVerificationMap, mutationRecommendationApproved, finalVerified, isEmployeeSide, isDocVerifState]);
+  }, [docCheckedMap, docVerificationMap, mutationRecommendationApproved, mutationRecommendationRemark, finalVerified, isEmployeeSide, isDocVerifState]);
+
+  useEffect(() => {
+    if (isMutationZROState) {
+      const visibleIds = new Set(visibleDocIdsKey ? visibleDocIdsKey.split(",") : []);
+      const zroDaDocs = Object.entries(docVerificationMap)
+        .filter(([fileStoreId]) => visibleIds.has(fileStoreId))
+        .map(([fileStoreId, info]) => ({ fileStoreId, ...info }));
+
+      const isZroNoValid =
+        zroRecommendationApproved === false &&
+        Boolean(zroSelectedReason) &&
+        Boolean(String(zroRecommendationRemark || "").trim());
+      const isZroValid = zroRecommendationApproved === true || isZroNoValid;
+
+      window.zroMutationApproval = zroRecommendationApproved;
+      window.zroMutationValid = isZroValid;
+      window.zroVerificationPayload = {
+        zroRecommendationApproved,
+        ...(zroRecommendationApproved === false
+          ? {
+              zroRecommendationReason: zroSelectedReason || null,
+              zroRecommendationRemark: String(zroRecommendationRemark || "").trim(),
+            }
+          : {}),
+      };
+      window.zroDaSummary = {
+        daDocumentVerification: zroDaDocs,
+        mutationRecommendationApproved,
+        mutationRecommendationRemark: String(mutationRecommendationRemark || "").trim(),
+      };
+      window.dispatchEvent(
+        new CustomEvent("ZRO_MUTATION_APPROVAL_CHANGED", {
+          detail: { approved: zroRecommendationApproved, isValid: isZroValid },
+        })
+      );
+    } else if (typeof window !== "undefined") {
+      delete window.zroMutationApproval;
+      delete window.zroMutationValid;
+      delete window.zroVerificationPayload;
+      delete window.zroDaSummary;
+    }
+    return () => {
+      if (typeof window !== "undefined") {
+        delete window.zroMutationApproval;
+        delete window.zroMutationValid;
+        delete window.zroVerificationPayload;
+        delete window.zroDaSummary;
+      }
+    };
+  }, [
+    isMutationZROState,
+    zroRecommendationApproved,
+    zroSelectedReason,
+    zroRecommendationRemark,
+    docVerificationMap,
+    visibleDocIdsKey,
+    mutationRecommendationApproved,
+    mutationRecommendationRemark,
+  ]);
 
   return (
     <Card className={"employeeCard-override"}>
@@ -1045,7 +1152,10 @@ function ApplicationDetailsContent({
                         type="radio"
                         name="mutation-recommendation-approval"
                         checked={mutationRecommendationApproved === true}
-                        onChange={() => setMutationRecommendationApproved(true)}
+                        onChange={() => {
+                          setMutationRecommendationApproved(true);
+                          setMutationRecommendationRemark("");
+                        }}
                         style={{ width: "16px", height: "16px", accentColor: "#1a67a3", cursor: "pointer" }}
                       />
                       {t("CORE_COMMON_YES")}
@@ -1061,6 +1171,303 @@ function ApplicationDetailsContent({
                       {t("CORE_COMMON_NO")}
                     </label>
                   </div>
+                  {mutationRecommendationApproved === false && (
+                    <div style={{ display: "flex", flexDirection: "column", gap: "4px", width: "100%", maxWidth: "420px" }}>
+                      <label style={{ fontSize: "13px", fontWeight: "600", color: "#0B0C0C" }}>
+                        {t("Rejection Remark")} <span style={{ color: "#d32f2f" }}>*</span>
+                      </label>
+                      <input
+                        type="text"
+                        value={mutationRecommendationRemark}
+                        placeholder={t("Enter rejection remark")}
+                        onChange={(e) => setMutationRecommendationRemark(e.target.value)}
+                        style={{
+                          padding: "8px 10px",
+                          fontSize: "13px",
+                          border: String(mutationRecommendationRemark || "").trim() ? "1px solid #cbd5e1" : "1px solid #d32f2f",
+                          borderRadius: "4px",
+                          outline: "none",
+                          width: "100%",
+                        }}
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+              {isMutationZROState &&
+                (() => {
+                  const visibleIds = new Set(allRequiredDocs.map((d) => d.fileStoreId).filter(Boolean));
+                  const zroDaDocs = Object.entries(docVerificationMap)
+                    .filter(([fileStoreId]) => visibleIds.has(fileStoreId))
+                    .map(([fileStoreId, info]) => ({ fileStoreId, ...info }));
+                  const hasDaDecl = mutationRecommendationApproved === true || mutationRecommendationApproved === false;
+                  if (zroDaDocs.length === 0 && !hasDaDecl) return null;
+
+                  const verifiedCount = zroDaDocs.filter((d) => d.isVerified === true).length;
+                  const unverifiedCount = zroDaDocs.filter((d) => d.isVerified === false).length;
+                  const formatDocLabel = (doc) => {
+                    if (doc?.documentType) {
+                      return String(doc.documentType)
+                        .split(".")
+                        .pop()
+                        .replace(/_/g, " ")
+                        .replace(/\b\w/g, (c) => c.toUpperCase());
+                    }
+                    return doc?.title ? t(doc.title) : t("Document");
+                  };
+
+                  return (
+                    <div
+                      style={{
+                        marginTop: "16px",
+                        border: "1px solid #cbd5e1",
+                        borderLeft: "4px solid #00497e",
+                        borderRadius: "6px",
+                        backgroundColor: "#f8fafc",
+                        overflow: "hidden",
+                      }}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setShowDaRemarksPanel((prev) => !prev)}
+                        style={{
+                          width: "100%",
+                          padding: "12px 16px",
+                          backgroundColor: "#f1f5f9",
+                          border: "none",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          gap: "12px",
+                          flexWrap: "wrap",
+                          cursor: "pointer",
+                          textAlign: "left",
+                        }}
+                      >
+                        <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+                          <span style={{ fontSize: "14px", fontWeight: "700", color: "#00497e" }}>
+                            {t("Dealing Assistant Verification & Remarks")}
+                          </span>
+                          {zroDaDocs.length > 0 && (
+                            <span
+                              style={{
+                                padding: "2px 8px",
+                                borderRadius: "999px",
+                                fontSize: "11px",
+                                fontWeight: "700",
+                                backgroundColor: unverifiedCount > 0 ? "#fee2e2" : "#dcfce7",
+                                color: unverifiedCount > 0 ? "#991b1b" : "#166534",
+                                border: unverifiedCount > 0 ? "1px solid #fca5a5" : "1px solid #86efac",
+                              }}
+                            >
+                              {`${verifiedCount}/${zroDaDocs.length} Verified`}
+                            </span>
+                          )}
+                          {hasDaDecl && (
+                            <span
+                              style={{
+                                padding: "2px 8px",
+                                borderRadius: "999px",
+                                fontSize: "11px",
+                                fontWeight: "700",
+                                backgroundColor: mutationRecommendationApproved ? "#dcfce7" : "#fee2e2",
+                                color: mutationRecommendationApproved ? "#166534" : "#991b1b",
+                                border: mutationRecommendationApproved ? "1px solid #86efac" : "1px solid #fca5a5",
+                              }}
+                            >
+                              {mutationRecommendationApproved ? t("Recommended") : t("Not Recommended")}
+                            </span>
+                          )}
+                        </div>
+                        <span style={{ fontSize: "13px", fontWeight: "600", color: "#00497e", whiteSpace: "nowrap" }}>
+                          {showDaRemarksPanel ? `${t("Hide")} ▲` : `${t("View Remarks")} ▼`}
+                        </span>
+                      </button>
+
+                      {showDaRemarksPanel && (
+                        <div style={{ padding: "12px 16px", display: "flex", flexDirection: "column", gap: "10px", borderTop: "1px solid #cbd5e1" }}>
+                          {zroDaDocs.map((doc, idx) => {
+                            const isYes = doc?.isVerified === true;
+                            return (
+                              <div
+                                key={doc?.fileStoreId || idx}
+                                style={{
+                                  padding: "10px 12px",
+                                  backgroundColor: "#ffffff",
+                                  border: "1px solid #e2e8f0",
+                                  borderRadius: "4px",
+                                  display: "flex",
+                                  flexDirection: "column",
+                                  gap: "4px",
+                                }}
+                              >
+                                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
+                                  <span style={{ fontSize: "13px", fontWeight: "600", color: "#0B0C0C", flex: "1", minWidth: "200px" }}>
+                                    {t(`The ${formatDocLabel(doc)} submitted by the consumer have been duly verified and matched`)}
+                                  </span>
+                                  <span
+                                    style={{
+                                      padding: "2px 10px",
+                                      borderRadius: "999px",
+                                      fontSize: "12px",
+                                      fontWeight: "700",
+                                      backgroundColor: isYes ? "#dcfce7" : "#fee2e2",
+                                      color: isYes ? "#166534" : "#991b1b",
+                                      border: isYes ? "1px solid #86efac" : "1px solid #fca5a5",
+                                      flexShrink: 0,
+                                    }}
+                                  >
+                                    {isYes ? t("CORE_COMMON_YES") : t("CORE_COMMON_NO")}
+                                  </span>
+                                </div>
+                                {!isYes && doc?.remark && (
+                                  <div style={{ fontSize: "12px", color: "#505a5f" }}>
+                                    <strong style={{ color: "#0B0C0C" }}>{t("Remark")}:</strong> {doc.remark}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+
+                          {hasDaDecl && (
+                            <div
+                              style={{
+                                padding: "10px 12px",
+                                backgroundColor: "#ffffff",
+                                border: "1px solid #e2e8f0",
+                                borderRadius: "4px",
+                                display: "flex",
+                                flexDirection: "column",
+                                gap: "4px",
+                              }}
+                            >
+                              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
+                                <span style={{ fontSize: "13px", fontWeight: "600", color: "#0B0C0C", flex: "1", minWidth: "200px" }}>
+                                  {t("I hereby agree with and approve the recommendation for mutation.")}
+                                </span>
+                                <span
+                                  style={{
+                                    padding: "2px 10px",
+                                    borderRadius: "999px",
+                                    fontSize: "12px",
+                                    fontWeight: "700",
+                                    backgroundColor: mutationRecommendationApproved ? "#dcfce7" : "#fee2e2",
+                                    color: mutationRecommendationApproved ? "#166534" : "#991b1b",
+                                    border: mutationRecommendationApproved ? "1px solid #86efac" : "1px solid #fca5a5",
+                                    flexShrink: 0,
+                                  }}
+                                >
+                                  {mutationRecommendationApproved ? t("CORE_COMMON_YES") : t("CORE_COMMON_NO")}
+                                </span>
+                              </div>
+                              {mutationRecommendationApproved === false && mutationRecommendationRemark && (
+                                <div style={{ fontSize: "12px", color: "#505a5f" }}>
+                                  <strong style={{ color: "#0B0C0C" }}>{t("Rejection Remark")}:</strong> {mutationRecommendationRemark}
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+              {isMutationZROState && (
+                <div
+                  style={{
+                    marginTop: "16px",
+                    padding: "16px",
+                    backgroundColor: "#f8fafc",
+                    border: "1px solid #cbd5e1",
+                    borderRadius: "6px",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "10px",
+                  }}
+                >
+                  <div style={{ fontSize: "14px", fontWeight: "600", color: "#0B0C0C" }}>
+                    {t("I hereby agree with and approve the recommendation for mutation.")}
+                    <span style={{ color: "#d32f2f", marginLeft: "4px" }}>*</span>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
+                    <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "14px", color: "#0B0C0C", cursor: "pointer", margin: 0 }}>
+                      <input
+                        type="radio"
+                        name="zro-mutation-recommendation-approval"
+                        checked={zroRecommendationApproved === true}
+                        onChange={() => {
+                          setZroRecommendationApproved(true);
+                          setZroSelectedReason(null);
+                          setZroRecommendationRemark("");
+                        }}
+                        style={{ width: "16px", height: "16px", accentColor: "#1a67a3", cursor: "pointer" }}
+                      />
+                      {t("CORE_COMMON_YES")}
+                    </label>
+                    <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "14px", color: "#0B0C0C", cursor: "pointer", margin: 0 }}>
+                      <input
+                        type="radio"
+                        name="zro-mutation-recommendation-approval"
+                        checked={zroRecommendationApproved === false}
+                        onChange={() => setZroRecommendationApproved(false)}
+                        style={{ width: "16px", height: "16px", accentColor: "#1a67a3", cursor: "pointer" }}
+                      />
+                      {t("CORE_COMMON_NO")}
+                    </label>
+                  </div>
+                  {zroRecommendationApproved === false && (
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: typeof window !== "undefined" && window.innerWidth < 768 ? "1fr" : "1fr 1fr",
+                        gap: "16px",
+                        alignItems: "start",
+                        width: "100%",
+                        marginTop: "4px",
+                      }}
+                    >
+                      <div style={{ display: "flex", flexDirection: "column", gap: "6px", minWidth: 0 }}>
+                        <label style={{ fontSize: "13px", fontWeight: "600", color: "#0B0C0C" }}>
+                          {t("WF_REASON_LABEL") !== "WF_REASON_LABEL" ? t("WF_REASON_LABEL") : t("Reason")}{" "}
+                          <span style={{ color: "#d32f2f" }}>*</span>
+                        </label>
+                        <Dropdown
+                          option={MUTATION_REJECTION_REASON_OPTIONS}
+                          autoComplete="off"
+                          optionKey="name"
+                          id="zroMutationActionReason"
+                          select={(val) => setZroSelectedReason(val)}
+                          selected={zroSelectedReason}
+                          t={t}
+                          placeholder={t("WF_SELECT_REASON_PLACEHOLDER") || "Select Reason"}
+                          style={{ width: "100%", marginBottom: 0 }}
+                        />
+                      </div>
+
+                      <div style={{ display: "flex", flexDirection: "column", gap: "6px", minWidth: 0 }}>
+                        <label style={{ fontSize: "13px", fontWeight: "600", color: "#0B0C0C" }}>
+                          {t("Rejection Remark")} <span style={{ color: "#d32f2f" }}>*</span>
+                        </label>
+                        <input
+                          type="text"
+                          value={zroRecommendationRemark}
+                          placeholder={t("Enter rejection remark")}
+                          onChange={(e) => setZroRecommendationRemark(e.target.value)}
+                          style={{
+                            height: "40px",
+                            padding: "8px 12px",
+                            fontSize: "14px",
+                            boxSizing: "border-box",
+                            border: String(zroRecommendationRemark || "").trim() ? "1px solid #cbd5e1" : "1px solid #d32f2f",
+                            borderRadius: "4px",
+                            outline: "none",
+                            width: "100%",
+                            backgroundColor: "#ffffff",
+                          }}
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </React.Fragment>

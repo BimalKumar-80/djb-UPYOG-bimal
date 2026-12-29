@@ -97,7 +97,13 @@ function PropertyDocuments({
     String(applicationStatus || "").toUpperCase().includes("CONNECTION_ACTIVATION") ||
     String(workflowDetails?.data?.actionState?.state || "").toUpperCase().includes("CONNECTION_ACTIVATION");
 
-  const isCheckboxDisabled = window.location.href.includes("citizen") || isZROState || isConnectionActivationState;
+  const isMutationZROState =
+    isMutation &&
+    (applicationStatus === "PENDING_APPROVAL_FOR_MUTATION" ||
+      workflowDetails?.data?.actionState?.state === "PENDING_APPROVAL_FOR_MUTATION" ||
+      workflowDetails?.data?.processInstances?.[0]?.state?.state === "PENDING_APPROVAL_FOR_MUTATION");
+
+  const isCheckboxDisabled = window.location.href.includes("citizen") || isZROState || isMutationZROState || isConnectionActivationState;
 
   useEffect(() => {
     if (parentHandlesVerification) return;
@@ -484,7 +490,13 @@ function PropertyDocuments({
                             value?.originalDoc?.isVerified ??
                             defaultChecked;
                           const isVerifiedVal =
-                            docEntry.isVerified !== undefined ? docEntry.isVerified : fallbackChecked ? true : undefined;
+                            isMutation && isPendingDAStatus
+                              ? docEntry.isVerified
+                              : docEntry.isVerified !== undefined
+                                ? docEntry.isVerified
+                                : fallbackChecked
+                                  ? true
+                                  : undefined;
                           const remarkVal = docEntry.remark || "";
 
                           const updateDocVerify = (nextVerified, nextRemark) => {

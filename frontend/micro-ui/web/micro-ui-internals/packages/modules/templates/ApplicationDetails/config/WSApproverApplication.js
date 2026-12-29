@@ -1,6 +1,13 @@
 import { Dropdown, UploadFile } from "@djb25/digit-ui-react-components";
 import React from "react";
 
+export const MUTATION_REJECTION_REASON_OPTIONS = [
+  { code: "INCOMPLETE_DOCUMENTS", name: "Incomplete / Incorrect Documents", i18nKey: "WS_MUTATION_REASON_INCOMPLETE_DOCUMENTS" },
+  { code: "MISMATCH_DETAILS", name: "Mismatch in Owner / Consumer Details", i18nKey: "WS_MUTATION_REASON_MISMATCH_DETAILS" },
+  { code: "INVALID_PROOF", name: "Invalid / Unverified Proof Provided", i18nKey: "WS_MUTATION_REASON_INVALID_PROOF" },
+  { code: "OTHER", name: "Other", i18nKey: "WS_MUTATION_REASON_OTHER" },
+];
+
 export const configWSApproverApplication = ({
   t,
   action,
@@ -14,6 +21,7 @@ export const configWSApproverApplication = ({
   businessService,
   error,
   isReasonRequiredAction,
+  isCommentMandatory = false,
   selectedReason,
   setSelectedReason,
   otherReasonText,
@@ -24,12 +32,7 @@ export const configWSApproverApplication = ({
     checkCondtions = false;
   if (action.isTerminateState) checkCondtions = false;
 
-  const reasonOptions = [
-    { code: "INCOMPLETE_DOCUMENTS", name: "Incomplete / Incorrect Documents", i18nKey: "WS_MUTATION_REASON_INCOMPLETE_DOCUMENTS" },
-    { code: "MISMATCH_DETAILS", name: "Mismatch in Owner / Consumer Details", i18nKey: "WS_MUTATION_REASON_MISMATCH_DETAILS" },
-    { code: "INVALID_PROOF", name: "Invalid / Unverified Proof Provided", i18nKey: "WS_MUTATION_REASON_INVALID_PROOF" },
-    { code: "OTHER", name: "Other", i18nKey: "WS_MUTATION_REASON_OTHER" },
-  ];
+  const reasonOptions = MUTATION_REJECTION_REASON_OPTIONS;
 
   const commentsField = isReasonRequiredAction
     ? [
@@ -54,6 +57,7 @@ export const configWSApproverApplication = ({
         {
           label: t("WF_COMMON_COMMENTS") && t("WF_COMMON_COMMENTS") !== "WF_COMMON_COMMENTS" ? t("WF_COMMON_COMMENTS") : "Comments",
           type: "textarea",
+          isMandatory: isCommentMandatory,
           populators: {
             name: "comments",
           },
@@ -63,6 +67,7 @@ export const configWSApproverApplication = ({
         {
           label: t("WF_COMMON_COMMENTS") && t("WF_COMMON_COMMENTS") !== "WF_COMMON_COMMENTS" ? t("WF_COMMON_COMMENTS") : "Comments",
           type: "textarea",
+          isMandatory: isCommentMandatory,
           populators: {
             name: "comments",
           },
