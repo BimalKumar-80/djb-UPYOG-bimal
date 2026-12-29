@@ -87,18 +87,12 @@ public class RmsKnoValidationRepository {
     }
 
     /**
-     * Inserts a new audit record into {schema}.eg_ws_rms_kno_validation.
+     * Upserts a valid RMS KNO record into {schema}.eg_ws_rms_kno_validation without requiring
+     * a UNIQUE constraint for ON CONFLICT: updates existing row(s) matching (tenantid, old_kno)
+     * first (preserving original id, createdby, createdtime); inserts only if none exist.
+     * Returns the persisted row id.
      */
-    public void saveValidationRecord(ValidationRecord record) {
-        String sql = schemaSql(
-                "INSERT INTO {schema}.eg_ws_rms_kno_validation " +
-                "(id, tenantid, old_kno, premise_id, kno_flag, non_payment_flag, has_pending_due, " +
-                "rms_status, existing_conn_status, existing_app_status, applicationno, whole_name, " +
-                "address, category, bill_jjr_colony, prem_jjr_colony, raw_response, " +
-                "createdby, createdtime, lastmodifiedby, lastmodifiedtime) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                record.getTenantId());
-
+    public String saveValidationRecord(ValidationRecord record) {
         PGobject rawJsonObject = null;
         if (record.getRawResponseJson() != null) {
             try {
@@ -115,32 +109,110 @@ public class RmsKnoValidationRepository {
         long now = record.getTimestamp() != null ? record.getTimestamp() : System.currentTimeMillis();
         String actor = record.getUserUuid() != null ? record.getUserUuid() : "SYSTEM";
 
-        jdbcTemplate.update(
-                sql,
-                record.getId(),
-                truncate(record.getTenantId(), 250),
-                truncate(record.getOldKno(), 64),
-                truncate(record.getPremiseId(), 64),
-                truncate(record.getKnoFlag(), 64),
-                truncate(record.getNonPaymentFlag(), 64),
+        String tenantId = truncate(record.getTenantId(), 250);
+        String oldKno = truncate(record.getOldKno(), 64);
+        String premiseId = truncate(record.getPremiseId(), 64);
+        String knoFlag = truncate(record.getKnoFlag(), 64);
+        String nonPaymentFlag = truncate(record.getNonPaymentFlag(), 64);
+        String rmsStatus = truncate(record.getRmsStatus(), 64);
+        String existingConnStatus = truncate(record.getExistingConnStatus(), 64);
+        String existingAppStatus = truncate(record.getExistingAppStatus(), 256);
+        String applicationNo = truncate(record.getApplicationNo(), 64);
+        String wholeName = truncate(record.getWholeName(), 256);
+        String address = truncate(record.getAddress(), 1024);
+        String category = truncate(record.getCategory(), 64);
+        String premjjrColony = truncate(record.getPremjjrColony(), 16);
+        String truncatedActor = truncate(actor, 64);
+
+        // 1. Update existing row if this (tenantid, old_kno) is already present
+        String updateSql = schemaSql(
+                "UPDATE {schema}.eg_ws_rms_kno_validation SET " +
+                "premise_id           = COALESCE(?, premise_id), " +
+                "kno_flag             = ?, " +
+                "non_payment_flag     = ?, " +
+                "has_pending_due      = ?, " +
+                "rms_status           = ?, " +
+                "existing_conn_status = ?, " +
+                "existing_app_status  = ?, " +
+                "applicationno        = COALESCE(?, applicationno), " +
+                "whole_name           = COALESCE(?, whole_name), " +
+                "address              = COALESCE(?, address), " +
+                "category             = COALESCE(?, category), " +
+                "bill_jjr_colony      = ?, " +
+                "prem_jjr_colony      = COALESCE(?, prem_jjr_colony), " +
+                "raw_response         = ?, " +
+                "lastmodifiedby       = ?, " +
+                "lastmodifiedtime     = ? " +
+                "WHERE tenantid = ? AND old_kno = ? " +
+                "RETURNING id",
+                record.getTenantId());
+
+        List<String> updatedIds = jdbcTemplate.query(
+                updateSql,
+                (rs, rowNum) -> rs.getString("id"),
+                premiseId,
+                knoFlag,
+                nonPaymentFlag,
                 record.getHasPendingDue(),
-                truncate(record.getRmsStatus(), 64),
-                truncate(record.getExistingConnStatus(), 64),
-                truncate(record.getExistingAppStatus(), 256),
-                truncate(record.getApplicationNo(), 64),
-                truncate(record.getWholeName(), 256),
-                truncate(record.getAddress(), 1024),
-                truncate(record.getCategory(), 64),
+                rmsStatus,
+                existingConnStatus,
+                existingAppStatus,
+                applicationNo,
+                wholeName,
+                address,
+                category,
                 record.getBilljjrcolony(),
-                truncate(record.getPremjjrColony(), 16),
+                premjjrColony,
                 rawJsonObject,
-                truncate(actor, 64),
+                truncatedActor,
                 now,
-                truncate(actor, 64),
+                tenantId,
+                oldKno);
+
+        if (!updatedIds.isEmpty()) {
+            String existingId = updatedIds.get(0);
+            log.info("Updated existing RMS KNO validation record id={} for oldKno={} rmsStatus={}",
+                    existingId, oldKno, rmsStatus);
+            return existingId;
+        }
+
+        // 2. Insert new row when (tenantid, old_kno) does not yet exist
+        String insertSql = schemaSql(
+                "INSERT INTO {schema}.eg_ws_rms_kno_validation " +
+                "(id, tenantid, old_kno, premise_id, kno_flag, non_payment_flag, has_pending_due, " +
+                "rms_status, existing_conn_status, existing_app_status, applicationno, whole_name, " +
+                "address, category, bill_jjr_colony, prem_jjr_colony, raw_response, " +
+                "createdby, createdtime, lastmodifiedby, lastmodifiedtime) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                record.getTenantId());
+
+        jdbcTemplate.update(
+                insertSql,
+                record.getId(),
+                tenantId,
+                oldKno,
+                premiseId,
+                knoFlag,
+                nonPaymentFlag,
+                record.getHasPendingDue(),
+                rmsStatus,
+                existingConnStatus,
+                existingAppStatus,
+                applicationNo,
+                wholeName,
+                address,
+                category,
+                record.getBilljjrcolony(),
+                premjjrColony,
+                rawJsonObject,
+                truncatedActor,
+                now,
+                truncatedActor,
                 now);
 
-        log.info("Saved RMS KNO validation record id={} for oldKno={} rmsStatus={}",
-                record.getId(), record.getOldKno(), record.getRmsStatus());
+        log.info("Inserted new RMS KNO validation record id={} for oldKno={} rmsStatus={}",
+                record.getId(), oldKno, rmsStatus);
+        return record.getId();
     }
 
     private String schemaSql(String sql, String tenantId) {
