@@ -51,6 +51,9 @@ public class WaterBillingCycleRowMapper implements RowMapper<WaterBillingCycle> 
         cycle.setCreatedtime(nullableLong(rs, "createdtime"));
         cycle.setLastmodifiedby(rs.getString("lastmodifiedby"));
         cycle.setLastmodifiedtime(nullableLong(rs, "lastmodifiedtime"));
+        cycle.setBillround(rs.getString("billround"));
+        short billRoundStartDay = rs.getShort("billroundstartday");
+        cycle.setBillroundstartday(rs.wasNull() ? null : billRoundStartDay);
         return cycle;
     }
 

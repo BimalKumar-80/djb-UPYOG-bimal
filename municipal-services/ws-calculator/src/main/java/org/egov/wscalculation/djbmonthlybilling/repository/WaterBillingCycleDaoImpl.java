@@ -30,7 +30,7 @@ public class WaterBillingCycleDaoImpl implements WaterBillingCycleDao {
 				c.getAveragecyclecount(), c.getProvisionalcyclecount(), value(c.getZrostatus()), c.getZroremarks(),
 				c.getZroactionby(), c.getZroactiondate(), c.getCalculationid(), c.getDemandid(), c.getBillid(),
 				value(c.getCorrectionstatus()), value(c.getStatus()), c.getCreatedby(), c.getCreatedtime(),
-				c.getLastmodifiedby(), c.getLastmodifiedtime());
+				c.getLastmodifiedby(), c.getLastmodifiedtime(), c.getBillround(), c.getBillroundstartday());
 	}
 
 	@Override
@@ -43,7 +43,7 @@ public class WaterBillingCycleDaoImpl implements WaterBillingCycleDao {
 				c.getAveragecyclecount(), c.getProvisionalcyclecount(), value(c.getZrostatus()), c.getZroremarks(),
 				c.getZroactionby(), c.getZroactiondate(), c.getCalculationid(), c.getDemandid(), c.getBillid(),
 				value(c.getCorrectionstatus()), value(c.getStatus()), c.getLastmodifiedby(), c.getLastmodifiedtime(),
-				c.getTenantid(), c.getId());
+				c.getBillround(), c.getBillroundstartday(), c.getTenantid(), c.getId());
 	}
 
 	@Override

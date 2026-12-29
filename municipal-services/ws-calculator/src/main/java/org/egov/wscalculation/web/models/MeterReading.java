@@ -1,5 +1,6 @@
 package org.egov.wscalculation.web.models;
 
+import java.util.Map;
 import java.util.Objects;
 
 import javax.validation.constraints.NotNull;
@@ -120,7 +121,35 @@ public class MeterReading {
 
 	@JsonProperty("billingCycleId")
 	private String billingCycleId = null;
-	
+
+	/** Additional meter-reading metadata persisted with the reading. */
+	@SafeHtml
+	@JsonProperty("consumerStatus")
+	private String consumerStatus = null;
+
+	@JsonProperty("lat")
+	private Double lat = null;
+
+	@JsonProperty("lon")
+	private Double lon = null;
+
+	@SafeHtml
+	@JsonProperty("reqNo")
+	private String reqNo = null;
+
+	@JsonProperty("editReason")
+	private String editReason = null;
+
+	@JsonProperty("fileDetails")
+	private Map<String, Object> fileDetails = null;
+
+	@SafeHtml
+	@JsonProperty("billRound")
+	private String billRound = null;
+
+	@JsonProperty("billRoundStartDay")
+	private Short billRoundStartDay = null;
+
 	@SafeHtml
 	@JsonProperty("status")
 	private String status = null;
@@ -380,6 +409,38 @@ public class MeterReading {
 		return this;
 	}
 
+	@ApiModelProperty(value = "Consumer status captured with the meter reading")
+	public String getConsumerStatus() { return consumerStatus; }
+	public void setConsumerStatus(String consumerStatus) { this.consumerStatus = consumerStatus; }
+
+	@ApiModelProperty(value = "Latitude captured with the meter reading")
+	public Double getLat() { return lat; }
+	public void setLat(Double lat) { this.lat = lat; }
+
+	@ApiModelProperty(value = "Longitude captured with the meter reading")
+	public Double getLon() { return lon; }
+	public void setLon(Double lon) { this.lon = lon; }
+
+	@ApiModelProperty(value = "Meter-reading request number")
+	public String getReqNo() { return reqNo; }
+	public void setReqNo(String reqNo) { this.reqNo = reqNo; }
+
+	@ApiModelProperty(value = "Reason for editing the meter reading")
+	public String getEditReason() { return editReason; }
+	public void setEditReason(String editReason) { this.editReason = editReason; }
+
+	@ApiModelProperty(value = "Flexible file-store metadata persisted as JSONB")
+	public Map<String, Object> getFileDetails() { return fileDetails; }
+	public void setFileDetails(Map<String, Object> fileDetails) { this.fileDetails = fileDetails; }
+
+	@ApiModelProperty(value = "DJB billing round code, stored against the billing cycle")
+	public String getBillRound() { return billRound; }
+	public void setBillRound(String billRound) { this.billRound = billRound; }
+
+	@ApiModelProperty(value = "Billing round start day stored against the billing cycle")
+	public Short getBillRoundStartDay() { return billRoundStartDay; }
+	public void setBillRoundStartDay(Short billRoundStartDay) { this.billRoundStartDay = billRoundStartDay; }
+
 	@Override
 	public boolean equals(java.lang.Object o) {
 		if (this == o) {
@@ -398,13 +459,22 @@ public class MeterReading {
 				&& Objects.equals(this.currentReadingDate, meterReading.currentReadingDate)
 				&& Objects.equals(this.consumption, meterReading.consumption)
 				&& Objects.equals(this.tenantId, meterReading.tenantId)
-				&& Objects.equals(this.billingCycleId, meterReading.billingCycleId);
+				&& Objects.equals(this.billingCycleId, meterReading.billingCycleId)
+				&& Objects.equals(this.consumerStatus, meterReading.consumerStatus)
+				&& Objects.equals(this.lat, meterReading.lat)
+				&& Objects.equals(this.lon, meterReading.lon)
+				&& Objects.equals(this.reqNo, meterReading.reqNo)
+				&& Objects.equals(this.editReason, meterReading.editReason)
+				&& Objects.equals(this.fileDetails, meterReading.fileDetails)
+				&& Objects.equals(this.billRound, meterReading.billRound)
+				&& Objects.equals(this.billRoundStartDay, meterReading.billRoundStartDay);
 	}
 
 	@Override
 	public int hashCode() {
 		return Objects.hash(id, billingPeriod, meterStatus, lastReading, lastReadingDate, currentReading,
-				currentReadingDate, tenantId, billingCycleId);
+				currentReadingDate, tenantId, billingCycleId, consumerStatus, lat, lon, reqNo, editReason,
+				fileDetails, billRound, billRoundStartDay);
 	}
 
 	@Override
@@ -422,6 +492,14 @@ public class MeterReading {
 		sb.append("    consumption: ").append(toIndentedString(consumption)).append("\n");
 		sb.append("	   tenantId: ").append(toIndentedString(tenantId)).append("\n");
 		sb.append("    billingCycleId: ").append(toIndentedString(billingCycleId)).append("\n");
+		sb.append("    consumerStatus: ").append(toIndentedString(consumerStatus)).append("\n");
+		sb.append("    lat: ").append(toIndentedString(lat)).append("\n");
+		sb.append("    lon: ").append(toIndentedString(lon)).append("\n");
+		sb.append("    reqNo: ").append(toIndentedString(reqNo)).append("\n");
+		sb.append("    editReason: ").append(toIndentedString(editReason)).append("\n");
+		sb.append("    fileDetails: ").append(toIndentedString(fileDetails)).append("\n");
+		sb.append("    billRound: ").append(toIndentedString(billRound)).append("\n");
+		sb.append("    billRoundStartDay: ").append(toIndentedString(billRoundStartDay)).append("\n");
 		sb.append("}");
 		return sb.toString();
 	}

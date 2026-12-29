@@ -69,8 +69,8 @@ public class DJBMonthlyBillingQueryBuilder {
 				+ "currentreading, currentreadingdate, actualconsumption, averageconsumption, billingconsumption, "
 				+ "previousconsumption, deviationfactor, onepointfivexflag, averagecyclecount, provisionalcyclecount, "
 				+ "zrostatus, zroremarks, zroactionby, zroactiondate, calculationid, demandid, billid, "
-				+ "correctionstatus, status, createdby, createdtime, lastmodifiedby, lastmodifiedtime) "
-				+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+				+ "correctionstatus, status, createdby, createdtime, lastmodifiedby, lastmodifiedtime, billround, billroundstartday) "
+				+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 	}
 
 	public String updateBillingCycle() {
@@ -81,7 +81,8 @@ public class DJBMonthlyBillingQueryBuilder {
 				+ "billingconsumption = ?, previousconsumption = ?, deviationfactor = ?, onepointfivexflag = ?, "
 				+ "averagecyclecount = ?, provisionalcyclecount = ?, zrostatus = ?, zroremarks = ?, zroactionby = ?, "
 				+ "zroactiondate = ?, calculationid = ?, demandid = ?, billid = ?, correctionstatus = ?, status = ?, "
-				+ "lastmodifiedby = ?, lastmodifiedtime = ? WHERE tenantid = ? AND id = ?";
+				+ "lastmodifiedby = ?, lastmodifiedtime = ?, billround = ?, billroundstartday = ? "
+				+ "WHERE tenantid = ? AND id = ?";
 	}
 
 	public String findZroById() {

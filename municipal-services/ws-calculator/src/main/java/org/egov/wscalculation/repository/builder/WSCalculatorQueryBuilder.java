@@ -19,23 +19,29 @@ public class WSCalculatorQueryBuilder {
 	private static final String Offset_Limit_String = "OFFSET ? LIMIT ?";
 	private final static String Query = "SELECT mr.id, mr.connectionNo as connectionId, mr.billingPeriod, mr.meterStatus, mr.lastReading, mr.lastReadingDate, mr.currentReading,"
 			+ " mr.currentReadingDate, mr.createdBy as mr_createdBy, mr.tenantid, mr.lastModifiedBy as mr_lastModifiedBy,"
+			+ " mr.consumerstatus as mr_consumerStatus, mr.latitude as mr_latitude, mr.longitude as mr_longitude,"
+			+ " mr.reqno as mr_reqNo, mr.editreason as mr_editReason, mr.filedetails as mr_fileDetails,"
 			+ " mr.createdTime as mr_createdTime, mr.lastModifiedTime as mr_lastModifiedTime,"
-			+ " bc.readingqualitycode as mr_readingQualityCode, COALESCE(bc.billingconsumption, bc.actualconsumption) as mr_consumption,"
+			+ " bc.billround as mr_billRound, bc.billroundstartday as mr_billRoundStartDay, bc.readingqualitycode as mr_readingQualityCode, COALESCE(bc.billingconsumption, bc.actualconsumption) as mr_consumption,"
 			+ " bc.id as mr_billingCycleId, bc.status as mr_billingCycleStatus"
 			+ " FROM eg_ws_meterreading mr"
 			+ " LEFT JOIN eg_ws_billingcycle bc ON bc.tenantid = mr.tenantid AND bc.meterreadingid = mr.id";
 
 	private final static String Locality_Query="select mr.connectionNo as connectionId,mr.id,ms.property_id,pa.locality, mr.billingPeriod, mr.meterStatus, mr.lastReading, mr.lastReadingDate, mr.currentReading,mr.currentReadingDate,mr.createdBy as mr_createdBy, mr.tenantid, mr.lastModifiedBy as mr_lastModifiedBy,"
+			+ " mr.consumerstatus as mr_consumerStatus, mr.latitude as mr_latitude, mr.longitude as mr_longitude,"
+			+ " mr.reqno as mr_reqNo, mr.editreason as mr_editReason, mr.filedetails as mr_fileDetails,"
 			+ " mr.createdTime as mr_createdTime, mr.lastModifiedTime as mr_lastModifiedTime,"
-			+ " bc.readingqualitycode as mr_readingQualityCode, COALESCE(bc.billingconsumption, bc.actualconsumption) as mr_consumption,"
+			+ " bc.billround as mr_billRound, bc.billroundstartday as mr_billRoundStartDay, bc.readingqualitycode as mr_readingQualityCode, COALESCE(bc.billingconsumption, bc.actualconsumption) as mr_consumption,"
 			+ " bc.id as mr_billingCycleId, bc.status as mr_billingCycleStatus"
 			+ " from (select * from eg_ws_meterreading mr where (mr.connectionNo,mr.createdTime) in (select connectionNo, max(createdTime) from eg_ws_meterreading group by connectionNo)) mr"
 			+ " LEFT JOIN eg_ws_billingcycle bc ON bc.tenantid = mr.tenantid AND bc.meterreadingid = mr.id"
 			+ " INNER JOIN (select * from eg_ws_connection ws where (connectionNo,createdtime) in (select connectionNo,max(createdTime) from eg_ws_connection group by connectionNo)) ms ON  mr.connectionNo=ms.connectionno INNER JOIN (select * from eg_pt_property  where (propertyid,createdtime) in (select propertyid,max(createdTime) from eg_pt_property group by propertyid)) pt on pt.propertyid=ms.property_id INNER JOIN eg_pt_address pa ON  pa.propertyid=pt.id where ms.status='Active' ";
 	/** DJB locality search uses the independent Meter Account Registry, never Water Connection/Property tables. */
 	private final static String DJB_LOCALITY_QUERY = "SELECT mr.connectionNo as connectionId,mr.id,ma.zonelocation as locality, mr.billingPeriod, mr.meterStatus, mr.lastReading, mr.lastReadingDate, mr.currentReading,mr.currentReadingDate,mr.createdBy as mr_createdBy, mr.tenantid, mr.lastModifiedBy as mr_lastModifiedBy,"
+			+ " mr.consumerstatus as mr_consumerStatus, mr.latitude as mr_latitude, mr.longitude as mr_longitude,"
+			+ " mr.reqno as mr_reqNo, mr.editreason as mr_editReason, mr.filedetails as mr_fileDetails,"
 			+ " mr.createdTime as mr_createdTime, mr.lastModifiedTime as mr_lastModifiedTime,"
-			+ " bc.readingqualitycode as mr_readingQualityCode, COALESCE(bc.billingconsumption, bc.actualconsumption) as mr_consumption,"
+			+ " bc.billround as mr_billRound, bc.billroundstartday as mr_billRoundStartDay, bc.readingqualitycode as mr_readingQualityCode, COALESCE(bc.billingconsumption, bc.actualconsumption) as mr_consumption,"
 			+ " bc.id as mr_billingCycleId, bc.status as mr_billingCycleStatus"
 			+ " FROM (SELECT DISTINCT ON (tenantid, connectionNo) * FROM eg_ws_meterreading WHERE tenantid = ? ORDER BY tenantid, connectionNo, createdtime DESC, id DESC) mr"
 			+ " LEFT JOIN eg_ws_billingcycle bc ON bc.tenantid = mr.tenantid AND bc.meterreadingid = mr.id"

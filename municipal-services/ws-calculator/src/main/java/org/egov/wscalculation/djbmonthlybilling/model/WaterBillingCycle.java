@@ -45,4 +45,6 @@ public class WaterBillingCycle {
     private Long createdtime;
     private String lastmodifiedby;
     private Long lastmodifiedtime;
+    private String billround;
+    private Short billroundstartday;
 }

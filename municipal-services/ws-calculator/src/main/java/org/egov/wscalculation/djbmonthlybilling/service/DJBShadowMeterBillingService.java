@@ -213,6 +213,12 @@ public class DJBShadowMeterBillingService {
 
 		cycle.setMeterreadingid(reading.getId());
 		cycle.setReadingqualitycode(reading.getReadingQualityCode());
+		if (StringUtils.hasText(reading.getBillRound())) {
+			cycle.setBillround(reading.getBillRound());
+		}
+		if (reading.getBillRoundStartDay() != null) {
+			cycle.setBillroundstartday(reading.getBillRoundStartDay());
+		}
 		cycle.setCurrentreading(reading.getCurrentReading() == null ? null : BigDecimal.valueOf(reading.getCurrentReading()));
 		cycle.setCurrentreadingdate(reading.getCurrentReadingDate());
 
@@ -478,7 +484,19 @@ public class DJBShadowMeterBillingService {
 							"A billing cycle with the same connection and period is already billed: " + existing.getId()
 									+ ". Use correction/revision flow instead.");
 				}
-				// Existing non-finalized cycle is a recoverable reservation.
+				// Existing non-finalized cycle is a recoverable reservation. Keep the
+				// incoming bill-round metadata on the reservation as well.
+				if (StringUtils.hasText(reading.getBillRound())) {
+					existing.setBillround(reading.getBillRound());
+				}
+				if (reading.getBillRoundStartDay() != null) {
+					existing.setBillroundstartday(reading.getBillRoundStartDay());
+				}
+				if (StringUtils.hasText(reading.getBillRound()) || reading.getBillRoundStartDay() != null) {
+					existing.setLastmodifiedby(actor(requestInfo));
+					existing.setLastmodifiedtime(System.currentTimeMillis());
+					billingCycleDao.update(existing);
+				}
 				reading.setBillingCycleId(existing.getId());
 				return;
 			}
@@ -493,6 +511,12 @@ public class DJBShadowMeterBillingService {
 			reservation.setBillingperiodto(to);
 			reservation.setMeterreadingid(reading.getId());
 			reservation.setReadingqualitycode(reading.getReadingQualityCode());
+			if (StringUtils.hasText(reading.getBillRound())) {
+				reservation.setBillround(reading.getBillRound());
+			}
+			if (reading.getBillRoundStartDay() != null) {
+				reservation.setBillroundstartday(reading.getBillRoundStartDay());
+			}
 			reservation.setCurrentreading(reading.getCurrentReading() == null ? null : BigDecimal.valueOf(reading.getCurrentReading()));
 			reservation.setCurrentreadingdate(reading.getCurrentReadingDate());
 			reservation.setOnepointfivexflag(false);
