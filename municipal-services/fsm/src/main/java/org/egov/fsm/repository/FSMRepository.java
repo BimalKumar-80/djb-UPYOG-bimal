@@ -1,11 +1,6 @@
 package org.egov.fsm.repository;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-
-import javax.validation.Valid;
-
+import lombok.extern.slf4j.Slf4j;
 import org.egov.common.contract.request.RequestInfo;
 import org.egov.fsm.config.FSMConfiguration;
 import org.egov.fsm.fsmProducer.FSMProducer;
@@ -30,7 +25,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.SingleColumnRowMapper;
 import org.springframework.stereotype.Repository;
 
-import lombok.extern.slf4j.Slf4j;
+import javax.validation.Valid;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 
 @Repository
 @Slf4j
@@ -95,6 +93,15 @@ public class FSMRepository {
 	public FSMResponse getFSMData(FSMSearchCriteria fsmSearchCriteria, String dsoId) {
 		List<Object> preparedStmtList = new ArrayList<>();
 		String query = fsmQueryBuilder.getFSMSearchQuery(fsmSearchCriteria, dsoId, preparedStmtList);
+		List<FSM> fsms = jdbcTemplate.query(query, preparedStmtList.toArray(), fsmRowMapper);
+		return FSMResponse.builder().fsm(fsms).totalCount(fsmRowMapper.getFullCount()).build();
+	}
+
+	public FSMResponse getFullBookingDetailsByDriver(
+			String driverId, Long fromDate, Long toDate) {
+		log.info("Fetching details for driverId: {}, fromDate: {}, toDate: {}", driverId, fromDate, toDate);
+		List<Object> preparedStmtList = new ArrayList<>();
+		String query = fsmQueryBuilder.getFSMSearchByDriverQuery(driverId, fromDate, toDate, preparedStmtList);
 		List<FSM> fsms = jdbcTemplate.query(query, preparedStmtList.toArray(), fsmRowMapper);
 		return FSMResponse.builder().fsm(fsms).totalCount(fsmRowMapper.getFullCount()).build();
 	}

@@ -1,20 +1,6 @@
 package org.egov.fsm.service;
 
 import com.jayway.jsonpath.JsonPath;
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Calendar;
-import java.util.Collections;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
-import java.util.TimeZone;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-import javax.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.egov.common.contract.request.RequestInfo;
@@ -22,6 +8,8 @@ import org.egov.common.contract.request.Role;
 import org.egov.fsm.billing.models.BillResponse;
 import org.egov.fsm.config.FSMConfiguration;
 import org.egov.fsm.fsmProducer.FSMProducer;
+import org.egov.fsm.models.CriteriyaSearch;
+import org.egov.fsm.models.RequestDetailsByDriverId;
 import org.egov.fsm.repository.FSMRepository;
 import org.egov.fsm.service.notification.NotificationService;
 import org.egov.fsm.util.FSMAuditUtil;
@@ -39,6 +27,7 @@ import org.egov.fsm.web.model.PeriodicApplicationRequest;
 import org.egov.fsm.web.model.Workflow;
 import org.egov.fsm.web.model.dso.Vendor;
 import org.egov.fsm.web.model.dso.VendorSearchCriteria;
+import org.egov.fsm.web.model.location.Address;
 import org.egov.fsm.web.model.user.User;
 import org.egov.fsm.web.model.user.UserDetailResponse;
 import org.egov.fsm.web.model.vehicle.Vehicle;
@@ -57,6 +46,21 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
+
+import javax.validation.Valid;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Calendar;
+import java.util.Collections;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.TimeZone;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -632,6 +636,129 @@ public class FSMService {
 		return fsmResponse;
 	}
 
+	public List<RequestDetailsByDriverId.RequestDetailsInfo> fsmSearchByDriver(CriteriyaSearch criteria) {
+		List<FSM> fsmList = new LinkedList<>();
+		FSMResponse fsmResponse = null;
+		fsmResponse = repository.getFullBookingDetailsByDriver(
+				criteria.getDriverId(), criteria.getFromDate(), criteria.getToDate());
+
+		List<RequestDetailsByDriverId.RequestDetailsInfo> details
+				=setValuesRequestDetailsByDriverDto(fsmResponse);
+
+		return details;
+	}
+
+	public List<RequestDetailsByDriverId.RequestDetailsInfo> setValuesRequestDetailsByDriverDto(FSMResponse fsmResponse) {
+
+		List<RequestDetailsByDriverId.RequestDetailsInfo> responseList = new ArrayList<>();
+
+		if (fsmResponse == null || fsmResponse.getFsm() == null || fsmResponse.getFsm().isEmpty()) {
+			return responseList;
+		}
+
+		for (FSM fsm : fsmResponse.getFsm()) {
+
+			String bookingId = fsmResponse.getFsm().get(0).getId();
+			String bookingNo = fsmResponse.getFsm().get(0).getApplicationNo();
+			String tenantId = fsmResponse.getFsm().get(0).getTenantId();
+			String tankerType = fsmResponse.getFsm().get(0).getPitDetail().getType();
+			String quantity = fsmResponse.getFsm().get(0).getVehicleCapacity();
+			int qty = 0;
+			try {
+				if (StringUtils.hasText(quantity)) {
+					qty = Integer.parseInt(quantity.trim());
+				}
+			} catch (NumberFormatException e) {
+			}
+			Integer tankerQuantity = qty;
+			//Integer waterQuantity = fsmResponse.getFsm().get(0).get
+			String addressDetailId = fsmResponse.getFsm().get(0).getAddress().getId();
+			String mobileNumber = fsmResponse.getFsm().get(0).getCitizen().getMobileNumber();
+			String localityCode = fsmResponse.getFsm().get(0).getAddress().getLocality().getCode();
+			String paymentReceiptFilestoreId = fsmResponse.getFsm().get(0).getPaymentPreference();//
+			//String waterType = fsmResponse.getFsm().get(0).get
+			String description = fsmResponse.getFsm().get(0).getDescription();
+			String applicantUuid = fsmResponse.getFsm().get(0).getId();//
+			/*String deliveryDate = fsmResponse.getFsm().get(0).get
+			String deliveryTime = fsmResponse.getFsm().get(0).get
+			String extraCharge = fsmResponse.getFsm().get(0).get*/
+			String vendorId = fsmResponse.getFsm().get(0).getDsoId();
+			String vehicleId = fsmResponse.getFsm().get(0).getVehicleId();
+			//String driverId = fsmResponse.getFsm().get(0).getVehicle().getAuditDetails().get
+			String vehicleType = fsmResponse.getFsm().get(0).getVehicleType();
+			String vehicleCapacity = fsmResponse.getFsm().get(0).getVehicleCapacity();
+			String bookingCreatedBy = fsmResponse.getFsm().get(0).getCreatedBy();
+			String bookingStatus = fsmResponse.getFsm().get(0).getApplicationStatus();
+			String createdby = fsmResponse.getFsm().get(0).getCreatedBy();
+			String lastmodifiedby = fsmResponse.getFsm().get(0).getLastModifiedBy();
+			Long createdtime = fsmResponse.getFsm().get(0).getCreatedTime();
+			Long lastmodifiedtime = fsmResponse.getFsm().get(0).getLastModifiedTime();
+			String applicantName = fsmResponse.getFsm().get(0).getApplicationType();
+			String applicantMobile = fsmResponse.getFsm().get(0).getCitizen().getMobileNumber();
+			String emailId = fsmResponse.getFsm().get(0).getCitizen().getEmailId();
+			String houseNo = fsmResponse.getFsm().get(0).getAddress().getPlotNo();
+			//String addressLine1 = fsmResponse.getFsm().get(0).getAddress().ge
+			String streetName = fsmResponse.getFsm().get(0).getAddress().getStreet();
+			String landmark = fsmResponse.getFsm().get(0).getAddress().getLandmark();
+			String city = fsmResponse.getFsm().get(0).getAddress().getCity();
+			String pincode = fsmResponse.getFsm().get(0).getAddress().getPincode();
+			String latitude = fsmResponse.getFsm().get(0).getAddress().getGeoLocation().getLatitude().toString();
+			Address address = fsmResponse.getFsm().get(0).getAddress();
+			/*Long initialKM = fsmResponse.getFsm().get(0).get
+			Long finalKM = fsmResponse.getFsm().get(0).get
+			Long totalKM = fsmResponse.getFsm().get(0).get*/
+			//DriverTrip driverTrip = fsmResponse.getFsm().get(0).getVehicle().getD
+			String longitude = fsmResponse.getFsm().get(0).getAddress().getGeoLocation().getLongitude().toString();
+			String registrationNumber = fsmResponse.getFsm().get(0).getVehicleNumber();
+			String vehicleModel = fsmResponse.getFsm().get(0).getVehicle().getModel();
+			//FillingPoint fillingPoint = fsmResponse.getFsm().get(0).getAddress().get
+			String applicationType = fsmResponse.getFsm().get(0).getApplicationType();
+
+			RequestDetailsByDriverId.RequestDetailsInfo dto =
+					RequestDetailsByDriverId.RequestDetailsInfo.builder()
+							.bookingId(fsm.getId())
+							.bookingNo(fsm.getApplicationNo())
+							.tenantId(fsm.getTenantId())
+							.tankerType(fsm.getPitDetail().getType())
+							.tankerQuantity(qty)
+							.addressDetailId(fsm.getAddress().getId())
+							.mobileNumber(fsm.getCitizen().getMobileNumber())
+							.localityCode(fsm.getAddress().getLocality().getCode())
+							.paymentReceiptFilestoreId(fsm.getPaymentPreference())
+							.description(fsm.getDescription())
+							.applicantUuid(fsm.getId())
+							.vendorId(fsm.getDsoId())
+							.vehicleId(fsm.getVehicleId())
+							.vehicleType(fsm.getVehicleType())
+							.vehicleCapacity(fsm.getVehicleCapacity())
+							.bookingCreatedBy(fsm.getCreatedBy())
+							.bookingStatus(fsm.getApplicationStatus())
+							.createdby(fsm.getCreatedBy())
+							.lastmodifiedby(fsm.getLastModifiedBy())
+							.createdtime(fsm.getCreatedTime())
+							.lastmodifiedtime(fsm.getLastModifiedTime())
+							.applicantName(fsm.getApplicationType())
+							.applicantMobile(fsm.getCitizen().getMobileNumber())
+							.emailId(fsm.getCitizen().getEmailId())
+							.houseNo(fsm.getAddress().getPlotNo())
+							.streetName(fsm.getAddress().getStreet())
+							.landmark(fsm.getAddress().getLandmark())
+							.city(fsm.getAddress().getCity())
+							.pincode(fsm.getAddress().getPincode())
+							.latitude(fsm.getAddress().getGeoLocation().getLatitude().toString())
+							//.address(fsm.getAddress())
+							.longitude(fsm.getAddress().getGeoLocation().getLongitude().toString())
+							.registrationNumber(fsm.getVehicleNumber())
+							.vehicleModel(fsm.getVehicle().getModel())
+							.applicationType(fsm.getApplicationType())
+							.build();
+
+			responseList.add(dto);
+		}
+
+		return responseList;
+	}
+
 	private List<String> setApplicationIdsWithWorkers(FSMSearchCriteria criteria) {
 		List<Worker> workers = fsmWorkerRepository.getWorkersData(WorkerSearchCriteria.builder()
 				.workerTypes(Collections.singletonList(WorkerType.DRIVER.toString()))
@@ -655,7 +782,7 @@ public class FSMService {
 		// SM-1981 My Application list fixed for DSO number
 		if (criteria.tenantIdOnly()) {
 			//criteria.setMobileNumber(requestInfo.getUserInfo().getMobileNumber());
-			//Code updated if found mobile number not valid or encrypted then it will ne search by uuid
+			//Code updated if found mobile number not valid or encrypted then it will search by uuid
 			String mobile = requestInfo.getUserInfo().getMobileNumber();
 			if (mobile != null && mobile.matches("^[0-9]{10}$")) {
 				criteria.setMobileNumber(mobile);

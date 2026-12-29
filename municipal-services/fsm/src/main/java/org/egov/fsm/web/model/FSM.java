@@ -191,4 +191,36 @@ private ProcessInstance processInstance;
   @JsonProperty("vehicleNumber")
   private String vehicleNumber ;
 
+  @JsonProperty("createdBy")
+  private String createdBy ;
+
+  @JsonProperty("lastModifiedBy")
+  private String lastModifiedBy ;
+
+  @JsonProperty("createdTime")
+  private Long createdTime ;
+
+  @JsonProperty("lastModifiedTime")
+  private Long lastModifiedTime ;
+
+  @JsonProperty("deliveryDate")
+  private Long deliveryDate;
+
+  @JsonProperty("slot")
+  private String slot;
+
+  @JsonProperty("driverId")
+  private String driverId;
+
+  @JsonProperty("plantId")
+  private String plantId;
+
+  @JsonProperty("reschedule")
+  private String reschedule;
+
+  @JsonProperty("approvedByCitizen")
+  private String approvedByCitizen;
+
+  @JsonProperty("approvedByVendor")
+  private String approvedByVendor;
 }

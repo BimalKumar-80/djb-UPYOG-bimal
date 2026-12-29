@@ -74,6 +74,13 @@ public class FSMRowMapper implements ResultSetExtractor<List<FSM>> {
 			BigDecimal advanceAmount = rs.getBigDecimal("advanceamount");
 			String dsoname = rs.getString("dso_name");
 			String vehiclenumber = rs.getString("vehicle_number");
+			Long deliveryDate = rs.getLong("delivery_date");
+			String slot = rs.getString("slot");
+			String driverId = rs.getString("driver_id");
+			String plantId = rs.getString("plant_id");
+			String reschedule = rs.getString("reschedule");
+			String approvedByCitizen = rs.getString("approved_by_citizen");
+			String approvedByVendor = rs.getString("approved_by_vendor");
 			if (fmsMap.get(id) == null) {
 				currentfsm = FSM.builder().id(id).applicationNo(applicationNo).tenantId(tenantId)
 						.description(description).accountId(accountId)
@@ -84,6 +91,10 @@ public class FSMRowMapper implements ResultSetExtractor<List<FSM>> {
 						.completedOn(compeletedOn).applicationType(applicationType).oldApplicationNo(oldApplicationNo)
 						.paymentPreference(paymentPreference).advanceAmount(advanceAmount)
 						.dsoName(dsoname).vehicleNumber(vehiclenumber)
+						.deliveryDate(deliveryDate).slot(slot)
+						.driverId(driverId).plantId(plantId)
+						.reschedule(reschedule).approvedByCitizen(approvedByCitizen)
+						.approvedByVendor(approvedByVendor)
 						.build();
 
 				fmsMap.put(id, currentfsm);
