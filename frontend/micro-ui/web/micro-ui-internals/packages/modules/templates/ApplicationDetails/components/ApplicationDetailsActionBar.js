@@ -28,21 +28,52 @@ function ApplicationDetailsActionBar({
     }
     return false;
   });
+  const [zroMutationApproval, setZroMutationApproval] = React.useState(() => {
+    if (typeof window !== "undefined" && typeof window.zroMutationApproval !== "undefined") {
+      return window.zroMutationApproval;
+    }
+    return null;
+  });
+  const [zroMutationValid, setZroMutationValid] = React.useState(() => {
+    if (typeof window !== "undefined" && typeof window.zroMutationValid !== "undefined") {
+      return !!window.zroMutationValid;
+    }
+    return false;
+  });
 
   React.useEffect(() => {
     // Sync immediately in case the event already fired before this component mounted
     if (typeof window !== "undefined" && typeof window.isDocumentsVerified !== "undefined") {
       setIsDocsVerified(!!window.isDocumentsVerified);
     }
+    if (typeof window !== "undefined" && typeof window.zroMutationApproval !== "undefined") {
+      setZroMutationApproval(window.zroMutationApproval);
+    }
+    if (typeof window !== "undefined" && typeof window.zroMutationValid !== "undefined") {
+      setZroMutationValid(!!window.zroMutationValid);
+    }
     const handleDocVerification = (e) => {
       setIsDocsVerified(!!e.detail);
     };
+    const handleZroApproval = (e) => {
+      if (e.detail && typeof e.detail === "object") {
+        setZroMutationApproval(e.detail.approved);
+        setZroMutationValid(!!e.detail.isValid);
+      } else {
+        setZroMutationApproval(e.detail);
+        setZroMutationValid(e.detail === true);
+      }
+    };
     if (typeof window !== "undefined") {
       window.addEventListener("DOCUMENTS_VERIFIED", handleDocVerification);
+      window.addEventListener("ZRO_MUTATION_APPROVAL_CHANGED", handleZroApproval);
       return () => {
         window.removeEventListener("DOCUMENTS_VERIFIED", handleDocVerification);
+        window.removeEventListener("ZRO_MUTATION_APPROVAL_CHANGED", handleZroApproval);
         // Reset so stale state doesn't carry over to other pages
         delete window.isDocumentsVerified;
+        delete window.zroMutationApproval;
+        delete window.zroMutationValid;
       };
     }
   }, []);
@@ -293,12 +324,29 @@ function ApplicationDetailsActionBar({
             actions?.map((action, index) => {
               const keyPrefix = forcedActionPrefix || `WF_EMPLOYEE_${businessService?.toUpperCase()}`;
               const actionLabel = t(action?.forcedName || `${keyPrefix}_${action?.action}`);
+              const isMutationZROApprovalState =
+                (applicationData?.applicationType?.includes("MUTATION") || businessService?.toUpperCase()?.includes("MUTATION")) &&
+                (normState === "PENDING_APPROVAL_FOR_MUTATION" ||
+                  workflowDetails?.data?.actionState?.state === "PENDING_APPROVAL_FOR_MUTATION" ||
+                  workflowDetails?.data?.processInstances?.[0]?.state?.state === "PENDING_APPROVAL_FOR_MUTATION");
+              const isApproveMutationAction =
+                String(action?.action || "").toUpperCase() === "APPROVE_MUTATION" ||
+                String(actionLabel || "").trim().toUpperCase() === "APPROVE MUTATION";
+              const isActionDisabled = isConnectionActivationState
+                ? false
+                : isMutationZROApprovalState
+                  ? zroMutationApproval === true
+                    ? !isApproveMutationAction
+                    : zroMutationApproval === false
+                      ? isApproveMutationAction || !zroMutationValid
+                      : true
+                  : isSubmitDisabled || !isApprovalChecklistValid;
               return (
                 <SubmitBar
                   key={`${action?.action || "action"}-${index}`}
                   label={actionLabel}
                   onSubmit={() => onActionSelect(action)}
-                  disabled={isConnectionActivationState ? false : (isSubmitDisabled || !isApprovalChecklistValid)}
+                  disabled={isActionDisabled}
                 />
               );
             })

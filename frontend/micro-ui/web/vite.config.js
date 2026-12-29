@@ -338,6 +338,21 @@ export default defineConfig(({ mode }) => {
       },
       react(),
       {
+        name: "inject-dev-global-configs",
+        apply: "serve",
+        transformIndexHtml() {
+          return [
+            {
+              tag: "script",
+              attrs: {
+                src: env.REACT_APP_GLOBAL || "/digit-ui/globalConfigs.js",
+              },
+              injectTo: "head-prepend",
+            },
+          ];
+        },
+      },
+      {
         name: "serve-public-assets",
         configureServer(server) {
           const publicDir = path.resolve(__dirname, "public");
