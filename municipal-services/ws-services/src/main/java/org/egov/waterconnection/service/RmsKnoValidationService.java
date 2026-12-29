@@ -130,30 +130,34 @@ public class RmsKnoValidationService {
         }
 
         String address = buildAddress(apiResponse);
-        String validationId = UUID.randomUUID().toString();
+        String validationId = null;
 
-        // Persist validation history record (old KNO + RMS status + existing UPYOG status)
-        repository.saveValidationRecord(ValidationRecord.builder()
-                .id(validationId)
-                .tenantId(tenantId)
-                .oldKno(resolvedOldKno)
-                .premiseId(apiResponse.getPremiseId())
-                .knoFlag(knoFlag)
-                .nonPaymentFlag(nonPaymentFlag)
-                .hasPendingDue(validKno ? hasPendingDue : null)
-                .rmsStatus(rmsStatus)
-                .existingConnStatus(existingConnStatus)
-                .existingAppStatus(existingAppStatus)
-                .applicationNo(linkedAppNo)
-                .wholeName(apiResponse.getWholeName())
-                .address(address)
-                .category(apiResponse.getCategory())
-                .billjjrcolony(apiResponse.getBilljjrcolony())
-                .premjjrColony(apiResponse.getPremjjrColony())
-                .rawResponseJson(rawBody)
-                .userUuid(userUuid)
-                .timestamp(System.currentTimeMillis())
-                .build());
+        // Do not persist invalid KNOs; upsert valid KNOs so no duplicate (tenantid, old_kno) rows exist
+        if (validKno) {
+            validationId = repository.saveValidationRecord(ValidationRecord.builder()
+                    .id(UUID.randomUUID().toString())
+                    .tenantId(tenantId)
+                    .oldKno(resolvedOldKno)
+                    .premiseId(apiResponse.getPremiseId())
+                    .knoFlag(knoFlag)
+                    .nonPaymentFlag(nonPaymentFlag)
+                    .hasPendingDue(STATUS_UNKNOWN.equals(rmsStatus) ? null : hasPendingDue)
+                    .rmsStatus(rmsStatus)
+                    .existingConnStatus(existingConnStatus)
+                    .existingAppStatus(existingAppStatus)
+                    .applicationNo(linkedAppNo)
+                    .wholeName(apiResponse.getWholeName())
+                    .address(address)
+                    .category(apiResponse.getCategory())
+                    .billjjrcolony(apiResponse.getBilljjrcolony())
+                    .premjjrColony(apiResponse.getPremjjrColony())
+                    .rawResponseJson(rawBody)
+                    .userUuid(userUuid)
+                    .timestamp(System.currentTimeMillis())
+                    .build());
+        } else {
+            log.info("Skipping DB save for invalid DJB RMS KNO={}", resolvedOldKno);
+        }
 
         return RmsKnoValidationResponse.builder()
                 .validationId(validationId)
