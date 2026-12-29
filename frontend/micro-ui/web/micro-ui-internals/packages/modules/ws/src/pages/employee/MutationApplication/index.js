@@ -44,6 +44,7 @@ const MutationApplication = () => {
   const [formData, setFormData, clearFormData] = Digit.Hooks.useSessionStorage("MUTATION_APP_FORM_DATA", {});
   const [showToast, setShowToast] = useState(null);
   const [generatedAppNo, setGeneratedAppNo] = Digit.Hooks.useSessionStorage("MUTATION_APP_GENERATED_NO", null);
+  const [submittedConnectionNo, setSubmittedConnectionNo] = Digit.Hooks.useSessionStorage("MUTATION_APP_SUBMITTED_CONN_NO", "");
   const [submissionIsOtpVerified, setSubmissionIsOtpVerified] = Digit.Hooks.useSessionStorage("MUTATION_APP_IS_OTP_VERIFIED", false);
   const [createdMutationApp, setCreatedMutationApp, clearCreatedMutationApp] = Digit.Hooks.useSessionStorage("MUTATION_CREATED_APP", null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -723,6 +724,14 @@ const MutationApplication = () => {
                     isEditFlow={isEditFlow}
                     onBack={() => navigate(`${path}/preview`)}
                     onComplete={({ applicationNo: completedAppNo, isOtpVerified }) => {
+                      const resolvedConnNo =
+                        authKNumber ||
+                        createdMutationApp?.connectionNo ||
+                        applicationDetails?.applicationData?.connectionNo ||
+                        formData?.connectionNo ||
+                        formData?.kNumber ||
+                        "";
+                      setSubmittedConnectionNo(resolvedConnNo);
                       clearSessionFormData();
                       clearFormData();
                       clearCompletedSteps();
@@ -747,7 +756,7 @@ const MutationApplication = () => {
                   <Step5_Submission
                     t={t}
                     applicationNumber={generatedAppNo}
-                    connectionNumber={authKNumber || applicationDetails?.applicationData?.connectionNo || formData?.connectionNo || formData?.kNumber || ""}
+                    connectionNumber={submittedConnectionNo || authKNumber || applicationDetails?.applicationData?.connectionNo || formData?.connectionNo || formData?.kNumber || ""}
                     serviceType={resolvedServiceType}
                     tenantId={tenantId}
                     formData={formData}

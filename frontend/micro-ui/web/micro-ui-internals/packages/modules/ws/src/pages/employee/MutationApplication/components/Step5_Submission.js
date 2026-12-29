@@ -124,113 +124,64 @@ const Step5_Submission = ({ applicationNumber, connectionNumber, serviceType, te
 
   return (
     <div style={{ padding: isMobileView ? "8px 0" : "16px 0" }}>
-      {/* Top Banner - Conditional based on OTP verification */}
-      {isOtpVerified ? (
-        /* Section containing only the generated Mutation Application ID/Number when submitted with OTP */
-        <div
-          style={{
-            backgroundColor: "#ffffff",
-            border: "1px solid #cce5ff",
-            borderTop: "4px solid #00497e",
-            borderRadius: "8px",
-            padding: isMobileView ? "16px" : "20px",
-            marginBottom: "20px",
-            boxShadow: "0 2px 6px rgba(0,0,0,0.04)",
-          }}
-        >
-          <div
+      {/* Top Banner */}
+      <div
+        style={{
+          backgroundColor: "#fff",
+          border: "1px solid #d4edda",
+          borderTop: "4px solid #28a745",
+          borderRadius: "8px",
+          padding: isMobileView ? "16px" : "20px",
+          display: "flex",
+          flexDirection: isMobileView ? "column" : "row",
+          justifyContent: "space-between",
+          alignItems: isMobileView ? "stretch" : "flex-start",
+          gap: "12px",
+          marginBottom: "20px",
+          boxShadow: "0 2px 6px rgba(0,0,0,0.04)",
+        }}
+      >
+        <div>
+          <h2
             style={{
+              color: "#28a745",
+              fontSize: isMobileView ? "15px" : "18px",
+              fontWeight: "bold",
+              margin: "0 0 6px",
               display: "flex",
-              flexDirection: isMobileView ? "column" : "row",
-              justifyContent: "space-between",
-              alignItems: isMobileView ? "flex-start" : "center",
-              gap: "12px",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: "8px",
             }}
           >
-            <div>
-              <div style={{ fontSize: isMobileView ? "12px" : "13px", color: "#666", marginBottom: "4px" }}>
-                {t("Generated Mutation Application Number")}
-              </div>
-              <div style={{ fontSize: isMobileView ? "18px" : "22px", fontWeight: "bold", color: "#00497e", wordBreak: "break-all" }}>
-                {applicationNumber || "NA"}
-              </div>
-            </div>
-            <span
-              style={{
-                padding: "6px 12px",
-                backgroundColor: "#e8f5e9",
-                color: "#2e7d32",
-                borderRadius: "16px",
-                fontSize: isMobileView ? "11px" : "12px",
-                fontWeight: "bold",
-                whiteSpace: "nowrap",
-                border: "1px solid #c8e6c9",
-              }}
-            >
-              ✓ {t("OTP Verified Application")}
-            </span>
+            <span>✅</span> {t("Your mutation application has been created successfully, kindly make payment!")}
+          </h2>
+          <div style={{ color: "#555", marginTop: "4px", fontSize: isMobileView ? "13px" : "14px", wordBreak: "break-all" }}>
+            {t("Your SRN Reference No. is:")} <strong style={{ color: "#00497e" }}>{applicationNumber}</strong>
           </div>
-        </div>
-      ) : (
-        /* Normal Submission Banner when submitted without OTP */
-        <div
-          style={{
-            backgroundColor: "#fff",
-            border: "1px solid #d4edda",
-            borderTop: "4px solid #28a745",
-            borderRadius: "8px",
-            padding: isMobileView ? "16px" : "20px",
-            display: "flex",
-            flexDirection: isMobileView ? "column" : "row",
-            justifyContent: "space-between",
-            alignItems: isMobileView ? "stretch" : "flex-start",
-            gap: "12px",
-            marginBottom: "20px",
-            boxShadow: "0 2px 6px rgba(0,0,0,0.04)",
-          }}
-        >
-          <div>
-            <h2
-              style={{
-                color: "#28a745",
-                fontSize: isMobileView ? "15px" : "18px",
-                fontWeight: "bold",
-                margin: "0 0 6px",
-                display: "flex",
-                alignItems: "center",
-                flexWrap: "wrap",
-                gap: "8px",
-              }}
-            >
-              <span>✅</span> {t("Your mutation application has been created successfully, kindly make payment!")}
-            </h2>
+          {resolvedConnectionNo && (
             <div style={{ color: "#555", marginTop: "4px", fontSize: isMobileView ? "13px" : "14px", wordBreak: "break-all" }}>
-              {t("Your SRN Reference No. is:")} <strong style={{ color: "#00497e" }}>{applicationNumber}</strong>
+              {t("Connection No./K.No:")} <strong style={{ color: "#00497e" }}>{resolvedConnectionNo}</strong>
             </div>
-            {resolvedConnectionNo && (
-              <div style={{ color: "#555", marginTop: "4px", fontSize: isMobileView ? "13px" : "14px", wordBreak: "break-all" }}>
-                {t("Connection No./K.No:")} <strong style={{ color: "#00497e" }}>{resolvedConnectionNo}</strong>
-              </div>
-            )}
-          </div>
-          <div style={{ alignSelf: isMobileView ? "flex-start" : undefined }}>
-            <span
-              style={{
-                padding: "6px 12px",
-                backgroundColor: "#fff3cd",
-                color: "#856404",
-                borderRadius: "16px",
-                fontSize: isMobileView ? "11px" : "12px",
-                fontWeight: "bold",
-                whiteSpace: "nowrap",
-                border: "1px solid #ffeeba",
-              }}
-            >
-              {t("Pending for payment")}
-            </span>
-          </div>
+          )}
         </div>
-      )}
+        <div style={{ alignSelf: isMobileView ? "flex-start" : undefined }}>
+          <span
+            style={{
+              padding: "6px 12px",
+              backgroundColor: "#fff3cd",
+              color: "#856404",
+              borderRadius: "16px",
+              fontSize: isMobileView ? "11px" : "12px",
+              fontWeight: "bold",
+              whiteSpace: "nowrap",
+              border: "1px solid #ffeeba",
+            }}
+          >
+            {t("Pending for payment")}
+          </span>
+        </div>
+      </div>
 
       {/* Make Payment Section */}
       <div
