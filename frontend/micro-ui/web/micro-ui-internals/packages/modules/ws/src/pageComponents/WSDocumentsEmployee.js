@@ -2658,7 +2658,7 @@ function SelectDocument({
           <div style={{ flex: 1 }}>
             {digiLockerUpload ? (
               <UploadFileDigiLocker
-                tenantId={tenantId}
+                tenantId={Digit.ULBService.getCurrentTenantId()}
                 onUpload={selectfile}
                 onDelete={() => {
                   setUploadedFile(null);
