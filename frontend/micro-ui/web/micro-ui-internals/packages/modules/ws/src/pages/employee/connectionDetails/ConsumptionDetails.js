@@ -16,7 +16,8 @@ import {
 } from "@djb25/digit-ui-react-components";
 import React, { useState, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { useLocation } from "react-router-dom";
+import { useLocation, Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import * as func from "../../../utils";
 
 const ConsumptionDetails = ({ view }) => {
@@ -32,6 +33,23 @@ const ConsumptionDetails = ({ view }) => {
   const [meterDetails, setMeterDetails] = useState({});
   const [defaultValues, setDefaultValues] = useState({});
   const businessService = serviceType === "WATER" ? "WS" : "SW";
+  const billTenantId = filters?.tenantId || tenantId;
+  const { isLoading: isBillLoading, data: billData } = useQuery({
+    queryKey: ["WS_CONSUMPTION_FETCH_BILL", billTenantId, applicationNo, businessService],
+    queryFn: async () => {
+      try {
+        const res = await Digit.PaymentService.fetchBill(billTenantId, {
+          consumerCode: applicationNo,
+          businessService: businessService || "WS",
+        });
+        return res?.Bill?.[0] || null;
+      } catch (err) {
+        return null;
+      }
+    },
+    enabled: Boolean(billTenantId && applicationNo),
+  });
+  const dueAmount = Number(billData?.totalAmount || 0);
   const mobileView = Digit.Utils.browser.isMobile() ? true : false;
   const [selectMeterStatus, setSelectMeterStatus] = useState("");
   const [showToast, setShowToast] = useState(null);
@@ -560,6 +578,15 @@ const ConsumptionDetails = ({ view }) => {
         Cell: ({ row }) => <span>{consumption(row.original?.currentReading, row.original?.lastReading)}</span>,
       },
       {
+        Header: t("WS_COMMON_TABLE_COL_AMT_DUE_LABEL") || "Amount Due",
+        id: "amountDue",
+        disableSortBy: true,
+        Cell: ({ row }) => {
+          if (row.index !== 0) return <span>--</span>;
+          return <span>{isBillLoading ? "..." : `₹ ${billData?.totalAmount ?? 0}`}</span>;
+        },
+      },
+      {
         Header: t("WS_COMMON_TABLE_COL_ACTION_LABEL"),
         id: "action",
         disableSortBy: true,
@@ -580,8 +607,41 @@ const ConsumptionDetails = ({ view }) => {
           />
         ),
       },
+      {
+        Header: t("WS_COMMON_COLLECT_LABEL") || "Collect",
+        id: "collect",
+        disableSortBy: true,
+        Cell: ({ row }) => {
+          if (row.index !== 0) return <span>--</span>;
+          if (isBillLoading) return <span>...</span>;
+          if (dueAmount > 0 && applicationNo) {
+            return (
+              <Link
+                to={{
+                  pathname: `/digit-ui/employee/payment/collect/${businessService || "WS"}/${encodeURIComponent(applicationNo)}/${billTenantId}`,
+                  search: `?tenantId=${encodeURIComponent(billTenantId)}&workflow=${businessService || "WS"}&ISWSCON`,
+                }}
+                style={{
+                  display: "inline-block",
+                  padding: "6px 14px",
+                  backgroundColor: "#0b4b6f",
+                  color: "#ffffff",
+                  borderRadius: "4px",
+                  textDecoration: "none",
+                  fontWeight: 600,
+                  fontSize: "12px",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {t("WS_COMMON_COLLECT_LABEL")}
+              </Link>
+            );
+          }
+          return <span style={{ color: "#6b7280", fontSize: "12px", fontWeight: 500 }}>{t("WS_NO_DUES")}</span>;
+        },
+      },
     ],
-    [t],
+    [t, isBillLoading, billData, dueAmount, applicationNo, businessService, billTenantId],
   );
 
   if (isLoading || isConnectionDetailsLoading) {

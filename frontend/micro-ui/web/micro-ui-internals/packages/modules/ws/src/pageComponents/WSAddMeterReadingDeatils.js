@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { Table, Loader, SearchField, TextInput, SearchForm, SubmitBar, Dropdown, Modal, DatePicker, Toast, CloseSvg } from "@djb25/digit-ui-react-components";
+import { Table, Loader, SearchField, TextInput, SearchForm, SubmitBar, Dropdown, Modal, DatePicker, Toast, CloseSvg, UploadFile } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -49,8 +49,14 @@ const WSAddMeterReadingDeatils = () => {
     readingQualityCode: { code: "OK", name: "OK" },
     initialReading: "",
     readingDate: "",
+    billRound: "",
+    consumerStatus: "",
+    reqNo: "",
+    editReason: "",
+    fileDetails: null,
   };
   const [accountForm, setAccountForm] = useState(initialAccountForm);
+  const [isUploadingDoc, setIsUploadingDoc] = useState(false);
 
   const stateId = Digit.ULBService.getStateId() || tenantId;
   const { data: mdmsMeterMakeData } = Digit.Hooks.ws.useMDMS(stateId, "ws-services-calculation", ["MeterMake"]);
@@ -167,7 +173,11 @@ const WSAddMeterReadingDeatils = () => {
       !(accountForm.meterStatus?.code || accountForm.meterStatus?.name) ||
       !(accountForm.readingQualityCode?.code || accountForm.readingQualityCode?.name) ||
       accountForm.initialReading === "" ||
-      !accountForm.readingDate
+      !accountForm.readingDate ||
+      !accountForm.billRound?.trim() ||
+      !accountForm.consumerStatus?.trim() ||
+      !accountForm.reqNo?.trim() ||
+      !accountForm.fileDetails?.fileStoreId
     ) {
       setToast({ error: true, label: t("ES_COMMON_PLEASE_FILL_ALL_MANDATORY_FIELDS") });
       setTimeout(() => setToast(null), 4000);
@@ -230,9 +240,56 @@ const WSAddMeterReadingDeatils = () => {
           currentReading: initialReadingNum,
           currentReadingDate: readingEpoch,
           generateDemand: false,
+          billRound: accountForm.billRound.trim(),
+          consumerStatus: accountForm.consumerStatus.trim(),
+          reqNo: accountForm.reqNo.trim(),
+          editReason: accountForm.editReason?.trim() ? accountForm.editReason.trim() : null,
+          fileDetails: {
+            ...accountForm.fileDetails,
+            kno: connNo,
+            billRound: accountForm.billRound.trim(),
+          },
         },
       },
     });
+  };
+
+  const handleMeterDocUpload = async (e) => {
+    const file = e?.target?.files?.[0];
+    if (!file) return;
+    setIsUploadingDoc(true);
+    try {
+      const uploadTenant = tenantId?.split(".")[0] || stateId;
+      const response = await Digit.UploadServices.Filestorage("WS", file, uploadTenant);
+      const fileStoreId = response?.data?.files?.[0]?.fileStoreId;
+      if (!fileStoreId) {
+        throw new Error("File upload failed");
+      }
+      const nowEpoch = String(Date.now());
+      const ext = file.name?.includes(".") ? file.name.split(".").pop().toLowerCase() : "";
+      setAccountForm((prev) => ({
+        ...prev,
+        fileDetails: {
+          fileStoreId,
+          createDate: nowEpoch,
+          ext,
+          lastAccessedDate: nowEpoch,
+          lastModifiedDate: String(file.lastModified || Date.now()),
+          msg: "Meter reading image uploaded successfully",
+          name: file.name,
+          size: file.size,
+          status: "ACTIVE",
+          skipInternalApi: false,
+          kno: prev.connectionNo?.trim() || "",
+          billRound: prev.billRound?.trim() || "",
+        },
+      }));
+    } catch (err) {
+      setToast({ error: true, label: err?.response?.data?.Errors?.[0]?.message || err?.message || "Failed to upload document" });
+      setTimeout(() => setToast(null), 4000);
+    } finally {
+      setIsUploadingDoc(false);
+    }
   };
 
   const { isLoading, data, refetch } = Digit.Hooks.ws.useWSMeterAccountSearch({
@@ -293,36 +350,36 @@ const WSAddMeterReadingDeatils = () => {
   const rows = data?.rows || [];
   const totalRecords = data?.totalCount ?? rows.length;
 
-  const connNosKey = rows
-    .map((r) => r?.connectionNo)
-    .filter(Boolean)
-    .join(",");
-  const { isLoading: isBillsLoading, data: billsMap = {} } = useQuery({
-    queryKey: ["WS_METER_ACCOUNT_FETCH_BILLS", tenantId, connNosKey],
-    queryFn: async () => {
-      const map = {};
-      await Promise.all(
-        rows.map(async (r) => {
-          const connNo = r?.connectionNo;
-          if (!connNo) return;
-          const rowTenant = r?.tenantId || tenantId;
-          try {
-            const res = await Digit.PaymentService.fetchBill(rowTenant, {
-              consumerCode: connNo,
-              businessService: "WS",
-            });
-            if (res?.Bill?.length > 0) {
-              map[connNo] = res.Bill[0];
-            }
-          } catch (err) {
-            // ignore individual connection bill fetch errors
-          }
-        }),
-      );
-      return map;
-    },
-    enabled: rows.length > 0,
-  });
+  // const connNosKey = rows
+  //   .map((r) => r?.connectionNo)
+  //   .filter(Boolean)
+  //   .join(",");
+  // const { isLoading: isBillsLoading, data: billsMap = {} } = useQuery({
+  //   queryKey: ["WS_METER_ACCOUNT_FETCH_BILLS", tenantId, connNosKey],
+  //   queryFn: async () => {
+  //     const map = {};
+  //     await Promise.all(
+  //       rows.map(async (r) => {
+  //         const connNo = r?.connectionNo;
+  //         if (!connNo) return;
+  //         const rowTenant = r?.tenantId || tenantId;
+  //         try {
+  //           const res = await Digit.PaymentService.fetchBill(rowTenant, {
+  //             consumerCode: connNo,
+  //             businessService: "WS",
+  //           });
+  //           if (res?.Bill?.length > 0) {
+  //             map[connNo] = res.Bill[0];
+  //           }
+  //         } catch (err) {
+  //           // ignore individual connection bill fetch errors
+  //         }
+  //       }),
+  //     );
+  //     return map;
+  //   },
+  //   enabled: rows.length > 0,
+  // });
 
   const columns = React.useMemo(
     () => [
@@ -383,53 +440,53 @@ const WSAddMeterReadingDeatils = () => {
         accessor: "meterReaderKey",
         Cell: ({ row }) => row.original?.meterReaderKey || "NA",
       },
-      {
-        Header: t("WS_COMMON_TABLE_COL_AMT_DUE_LABEL"),
-        accessor: "totalAmount",
-        Cell: ({ row }) => {
-          if (isBillsLoading) return "...";
-          const bill = billsMap?.[row.original?.connectionNo];
-          const amt = bill?.totalAmount;
-          return amt !== undefined && amt !== null ? `₹ ${amt}` : "₹ 0";
-        },
-      },
-      {
-        Header: t("CS_COMMON_ACTIONS"),
-        accessor: "action",
-        Cell: ({ row }) => {
-          const connNo = row.original?.connectionNo;
-          const rowTenant = row.original?.tenantId || tenantId;
-          const bill = billsMap?.[connNo];
-          const dueAmount = Number(bill?.totalAmount || 0);
-          if (isBillsLoading) return "...";
-          if (!connNo || dueAmount <= 0) {
-            return <span style={{ color: "#6b7280" }}>{t("WS_NO_DUES")}</span>;
-          }
-          return (
-            <Link
-              to={{
-                pathname: `/digit-ui/employee/payment/collect/WS/${encodeURIComponent(connNo)}/${rowTenant}`,
-                search: `?tenantId=${encodeURIComponent(rowTenant)}&workflow=WS&ISWSCON`,
-              }}
-              style={{
-                display: "inline-block",
-                padding: "6px 14px",
-                backgroundColor: "#0b4b6f",
-                color: "#ffffff",
-                borderRadius: "4px",
-                textDecoration: "none",
-                fontWeight: 600,
-                fontSize: "13px",
-                whiteSpace: "nowrap",
-              }}
-            >
-              {t("WS_COMMON_COLLECT_LABEL")}
-            </Link>
-          );
-        },
-      },
+      // {
+      //   Header: t("WS_COMMON_TABLE_COL_AMT_DUE_LABEL"),
+      //   accessor: "totalAmount",
+      //   Cell: ({ row }) => {
+      //     if (isBillsLoading) return "...";
+      //     const bill = billsMap?.[row.original?.connectionNo];
+      //     const amt = bill?.totalAmount;
+      //     return amt !== undefined && amt !== null ? `₹ ${amt}` : "₹ 0";
+      //   },
+      // },
+      // {
+      //   Header: t("CS_COMMON_ACTIONS"),
+      //   accessor: "action",
+      //   Cell: ({ row }) => {
+      //     const connNo = row.original?.connectionNo;
+      //     const rowTenant = row.original?.tenantId || tenantId;
+      //     const bill = billsMap?.[connNo];
+      //     const dueAmount = Number(bill?.totalAmount || 0);
+      //     if (isBillsLoading) return "...";
+      //     if (!connNo || dueAmount <= 0) {
+      //       return <span style={{ color: "#6b7280" }}>{t("WS_NO_DUES")}</span>;
+      //     }
+      //     return (
+      //       <Link
+      //         to={{
+      //           pathname: `/digit-ui/employee/payment/collect/WS/${encodeURIComponent(connNo)}/${rowTenant}`,
+      //           search: `?tenantId=${encodeURIComponent(rowTenant)}&workflow=WS&ISWSCON`,
+      //         }}
+      //         style={{
+      //           display: "inline-block",
+      //           padding: "6px 14px",
+      //           backgroundColor: "#0b4b6f",
+      //           color: "#ffffff",
+      //           borderRadius: "4px",
+      //           textDecoration: "none",
+      //           fontWeight: 600,
+      //           fontSize: "13px",
+      //           whiteSpace: "nowrap",
+      //         }}
+      //       >
+      //         {t("WS_COMMON_COLLECT_LABEL")}
+      //       </Link>
+      //     );
+      //   },
+      // },
     ],
-    [t, billsMap, isBillsLoading, tenantId],
+    [t, tenantId],
   );
 
   return (
@@ -591,7 +648,7 @@ const WSAddMeterReadingDeatils = () => {
           actionCancelOnSubmit={() => setShowAddModal(false)}
           actionSaveLabel={isCreating ? t("CS_COMMON_SAVING") : t("WS_REGISTER_METER_ACCOUNT")}
           actionSaveOnSubmit={handleCreateMeterAccount}
-          isDisabled={isCreating}
+          isDisabled={isCreating || isUploadingDoc}
           popupStyles={{ width: "860px", maxWidth: "95vw" }}
           popupModuleMianStyles={{ maxHeight: "75vh", overflowY: "auto", padding: "16px 24px" }}
         >
@@ -799,6 +856,65 @@ const WSAddMeterReadingDeatils = () => {
                     date={accountForm.readingDate}
                     disabled={true}
                     onChange={(date) => setAccountForm((prev) => ({ ...prev, readingDate: date }))}
+                  />
+                </div>
+                <div>
+                  <label>
+                    Bill Round <span style={{ color: "#d4351c" }}>*</span>
+                  </label>
+                  <TextInput
+                    value={accountForm.billRound}
+                    placeholder="2026-03"
+                    onChange={(e) => setAccountForm((prev) => ({ ...prev, billRound: e.target.value }))}
+                  />
+                </div>
+                <div>
+                  <label>
+                    Consumer Status <span style={{ color: "#d4351c" }}>*</span>
+                  </label>
+                  <TextInput
+                    value={accountForm.consumerStatus}
+                    placeholder="60"
+                    onChange={(e) => setAccountForm((prev) => ({ ...prev, consumerStatus: e.target.value.replace(/\D/g, "") }))}
+                  />
+                </div>
+                <div>
+                  <label>
+                    Req No <span style={{ color: "#d4351c" }}>*</span>
+                  </label>
+                  <TextInput
+                    value={accountForm.reqNo}
+                    placeholder="1"
+                    onChange={(e) => setAccountForm((prev) => ({ ...prev, reqNo: e.target.value.replace(/\D/g, "") }))}
+                  />
+                </div>
+                <div>
+                  <label>
+                    Edit Reason
+                  </label>
+                  <TextInput
+                    value={accountForm.editReason}
+                    placeholder="Enter Edit Reason (Optional)"
+                    onChange={(e) => setAccountForm((prev) => ({ ...prev, editReason: e.target.value }))}
+                  />
+                </div>
+                <div style={{ gridColumn: "1 / -1" }}>
+                  <label>
+                    Upload Document <span style={{ color: "#d4351c" }}>*</span>
+                  </label>
+                  <UploadFile
+                    id="meter-reading-doc-upload"
+                    extraStyleName="propertyCreate"
+                    accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+                    onUpload={handleMeterDocUpload}
+                    onDelete={() => setAccountForm((prev) => ({ ...prev, fileDetails: null }))}
+                    message={
+                      isUploadingDoc
+                        ? "Uploading..."
+                        : accountForm.fileDetails?.fileStoreId
+                        ? `1 ${t("CS_ACTION_FILEUPLOADED")} (${accountForm.fileDetails.name})`
+                        : t("CS_ACTION_NO_FILEUPLOADED")
+                    }
                   />
                 </div>
               </div>

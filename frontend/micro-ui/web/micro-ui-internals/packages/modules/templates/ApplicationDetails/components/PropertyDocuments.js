@@ -103,7 +103,13 @@ function PropertyDocuments({
       workflowDetails?.data?.actionState?.state === "PENDING_APPROVAL_FOR_MUTATION" ||
       workflowDetails?.data?.processInstances?.[0]?.state?.state === "PENDING_APPROVAL_FOR_MUTATION");
 
-  const isCheckboxDisabled = window.location.href.includes("citizen") || isZROState || isMutationZROState || isConnectionActivationState;
+  const isMeterVerificationStage =
+    !isMutation &&
+    (String(applicationStatus || "").toUpperCase().includes("METER_VERIFICATION") ||
+      String(workflowDetails?.data?.actionState?.state || "").toUpperCase().includes("METER_VERIFICATION"));
+
+  const isCheckboxDisabled =
+    window.location.href.includes("citizen") || isZROState || isMutationZROState || isConnectionActivationState || isMeterVerificationStage;
 
   useEffect(() => {
     if (parentHandlesVerification) return;
