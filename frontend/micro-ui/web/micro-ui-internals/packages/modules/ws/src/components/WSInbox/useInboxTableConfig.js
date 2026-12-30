@@ -17,8 +17,12 @@ const useInboxTableConfig = ({
   const { t } = useTranslation();
 
   const GetCell = (value) => <span className="cell-text styled-cell">{value}</span>;
-  const GetStatusCell = (value) =>
-    value === "Active" || value > 0 ? <span className="sla-cell-success">{value}</span> : <span className="sla-cell-error">{value}</span>;
+  const GetStatusCell = (value) => {
+    if (value === null || value === undefined || value === "-") {
+      return <span>-</span>;
+    }
+    return value === "Active" || value > 0 ? <span className="sla-cell-success">{value}</span> : <span className="sla-cell-error">{value}</span>;
+  };
 
   const tableColumnConfig = useMemo(() => {
     return [
@@ -67,9 +71,13 @@ const useInboxTableConfig = ({
         accessor: (row) => GetCell(t(`CS_${row?.status}`)),
         disableSortBy: true,
       },
+      // {
+      //   Header: t("ES_INBOX_SLA_DAYS_REMAINING"),
+      //   accessor: (row) => GetStatusCell(row?.sla),
+      // },
       {
         Header: t("ES_INBOX_SLA_DAYS_REMAINING"),
-        accessor: (row) => GetStatusCell(row?.sla),
+        accessor: (row) => GetStatusCell(row?.stateSla),
       },
     ];
   });
