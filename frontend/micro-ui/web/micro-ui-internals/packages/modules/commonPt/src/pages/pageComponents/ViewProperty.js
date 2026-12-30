@@ -54,7 +54,7 @@ const ViewProperty = () => {
 
     // const propId = propertyId || prop?.propertyId || prop?.id;
     const mobileNo = prop?.owners?.[0]?.mobileNumber || state?.mobileNumber;
-    const targetUrl = `/digit-ui/citizen/ws/info?hasProperty=YES&propertyId=${propId || ""}`;
+    const targetUrl = `/digit-ui/citizen/ws/info`;
 
     navigate(targetUrl, {
       state: {

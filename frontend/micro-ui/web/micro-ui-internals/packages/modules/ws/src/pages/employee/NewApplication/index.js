@@ -764,7 +764,7 @@ const NewApplication = () => {
   const [isEnableLoader, setIsEnableLoader] = useState(false);
   const [appDetails, setAppDetails] = useState({});
   const [waterAndSewerageBoth, setWaterAndSewerageBoth] = useState(null);
-  const [propertyId, setPropertyId] = useState(new URLSearchParams(location.search).get("propertyId"));
+  const [propertyId, setPropertyId] = useState(location?.state?.propertyId || new URLSearchParams(location.search).get("propertyId"));
   const initialPropertyQuery = useRef(location.search);
   const initialFormValues = buildDefaultValues();
   const [city, setCity] = useState("");
@@ -1017,6 +1017,12 @@ const NewApplication = () => {
   const { mutate: waterUpdateMutation } = Digit.Hooks.ws.useWSApplicationActions("WATER");
   const { mutate: sewerageMutation } = Digit.Hooks.ws.useWaterCreateAPI("SEWERAGE");
   const { mutate: sewerageUpdateMutation } = Digit.Hooks.ws.useWSApplicationActions("SEWERAGE");
+
+  useEffect(() => {
+    if (location?.state?.propertyId && location.state.propertyId !== propertyId) {
+      setPropertyId(location.state.propertyId);
+    }
+  }, [location?.state?.propertyId, propertyId]);
 
   useEffect(() => {
     if (location.search !== initialPropertyQuery.current) {

@@ -185,15 +185,16 @@ const UploadFileDigiLocker = props => {
 
   const fetchDigiLockerDocuments = async e => {
     e.preventDefault();
+    const tenantId = props?.tenantId || Digit.ULBService.getCurrentTenantId() || "dl.djb";
     const digiLockerToken = sessionStorage.getItem('DigiLocker.token1');
     let TokenReq = {
       "authToken": digiLockerToken
     };
     const res1 = await Digit.DigiLockerService.issueDoc({
       TokenReq
-    });
+    }, tenantId);
     console.log("res1res1res1res1res1", res1);
-    let uri = res1.IssuedDoc.filter(item => {
+    let uri = res1?.IssuedDoc?.filter(item => {
       return item.doctype == "DRVLC";
     });
     let TokenReqNew = {
@@ -204,7 +205,7 @@ const UploadFileDigiLocker = props => {
     if (uri?.length > 0) {
       const res2 = await Digit.DigiLockerService.uri({
         "TokenReq": TokenReqNew
-      });
+      }, tenantId);
       let c = new Blob([res2]);
       convertToFile(e, c);
 

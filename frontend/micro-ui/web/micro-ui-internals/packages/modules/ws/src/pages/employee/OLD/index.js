@@ -68,10 +68,11 @@ const OLDApplication = () => {
   const mdmsOptions = useMemo(() => ({}), []);
   let { data: newConfig, isLoading } = Digit.Hooks.ws.useWSConfigMDMS.WSCreateConfig(stateId, mdmsOptions);
 
-  const requestedPropertyId = new URLSearchParams(location.search).get("propertyId");
+  const searchPropertyId = new URLSearchParams(location.search).get("propertyId");
+  const verifiedPropertyId = useRef(sessionStorage.getItem("WS_OTP_VERIFIED_PROPERTY_ID"));
+  const requestedPropertyId = location?.state?.propertyId || searchPropertyId || verifiedPropertyId.current;
   const [propertyId, setPropertyId] = useState(requestedPropertyId);
   const initialPropertyId = useRef(requestedPropertyId);
-  const verifiedPropertyId = useRef(sessionStorage.getItem("WS_OTP_VERIFIED_PROPERTY_ID"));
 
   const [sessionFormData, setSessionFormData, clearSessionFormData] = Digit.Hooks.useSessionStorage("PT_CREATE_EMP_WS_NEW_FORM", {});
   const formDataRef = useRef(sessionFormData || {});
@@ -130,12 +131,26 @@ const OLDApplication = () => {
   );
 
   useEffect(() => {
+    if (searchPropertyId) {
+      const nextParams = new URLSearchParams(location.search);
+      nextParams.delete("propertyId");
+      const nextSearch = nextParams.toString();
+      navigate(`${location.pathname}${nextSearch ? `?${nextSearch}` : ""}`, {
+        replace: true,
+        state: {
+          ...location.state,
+          propertyId: requestedPropertyId,
+        },
+      });
+      return;
+    }
+
     if (requestedPropertyId !== initialPropertyId.current || (requestedPropertyId && requestedPropertyId !== verifiedPropertyId.current)) {
       clearSessionFormData();
       sessionStorage.removeItem("WS_OTP_VERIFIED_PROPERTY_ID");
       navigate(window.location.href.includes("/employee") ? "/digit-ui/employee/ws/info" : "/digit-ui/citizen/ws/info", { replace: true });
     }
-  }, [clearSessionFormData, navigate, requestedPropertyId]);
+  }, [clearSessionFormData, location.pathname, location.search, location.state, navigate, requestedPropertyId, searchPropertyId]);
 
   // FIX 2: Clear stale FORMSTATE_ERRORS from sessionStorage on component mount
   useEffect(() => {

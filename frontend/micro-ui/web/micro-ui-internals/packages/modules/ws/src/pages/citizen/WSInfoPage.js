@@ -254,6 +254,24 @@ const WSInfoPage = () => {
   }, [showToast]);
 
   useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.has("hasProperty") || params.has("propertyId")) {
+      const paramPropId = params.get("propertyId");
+      const paramHasProp = params.get("hasProperty");
+      params.delete("hasProperty");
+      params.delete("propertyId");
+      const nextSearch = params.toString();
+      navigate(`${location.pathname}${nextSearch ? `?${nextSearch}` : ""}`, {
+        replace: true,
+        state: {
+          ...location.state,
+          ...(paramPropId && !location?.state?.propertyId ? { propertyId: paramPropId } : {}),
+          ...(paramHasProp === "YES" ? { hasProperty: "YES", fromPropertyCreate: true } : {}),
+        },
+      });
+      return;
+    }
+
     if (isFromPropertyCreate) {
       setHasProperty(radioOptions[0]);
       if (createdProperty?.owners?.[0]?.mobileNumber) {
@@ -346,7 +364,12 @@ const WSInfoPage = () => {
     if (hasProperty?.code === "YES" && targetProp) {
       // Bind the OTP verification to the property selected before verification.
       sessionStorage.setItem("WS_OTP_VERIFIED_PROPERTY_ID", targetProp.propertyId);
-      navigate(`${baseUrl}/old-application?propertyId=${targetProp.propertyId}`);
+      navigate(`${baseUrl}/old-application`, {
+        state: {
+          propertyId: targetProp.propertyId,
+          property: targetProp,
+        },
+      });
     } else {
       navigate(`${baseUrl}/old-application`);
     }
