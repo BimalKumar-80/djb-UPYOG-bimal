@@ -320,6 +320,7 @@ const MyConnections = ({ view }) => {
               onPrevPage={() => setPageOffset(pageOffset - pageSize)}
               pageSizeLimit={pageSize}
               disableSort={true}
+              autoSort={false}
             />
           )
         ) : (
