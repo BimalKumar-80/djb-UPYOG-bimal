@@ -1609,9 +1609,9 @@ const WSInfoPage = () => {
                 )}
               </p>
             </div>
-            <button type="button" className="ws-docs-toggle-btn" onClick={() => setShowDocsChecklist((prev) => !prev)}>
+            {/* <button type="button" className="ws-docs-toggle-btn" onClick={() => setShowDocsChecklist((prev) => !prev)}>
               {showDocsChecklist ? t("Hide Documents") : t("View Documents")}
-            </button>
+            </button> */}
           </div>
 
           {showDocsChecklist &&
