@@ -315,7 +315,7 @@ const PropertySearchResults = ({
 
     // const propId = item?.property_id || prop?.propertyId || prop?.id;
     const mobileNo = item?.owner_mobile || prop?.owners?.[0]?.mobileNumber;
-    const targetUrl = `/digit-ui/citizen/ws/info?hasProperty=YES&propertyId=${propId || ""}`;
+    const targetUrl = `/digit-ui/citizen/ws/info`;
 
     navigate(targetUrl, {
       state: {

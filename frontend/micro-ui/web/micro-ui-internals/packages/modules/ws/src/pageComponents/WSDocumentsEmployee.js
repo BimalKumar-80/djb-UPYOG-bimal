@@ -326,7 +326,11 @@ const WSDocumentsEmployee = ({
   }, [preExistingDocsMdms, t]);
 
   const urlPropertyId =
-    new URLSearchParams(window.location.search).get("propertyId") || formData?.cpt?.details?.propertyId || formData?.cpt?.id || "";
+    new URLSearchParams(window.location.search).get("propertyId") ||
+    formData?.cpt?.details?.propertyId ||
+    formData?.cpt?.id ||
+    sessionStorage.getItem("WS_OTP_VERIFIED_PROPERTY_ID") ||
+    "";
   const { data: searchedPropertyData } = Digit.Hooks.pt.usePropertySearch(
     { filters: { propertyIds: urlPropertyId }, tenantId },
     {
@@ -2551,6 +2555,7 @@ function SelectDocument({
           <div style={{ flex: 1 }}>
             {digiLockerUpload ? (
               <UploadFileDigiLocker
+                tenantId={tenantId}
                 onUpload={selectfile}
                 onDelete={() => {
                   setUploadedFile(null);

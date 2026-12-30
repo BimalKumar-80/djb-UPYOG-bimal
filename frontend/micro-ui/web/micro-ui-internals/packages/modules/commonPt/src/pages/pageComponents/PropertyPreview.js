@@ -140,15 +140,17 @@ const PropertyPreview = ({ onSelect, redirectUrl, userType, onSuccess }) => {
           const isWsInfo = finalRedirectUrl.includes("ws/info");
           const separator = finalRedirectUrl.includes("?") ? "&" : "?";
           const targetUrl = isWsInfo
-            ? `${finalRedirectUrl}${separator}hasProperty=YES&propertyId=${propertyId}`
+            ? finalRedirectUrl
             : `${finalRedirectUrl}${separator}propertyId=${propertyId}&tenantId=${createdTenantId}`;
 
           navigate(targetUrl, {
-            property: createdProperty,
-            propertyId: propertyId,
-            hasProperty: "YES",
-            fromPropertyCreate: true,
-            ...location?.state?.prevState,
+            state: {
+              property: createdProperty,
+              propertyId: propertyId,
+              hasProperty: "YES",
+              fromPropertyCreate: true,
+              ...location?.state?.prevState,
+            },
           });
         },
         onError: (error) => {

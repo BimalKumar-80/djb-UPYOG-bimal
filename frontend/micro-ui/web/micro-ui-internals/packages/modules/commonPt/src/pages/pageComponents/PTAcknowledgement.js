@@ -228,7 +228,7 @@ const PTAcknowledgement = ({ onSuccess, onSelect, formData, redirectUrl, userTyp
         const separator = finalRedirectUrl.includes("?") ? "&" : "?";
 
         const targetUrl = isWsInfo
-          ? `${finalRedirectUrl}${separator}hasProperty=YES&propertyId=${responseData?.Properties?.[0]?.propertyId || ""}`
+          ? finalRedirectUrl
           : `${finalRedirectUrl}${separator}propertyId=${responseData?.Properties?.[0]?.propertyId}&tenantId=${responseData?.Properties?.[0]?.tenantId}`;
 
         navigate(targetUrl, {
@@ -248,7 +248,7 @@ const PTAcknowledgement = ({ onSuccess, onSelect, formData, redirectUrl, userTyp
       if (onSelect) {
         onSelect("cpt", { details: responseData?.Properties?.[0] });
       } else {
-        const fallbackTarget = `${fallbackUrl}?hasProperty=YES&propertyId=${responseData?.Properties?.[0]?.propertyId || ""}`;
+        const fallbackTarget = fallbackUrl;
 
         navigate(fallbackTarget, {
           state: {
