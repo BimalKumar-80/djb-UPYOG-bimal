@@ -26,7 +26,6 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
   const [kNumber, setKNumber] = useState(defaultKNumber || "");
   const [isLoading, setIsLoading] = useState(false);
   const [loadingLabel, setLoadingLabel] = useState("Proceeding...");
-  const [isConsenting, setIsConsenting] = useState(false);
   const [showToast, setShowToast] = useState(null);
   const [showDuesModal, setShowDuesModal] = useState(false);
   const [duesInfo, setDuesInfo] = useState(null);
@@ -69,36 +68,6 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
       : `/digit-ui/citizen/payment/collect/${duesInfo.businessService}/${encodeURIComponent(duesInfo.connectionNo)}/${duesInfo.tenantId}?consumerCode=${encodeURIComponent(duesInfo.connectionNo)}&tenantId=${duesInfo.tenantId}&workflow=WNS`;
     setShowDuesModal(false);
     navigate(payPath);
-  };
-
-  const handleDigiLockerConsent = async (e) => {
-    if (e?.preventDefault) e.preventDefault();
-    if (e?.stopPropagation) e.stopPropagation();
-
-    setIsConsenting(true);
-    try {
-      const tenantId = Digit.ULBService.getCurrentTenantId() || "dl";
-      const data = await Digit.DigiLockerService.authorization({ module: "WS", tenantId });
-      const redirectUrl = data?.redirectURL || data?.redirectUrl;
-      const verifier = data?.dlReqRef || data?.codeverifier || data?.codeVerifier || data?.code_verifier;
-
-      if (verifier) {
-        sessionStorage.setItem("code_verfier_register", verifier);
-      }
-
-      if (redirectUrl) {
-        window.location.href = redirectUrl;
-      } else {
-        setShowToast({ key: "error", message: "No redirect URL returned from DigiLocker API" });
-      }
-    } catch (err) {
-      setShowToast({
-        key: "error",
-        message: err?.response?.data?.Errors?.[0]?.message || err?.message || "Error fetching DigiLocker authorization URL",
-      });
-    } finally {
-      setIsConsenting(false);
-    }
   };
 
   const handleSendOtp = async () => {
@@ -367,26 +336,13 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
           style={{
             display: "flex",
             flexDirection: isMobileView ? "column" : "row",
-            justifyContent: isEditFlow ? "flex-end" : "space-between",
+            justifyContent: "flex-end",
             alignItems: isMobileView ? "stretch" : "center",
             gap: "12px",
             paddingTop: "12px",
             borderTop: "1px solid #e2e8f0",
           }}
         >
-          {/* Hide DigiLocker during Edit Flow */}
-          {!isEditFlow && (
-            <div style={{ display: "flex", alignItems: "center" }}>
-              <SubmitBar
-                label={t("WS_LOGIN_WITH_DIGILOCKER") || "Login with DigiLocker"}
-                onSubmit={handleDigiLockerConsent}
-                disabled={isConsenting}
-                submit={true}
-                style={{ width: isMobileView ? "100%" : "auto", margin: 0, paddingLeft: "20px", paddingRight: "20px", whiteSpace: "nowrap" }}
-              />
-            </div>
-          )}
-
           <button
             type="button"
             onClick={handleSendOtp}

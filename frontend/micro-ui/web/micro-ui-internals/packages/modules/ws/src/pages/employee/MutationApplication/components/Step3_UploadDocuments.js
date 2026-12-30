@@ -19,6 +19,38 @@ const Step3_UploadDocuments = ({ t, onNext, onBack, defaultValues }) => {
   const [digiLockerUpload, setDigilockerUpload] = useState(false);
   const [isDocumentUidLocked, setIsDocumentUidLocked] = useState(false);
   const [showDocumentNumber, setShowDocumentNumber] = useState(false);
+  const [isConsenting, setIsConsenting] = useState(false);
+  const hasDigiLockerToken = Boolean(sessionStorage.getItem("DigiLocker.token1"));
+
+  const handleDigiLockerConsent = async (e) => {
+    if (e?.preventDefault) e.preventDefault();
+    if (e?.stopPropagation) e.stopPropagation();
+
+    setIsConsenting(true);
+    try {
+      const tenantId = Digit.ULBService.getCurrentTenantId() || "dl";
+      const data = await Digit.DigiLockerService.authorization({ module: "WS", tenantId });
+      const redirectUrl = data?.redirectURL || data?.redirectUrl;
+      const verifier = data?.dlReqRef || data?.codeverifier || data?.codeVerifier || data?.code_verifier;
+
+      if (verifier) {
+        sessionStorage.setItem("code_verfier_register", verifier);
+      }
+
+      if (redirectUrl) {
+        window.location.href = redirectUrl;
+      } else {
+        setShowToast({ key: "error", message: "No redirect URL returned from DigiLocker API" });
+      }
+    } catch (err) {
+      setShowToast({
+        key: "error",
+        message: err?.response?.data?.Errors?.[0]?.message || err?.message || "Error fetching DigiLocker authorization URL",
+      });
+    } finally {
+      setIsConsenting(false);
+    }
+  };
 
   const identityOptions = [
     { code: "AADHAAR", i18nKey: "Aadhaar Card" },
@@ -323,7 +355,89 @@ const Step3_UploadDocuments = ({ t, onNext, onBack, defaultValues }) => {
         <span style={{ fontSize: isMobileView ? "20px" : "24px", marginRight: "8px" }}></span>
         <h2 style={{ fontSize: isMobileView ? "16px" : "20px", fontWeight: "700", margin: 0 }}>3. Upload Verification Documents</h2>
       </div>
-      <p style={{ color: "#666", marginBottom: "20px", fontSize: isMobileView ? "12px" : undefined }}>Please upload legible scanned copies or photos (PDF, PNG, JPEG - Max 5MB).</p>
+      <p style={{ color: "#666", marginBottom: "16px", fontSize: isMobileView ? "12px" : undefined }}>Please upload legible scanned copies or photos (PDF, PNG, JPEG - Max 5MB).</p>
+
+      {/* DigiLocker Consent Banner */}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexWrap: "wrap",
+          gap: "12px",
+          padding: "12px 16px",
+          marginBottom: "20px",
+          borderRadius: "8px",
+          border: "1px solid #cce0f5",
+          background: "linear-gradient(90deg, #f3f8ff 0%, #eef5fc 100%)",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: "12px", flex: "1 1 260px" }}>
+          <div
+            style={{
+              width: "38px",
+              height: "38px",
+              borderRadius: "50%",
+              background: "#e1effe",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flexShrink: 0,
+            }}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#003366" strokeWidth="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+          </div>
+          <div>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+              <span style={{ fontWeight: 700, fontSize: "14px", color: "#003366" }}>
+                {t("Fast-Track with DigiLocker")}
+              </span>
+              {hasDigiLockerToken && (
+                <span
+                  style={{
+                    fontSize: "11px",
+                    fontWeight: 600,
+                    padding: "2px 8px",
+                    borderRadius: "12px",
+                    background: "#dcfce7",
+                    color: "#166534",
+                  }}
+                >
+                  {t("Connected")}
+                </span>
+              )}
+            </div>
+            <div style={{ fontSize: "12px", color: "#475569", marginTop: "2px" }}>
+              {t("Give DigiLocker consent to fetch your verified documents.")}
+            </div>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={handleDigiLockerConsent}
+          disabled={isConsenting}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "8px",
+            padding: "8px 16px",
+            borderRadius: "6px",
+            border: "none",
+            background: "#003366",
+            color: "#ffffff",
+            fontWeight: 600,
+            fontSize: "13px",
+            cursor: isConsenting ? "not-allowed" : "pointer",
+            opacity: isConsenting ? 0.7 : 1,
+            flexShrink: 0,
+          }}
+        >
+          <span>🔐</span>
+          <span>{t("DigiLocker Consent")}</span>
+        </button>
+      </div>
 
       {/* Validation summary */}
       {hasAttemptedSubmit && errorCount > 0 && (
