@@ -1,8 +1,18 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Card, CardHeader, CardLabel, Dropdown, UploadFile, Toast, TextInput } from "@djb25/digit-ui-react-components";
 import UploadFileDigiLocker from "../../../../../../pt/src/utils/UploadFile";
 
-const Step3_UploadDocuments = ({ t, onNext, onBack, defaultValues }) => {
+const Step3_UploadDocuments = ({
+  t,
+  onNext,
+  onBack,
+  defaultValues,
+  onDocumentChange,
+  isEditFlow = false,
+  applicationData = null,
+  workflowData = null,
+  originalDocs = null,
+}) => {
   const [identityProofType, setIdentityProofType] = useState(defaultValues?.identityProofType || null);
   const [documentNumber, setDocumentNumber] = useState(defaultValues?.documentNumber || "");
   
@@ -13,6 +23,7 @@ const Step3_UploadDocuments = ({ t, onNext, onBack, defaultValues }) => {
   
   const [rawFiles, setRawFiles] = useState({ identity: null, mutation: null, deathCertificate: null, survival: null });
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadingField, setUploadingField] = useState(null);
   const [showToast, setShowToast] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
@@ -51,6 +62,87 @@ const Step3_UploadDocuments = ({ t, onNext, onBack, defaultValues }) => {
       setIsConsenting(false);
     }
   };
+
+  const editInputRefs = {
+    identity: useRef(null),
+    mutation: useRef(null),
+    deathCertificate: useRef(null),
+    survival: useRef(null),
+  };
+
+  // Sync late-arriving defaultValues (e.g., direct reload on /document in edit flow)
+  useEffect(() => {
+    if (!isEditFlow || !defaultValues) return;
+    if (!identityProofType && defaultValues.identityProofType) setIdentityProofType(defaultValues.identityProofType);
+    if (!documentNumber && defaultValues.documentNumber) setDocumentNumber(defaultValues.documentNumber);
+    if (!identityProofFile && defaultValues.identityProofDocumentId) setIdentityProofFile(defaultValues.identityProofDocumentId);
+    if (!mutationDocFile && defaultValues.saleDeedDocumentId) setMutationDocFile(defaultValues.saleDeedDocumentId);
+    if (!deathCertDocFile && defaultValues.deathCertificateDocumentId) setDeathCertDocFile(defaultValues.deathCertificateDocumentId);
+    if (!survivalDocFile && defaultValues.survivalMemberDocumentId) setSurvivalDocFile(defaultValues.survivalMemberDocumentId);
+  }, [isEditFlow, defaultValues]);
+
+  const daVerificationList = isEditFlow && Array.isArray(applicationData?.additionalDetails?.daDocumentVerification)
+    ? applicationData.additionalDetails.daDocumentVerification
+    : [];
+
+  const getDocTypeCategory = (docType = "") => {
+    const upper = String(docType || "").toUpperCase().trim();
+    const leaf = upper.split(".").pop();
+    const matches = (list) => list.includes(upper) || list.includes(leaf);
+    if (matches(["AADHAAR", "VOTERID", "VOTER_ID", "PAN", "DRIVING_LICENSE", "PASSPORT", "IDENTITY_PROOF"])) return "identity";
+    if (matches(["DEATH CERTIFICATE", "DEATH_CERTIFICATE"])) return "deathCertificate";
+    if (matches(["SURVIVAL MEMBER CERTIFICATE", "SURVIVAL_MEMBER_CERTIFICATE"])) return "survival";
+    if (
+      matches([
+        "PURCHASE OF PROPERTY PROOF",
+        "INHERITANCE PROOF",
+        "WILL PROOF",
+        "DEVOLUTION/OTHER PROOF",
+        "SUPPORTING DOCUMENT",
+        "REGISTERED_SALE_DEED",
+        "SALE_DEED",
+        "GIFT_DEED",
+        "WILL",
+      ])
+    ) {
+      return "mutation";
+    }
+    return "";
+  };
+
+  const getDaStatusForDoc = (docKey, origFileStoreId) => {
+    if (!isEditFlow || daVerificationList.length === 0) return { status: "none", remark: "" };
+    const matched =
+      (origFileStoreId ? daVerificationList.find((item) => item?.fileStoreId === origFileStoreId) : null) ||
+      daVerificationList.find((item) => getDocTypeCategory(item?.documentType) === docKey);
+    if (!matched) return { status: "none", remark: "" };
+    if (matched.isVerified === true) return { status: "verified", remark: "" };
+    if (matched.isVerified === false) return { status: "rejected", remark: String(matched.remark || "").trim() };
+    return { status: "none", remark: "" };
+  };
+
+  const origIds = {
+    identity: originalDocs?.identityProofDocumentId || "",
+    mutation: originalDocs?.saleDeedDocumentId || "",
+    deathCertificate: originalDocs?.deathCertificateDocumentId || "",
+    survival: originalDocs?.survivalMemberDocumentId || "",
+  };
+
+  const daStatuses = {
+    identity: getDaStatusForDoc("identity", origIds.identity),
+    mutation: getDaStatusForDoc("mutation", origIds.mutation),
+    deathCertificate: getDaStatusForDoc("deathCertificate", origIds.deathCertificate),
+    survival: getDaStatusForDoc("survival", origIds.survival),
+  };
+
+  const zroReasonRaw = applicationData?.additionalDetails?.zroRecommendationReason;
+  const zroReasonText =
+    typeof zroReasonRaw === "object" && zroReasonRaw !== null
+      ? zroReasonRaw.name || zroReasonRaw.i18nKey || zroReasonRaw.code || ""
+      : zroReasonRaw || "";
+  const zroRemarkText = String(applicationData?.additionalDetails?.zroRecommendationRemark || "").trim();
+  const workflowCommentText = String(workflowData?.comment || "").trim();
+  const showSendBackBanner = isEditFlow && (zroReasonText || zroRemarkText || workflowCommentText || daVerificationList.some((d) => d?.isVerified === false));
 
   const identityOptions = [
     { code: "AADHAAR", i18nKey: "Aadhaar Card" },
@@ -115,43 +207,94 @@ const Step3_UploadDocuments = ({ t, onNext, onBack, defaultValues }) => {
     // Validate file before uploading
     const sizeError = validateFileSize(file);
     if (sizeError) {
+      setRawFiles((prev) => ({ ...prev, [type]: null }));
       setShowToast({ key: "error", message: sizeError });
       return;
     }
     const typeError = validateFileType(file);
     if (typeError) {
+      setRawFiles((prev) => ({ ...prev, [type]: null }));
       setShowToast({ key: "error", message: typeError });
       return;
     }
 
     try {
       setIsUploading(true);
+      setUploadingField(type);
       const response = await window.Digit.UploadServices.Filestorage("WS", file, window.Digit.ULBService.getStateId());
       if (response?.data?.files?.length > 0) {
         const fileStoreId = response.data.files[0].fileStoreId;
         if (type === "identity") {
           setIdentityProofFile(fileStoreId);
+          setIdentityFileUrl("");
+          setIdentityFileName(file.name || "Identity_Document");
           setFieldErrors(prev => ({ ...prev, identityFile: null }));
+          onDocumentChange?.({ identityProofDocumentId: fileStoreId, identityFileName: file.name || "Identity_Document" });
         }
         if (type === "mutation") {
           setMutationDocFile(fileStoreId);
+          setMutationFileUrl("");
+          setMutationFileName(file.name || "Supporting_Document");
           setFieldErrors(prev => ({ ...prev, mutationFile: null }));
+          onDocumentChange?.({ saleDeedDocumentId: fileStoreId, saleDeedFileName: file.name || "Supporting_Document" });
         }
         if (type === "deathCertificate") {
           setDeathCertDocFile(fileStoreId);
+          setDeathCertFileUrl("");
+          setDeathCertFileName(file.name || "Death_Certificate");
           setFieldErrors(prev => ({ ...prev, deathCertificateFile: null }));
+          onDocumentChange?.({ deathCertificateDocumentId: fileStoreId, deathCertificateFileName: file.name || "Death_Certificate" });
         }
         if (type === "survival") {
           setSurvivalDocFile(fileStoreId);
+          setSurvivalFileUrl("");
+          setSurvivalFileName(file.name || "Survival_Member_Certificate");
           setFieldErrors(prev => ({ ...prev, survivalFile: null }));
+          onDocumentChange?.({ survivalMemberDocumentId: fileStoreId, survivalMemberFileName: file.name || "Survival_Member_Certificate" });
         }
         setShowToast({ key: "success", message: "Document uploaded successfully!" });
+      } else {
+        setRawFiles((prev) => ({ ...prev, [type]: null }));
+        setShowToast({ key: "error", message: "File upload failed. Please try again." });
       }
     } catch (err) {
       console.error("File upload error", err);
+      setRawFiles((prev) => ({ ...prev, [type]: null }));
       setShowToast({ key: "error", message: "File upload failed. Please try again." });
     } finally {
       setIsUploading(false);
+      setUploadingField(null);
+    }
+  };
+
+  const handleRestoreOriginal = (type) => {
+    const origId = origIds[type];
+    if (!origId) return;
+    setRawFiles((prev) => ({ ...prev, [type]: null }));
+    if (type === "identity") {
+      setIdentityProofFile(origId);
+      setIdentityFileUrl("");
+      setIdentityFileName("");
+      setFieldErrors((prev) => ({ ...prev, identityFile: null }));
+      onDocumentChange?.({ identityProofDocumentId: origId, identityFileName: "" });
+    } else if (type === "mutation") {
+      setMutationDocFile(origId);
+      setMutationFileUrl("");
+      setMutationFileName("");
+      setFieldErrors((prev) => ({ ...prev, mutationFile: null }));
+      onDocumentChange?.({ saleDeedDocumentId: origId, saleDeedFileName: "" });
+    } else if (type === "deathCertificate") {
+      setDeathCertDocFile(origId);
+      setDeathCertFileUrl("");
+      setDeathCertFileName("");
+      setFieldErrors((prev) => ({ ...prev, deathCertificateFile: null }));
+      onDocumentChange?.({ deathCertificateDocumentId: origId, deathCertificateFileName: "" });
+    } else if (type === "survival") {
+      setSurvivalDocFile(origId);
+      setSurvivalFileUrl("");
+      setSurvivalFileName("");
+      setFieldErrors((prev) => ({ ...prev, survivalFile: null }));
+      onDocumentChange?.({ survivalMemberDocumentId: origId, survivalMemberFileName: "" });
     }
   };
 
@@ -187,98 +330,106 @@ const Step3_UploadDocuments = ({ t, onNext, onBack, defaultValues }) => {
   const [deathCertFileUrl, setDeathCertFileUrl] = useState("");
   const [survivalFileUrl, setSurvivalFileUrl] = useState("");
 
+  const extractFileName = (url, fallback) => {
+    let fileName = fallback;
+    try {
+      const decoded = decodeURIComponent(url);
+      const urlParts = decoded.split("?")[0].split("/");
+      fileName = urlParts[urlParts.length - 1];
+      if (fileName.includes("-")) fileName = fileName.split("-").slice(1).join("-");
+    } catch (e) {}
+    return fileName || fallback;
+  };
+
+  const fetchSingleFile = async (fileStoreId, fallbackName, setUrl, setName, label) => {
+    const tenantId = window.Digit.ULBService.getStateId();
+    try {
+      const res = await window.Digit.UploadServices.Filefetch([fileStoreId], tenantId);
+      if (res?.data?.[fileStoreId]) {
+        const url = res.data[fileStoreId].split(",")[0];
+        setUrl(url);
+        setName(extractFileName(url, fallbackName));
+      }
+    } catch (e) {
+      console.error(`Error fetching ${label}`, e);
+    }
+  };
+
   useEffect(() => {
-    const fetchFileDetails = async () => {
-      const tenantId = window.Digit.ULBService.getStateId();
-      
-      if (identityProofFile && !rawFiles.identity) {
-        try {
-          const res = await window.Digit.UploadServices.Filefetch([identityProofFile], tenantId);
-          if (res?.data?.[identityProofFile]) {
-            const url = res.data[identityProofFile].split(",")[0];
-            setIdentityFileUrl(url);
-            
-            // Extract a readable filename from the URL, or default
-            let fileName = "Identity_Document";
-            try {
-              const decoded = decodeURIComponent(url);
-              const urlParts = decoded.split("?")[0].split("/");
-              fileName = urlParts[urlParts.length - 1];
-              if (fileName.includes("-")) fileName = fileName.split("-").slice(1).join("-"); // Remove UUID prefix if present
-            } catch (e) {}
-            setIdentityFileName(fileName);
-          }
-        } catch (e) {
-          console.error("Error fetching identity doc", e);
-        }
-      }
-
-      if (mutationDocFile && !rawFiles.mutation) {
-        try {
-          const res = await window.Digit.UploadServices.Filefetch([mutationDocFile], tenantId);
-          if (res?.data?.[mutationDocFile]) {
-            const url = res.data[mutationDocFile].split(",")[0];
-            setMutationFileUrl(url);
-            
-            let fileName = "Supporting_Document";
-            try {
-              const decoded = decodeURIComponent(url);
-              const urlParts = decoded.split("?")[0].split("/");
-              fileName = urlParts[urlParts.length - 1];
-              if (fileName.includes("-")) fileName = fileName.split("-").slice(1).join("-");
-            } catch (e) {}
-            setMutationFileName(fileName);
-          }
-        } catch (e) {
-          console.error("Error fetching mutation doc", e);
-        }
-      }
-
-      if (deathCertDocFile && !rawFiles.deathCertificate) {
-        try {
-          const res = await window.Digit.UploadServices.Filefetch([deathCertDocFile], tenantId);
-          if (res?.data?.[deathCertDocFile]) {
-            const url = res.data[deathCertDocFile].split(",")[0];
-            setDeathCertFileUrl(url);
-
-            let fileName = "Death_Certificate";
-            try {
-              const decoded = decodeURIComponent(url);
-              const urlParts = decoded.split("?")[0].split("/");
-              fileName = urlParts[urlParts.length - 1];
-              if (fileName.includes("-")) fileName = fileName.split("-").slice(1).join("-");
-            } catch (e) {}
-            setDeathCertFileName(fileName);
-          }
-        } catch (e) {
-          console.error("Error fetching death certificate doc", e);
-        }
-      }
-
-      if (survivalDocFile && !rawFiles.survival) {
-        try {
-          const res = await window.Digit.UploadServices.Filefetch([survivalDocFile], tenantId);
-          if (res?.data?.[survivalDocFile]) {
-            const url = res.data[survivalDocFile].split(",")[0];
-            setSurvivalFileUrl(url);
-
-            let fileName = "Survival_Member_Certificate";
-            try {
-              const decoded = decodeURIComponent(url);
-              const urlParts = decoded.split("?")[0].split("/");
-              fileName = urlParts[urlParts.length - 1];
-              if (fileName.includes("-")) fileName = fileName.split("-").slice(1).join("-");
-            } catch (e) {}
-            setSurvivalFileName(fileName);
-          }
-        } catch (e) {
-          console.error("Error fetching survival doc", e);
-        }
-      }
+    let isActive = true;
+    if (!identityProofFile) {
+      setIdentityFileUrl("");
+      setIdentityFileName("");
+      return;
+    }
+    fetchSingleFile(
+      identityProofFile,
+      "Identity_Document",
+      (url) => isActive && setIdentityFileUrl(url),
+      (name) => isActive && setIdentityFileName(name),
+      "identity doc"
+    );
+    return () => {
+      isActive = false;
     };
-    
-    fetchFileDetails();
-  }, [identityProofFile, mutationDocFile, deathCertDocFile, survivalDocFile, rawFiles]);
+  }, [identityProofFile]);
+
+  useEffect(() => {
+    let isActive = true;
+    if (!mutationDocFile) {
+      setMutationFileUrl("");
+      setMutationFileName("");
+      return;
+    }
+    fetchSingleFile(
+      mutationDocFile,
+      "Supporting_Document",
+      (url) => isActive && setMutationFileUrl(url),
+      (name) => isActive && setMutationFileName(name),
+      "mutation doc"
+    );
+    return () => {
+      isActive = false;
+    };
+  }, [mutationDocFile]);
+
+  useEffect(() => {
+    let isActive = true;
+    if (!deathCertDocFile) {
+      setDeathCertFileUrl("");
+      setDeathCertFileName("");
+      return;
+    }
+    fetchSingleFile(
+      deathCertDocFile,
+      "Death_Certificate",
+      (url) => isActive && setDeathCertFileUrl(url),
+      (name) => isActive && setDeathCertFileName(name),
+      "death certificate doc"
+    );
+    return () => {
+      isActive = false;
+    };
+  }, [deathCertDocFile]);
+
+  useEffect(() => {
+    let isActive = true;
+    if (!survivalDocFile) {
+      setSurvivalFileUrl("");
+      setSurvivalFileName("");
+      return;
+    }
+    fetchSingleFile(
+      survivalDocFile,
+      "Survival_Member_Certificate",
+      (url) => isActive && setSurvivalFileUrl(url),
+      (name) => isActive && setSurvivalFileName(name),
+      "survival doc"
+    );
+    return () => {
+      isActive = false;
+    };
+  }, [survivalDocFile]);
 
   // Re-validate on every change if user has already attempted submit
   useEffect(() => {
@@ -286,9 +437,21 @@ const Step3_UploadDocuments = ({ t, onNext, onBack, defaultValues }) => {
       const newErrors = {};
       if (!identityProofType) newErrors.identityType = "Please select a document type";
       if (!identityProofFile) newErrors.identityFile = "Please upload your identity proof document";
+      else if (isEditFlow && daStatuses.identity.status === "rejected" && origIds.identity && identityProofFile === origIds.identity) {
+        newErrors.identityFile = "Please upload a new file to replace the flagged Identity Proof document";
+      }
       if (!mutationDocFile) newErrors.mutationFile = "Please upload the reason-based supporting document";
+      else if (isEditFlow && daStatuses.mutation.status === "rejected" && origIds.mutation && mutationDocFile === origIds.mutation) {
+        newErrors.mutationFile = "Please upload a new file to replace the flagged Supporting Document";
+      }
       if (isDeathCertReason && !deathCertDocFile) newErrors.deathCertificateFile = "Please upload the Death Certificate";
+      else if (isEditFlow && isDeathCertReason && daStatuses.deathCertificate.status === "rejected" && origIds.deathCertificate && deathCertDocFile === origIds.deathCertificate) {
+        newErrors.deathCertificateFile = "Please upload a new file to replace the flagged Death Certificate";
+      }
       if (isBloodRelation && !survivalDocFile) newErrors.survivalFile = "Please upload the Survival Member Certificate";
+      else if (isEditFlow && isBloodRelation && daStatuses.survival.status === "rejected" && origIds.survival && survivalDocFile === origIds.survival) {
+        newErrors.survivalFile = "Please upload a new file to replace the flagged Survival Member Certificate";
+      }
       // if (!isDeclarationChecked) newErrors.declaration = "You must accept the declaration before proceeding";
       const docError = validateDocumentNumber(documentNumber, identityProofType);
       if (docError) newErrors.documentNumber = docError;
@@ -304,9 +467,21 @@ const Step3_UploadDocuments = ({ t, onNext, onBack, defaultValues }) => {
     const docError = validateDocumentNumber(documentNumber, identityProofType);
     if (docError) newErrors.documentNumber = docError;
     if (!identityProofFile) newErrors.identityFile = "Please upload your identity proof document";
+    else if (isEditFlow && daStatuses.identity.status === "rejected" && origIds.identity && identityProofFile === origIds.identity) {
+      newErrors.identityFile = "Please upload a new file to replace the flagged Identity Proof document";
+    }
     if (!mutationDocFile) newErrors.mutationFile = "Please upload the reason-based supporting document";
+    else if (isEditFlow && daStatuses.mutation.status === "rejected" && origIds.mutation && mutationDocFile === origIds.mutation) {
+      newErrors.mutationFile = "Please upload a new file to replace the flagged Supporting Document";
+    }
     if (isDeathCertReason && !deathCertDocFile) newErrors.deathCertificateFile = "Please upload the Death Certificate";
+    else if (isEditFlow && isDeathCertReason && daStatuses.deathCertificate.status === "rejected" && origIds.deathCertificate && deathCertDocFile === origIds.deathCertificate) {
+      newErrors.deathCertificateFile = "Please upload a new file to replace the flagged Death Certificate";
+    }
     if (isBloodRelation && !survivalDocFile) newErrors.survivalFile = "Please upload the Survival Member Certificate";
+    else if (isEditFlow && isBloodRelation && daStatuses.survival.status === "rejected" && origIds.survival && survivalDocFile === origIds.survival) {
+      newErrors.survivalFile = "Please upload a new file to replace the flagged Survival Member Certificate";
+    }
     // if (!isDeclarationChecked) newErrors.declaration = "You must accept the declaration before proceeding";
 
     setFieldErrors(newErrors);
@@ -348,6 +523,198 @@ const Step3_UploadDocuments = ({ t, onNext, onBack, defaultValues }) => {
   const mandatoryIndicator = <span style={{ color: "#d32f2f", marginLeft: "2px" }}>*</span>;
 
   const errorCount = Object.keys(fieldErrors).length;
+
+  const getCardStyle = (docKey) => {
+    const daStatus = daStatuses[docKey]?.status;
+    const isReplaced =
+      isEditFlow &&
+      origIds[docKey] &&
+      ((docKey === "identity" && identityProofFile && identityProofFile !== origIds.identity) ||
+        (docKey === "mutation" && mutationDocFile && mutationDocFile !== origIds.mutation) ||
+        (docKey === "deathCertificate" && deathCertDocFile && deathCertDocFile !== origIds.deathCertificate) ||
+        (docKey === "survival" && survivalDocFile && survivalDocFile !== origIds.survival));
+
+    let borderColor = "#e0e0e0";
+    let backgroundColor = "#ffffff";
+    if (isEditFlow) {
+      if (daStatus === "verified") {
+        borderColor = "#a3d9a5";
+        backgroundColor = "#f7fcf7";
+      } else if (daStatus === "rejected" && !isReplaced) {
+        borderColor = "#d32f2f";
+        backgroundColor = "#fffbfb";
+      } else if (isReplaced) {
+        borderColor = "#28a745";
+        backgroundColor = "#f7fff9";
+      }
+    }
+    return {
+      border: `1px solid ${borderColor}`,
+      borderLeft: isEditFlow && daStatus !== "none" ? `4px solid ${isReplaced ? "#28a745" : daStatus === "verified" ? "#28a745" : "#d32f2f"}` : `1px solid ${borderColor}`,
+      borderRadius: "8px",
+      padding: isMobileView ? "14px" : "20px",
+      backgroundColor,
+      boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
+    };
+  };
+
+  const renderEditStatusBadge = (docKey, currentFileId) => {
+    const daStatus = daStatuses[docKey]?.status;
+    const isReplaced = isEditFlow && origIds[docKey] && currentFileId && currentFileId !== origIds[docKey];
+
+    if (isEditFlow && isReplaced) {
+      return (
+        <span style={{ fontSize: "12px", fontWeight: "700", color: "#155724", backgroundColor: "#d4edda", border: "1px solid #c3e6cb", padding: "3px 10px", borderRadius: "12px" }}>
+          ✓ {t("New file uploaded")}
+        </span>
+      );
+    }
+    if (isEditFlow && daStatus === "verified") {
+      return (
+        <span style={{ fontSize: "12px", fontWeight: "700", color: "#155724", backgroundColor: "#d4edda", border: "1px solid #c3e6cb", padding: "3px 10px", borderRadius: "12px" }}>
+          ✓ {t("Verified (Locked)")}
+        </span>
+      );
+    }
+    if (isEditFlow && daStatus === "rejected") {
+      return (
+        <span style={{ fontSize: "12px", fontWeight: "700", color: "#991b1b", backgroundColor: "#fee2e2", border: "1px solid #fca5a5", padding: "3px 10px", borderRadius: "12px" }}>
+          ! {t("Needs Re-upload")}
+        </span>
+      );
+    }
+    return currentFileId ? <span style={successTextStyle}>✓ {t("Uploaded")}</span> : null;
+  };
+
+  const renderDaRemarkNotice = (docKey, currentFileId) => {
+    if (!isEditFlow) return null;
+    const info = daStatuses[docKey];
+    const isReplaced = origIds[docKey] && currentFileId && currentFileId !== origIds[docKey];
+    if (info?.status === "rejected" && !isReplaced) {
+      return (
+        <div style={{ marginBottom: "14px", padding: "10px 12px", backgroundColor: "#fef2f2", border: "1px solid #fecaca", borderRadius: "6px", color: "#991b1b", fontSize: "13px" }}>
+          <strong>{t("Action Required")}:</strong>{" "}
+          {info.remark ? `${t("Dealing Assistant Remark")}: "${info.remark}"` : t("This document was marked incorrect. Please upload a new file.")}
+        </div>
+      );
+    }
+    if (info?.status === "verified") {
+      return (
+        <div style={{ marginBottom: "14px", padding: "8px 12px", backgroundColor: "#ecfdf5", border: "1px solid #a7f3d0", borderRadius: "6px", color: "#065f46", fontSize: "13px" }}>
+          ✓ {t("This document has already been verified by the Dealing Assistant and cannot be changed.")}
+        </div>
+      );
+    }
+    return null;
+  };
+
+  const renderEditUploadPanel = ({ docKey, fileId, fileUrl, fileName, fallbackLabel }) => {
+    const isLocked = daStatuses[docKey]?.status === "verified";
+    const isReplaced = Boolean(origIds[docKey] && fileId && fileId !== origIds[docKey]);
+    const isThisUploading = uploadingField === docKey;
+    const hasError =
+      (docKey === "identity" && !!fieldErrors.identityFile) ||
+      (docKey === "mutation" && !!fieldErrors.mutationFile) ||
+      (docKey === "deathCertificate" && !!fieldErrors.deathCertificateFile) ||
+      (docKey === "survival" && !!fieldErrors.survivalFile);
+
+    return (
+      <div
+        style={{
+          border: hasError ? "1px solid #d32f2f" : isLocked ? "1px solid #c3e6cb" : "1px solid #cbd5e1",
+          borderRadius: "8px",
+          padding: isMobileView ? "12px" : "16px",
+          backgroundColor: hasError ? "#fef2f2" : isLocked ? "#f0fff4" : "#f8fafc",
+          display: "flex",
+          flexDirection: isMobileView ? "column" : "row",
+          justifyContent: "space-between",
+          alignItems: isMobileView ? "stretch" : "center",
+          gap: "12px",
+        }}
+      >
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <div style={{ fontSize: "12px", color: "#64748b", marginBottom: "4px", fontWeight: "600" }}>
+            {isReplaced ? t("Updated Document") : fileId ? t("Uploaded Document") : t("No document uploaded")}
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+            <span style={{ fontSize: "14px", fontWeight: "600", color: "#0f172a", wordBreak: "break-all" }}>
+              {isThisUploading ? t("Uploading file...") : fileId ? (fileName || fallbackLabel) : t("Please select a file (PDF, PNG, JPEG - Max 5MB)")}
+            </span>
+            {fileId && fileUrl && !isThisUploading && (
+              <a
+                href={fileUrl}
+                target="_blank"
+                rel="noreferrer"
+                style={{ color: "#00497e", textDecoration: "underline", fontSize: "13px", fontWeight: "700", whiteSpace: "nowrap" }}
+              >
+                {t("View")}
+              </a>
+            )}
+          </div>
+        </div>
+
+        {!isLocked && (
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+            <input
+              ref={editInputRefs[docKey]}
+              type="file"
+              accept="image/*, .pdf, .png, .jpeg, .jpg"
+              style={{ display: "none" }}
+              disabled={isUploading}
+              onClick={(e) => {
+                e.target.value = "";
+              }}
+              onChange={(e) => {
+                const pickedFile = e.target.files?.[0];
+                if (pickedFile) {
+                  setRawFiles((prev) => ({ ...prev, [docKey]: pickedFile }));
+                }
+              }}
+            />
+            <button
+              type="button"
+              disabled={isUploading}
+              onClick={() => editInputRefs[docKey]?.current?.click()}
+              style={{
+                padding: "8px 16px",
+                backgroundColor: isUploading ? "#94a3b8" : "#00497e",
+                color: "#fff",
+                border: "none",
+                borderRadius: "4px",
+                cursor: isUploading ? "not-allowed" : "pointer",
+                fontWeight: "600",
+                fontSize: "13px",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {isThisUploading ? t("Uploading...") : fileId ? t("Replace Document") : t("Upload Document")}
+            </button>
+
+            {isReplaced && (
+              <button
+                type="button"
+                disabled={isUploading}
+                onClick={() => handleRestoreOriginal(docKey)}
+                style={{
+                  padding: "8px 12px",
+                  backgroundColor: "#fff",
+                  color: "#475569",
+                  border: "1px solid #cbd5e1",
+                  borderRadius: "4px",
+                  cursor: isUploading ? "not-allowed" : "pointer",
+                  fontWeight: "600",
+                  fontSize: "13px",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {t("Undo")}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <Card style={{ marginBottom: "20px", padding: isMobileView ? "12px" : undefined }}>
@@ -439,6 +806,45 @@ const Step3_UploadDocuments = ({ t, onNext, onBack, defaultValues }) => {
         </button>
       </div>
 
+      {/* Send-Back Action Required Banner */}
+      {showSendBackBanner && (
+        <div
+          style={{
+            padding: isMobileView ? "12px" : "14px 16px",
+            backgroundColor: "#fff7ed",
+            border: "1px solid #fdba74",
+            borderLeft: "4px solid #ea580c",
+            borderRadius: "8px",
+            marginBottom: "18px",
+            color: "#7c2d12",
+            fontSize: isMobileView ? "12px" : "13px",
+            lineHeight: "1.5",
+          }}
+        >
+          <div style={{ fontWeight: "700", fontSize: isMobileView ? "13px" : "14px", marginBottom: "6px" }}>
+            ⚠️ {t("Application Sent Back — Action Required")}
+          </div>
+          {zroReasonText && (
+            <div>
+              <strong>{t("Reason")}:</strong> {zroReasonText}
+            </div>
+          )}
+          {zroRemarkText && (
+            <div>
+              <strong>{t("Officer Remark")}:</strong> {zroRemarkText}
+            </div>
+          )}
+          {workflowCommentText && workflowCommentText !== zroRemarkText && (
+            <div>
+              <strong>{t("Comments")}:</strong> {workflowCommentText}
+            </div>
+          )}
+          <div style={{ marginTop: "6px", color: "#9a3412" }}>
+            {t("Please re-upload the document(s) marked 'Needs Re-upload'. Verified documents are locked.")}
+          </div>
+        </div>
+      )}
+
       {/* Validation summary */}
       {hasAttemptedSubmit && errorCount > 0 && (
         <div style={{ padding: isMobileView ? "10px 12px" : "12px 16px", backgroundColor: "#fdecea", color: "#611a15", borderRadius: "8px", border: "1px solid #f5c6cb", marginBottom: "16px", display: "flex", alignItems: "flex-start", gap: "8px" }}>
@@ -452,21 +858,14 @@ const Step3_UploadDocuments = ({ t, onNext, onBack, defaultValues }) => {
       <div style={{ display: "flex", flexDirection: "column", gap: "24px", width: "100%" }}>
         
         {/* Row 1: Identity Proof */}
-        <div
-          style={{
-            border: "1px solid #e0e0e0",
-            borderRadius: "8px",
-            padding: isMobileView ? "14px" : "20px",
-            backgroundColor: "#ffffff",
-            boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
-          }}
-        >
+        <div style={getCardStyle("identity")}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "16px", flexWrap: "wrap", gap: "8px" }}>
             <h3 style={{ fontSize: isMobileView ? "14px" : "16px", fontWeight: "bold", color: "#00497e", margin: 0 }}>
               1. {t("Identity Proof")} {mandatoryIndicator}
             </h3>
-            {identityProofFile && <span style={successTextStyle}>✓ {t("Uploaded")}</span>}
+            {renderEditStatusBadge("identity", identityProofFile)}
           </div>
+          {renderDaRemarkNotice("identity", identityProofFile)}
 
           <div
             style={{
@@ -482,12 +881,17 @@ const Step3_UploadDocuments = ({ t, onNext, onBack, defaultValues }) => {
               <Dropdown
                 selected={identityProofType}
                 option={identityOptions}
+                disable={isEditFlow && daStatuses.identity.status === "verified"}
                 select={(val) => { 
+                  if (isEditFlow && daStatuses.identity.status === "verified") return;
                   if (val.code !== identityProofType?.code) {
                     setIdentityProofFile(null);
+                    setIdentityFileUrl("");
+                    setIdentityFileName("");
                     setRawFiles(prev => ({ ...prev, identity: null }));
                     setDocumentNumber("");
                     setIsDocumentUidLocked(false);
+                    onDocumentChange?.({ identityProofType: val, documentNumber: "", identityProofDocumentId: null, identityFileName: "" });
                   }
                   setIdentityProofType(val); 
                   setFieldErrors(prev => ({ ...prev, identityType: null, documentNumber: null })); 
@@ -549,14 +953,14 @@ const Step3_UploadDocuments = ({ t, onNext, onBack, defaultValues }) => {
                       ? "Enter Driving License (e.g. MH1420110012345)"
                       : "Enter Document Number"
                   } 
-                  disabled={isDocumentUidLocked}
+                  disabled={isDocumentUidLocked || (isEditFlow && daStatuses.identity.status === "verified")}
                   style={{ 
                     marginBottom: "0", 
                     WebkitTextSecurity: showDocumentNumber ? "none" : "disc",
                     width: "100%",
                     paddingRight: "40px",
                     ...(fieldErrors.documentNumber ? { border: "1px solid #d32f2f" } : {}),
-                    ...(isDocumentUidLocked ? { backgroundColor: "#f0f0f0", cursor: "not-allowed", color: "#555" } : {})
+                    ...(isDocumentUidLocked || (isEditFlow && daStatuses.identity.status === "verified") ? { backgroundColor: "#f0f0f0", cursor: "not-allowed", color: "#555" } : {})
                   }}
                 />
                 <button
@@ -608,79 +1012,93 @@ const Step3_UploadDocuments = ({ t, onNext, onBack, defaultValues }) => {
 
           <div>
             <CardLabel style={{ fontWeight: "bold", marginBottom: "8px" }}>{t("Upload Scanned File")} {mandatoryIndicator}</CardLabel>
-            <div style={uploadBoxStyle(!!fieldErrors.identityFile, !!identityProofFile)}>
-              {digiLockerUpload ? (
-                <UploadFileDigiLocker
-                  id="identity-upload"
-                  onUpload={(e, newFile) => {
-                    if (newFile) {
-                      setRawFiles(prev => ({ ...prev, identity: newFile }));
-                    } else {
-                      setRawFiles(prev => ({ ...prev, identity: e.target.files[0] }));
-                    }
-                  }}
-                  onDelete={() => { 
-                    setIdentityProofFile(null); 
-                    setRawFiles(prev => ({ ...prev, identity: null })); 
-                    setDocumentNumber(""); 
-                    setIsDocumentUidLocked(false);
-                  }}
-                  message={identityProofFile ? `Uploaded` : `Click to Choose File`}
-                  accept="image/*, .pdf, .png, .jpeg, .jpg"
-                  uploadedFiles={identityProofFile && !rawFiles.identity ? [["Document", { fileStoreId: identityProofFile }]] : undefined}
-                  removeTargetedFile={() => { 
-                    setIdentityProofFile(null); 
-                    setRawFiles(prev => ({ ...prev, identity: null })); 
-                    setDocumentNumber(""); 
-                    setIsDocumentUidLocked(false);
-                  }}
-                  documentType={identityProofType?.code}
-                  onDocumentNumber={(num) => {
-                    setDocumentNumber(num);
-                    setIsDocumentUidLocked(true);
-                    setFieldErrors(prev => ({ ...prev, documentNumber: null }));
-                  }}
-                />
-              ) : (
-                <UploadFile
-                  id="identity-upload"
-                  onUpload={(e) => setRawFiles(prev => ({ ...prev, identity: e.target.files[0] }))}
-                  onDelete={() => { setIdentityProofFile(null); setRawFiles(prev => ({ ...prev, identity: null })); }}
-                  message={identityProofFile ? `Uploaded` : `Click to Choose File`}
-                  accept="image/*, .pdf, .png, .jpeg, .jpg"
-                  uploadedFiles={identityProofFile && !rawFiles.identity ? [["Document", { fileStoreId: identityProofFile }]] : undefined}
-                  removeTargetedFile={() => { setIdentityProofFile(null); setRawFiles(prev => ({ ...prev, identity: null })); }}
-                />
-              )}
-            </div>
-            {fieldErrors.identityFile && <div style={errorTextStyle}>{fieldErrors.identityFile}</div>}
-            {identityProofFile && <div style={successTextStyle}>✓ Document uploaded successfully</div>}
-            {identityProofFile && identityFileUrl && !rawFiles.identity && (
-              <div style={{ marginTop: "8px" }}>
-                <a href={identityFileUrl} target="_blank" rel="noreferrer" style={{ color: "#f47738", textDecoration: "underline", fontSize: "14px", display: "inline-flex", alignItems: "center" }}>
-                  <span style={{ marginRight: "4px" }}></span> View {identityFileName}
-                </a>
-              </div>
+            {isEditFlow ? (
+              <>
+                {renderEditUploadPanel({
+                  docKey: "identity",
+                  fileId: identityProofFile,
+                  fileUrl: identityFileUrl,
+                  fileName: identityFileName,
+                  fallbackLabel: t("Identity Proof"),
+                })}
+                {fieldErrors.identityFile && <div style={errorTextStyle}>{fieldErrors.identityFile}</div>}
+              </>
+            ) : (
+              <>
+                <div style={uploadBoxStyle(!!fieldErrors.identityFile, !!identityProofFile)}>
+                  {digiLockerUpload ? (
+                    <UploadFileDigiLocker
+                      id="identity-upload"
+                      onUpload={(e, newFile) => {
+                        if (newFile) {
+                          setRawFiles(prev => ({ ...prev, identity: newFile }));
+                        } else {
+                          setRawFiles(prev => ({ ...prev, identity: e.target.files[0] }));
+                        }
+                      }}
+                      onDelete={() => { 
+                        setIdentityProofFile(null); 
+                        setIdentityFileUrl("");
+                        setIdentityFileName("");
+                        setRawFiles(prev => ({ ...prev, identity: null })); 
+                        setDocumentNumber(""); 
+                        setIsDocumentUidLocked(false);
+                        onDocumentChange?.({ identityProofDocumentId: null, identityFileName: "", documentNumber: "" });
+                      }}
+                      message={identityProofFile ? `Uploaded` : `Click to Choose File`}
+                      accept="image/*, .pdf, .png, .jpeg, .jpg"
+                      uploadedFiles={identityProofFile && !rawFiles.identity ? [["Document", { fileStoreId: identityProofFile }]] : undefined}
+                      removeTargetedFile={() => { 
+                        setIdentityProofFile(null); 
+                        setIdentityFileUrl("");
+                        setIdentityFileName("");
+                        setRawFiles(prev => ({ ...prev, identity: null })); 
+                        setDocumentNumber(""); 
+                        setIsDocumentUidLocked(false);
+                        onDocumentChange?.({ identityProofDocumentId: null, identityFileName: "", documentNumber: "" });
+                      }}
+                      documentType={identityProofType?.code}
+                      onDocumentNumber={(num) => {
+                        setDocumentNumber(num);
+                        setIsDocumentUidLocked(true);
+                        setFieldErrors(prev => ({ ...prev, documentNumber: null }));
+                      }}
+                    />
+                  ) : (
+                    <UploadFile
+                      id="identity-upload"
+                      onUpload={(e) => setRawFiles(prev => ({ ...prev, identity: e.target.files[0] }))}
+                      onDelete={() => { setIdentityProofFile(null); setIdentityFileUrl(""); setIdentityFileName(""); setRawFiles(prev => ({ ...prev, identity: null })); onDocumentChange?.({ identityProofDocumentId: null, identityFileName: "" }); }}
+                      message={identityProofFile ? `Uploaded` : `Click to Choose File`}
+                      accept="image/*, .pdf, .png, .jpeg, .jpg"
+                      uploadedFiles={identityProofFile && !rawFiles.identity ? [["Document", { fileStoreId: identityProofFile }]] : undefined}
+                      removeTargetedFile={() => { setIdentityProofFile(null); setIdentityFileUrl(""); setIdentityFileName(""); setRawFiles(prev => ({ ...prev, identity: null })); onDocumentChange?.({ identityProofDocumentId: null, identityFileName: "" }); }}
+                    />
+                  )}
+                </div>
+                {fieldErrors.identityFile && <div style={errorTextStyle}>{fieldErrors.identityFile}</div>}
+                {identityProofFile && <div style={successTextStyle}>✓ Document uploaded successfully</div>}
+                {identityProofFile && identityFileUrl && (
+                  <div style={{ marginTop: "8px" }}>
+                    <a href={identityFileUrl} target="_blank" rel="noreferrer" style={{ color: "#f47738", textDecoration: "underline", fontSize: "14px", display: "inline-flex", alignItems: "center" }}>
+                      <span style={{ marginRight: "4px" }}></span> View {identityFileName}
+                    </a>
+                  </div>
+                )}
+              </>
             )}
           </div>
         </div>
 
         {/* Row 2: Reason-Based Supporting Document */}
-        <div
-          style={{
-            border: "1px solid #e0e0e0",
-            borderRadius: "8px",
-            padding: isMobileView ? "14px" : "20px",
-            backgroundColor: "#ffffff",
-            boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
-          }}
-        >
+        <div style={getCardStyle("mutation")}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "16px", flexWrap: "wrap", gap: "8px" }}>
             <h3 style={{ fontSize: isMobileView ? "14px" : "16px", fontWeight: "bold", color: "#00497e", margin: 0 }}>
               2. {t("Reason-Based Supporting Document")} {mandatoryIndicator}
             </h3>
-            {mutationDocFile && <span style={successTextStyle}>✓ {t("Uploaded")}</span>}
+            {renderEditStatusBadge("mutation", mutationDocFile)}
           </div>
+          {renderDaRemarkNotice("mutation", mutationDocFile)}
 
           <div style={{ marginBottom: "16px" }}>
             <CardLabel style={{ fontWeight: "bold" }}>{t("Document Requirement")}</CardLabel>
@@ -696,46 +1114,54 @@ const Step3_UploadDocuments = ({ t, onNext, onBack, defaultValues }) => {
 
           <div>
             <CardLabel style={{ fontWeight: "bold", marginBottom: "8px" }}>{t("Upload Scanned File")} {mandatoryIndicator}</CardLabel>
-            <div style={uploadBoxStyle(!!fieldErrors.mutationFile, !!mutationDocFile)}>
-              <UploadFile
-                id="mutation-upload"
-                onUpload={(e) => setRawFiles(prev => ({ ...prev, mutation: e.target.files[0] }))}
-                onDelete={() => { setMutationDocFile(null); setRawFiles(prev => ({ ...prev, mutation: null })); }}
-                message={mutationDocFile ? `Uploaded` : `Click to Upload`}
-                accept="image/*, .pdf, .png, .jpeg, .jpg"
-                uploadedFiles={mutationDocFile && !rawFiles.mutation ? [["Document", { fileStoreId: mutationDocFile }]] : undefined}
-                removeTargetedFile={() => { setMutationDocFile(null); setRawFiles(prev => ({ ...prev, mutation: null })); }}
-              />
-            </div>
-            {fieldErrors.mutationFile && <div style={errorTextStyle}>{fieldErrors.mutationFile}</div>}
-            {mutationDocFile && <div style={successTextStyle}>✓ Document uploaded successfully</div>}
-            {mutationDocFile && mutationFileUrl && !rawFiles.mutation && (
-              <div style={{ marginTop: "8px" }}>
-                <a href={mutationFileUrl} target="_blank" rel="noreferrer" style={{ color: "#f47738", textDecoration: "underline", fontSize: "14px", display: "inline-flex", alignItems: "center" }}>
-                  <span style={{ marginRight: "4px" }}></span> View {mutationFileName}
-                </a>
-              </div>
+            {isEditFlow ? (
+              <>
+                {renderEditUploadPanel({
+                  docKey: "mutation",
+                  fileId: mutationDocFile,
+                  fileUrl: mutationFileUrl,
+                  fileName: mutationFileName,
+                  fallbackLabel: t("Supporting Document"),
+                })}
+                {fieldErrors.mutationFile && <div style={errorTextStyle}>{fieldErrors.mutationFile}</div>}
+              </>
+            ) : (
+              <>
+                <div style={uploadBoxStyle(!!fieldErrors.mutationFile, !!mutationDocFile)}>
+                  <UploadFile
+                    id="mutation-upload"
+                    onUpload={(e) => setRawFiles(prev => ({ ...prev, mutation: e.target.files[0] }))}
+                    onDelete={() => { setMutationDocFile(null); setMutationFileUrl(""); setMutationFileName(""); setRawFiles(prev => ({ ...prev, mutation: null })); onDocumentChange?.({ saleDeedDocumentId: null, saleDeedFileName: "" }); }}
+                    message={mutationDocFile ? `Uploaded` : `Click to Upload`}
+                    accept="image/*, .pdf, .png, .jpeg, .jpg"
+                    uploadedFiles={mutationDocFile && !rawFiles.mutation ? [["Document", { fileStoreId: mutationDocFile }]] : undefined}
+                    removeTargetedFile={() => { setMutationDocFile(null); setMutationFileUrl(""); setMutationFileName(""); setRawFiles(prev => ({ ...prev, mutation: null })); onDocumentChange?.({ saleDeedDocumentId: null, saleDeedFileName: "" }); }}
+                  />
+                </div>
+                {fieldErrors.mutationFile && <div style={errorTextStyle}>{fieldErrors.mutationFile}</div>}
+                {mutationDocFile && <div style={successTextStyle}>✓ Document uploaded successfully</div>}
+                {mutationDocFile && mutationFileUrl && (
+                  <div style={{ marginTop: "8px" }}>
+                    <a href={mutationFileUrl} target="_blank" rel="noreferrer" style={{ color: "#f47738", textDecoration: "underline", fontSize: "14px", display: "inline-flex", alignItems: "center" }}>
+                      <span style={{ marginRight: "4px" }}></span> View {mutationFileName}
+                    </a>
+                  </div>
+                )}
+              </>
             )}
           </div>
         </div>
 
         {/* Row 3: Death Certificate (Only when Inheritance or Will is selected) */}
         {isDeathCertReason && (
-          <div
-            style={{
-              border: "1px solid #e0e0e0",
-              borderRadius: "8px",
-              padding: isMobileView ? "14px" : "20px",
-              backgroundColor: "#ffffff",
-              boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
-            }}
-          >
+          <div style={getCardStyle("deathCertificate")}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "16px", flexWrap: "wrap", gap: "8px" }}>
               <h3 style={{ fontSize: isMobileView ? "14px" : "16px", fontWeight: "bold", color: "#00497e", margin: 0 }}>
                 3. {t("Death Certificate")} {mandatoryIndicator}
               </h3>
-              {deathCertDocFile && <span style={successTextStyle}>✓ {t("Uploaded")}</span>}
+              {renderEditStatusBadge("deathCertificate", deathCertDocFile)}
             </div>
+            {renderDaRemarkNotice("deathCertificate", deathCertDocFile)}
 
             <div style={{ marginBottom: "16px", padding: "8px 12px", backgroundColor: "#f0f9ff", border: "1px solid #bae6fd", borderRadius: "4px", color: "#0c4a6e", fontSize: "13px", fontWeight: "500" }}>
               {t(`Mandatory for mutation reason: ${reasonCode === "WILL" ? "Will" : "Inheritance"}. Please upload a legible copy of the Death Certificate.`)}
@@ -743,25 +1169,40 @@ const Step3_UploadDocuments = ({ t, onNext, onBack, defaultValues }) => {
 
             <div>
               <CardLabel style={{ fontWeight: "bold", marginBottom: "8px" }}>{t("Upload Scanned File")} {mandatoryIndicator}</CardLabel>
-              <div style={uploadBoxStyle(!!fieldErrors.deathCertificateFile, !!deathCertDocFile)}>
-                <UploadFile
-                  id="death-certificate-upload"
-                  onUpload={(e) => setRawFiles(prev => ({ ...prev, deathCertificate: e.target.files[0] }))}
-                  onDelete={() => { setDeathCertDocFile(null); setRawFiles(prev => ({ ...prev, deathCertificate: null })); }}
-                  message={deathCertDocFile ? `Uploaded` : `Click to Upload`}
-                  accept="image/*, .pdf, .png, .jpeg, .jpg"
-                  uploadedFiles={deathCertDocFile && !rawFiles.deathCertificate ? [["Document", { fileStoreId: deathCertDocFile }]] : undefined}
-                  removeTargetedFile={() => { setDeathCertDocFile(null); setRawFiles(prev => ({ ...prev, deathCertificate: null })); }}
-                />
-              </div>
-              {fieldErrors.deathCertificateFile && <div style={errorTextStyle}>{fieldErrors.deathCertificateFile}</div>}
-              {deathCertDocFile && <div style={successTextStyle}>✓ Death Certificate uploaded successfully</div>}
-              {deathCertDocFile && deathCertFileUrl && !rawFiles.deathCertificate && (
-                <div style={{ marginTop: "8px" }}>
-                  <a href={deathCertFileUrl} target="_blank" rel="noreferrer" style={{ color: "#f47738", textDecoration: "underline", fontSize: "14px", display: "inline-flex", alignItems: "center" }}>
-                    <span style={{ marginRight: "4px" }}></span> View {deathCertFileName}
-                  </a>
-                </div>
+              {isEditFlow ? (
+                <>
+                  {renderEditUploadPanel({
+                    docKey: "deathCertificate",
+                    fileId: deathCertDocFile,
+                    fileUrl: deathCertFileUrl,
+                    fileName: deathCertFileName,
+                    fallbackLabel: t("Death Certificate"),
+                  })}
+                  {fieldErrors.deathCertificateFile && <div style={errorTextStyle}>{fieldErrors.deathCertificateFile}</div>}
+                </>
+              ) : (
+                <>
+                  <div style={uploadBoxStyle(!!fieldErrors.deathCertificateFile, !!deathCertDocFile)}>
+                    <UploadFile
+                      id="death-certificate-upload"
+                      onUpload={(e) => setRawFiles(prev => ({ ...prev, deathCertificate: e.target.files[0] }))}
+                      onDelete={() => { setDeathCertDocFile(null); setDeathCertFileUrl(""); setDeathCertFileName(""); setRawFiles(prev => ({ ...prev, deathCertificate: null })); onDocumentChange?.({ deathCertificateDocumentId: null, deathCertificateFileName: "" }); }}
+                      message={deathCertDocFile ? `Uploaded` : `Click to Upload`}
+                      accept="image/*, .pdf, .png, .jpeg, .jpg"
+                      uploadedFiles={deathCertDocFile && !rawFiles.deathCertificate ? [["Document", { fileStoreId: deathCertDocFile }]] : undefined}
+                      removeTargetedFile={() => { setDeathCertDocFile(null); setDeathCertFileUrl(""); setDeathCertFileName(""); setRawFiles(prev => ({ ...prev, deathCertificate: null })); onDocumentChange?.({ deathCertificateDocumentId: null, deathCertificateFileName: "" }); }}
+                    />
+                  </div>
+                  {fieldErrors.deathCertificateFile && <div style={errorTextStyle}>{fieldErrors.deathCertificateFile}</div>}
+                  {deathCertDocFile && <div style={successTextStyle}>✓ Death Certificate uploaded successfully</div>}
+                  {deathCertDocFile && deathCertFileUrl && (
+                    <div style={{ marginTop: "8px" }}>
+                      <a href={deathCertFileUrl} target="_blank" rel="noreferrer" style={{ color: "#f47738", textDecoration: "underline", fontSize: "14px", display: "inline-flex", alignItems: "center" }}>
+                        <span style={{ marginRight: "4px" }}></span> View {deathCertFileName}
+                      </a>
+                    </div>
+                  )}
+                </>
               )}
             </div>
           </div>
@@ -769,43 +1210,51 @@ const Step3_UploadDocuments = ({ t, onNext, onBack, defaultValues }) => {
 
         {/* Row 4 (or 3): Survival Member Certificate (Only when Blood Relation is selected) */}
         {isBloodRelation && (
-          <div
-            style={{
-              border: "1px solid #e0e0e0",
-              borderRadius: "8px",
-              padding: isMobileView ? "14px" : "20px",
-              backgroundColor: "#ffffff",
-              boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
-            }}
-          >
+          <div style={getCardStyle("survival")}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "16px", flexWrap: "wrap", gap: "8px" }}>
               <h3 style={{ fontSize: isMobileView ? "14px" : "16px", fontWeight: "bold", color: "#00497e", margin: 0 }}>
                 {isDeathCertReason ? 4 : 3}. {t("Survival Member Certificate")} {mandatoryIndicator}
               </h3>
-              {survivalDocFile && <span style={successTextStyle}>✓ {t("Uploaded")}</span>}
+              {renderEditStatusBadge("survival", survivalDocFile)}
             </div>
+            {renderDaRemarkNotice("survival", survivalDocFile)}
 
             <div>
               <CardLabel style={{ fontWeight: "bold", marginBottom: "8px" }}>{t("Upload Scanned File")} {mandatoryIndicator}</CardLabel>
-              <div style={uploadBoxStyle(!!fieldErrors.survivalFile, !!survivalDocFile)}>
-                <UploadFile
-                  id="survival-upload"
-                  onUpload={(e) => setRawFiles(prev => ({ ...prev, survival: e.target.files[0] }))}
-                  onDelete={() => { setSurvivalDocFile(null); setRawFiles(prev => ({ ...prev, survival: null })); }}
-                  message={survivalDocFile ? `Uploaded` : `Click to Upload`}
-                  accept="image/*, .pdf, .png, .jpeg, .jpg"
-                  uploadedFiles={survivalDocFile && !rawFiles.survival ? [["Document", { fileStoreId: survivalDocFile }]] : undefined}
-                  removeTargetedFile={() => { setSurvivalDocFile(null); setRawFiles(prev => ({ ...prev, survival: null })); }}
-                />
-              </div>
-              {fieldErrors.survivalFile && <div style={errorTextStyle}>{fieldErrors.survivalFile}</div>}
-              {survivalDocFile && <div style={successTextStyle}>✓ Survival Member Certificate uploaded successfully</div>}
-              {survivalDocFile && survivalFileUrl && !rawFiles.survival && (
-                <div style={{ marginTop: "8px" }}>
-                  <a href={survivalFileUrl} target="_blank" rel="noreferrer" style={{ color: "#f47738", textDecoration: "underline", fontSize: "14px", display: "inline-flex", alignItems: "center" }}>
-                    <span style={{ marginRight: "4px" }}></span> View {survivalFileName}
-                  </a>
-                </div>
+              {isEditFlow ? (
+                <>
+                  {renderEditUploadPanel({
+                    docKey: "survival",
+                    fileId: survivalDocFile,
+                    fileUrl: survivalFileUrl,
+                    fileName: survivalFileName,
+                    fallbackLabel: t("Survival Member Certificate"),
+                  })}
+                  {fieldErrors.survivalFile && <div style={errorTextStyle}>{fieldErrors.survivalFile}</div>}
+                </>
+              ) : (
+                <>
+                  <div style={uploadBoxStyle(!!fieldErrors.survivalFile, !!survivalDocFile)}>
+                    <UploadFile
+                      id="survival-upload"
+                      onUpload={(e) => setRawFiles(prev => ({ ...prev, survival: e.target.files[0] }))}
+                      onDelete={() => { setSurvivalDocFile(null); setSurvivalFileUrl(""); setSurvivalFileName(""); setRawFiles(prev => ({ ...prev, survival: null })); onDocumentChange?.({ survivalMemberDocumentId: null, survivalMemberFileName: "" }); }}
+                      message={survivalDocFile ? `Uploaded` : `Click to Upload`}
+                      accept="image/*, .pdf, .png, .jpeg, .jpg"
+                      uploadedFiles={survivalDocFile && !rawFiles.survival ? [["Document", { fileStoreId: survivalDocFile }]] : undefined}
+                      removeTargetedFile={() => { setSurvivalDocFile(null); setSurvivalFileUrl(""); setSurvivalFileName(""); setRawFiles(prev => ({ ...prev, survival: null })); onDocumentChange?.({ survivalMemberDocumentId: null, survivalMemberFileName: "" }); }}
+                    />
+                  </div>
+                  {fieldErrors.survivalFile && <div style={errorTextStyle}>{fieldErrors.survivalFile}</div>}
+                  {survivalDocFile && <div style={successTextStyle}>✓ Survival Member Certificate uploaded successfully</div>}
+                  {survivalDocFile && survivalFileUrl && (
+                    <div style={{ marginTop: "8px" }}>
+                      <a href={survivalFileUrl} target="_blank" rel="noreferrer" style={{ color: "#f47738", textDecoration: "underline", fontSize: "14px", display: "inline-flex", alignItems: "center" }}>
+                        <span style={{ marginRight: "4px" }}></span> View {survivalFileName}
+                      </a>
+                    </div>
+                  )}
+                </>
               )}
             </div>
           </div>

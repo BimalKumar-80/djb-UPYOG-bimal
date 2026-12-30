@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Card, Toast } from "@djb25/digit-ui-react-components";
 import { useNavigate } from "react-router-dom";
 
-const Step5_Submission = ({ applicationNumber, connectionNumber, serviceType, tenantId, formData, isOtpVerified, t }) => {
+const Step5_Submission = ({ applicationNumber, connectionNumber, serviceType, tenantId, formData, isOtpVerified, isResubmitted = false, t }) => {
   const resolvedConnectionNo = connectionNumber || formData?.connectionNo || formData?.kNumber || "";
   const navigate = useNavigate();
   const [showToast, setShowToast] = useState(null);
@@ -22,7 +22,7 @@ const Step5_Submission = ({ applicationNumber, connectionNumber, serviceType, te
       tenantId: cleanTenantId,
     },
     {
-      enabled: !!applicationNumber,
+      enabled: !!applicationNumber && !isResubmitted,
       retry: false,
     },
   );
@@ -35,7 +35,7 @@ const Step5_Submission = ({ applicationNumber, connectionNumber, serviceType, te
       tenantId: cleanTenantId,
     },
     {
-      enabled: !!applicationNumber && !isBillLoading && (!billData?.Bill || billData.Bill.length === 0),
+      enabled: !!applicationNumber && !isResubmitted && !isBillLoading && (!billData?.Bill || billData.Bill.length === 0),
       retry: false,
     },
   );
@@ -119,8 +119,123 @@ const Step5_Submission = ({ applicationNumber, connectionNumber, serviceType, te
     navigate(isEmployee ? "/digit-ui/employee" : "/digit-ui/citizen");
   };
 
+  const handleViewApplication = () => {
+    if (!applicationNumber) {
+      goHome();
+      return;
+    }
+    if (isEmployee) {
+      navigate(
+        `/digit-ui/employee/ws/application-details?applicationNumber=${encodeURIComponent(applicationNumber)}&tenantId=${cleanTenantId}&service=${isSW ? "SEWERAGE" : "WATER"}`
+      );
+    } else {
+      navigate(`/digit-ui/citizen/ws/connection/application/${applicationNumber}`);
+    }
+  };
+
   const isMobileView = window.innerWidth < 768;
   const isLoadingBill = isBillLoading || isFallbackLoading;
+
+  if (isResubmitted) {
+    return (
+      <div style={{ padding: isMobileView ? "8px 0" : "16px 0" }}>
+        <div
+          style={{
+            backgroundColor: "#fff",
+            border: "1px solid #d4edda",
+            borderTop: "4px solid #28a745",
+            borderRadius: "8px",
+            padding: isMobileView ? "16px" : "20px",
+            display: "flex",
+            flexDirection: isMobileView ? "column" : "row",
+            justifyContent: "space-between",
+            alignItems: isMobileView ? "stretch" : "flex-start",
+            gap: "12px",
+            marginBottom: "20px",
+            boxShadow: "0 2px 6px rgba(0,0,0,0.04)",
+          }}
+        >
+          <div>
+            <h2
+              style={{
+                color: "#28a745",
+                fontSize: isMobileView ? "15px" : "18px",
+                fontWeight: "bold",
+                margin: "0 0 6px",
+                display: "flex",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: "8px",
+              }}
+            >
+              <span>✅</span> {t("Your mutation application has been resubmitted successfully!")}
+            </h2>
+            <div style={{ color: "#555", marginTop: "4px", fontSize: isMobileView ? "13px" : "14px", wordBreak: "break-all" }}>
+              {t("Your SRN Reference No. is:")} <strong style={{ color: "#00497e" }}>{applicationNumber}</strong>
+            </div>
+            {resolvedConnectionNo && (
+              <div style={{ color: "#555", marginTop: "4px", fontSize: isMobileView ? "13px" : "14px", wordBreak: "break-all" }}>
+                {t("Connection No./K.No:")} <strong style={{ color: "#00497e" }}>{resolvedConnectionNo}</strong>
+              </div>
+            )}
+          </div>
+          <div style={{ alignSelf: isMobileView ? "flex-start" : undefined }}>
+            <span
+              style={{
+                padding: "6px 12px",
+                backgroundColor: "#d4edda",
+                color: "#155724",
+                borderRadius: "16px",
+                fontSize: isMobileView ? "11px" : "12px",
+                fontWeight: "bold",
+                whiteSpace: "nowrap",
+                border: "1px solid #c3e6cb",
+              }}
+            >
+              {t("Resubmitted")}
+            </span>
+          </div>
+        </div>
+
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", alignItems: "center" }}>
+          <button
+            type="button"
+            onClick={handleViewApplication}
+            style={{
+              padding: isMobileView ? "12px 20px" : "12px 28px",
+              backgroundColor: "#00497e",
+              color: "#ffffff",
+              border: "none",
+              borderRadius: "4px",
+              cursor: "pointer",
+              fontWeight: "bold",
+              fontSize: "15px",
+              width: isMobileView ? "100%" : "auto",
+            }}
+          >
+            {t("View Application")}
+          </button>
+          <button
+            type="button"
+            onClick={goHome}
+            style={{
+              padding: isMobileView ? "12px 20px" : "12px 28px",
+              backgroundColor: "#f0f0f0",
+              color: "#333",
+              border: "1px solid #ccc",
+              borderRadius: "4px",
+              cursor: "pointer",
+              fontWeight: "bold",
+              fontSize: "15px",
+              width: isMobileView ? "100%" : "auto",
+            }}
+          >
+            {t("Go Home")}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div style={{ padding: isMobileView ? "8px 0" : "16px 0" }}>
