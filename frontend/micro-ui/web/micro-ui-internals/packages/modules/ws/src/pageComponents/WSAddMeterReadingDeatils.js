@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { Table, Loader, SearchField, TextInput, SearchForm, SubmitBar, Dropdown, Modal, DatePicker, Toast, CloseSvg, UploadFile } from "@djb25/digit-ui-react-components";
+import { Table, Loader, SearchField, TextInput, SearchForm, SubmitBar, Dropdown, Modal, DatePicker, Toast, CloseSvg } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -49,14 +49,8 @@ const WSAddMeterReadingDeatils = () => {
     readingQualityCode: { code: "OK", name: "OK" },
     initialReading: "",
     readingDate: "",
-    billRound: "",
-    consumerStatus: "",
-    reqNo: "",
-    editReason: "",
-    fileDetails: null,
   };
   const [accountForm, setAccountForm] = useState(initialAccountForm);
-  const [isUploadingDoc, setIsUploadingDoc] = useState(false);
 
   const stateId = Digit.ULBService.getStateId() || tenantId;
   const { data: mdmsMeterMakeData } = Digit.Hooks.ws.useMDMS(stateId, "ws-services-calculation", ["MeterMake"]);
@@ -173,11 +167,7 @@ const WSAddMeterReadingDeatils = () => {
       !(accountForm.meterStatus?.code || accountForm.meterStatus?.name) ||
       !(accountForm.readingQualityCode?.code || accountForm.readingQualityCode?.name) ||
       accountForm.initialReading === "" ||
-      !accountForm.readingDate ||
-      !accountForm.billRound?.trim() ||
-      !accountForm.consumerStatus?.trim() ||
-      !accountForm.reqNo?.trim() ||
-      !accountForm.fileDetails?.fileStoreId
+      !(accountForm.readingDate || accountForm.meterInstallationDate)
     ) {
       setToast({ error: true, label: t("ES_COMMON_PLEASE_FILL_ALL_MANDATORY_FIELDS") });
       setTimeout(() => setToast(null), 4000);
@@ -204,7 +194,7 @@ const WSAddMeterReadingDeatils = () => {
       return;
     }
     const installEpoch = toEpoch(accountForm.meterInstallationDate);
-    const readingEpoch = toEpoch(accountForm.readingDate);
+    const readingEpoch = toEpoch(accountForm.readingDate || accountForm.meterInstallationDate);
     const readingDateFormatted = formatDDMMYYYY(readingEpoch);
     const initialReadingNum = Number(accountForm.initialReading);
     const connNo = accountForm.connectionNo.trim();
@@ -240,56 +230,9 @@ const WSAddMeterReadingDeatils = () => {
           currentReading: initialReadingNum,
           currentReadingDate: readingEpoch,
           generateDemand: false,
-          billRound: accountForm.billRound.trim(),
-          consumerStatus: accountForm.consumerStatus.trim(),
-          reqNo: accountForm.reqNo.trim(),
-          editReason: accountForm.editReason?.trim() ? accountForm.editReason.trim() : null,
-          fileDetails: {
-            ...accountForm.fileDetails,
-            kno: connNo,
-            billRound: accountForm.billRound.trim(),
-          },
         },
       },
     });
-  };
-
-  const handleMeterDocUpload = async (e) => {
-    const file = e?.target?.files?.[0];
-    if (!file) return;
-    setIsUploadingDoc(true);
-    try {
-      const uploadTenant = tenantId?.split(".")[0] || stateId;
-      const response = await Digit.UploadServices.Filestorage("WS", file, uploadTenant);
-      const fileStoreId = response?.data?.files?.[0]?.fileStoreId;
-      if (!fileStoreId) {
-        throw new Error("File upload failed");
-      }
-      const nowEpoch = String(Date.now());
-      const ext = file.name?.includes(".") ? file.name.split(".").pop().toLowerCase() : "";
-      setAccountForm((prev) => ({
-        ...prev,
-        fileDetails: {
-          fileStoreId,
-          createDate: nowEpoch,
-          ext,
-          lastAccessedDate: nowEpoch,
-          lastModifiedDate: String(file.lastModified || Date.now()),
-          msg: "Meter reading image uploaded successfully",
-          name: file.name,
-          size: file.size,
-          status: "ACTIVE",
-          skipInternalApi: false,
-          kno: prev.connectionNo?.trim() || "",
-          billRound: prev.billRound?.trim() || "",
-        },
-      }));
-    } catch (err) {
-      setToast({ error: true, label: err?.response?.data?.Errors?.[0]?.message || err?.message || "Failed to upload document" });
-      setTimeout(() => setToast(null), 4000);
-    } finally {
-      setIsUploadingDoc(false);
-    }
   };
 
   const { isLoading, data, refetch } = Digit.Hooks.ws.useWSMeterAccountSearch({
@@ -648,7 +591,7 @@ const WSAddMeterReadingDeatils = () => {
           actionCancelOnSubmit={() => setShowAddModal(false)}
           actionSaveLabel={isCreating ? t("CS_COMMON_SAVING") : t("WS_REGISTER_METER_ACCOUNT")}
           actionSaveOnSubmit={handleCreateMeterAccount}
-          isDisabled={isCreating || isUploadingDoc}
+          isDisabled={isCreating}
           popupStyles={{ width: "860px", maxWidth: "95vw" }}
           popupModuleMianStyles={{ maxHeight: "75vh", overflowY: "auto", padding: "16px 24px" }}
         >
@@ -833,15 +776,10 @@ const WSAddMeterReadingDeatils = () => {
                     {t("WS_INIT_METER_READING")} <span style={{ color: "#d4351c" }}>*</span>
                   </label>
                   <TextInput
-                    type="number"
-                    min={0}
+                    type="text"
+                    inputMode="decimal"
                     value={accountForm.initialReading}
                     placeholder="1000"
-                    onKeyDown={(e) => {
-                      if (e.key === "-" || e.key === "e" || e.key === "E" || e.key === "+") {
-                        e.preventDefault();
-                      }
-                    }}
                     onChange={(e) => {
                       const val = e.target.value.replace(/[^0-9.]/g, "");
                       setAccountForm((prev) => ({ ...prev, initialReading: val }));
@@ -858,65 +796,6 @@ const WSAddMeterReadingDeatils = () => {
                     onChange={(date) => setAccountForm((prev) => ({ ...prev, readingDate: date }))}
                   />
                 </div>
-                <div>
-                  <label>
-                    Bill Round <span style={{ color: "#d4351c" }}>*</span>
-                  </label>
-                  <TextInput
-                    value={accountForm.billRound}
-                    placeholder="2026-03"
-                    onChange={(e) => setAccountForm((prev) => ({ ...prev, billRound: e.target.value }))}
-                  />
-                </div>
-                <div>
-                  <label>
-                    Consumer Status <span style={{ color: "#d4351c" }}>*</span>
-                  </label>
-                  <TextInput
-                    value={accountForm.consumerStatus}
-                    placeholder="60"
-                    onChange={(e) => setAccountForm((prev) => ({ ...prev, consumerStatus: e.target.value.replace(/\D/g, "") }))}
-                  />
-                </div>
-                <div>
-                  <label>
-                    Req No <span style={{ color: "#d4351c" }}>*</span>
-                  </label>
-                  <TextInput
-                    value={accountForm.reqNo}
-                    placeholder="1"
-                    onChange={(e) => setAccountForm((prev) => ({ ...prev, reqNo: e.target.value.replace(/\D/g, "") }))}
-                  />
-                </div>
-                <div>
-                  <label>
-                    Edit Reason
-                  </label>
-                  <TextInput
-                    value={accountForm.editReason}
-                    placeholder="Enter Edit Reason (Optional)"
-                    onChange={(e) => setAccountForm((prev) => ({ ...prev, editReason: e.target.value }))}
-                  />
-                </div>
-                <div style={{ gridColumn: "1 / -1" }}>
-                  <label>
-                    Upload Document <span style={{ color: "#d4351c" }}>*</span>
-                  </label>
-                  <UploadFile
-                    id="meter-reading-doc-upload"
-                    extraStyleName="propertyCreate"
-                    accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
-                    onUpload={handleMeterDocUpload}
-                    onDelete={() => setAccountForm((prev) => ({ ...prev, fileDetails: null }))}
-                    message={
-                      isUploadingDoc
-                        ? "Uploading..."
-                        : accountForm.fileDetails?.fileStoreId
-                        ? `1 ${t("CS_ACTION_FILEUPLOADED")} (${accountForm.fileDetails.name})`
-                        : t("CS_ACTION_NO_FILEUPLOADED")
-                    }
-                  />
-                </div>
               </div>
               <div style={{ marginTop: "12px", padding: "10px 12px", backgroundColor: "#EEF4FB", borderRadius: "6px", color: "#0B4B6F", fontSize: "13px" }}>
                 <strong>Initial Reading:</strong> This is the opening/previous reading for the selected billing cycle. It will be used to calculate the first consumption.
@@ -926,7 +805,7 @@ const WSAddMeterReadingDeatils = () => {
         </Modal>
       )}
 
-      {toast && <Toast error={toast.error} label={toast.label} onClose={() => setToast(null)} />}
+      {toast && <Toast style={{ zIndex: 10000 }} error={toast.error} label={toast.label} onClose={() => setToast(null)} />}
     </React.Fragment>
   );
 };
