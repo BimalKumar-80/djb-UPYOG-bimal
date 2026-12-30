@@ -768,10 +768,113 @@ const WSDocumentsEmployee = ({
     );
   }
 
+  const hasDigiLockerToken = Boolean(sessionStorage.getItem("DigiLocker.token1"));
+
+  const handleDigiLockerConsent = async (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    try {
+      const data = await Digit.DigiLockerService.authorization({ module: "WS", tenantId });
+      const redirectUrl = data?.redirectURL || data?.redirectUrl;
+      const verifier = data?.dlReqRef || data?.codeverifier || data?.codeVerifier || data?.code_verifier;
+      if (verifier) {
+        sessionStorage.setItem("code_verfier_register", verifier);
+      }
+      if (redirectUrl) {
+        window.location.href = redirectUrl;
+      } else {
+        setError(t("No redirect URL returned from DigiLocker API"));
+      }
+    } catch (err) {
+      setError(err?.response?.data?.Errors?.[0]?.message || err?.message || t("Error fetching DigiLocker authorization URL"));
+    }
+  };
+
+  const digiLockerConsentBanner = (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        flexWrap: "wrap",
+        gap: "12px",
+        padding: "12px 16px",
+        marginBottom: "18px",
+        borderRadius: "8px",
+        border: "1px solid #cce0f5",
+        background: "linear-gradient(90deg, #f3f8ff 0%, #eef5fc 100%)",
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "center", gap: "12px", flex: "1 1 260px" }}>
+        <div
+          style={{
+            width: "38px",
+            height: "38px",
+            borderRadius: "50%",
+            background: "#e1effe",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            flexShrink: 0,
+          }}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#003366" strokeWidth="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+        </div>
+        <div>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+            <span style={{ fontWeight: 700, fontSize: "14px", color: "#003366" }}>
+              {t("Fast-Track with DigiLocker")}
+            </span>
+            {hasDigiLockerToken && (
+              <span
+                style={{
+                  fontSize: "11px",
+                  fontWeight: 600,
+                  padding: "2px 8px",
+                  borderRadius: "12px",
+                  background: "#dcfce7",
+                  color: "#166534",
+                }}
+              >
+                {t("Connected")}
+              </span>
+            )}
+          </div>
+          <div style={{ fontSize: "12px", color: "#475569", marginTop: "2px" }}>
+            {t("Give DigiLocker consent to fetch your verified documents.")}
+          </div>
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={handleDigiLockerConsent}
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          gap: "8px",
+          padding: "8px 16px",
+          borderRadius: "6px",
+          border: "none",
+          background: "#003366",
+          color: "#ffffff",
+          fontWeight: 600,
+          fontSize: "13px",
+          cursor: "pointer",
+          flexShrink: 0,
+        }}
+      >
+        <span>🔐</span>
+        <span>{t("DigiLocker Consent")}</span>
+      </button>
+    </div>
+  );
+
   return (
     <CollapsibleCardPage title={t("WS_DOCUMENTS")} defaultOpen={true}>
       {/* {rwhAlertBanner}
       {stpAlertBanner} */}
+      {digiLockerConsentBanner}
       {nocDownloadSection}
       {innerContent}
       {error && <Toast label={error} onClose={() => setError(null)} error isDleteBtn={true} duration={3000} />}
@@ -2555,7 +2658,7 @@ function SelectDocument({
           <div style={{ flex: 1 }}>
             {digiLockerUpload ? (
               <UploadFileDigiLocker
-                tenantId={tenantId}
+                tenantId={Digit.ULBService.getCurrentTenantId()}
                 onUpload={selectfile}
                 onDelete={() => {
                   setUploadedFile(null);
