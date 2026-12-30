@@ -346,7 +346,7 @@ const PropertySearchResults = ({
 
     const mobileNo = item?.owner_mobile || prop?.owners?.[0]?.mobileNumber;
 
-    const targetUrl = `/digit-ui/citizen/ws/info?hasProperty=YES&propertyId=${propId || ""}`;
+    const targetUrl = `/digit-ui/citizen/ws/info`;
 
     navigate(targetUrl, {
       state: {

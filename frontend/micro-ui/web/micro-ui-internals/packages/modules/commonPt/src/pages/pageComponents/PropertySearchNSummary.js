@@ -204,7 +204,7 @@ const PropertySearchNSummary = ({ config, onSelect, userType, formData, setError
   const isEmpRenewLicense =
     window.location.href.includes("/employee/tl/renew-application-details") || window.location.href.includes("/employee/tl/edit-application-details");
   const search = useLocation().search;
-  const urlPropertyId = new URLSearchParams(search).get("propertyId");
+  const urlPropertyId = state?.propertyId || new URLSearchParams(search).get("propertyId");
   const [propertyId, setPropertyId] = useState(formData?.cptId?.id || (urlPropertyId !== "null" ? urlPropertyId : "") || "");
   const [searchPropertyId, setSearchPropertyId] = useState(urlPropertyId !== "null" ? urlPropertyId : "");
   const [mobileNumber, setMobileNumber] = useState("");
@@ -299,7 +299,7 @@ const PropertySearchNSummary = ({ config, onSelect, userType, formData, setError
         const scrollConst = 1600;
         setTimeout(() => window.scrollTo(0, scrollConst), 0);
       } else if (window.location.pathname.includes("/ws/new-application")) {
-        navigate(`/digit-ui/employee/ws/new-application?propertyId=${propertyId}`);
+        navigate(`/digit-ui/employee/ws/new-application`, { state: { ...state, propertyId } });
       }
     }
   };
