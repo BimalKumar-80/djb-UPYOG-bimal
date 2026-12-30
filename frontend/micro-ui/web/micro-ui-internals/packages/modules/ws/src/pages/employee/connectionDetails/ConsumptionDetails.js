@@ -11,7 +11,9 @@ import {
   StatusTable,
   SubmitBar,
   Table,
+  TextInput,
   Toast,
+  UploadFile,
   VerticalTimeline,
 } from "@djb25/digit-ui-react-components";
 import React, { useState, useEffect, useMemo } from "react";
@@ -34,7 +36,7 @@ const ConsumptionDetails = ({ view }) => {
   const [defaultValues, setDefaultValues] = useState({});
   const businessService = serviceType === "WATER" ? "WS" : "SW";
   const billTenantId = filters?.tenantId || tenantId;
-  const { isLoading: isBillLoading, data: billData } = useQuery({
+  const { isLoading: isBillLoading, data: billData, refetch: refetchBill } = useQuery({
     queryKey: ["WS_CONSUMPTION_FETCH_BILL", billTenantId, applicationNo, businessService],
     queryFn: async () => {
       try {
@@ -55,21 +57,30 @@ const ConsumptionDetails = ({ view }) => {
   const [showToast, setShowToast] = useState(null);
   const [error, setError] = useState(null);
   const [isEnableLoader, setIsEnableLoader] = useState(false);
+  const [isRefreshingTable, setIsRefreshingTable] = useState(false);
   const [currentMeterReading, setCurrentReading] = useState("");
   const [selectedConsumtion, setConsumption] = useState("");
   const [selectReadingQualityCode, setSelectReadingQualityCode] = useState("");
   const [currentBillingPeriod, setBillingPeriod] = useState("");
   const [isAddMeterReadingButtonEnable, setisAddMeterReadingButtonEnable] = useState(false);
+  const [billRound, setBillRound] = useState("");
+  const [consumerStatus, setConsumerStatus] = useState("");
+  const [reqNo, setReqNo] = useState("");
+  const [editReason, setEditReason] = useState("");
+  const [fileDetails, setFileDetails] = useState(null);
+  const [isUploadingDoc, setIsUploadingDoc] = useState(false);
   const userInfo = Digit.UserService.getUser();
   const userRoles = userInfo.info.roles.map((roleData) => roleData.code);
   const isUserAllowedToAddMeterReading = userRoles.filter((role) => role === "WS_CEMP" || role === "SW_CEMP").length > 0;
 
   const [meterReadingDetailsModal, setMeterReadingDetailsModal] = useState(false);
   const [meterReadingDetailsData, setMeterReadingDetailsData] = useState(null);
+  const [selectedMeterReadingRow, setSelectedMeterReadingRow] = useState(null);
   const [isLoadingDetails, setIsLoadingDetails] = useState(false);
 
   const handleViewMeterReadingDetails = (application) => {
     setIsLoadingDetails(true);
+    setSelectedMeterReadingRow(application || null);
     setMeterReadingDetailsModal(true);
 
     const tenantIdStr = application?.tenantId || tenantId;
@@ -95,7 +106,7 @@ const ConsumptionDetails = ({ view }) => {
 
   const { mutate: fetchBillingStatement } = Digit.Hooks.ws.useWSBillingStatement(businessService);
 
-  const { isLoading, isError, data: response } = Digit.Hooks.ws.useWSConsumptionSearch({ filters: filter1 }, { filters: filter1 });
+  const { isLoading, isError, data: response, refetch: refetchConsumption } = Digit.Hooks.ws.useWSConsumptionSearch({ filters: filter1 }, { filters: filter1 });
 
   const { isLoading: meterStatusLoading, data: mdmsMeterStatus } = Digit.Hooks.ws.useGetMeterStatusList(tenantId);
   const { isLoading: billingPeriodLoading, data: mdmsBillingPeriod } = Digit.Hooks.ws.useGetBillingPeriodValidation(tenantId);
@@ -157,6 +168,11 @@ const ConsumptionDetails = ({ view }) => {
 
   const popUp = () => {
     setOpenModal(true);
+    setBillRound("");
+    setConsumerStatus("");
+    setReqNo("");
+    setEditReason("");
+    setFileDetails(null);
     const firstReading = response?.meterReadings?.[0];
     setMeterDetails(firstReading);
     const initialStatus = firstReading?.meterStatus
@@ -183,7 +199,48 @@ const ConsumptionDetails = ({ view }) => {
   const closeModal = () => {
     setOpenModal(false);
     setSelectMeterStatus("");
-    setSelectReadingQualityCode("");
+    setBillRound("");
+    setConsumerStatus("");
+    setReqNo("");
+    setEditReason("");
+    setFileDetails(null);
+  };
+
+  const handleMeterDocUpload = async (e) => {
+    const file = e?.target?.files?.[0];
+    if (!file) return;
+    setIsUploadingDoc(true);
+    try {
+      const uploadTenant = tenantId?.split(".")[0] || Digit.ULBService.getStateId() || "dl";
+      const res = await Digit.UploadServices.Filestorage("WS", file, uploadTenant);
+      const fileStoreId = res?.data?.files?.[0]?.fileStoreId;
+      if (!fileStoreId) {
+        throw new Error("File upload failed");
+      }
+      const nowEpoch = String(Date.now());
+      const ext = file.name?.includes(".") ? file.name.split(".").pop().toLowerCase() : "";
+      setFileDetails({
+        fileStoreId,
+        createDate: nowEpoch,
+        ext,
+        lastAccessedDate: nowEpoch,
+        lastModifiedDate: String(file.lastModified || Date.now()),
+        msg: "Meter reading image uploaded successfully",
+        name: file.name,
+        size: file.size,
+        status: "ACTIVE",
+        skipInternalApi: false,
+        kno: meterDetails?.connectionNo || applicationNo || "",
+        billRound: billRound.trim(),
+      });
+    } catch (err) {
+      const errMsg = err?.response?.data?.Errors?.[0]?.message || err?.message || "Failed to upload document";
+      setShowToast({ key: "error", message: errMsg });
+      setError(errMsg);
+      setTimeout(closeToast, 5000);
+    } finally {
+      setIsUploadingDoc(false);
+    }
   };
   const closeToast = () => {
     setShowToast(false);
@@ -223,6 +280,12 @@ const ConsumptionDetails = ({ view }) => {
     } else {
       data.currentReading = parseInt(meterDetails?.currentReading) + parseInt(data?.consumption);
     }
+    if (!billRound.trim() || !consumerStatus.trim() || !reqNo.trim() || !fileDetails?.fileStoreId) {
+      setShowToast({ key: "error", message: t("ES_COMMON_PLEASE_FILL_ALL_MANDATORY_FIELDS") });
+      setError(t("ES_COMMON_PLEASE_FILL_ALL_MANDATORY_FIELDS"));
+      setTimeout(closeToast, 5000);
+      return;
+    }
     let meterReadingsJS = {
       billingPeriod: `${getDate(meterDetails?.currentReadingDate)} - ${getDate(data?.currentReadingDate)}`,
       connectionNo: meterDetails?.connectionNo,
@@ -233,6 +296,15 @@ const ConsumptionDetails = ({ view }) => {
       meterStatus: selectMeterStatus?.code,
       readingQualityCode: selectReadingQualityCode?.code,
       tenantId: meterDetails?.tenantId,
+      billRound: billRound.trim(),
+      consumerStatus: consumerStatus.trim(),
+      reqNo: reqNo.trim(),
+      editReason: editReason?.trim() ? editReason.trim() : null,
+      fileDetails: {
+        ...fileDetails,
+        kno: meterDetails?.connectionNo || applicationNo || "",
+        billRound: billRound.trim(),
+      },
     };
     let meterReadingsPayload = { meterReadings: meterReadingsJS };
 
@@ -247,12 +319,18 @@ const ConsumptionDetails = ({ view }) => {
         },
         onSuccess: async (data, variables) => {
           setIsEnableLoader(false);
-          setOpenModal(false);
+          closeModal();
+          setIsRefreshingTable(true);
+          try {
+            await Promise.all([
+              refetchConsumption ? refetchConsumption() : Promise.resolve(),
+              refetchBill ? refetchBill() : Promise.resolve(),
+            ]);
+          } finally {
+            setIsRefreshingTable(false);
+          }
           setShowToast({ key: "success", message: "WS_METER_READING_ADDED_SUCCESFULLY" });
           setTimeout(closeToast, 3000);
-          setTimeout(() => {
-            window.location.reload();
-          }, 4000);
         },
       });
     }
@@ -479,6 +557,70 @@ const ConsumptionDetails = ({ view }) => {
                   }),
             },
           },
+          {
+            label: "Bill Round",
+            isMandatory: true,
+            populators: (
+              <TextInput
+                value={billRound}
+                placeholder="2026-03"
+                onChange={(e) => setBillRound(e.target.value)}
+              />
+            ),
+          },
+          {
+            label: "Consumer Status",
+            isMandatory: true,
+            populators: (
+              <TextInput
+                value={consumerStatus}
+                placeholder="60"
+                onChange={(e) => setConsumerStatus(e.target.value.replace(/\D/g, ""))}
+              />
+            ),
+          },
+          {
+            label: "Req No",
+            isMandatory: true,
+            populators: (
+              <TextInput
+                value={reqNo}
+                placeholder="1"
+                onChange={(e) => setReqNo(e.target.value.replace(/\D/g, ""))}
+              />
+            ),
+          },
+          {
+            label: "Edit Reason",
+            isMandatory: false,
+            populators: (
+              <TextInput
+                value={editReason}
+                placeholder="Enter Edit Reason (Optional)"
+                onChange={(e) => setEditReason(e.target.value)}
+              />
+            ),
+          },
+          {
+            label: "Upload Document",
+            isMandatory: true,
+            populators: (
+              <UploadFile
+                id="consumption-meter-doc-upload"
+                extraStyleName="propertyCreate"
+                accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+                onUpload={handleMeterDocUpload}
+                onDelete={() => setFileDetails(null)}
+                message={
+                  isUploadingDoc
+                    ? "Uploading..."
+                    : fileDetails?.fileStoreId
+                    ? `1 ${t("CS_ACTION_FILEUPLOADED")} (${fileDetails.name})`
+                    : t("CS_ACTION_NO_FILEUPLOADED")
+                }
+              />
+            ),
+          },
         ],
       },
     ],
@@ -704,7 +846,11 @@ const ConsumptionDetails = ({ view }) => {
             ))}
           </div>
         </Card>
-        {meterReadings?.length > 0 ? (
+        {isRefreshingTable ? (
+          <Card>
+            <Loader />
+          </Card>
+        ) : meterReadings?.length > 0 ? (
           <Table
             t={t}
             data={meterReadings}
@@ -1274,6 +1420,80 @@ const ConsumptionDetails = ({ view }) => {
                   </StatusTable>
                 </div>
               )}
+              {selectedMeterReadingRow &&
+                (selectedMeterReadingRow?.billRound ||
+                  selectedMeterReadingRow?.consumerStatus ||
+                  selectedMeterReadingRow?.reqNo ||
+                  selectedMeterReadingRow?.editReason ||
+                  selectedMeterReadingRow?.fileDetails?.fileStoreId) && (
+                  <div style={{ marginBottom: "16px" }}>
+                    <Header>{t("Meter Reading")}</Header>
+                    <StatusTable>
+                      <Row label={t("Bill Round")} text={selectedMeterReadingRow?.billRound || t("NA")} className="border-none" />
+                      <Row label={t("Consumer Status")} text={selectedMeterReadingRow?.consumerStatus || t("NA")} className="border-none" />
+                      <Row label={t("Req No")} text={selectedMeterReadingRow?.reqNo || t("NA")} className="border-none" />
+                      <Row label={t("Edit Reason")} text={selectedMeterReadingRow?.editReason || t("NA")} className="border-none" />
+                      {selectedMeterReadingRow?.fileDetails?.fileStoreId && (
+                        <Row
+                          label={t("Uploaded Document")}
+                          text={
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  const uploadTenant = tenantId?.split(".")[0] || Digit.ULBService.getStateId() || "dl";
+                                  const res = await Digit.UploadServices.Filefetch(
+                                    [selectedMeterReadingRow.fileDetails.fileStoreId],
+                                    uploadTenant,
+                                  );
+                                  const url =
+                                    res?.data?.[selectedMeterReadingRow.fileDetails.fileStoreId] ||
+                                    res?.data?.fileStoreIds?.[0]?.url ||
+                                    Object.values(res?.data || {})[0];
+                                  if (url) window.open(url, "_blank");
+                                } catch (e) {
+                                  console.error("Failed to fetch document", e);
+                                }
+                              }}
+                              style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "8px",
+                                background: "none",
+                                border: "none",
+                                padding: 0,
+                                color: "#0b4b6f",
+                                textDecoration: "underline",
+                                cursor: "pointer",
+                                fontWeight: 600,
+                              }}
+                              title={t("CS_COMMON_VIEW") || "View"}
+                            >
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="#0b4b6f"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                style={{ flexShrink: 0 }}
+                              >
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                <circle cx="12" cy="12" r="3" />
+                              </svg>
+                              <span>{selectedMeterReadingRow.fileDetails.name || t("View Document")}</span>
+                            </button>
+                          }
+                          className="border-none"
+                        />
+                      )}
+                    </StatusTable>
+                  </div>
+                )}
+
               {/* Highlighted Net Amount at the very last */}
               <div
                 style={{
