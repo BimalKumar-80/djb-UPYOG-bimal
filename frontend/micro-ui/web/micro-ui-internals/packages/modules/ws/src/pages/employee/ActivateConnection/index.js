@@ -204,14 +204,14 @@ const ActivateConnection = () => {
           meterId: state?.data?.meterId || state?.data?.additionalDetails?.meterNo || "",
           meterSize: defaultMeterSize
             ? typeof defaultMeterSize === "object"
-              ? defaultMeterSize?.value || defaultMeterSize?.name || defaultMeterSize?.code || ""
+              ? defaultMeterSize?.value || defaultMeterSize?.name || defaultMeterSize?.code || "15 mm"
               : defaultMeterSize
-            : "",
+            : "15 mm",
           ferruleSize: defaultFerruleSize
             ? typeof defaultFerruleSize === "object"
-              ? defaultFerruleSize?.value || defaultFerruleSize?.name || defaultFerruleSize?.code || ""
+              ? defaultFerruleSize?.value || defaultFerruleSize?.name || defaultFerruleSize?.code || "8 mm"
               : defaultFerruleSize
-            : "",
+            : "8 mm",
           meterInstallationDate: state?.data?.meterInstallationDate ? convertEpochToDates(state?.data?.meterInstallationDate) : null,
           meterInitialReading:
             state?.data?.additionalDetails?.initialMeterReading !== undefined &&
