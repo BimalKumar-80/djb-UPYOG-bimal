@@ -559,25 +559,6 @@ const WSInfoPage = () => {
     return getAddress(prop?.address, t, prop) || prop?.displayName || "";
   }, [isMobileVerified, selectedProperty, createdPropertyId, propertyDetails, propByIdData, createdProperty, t]);
 
-  const handleDigiLockerLogin = async (e) => {
-    if (e && e.preventDefault) e.preventDefault();
-    try {
-      const data = await Digit.DigiLockerService.authorization({ module: "WS", tenantId });
-      const redirectUrl = data?.redirectURL || data?.redirectUrl;
-      const verifier = data?.dlReqRef || data?.codeverifier || data?.codeVerifier || data?.code_verifier;
-      if (verifier) {
-        sessionStorage.setItem("code_verfier_register", verifier);
-      }
-      if (redirectUrl) {
-        window.location.href = redirectUrl;
-      } else {
-        console.error("No redirect URL returned from DigiLocker API", data);
-      }
-    } catch (error) {
-      console.error("Error fetching DigiLocker authorization URL", error);
-    }
-  };
-
   const isNextDisabled = !hasProperty || (hasProperty?.code === "YES" && !selectedProperty) || hasProperty?.code === "NO";
 
   return (
@@ -1609,10 +1590,6 @@ const WSInfoPage = () => {
             </div>
             <button className="ws-btn ws-btn-primary" type="button" onClick={handleCreateProperty}>
               {t("Start Your Application")}
-            </button>
-            <button type="button" className="ws-btn ws-btn-digilocker" onClick={handleDigiLockerLogin}>
-              <span>🔐</span>
-              <span>{t("DigiLocker Consent")}</span>
             </button>
           </div>
         )}
