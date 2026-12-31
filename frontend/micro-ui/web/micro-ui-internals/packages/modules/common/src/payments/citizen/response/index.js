@@ -1,4 +1,4 @@
-import { Banner, Card, CardText, Loader, Row, StatusTable, SubmitBar, DownloadPrefixIcon, ModuleHeader, ArrowLeft, HomeIcon, AppContainer } from "@djb25/digit-ui-react-components";
+import { Banner, Card, CardHeader, CardText, Loader, Row, StatusTable, SubmitBar, DownloadPrefixIcon, ModuleHeader, ArrowLeft, HomeIcon, AppContainer } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
@@ -47,6 +47,32 @@ export const SuccessfulPayment = (props) => {
         </div>
       </div>
     </AppContainer>
+  );
+};
+
+const PaymentBeingConfirmed = ({ transactionId, onCheckAgain, checking }) => {
+  const { t } = useTranslation();
+  return (
+    <Card>
+      <CardHeader>{t("CS_PAYMENT_BEING_CONFIRMED", "Your payment is being confirmed")}</CardHeader>
+      <CardText>
+        {t(
+          "CS_PAYMENT_BEING_CONFIRMED_MESSAGE",
+          "We are waiting for the bank. Please do not pay again. The receipt appears here once the payment is confirmed."
+        )}
+      </CardText>
+      <CardText>
+        {t("CS_PAYMENT_TRANSANCTION_ID")}: <strong>{transactionId}</strong>
+      </CardText>
+      <SubmitBar
+        label={checking ? t("CS_PAYMENT_CHECKING", "Checking...") : t("CS_PAYMENT_CHECK_AGAIN", "Check again")}
+        disabled={checking}
+        onSubmit={onCheckAgain}
+      />
+      <div className="link" style={{ marginTop: "8px" }}>
+        <Link to="/digit-ui/citizen">{t("CORE_COMMON_GO_TO_HOME")}</Link>
+      </div>
+    </Card>
   );
 };
 
@@ -107,7 +133,11 @@ const WrapPaymentComponent = (props) => {
     { enabled: window.location.href.includes("bpa") || window.location.href.includes("BPA") },
   );
 
-  const { isLoading, data, isError } = Digit.Hooks.usePaymentUpdate(paymentUpdateParams, memoizedBusinessService, paymentUpdateOptions);
+  const { isLoading, data, isError, refetch, isFetching } = Digit.Hooks.usePaymentUpdate(
+    paymentUpdateParams,
+    memoizedBusinessService,
+    paymentUpdateOptions
+  );
   console.log("API Call - egId:", egId, "data:", data, "isLoading:", isLoading);
 
   const { label } = Digit.Hooks.useApplicationsForBusinessServiceSearch({ businessService: business_service }, { enabled: false });
@@ -194,7 +224,7 @@ const WrapPaymentComponent = (props) => {
   }, []);
 
   useEffect(() => {
-    if (data && data.txnStatus && data.txnStatus !== "FAILURE") {
+    if (data && data.txnStatus && data.txnStatus !== "FAILURE" && !data.beingConfirmed) {
       setallowFetchBill(true);
     }
   }, [data]);
@@ -207,6 +237,10 @@ const WrapPaymentComponent = (props) => {
 
   const isMobile = window.Digit.Utils.browser.isMobile();
 
+  // Before the check for errors: a failed "Check again" does not mean that the payment failed
+  if (data?.beingConfirmed) {
+    return <PaymentBeingConfirmed transactionId={egId} onCheckAgain={() => refetch()} checking={isFetching} />;
+  }
 
   if (isError || !payments || !payments.Payments || payments.Payments.length === 0 || data.txnStatus === "FAILURE") {
     return (
