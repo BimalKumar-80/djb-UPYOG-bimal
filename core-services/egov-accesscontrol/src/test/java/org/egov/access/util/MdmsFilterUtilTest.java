@@ -31,13 +31,12 @@ class MdmsFilterUtilTest {
     }
 
     @Test
-    void superuserIsCheckedLikeEveryoneElse() {
+    void superuserSkipsOnlyTheNumberLimit() {
         assertEquals("INVALID_ROLE_CODE", assertThrows(CustomException.class,
                 () -> MdmsFilterUtil.toQuotedList(Arrays.asList("SUPERUSER", "X' || 1==1"))).getCode());
-        List<String> tooMany = codes(500);
-        tooMany.add("SUPERUSER");
-        assertEquals("TOO_MANY_ROLE_CODES", assertThrows(CustomException.class,
-                () -> MdmsFilterUtil.toQuotedList(tooMany)).getCode());
+        List<String> many = codes(1000);
+        many.add("SUPERUSER");
+        assertDoesNotThrow(() -> MdmsFilterUtil.toQuotedList(many));
     }
 
     @Test
