@@ -10,6 +10,7 @@ const Step4_Preview = ({
   onSubmit,
   isLoading,
   isEditFlow,
+  originalDocs = null,
   authMobileNumber,
 }) => {
   const [agreed, setAgreed] = useState(false);
@@ -50,6 +51,10 @@ const Step4_Preview = ({
   };
 
   const appData = applicationDetails?.applicationData || {};
+  const isUnpaidStatus = ["INITIATED", "PENDING_FOR_PAYMENT", "PENDING_PAYMENT", "PAYMENT_PENDING"].includes(
+    String(appData?.applicationStatus || "").toUpperCase()
+  );
+  const isFeeAlreadyPaid = Boolean(isEditFlow) && !isUnpaidStatus;
   const connectionNo = appData?.connectionNo || "NA";
   const meterId = appData?.meterId || "NA";
   const propertyId = appData?.propertyId || "NA";
@@ -123,6 +128,28 @@ const Step4_Preview = ({
     };
     return map[code] || t(code, code?.replace(/_/g, " "));
   };
+
+  const isDocUpdated = (key, currentId) => {
+    if (!isEditFlow || !originalDocs || !currentId) return false;
+    return currentId !== (originalDocs[key] || "");
+  };
+
+  const renderUpdatedBadge = (key, currentId) =>
+    isDocUpdated(key, currentId) ? (
+      <span
+        style={{
+          fontSize: "11px",
+          fontWeight: "700",
+          color: "#155724",
+          backgroundColor: "#d4edda",
+          border: "1px solid #c3e6cb",
+          borderRadius: "12px",
+          padding: "2px 8px",
+        }}
+      >
+        {t("Updated")}
+      </span>
+    ) : null;
 
   const viewDocument = async (fileStoreId) => {
     if (!fileStoreId) return;
@@ -198,6 +225,7 @@ const Step4_Preview = ({
 
   // Background estimate API call to log calculation payload and response
   useEffect(() => {
+    if (isFeeAlreadyPaid) return;
     let isMounted = true;
 
     const fetchMutationEstimate = async () => {
@@ -299,7 +327,7 @@ const Step4_Preview = ({
     return () => {
       isMounted = false;
     };
-  }, [formData, appData, propertyData, resolvedServiceType, tenantId]);
+  }, [formData, appData, propertyData, resolvedServiceType, tenantId, isFeeAlreadyPaid]);
 
 
   const canSubmit = agreed && !isLoading;
@@ -459,6 +487,7 @@ const Step4_Preview = ({
                 <span style={{ fontSize: isMobileView ? "12px" : "13px", fontWeight: "600", color: "#333", wordBreak: "break-all" }}>
                   {identityFileName || t("Identity Proof File")}
                 </span>
+                {renderUpdatedBadge("identityProofDocumentId", identityProofDocumentId)}
                 {identityProofDocumentId && (
                   <button
                     type="button"
@@ -505,6 +534,7 @@ const Step4_Preview = ({
                 <span style={{ fontSize: isMobileView ? "12px" : "13px", fontWeight: "600", color: "#333", wordBreak: "break-all" }}>
                   {mutationFileName || t("Supporting Document File")}
                 </span>
+                {renderUpdatedBadge("saleDeedDocumentId", saleDeedDocumentId)}
                 {saleDeedDocumentId && (
                   <button
                     type="button"
@@ -552,6 +582,7 @@ const Step4_Preview = ({
                   <span style={{ fontSize: isMobileView ? "12px" : "13px", fontWeight: "600", color: "#333", wordBreak: "break-all" }}>
                     {deathCertificateFileName || t("Death Certificate")}
                   </span>
+                  {renderUpdatedBadge("deathCertificateDocumentId", deathCertificateDocumentId)}
                   {deathCertificateDocumentId && (
                     <button
                       type="button"
@@ -600,6 +631,7 @@ const Step4_Preview = ({
                   <span style={{ fontSize: isMobileView ? "12px" : "13px", fontWeight: "600", color: "#333", wordBreak: "break-all" }}>
                     {survivalMemberFileName || t("Survival Member Certificate")}
                   </span>
+                  {renderUpdatedBadge("survivalMemberDocumentId", survivalMemberDocumentId)}
                   {survivalMemberDocumentId && (
                     <button
                       type="button"
@@ -626,56 +658,110 @@ const Step4_Preview = ({
       </div>
 
       {/* Fee */}
-      <div
-        style={{
-          ...sectionStyle,
-          backgroundColor: "#f2fff5",
-          border: "1px solid #c3e6cb",
-          borderLeft: "4px solid #28a745",
-        }}
-      >
-        <h3 style={{ fontSize: isMobileView ? "13px" : "15px", fontWeight: "bold", color: "#28a745", marginBottom: "12px" }}>
-          {t("Mutation Fee Details")}
-        </h3>
-
-        {taxHeads && taxHeads.length > 0 && (
-          <div style={{ marginBottom: "12px" }}>
-            {taxHeads.map((tax, index) => (
-              <div
-                key={index}
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  marginBottom: "8px",
-                  maxWidth: isMobileView ? "100%" : "400px",
-                }}
-              >
-                <div style={labelStyle}>{getTaxHeadLabel(tax.taxHeadCode)}:</div>
-                <div style={valueStyle}>₹ {Number(tax.estimateAmount ?? tax.amount ?? 0).toFixed(2)}</div>
-              </div>
-            ))}
-          </div>
-        )}
-
+      {isFeeAlreadyPaid ? (
         <div
           style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            maxWidth: isMobileView ? "100%" : "400px",
-            borderTop: "1px solid #c3e6cb",
-            paddingTop: "10px",
-            marginTop: "4px",
+            ...sectionStyle,
+            backgroundColor: "#f2fff5",
+            border: "1px solid #c3e6cb",
+            borderLeft: "4px solid #28a745",
           }}
         >
-          <div style={{ fontSize: isMobileView ? "14px" : "16px", fontWeight: "bold", color: "#333" }}>
-            {t("Grand total")}
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px", marginBottom: "10px" }}>
+            <h3 style={{ fontSize: isMobileView ? "13px" : "15px", fontWeight: "bold", color: "#28a745", margin: 0 }}>
+              {t("Mutation Fee Details")}
+            </h3>
+            <span
+              style={{
+                fontSize: "12px",
+                fontWeight: "700",
+                color: "#155724",
+                backgroundColor: "#d4edda",
+                border: "1px solid #c3e6cb",
+                borderRadius: "12px",
+                padding: "3px 10px",
+              }}
+            >
+              ✓ {t("Already Paid")}
+            </span>
           </div>
-          <div style={{ ...valueStyle, color: "#28a745", fontSize: isMobileView ? "18px" : "20px" }}>
-            ₹ {Number(fee ?? 0).toFixed(2)}
+
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: "8px",
+              maxWidth: isMobileView ? "100%" : "460px",
+              borderTop: "1px solid #c3e6cb",
+              paddingTop: "10px",
+            }}
+          >
+            <div style={{ fontSize: isMobileView ? "13px" : "15px", fontWeight: "bold", color: "#333" }}>
+              {t("Fee Status")}
+            </div>
+            <div style={{ ...valueStyle, color: "#155724", fontSize: isMobileView ? "14px" : "15px" }}>
+              {t("No Additional Payment Required")}
+            </div>
+          </div>
+
+          <div style={{ marginTop: "8px", fontSize: isMobileView ? "12px" : "13px", color: "#155724" }}>
+            {t("No payment is required to resubmit this sent-back application.")}
           </div>
         </div>
-      </div>
+      ) : (
+        <div
+          style={{
+            ...sectionStyle,
+            backgroundColor: "#f2fff5",
+            border: "1px solid #c3e6cb",
+            borderLeft: "4px solid #28a745",
+          }}
+        >
+          <h3 style={{ fontSize: isMobileView ? "13px" : "15px", fontWeight: "bold", color: "#28a745", marginBottom: "12px" }}>
+            {t("Mutation Fee Details")}
+          </h3>
+
+          {taxHeads && taxHeads.length > 0 && (
+            <div style={{ marginBottom: "12px" }}>
+              {taxHeads.map((tax, index) => (
+                <div
+                  key={index}
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    marginBottom: "8px",
+                    maxWidth: isMobileView ? "100%" : "400px",
+                  }}
+                >
+                  <div style={labelStyle}>{getTaxHeadLabel(tax.taxHeadCode)}:</div>
+                  <div style={valueStyle}>₹ {Number(tax.estimateAmount ?? tax.amount ?? 0).toFixed(2)}</div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              maxWidth: isMobileView ? "100%" : "400px",
+              borderTop: "1px solid #c3e6cb",
+              paddingTop: "10px",
+              marginTop: "4px",
+            }}
+          >
+            <div style={{ fontSize: isMobileView ? "14px" : "16px", fontWeight: "bold", color: "#333" }}>
+              {t("Grand total")}
+            </div>
+            <div style={{ ...valueStyle, color: "#28a745", fontSize: isMobileView ? "18px" : "20px" }}>
+              ₹ {Number(fee ?? 0).toFixed(2)}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Declaration */}
       <div
@@ -754,7 +840,7 @@ const Step4_Preview = ({
               opacity: !canSubmit ? 0.6 : 1,
             }}
           >
-            {isLoading ? t("Submitting...") : t("Proceed")}
+            {isLoading ? t("Submitting...") : isEditFlow ? t("Resubmit Application") : t("Proceed")}
           </button>
           <button
             type="button"
@@ -791,7 +877,7 @@ const Step4_Preview = ({
             ← {t("Edit Information")}
           </button>
           <SubmitBar
-            label={isLoading ? t("Submitting...") : t("Proceed")}
+            label={isLoading ? t("Submitting...") : isEditFlow ? t("Resubmit Application") : t("Proceed")}
             onSubmit={handleSubmit}
             disabled={!canSubmit}
           />

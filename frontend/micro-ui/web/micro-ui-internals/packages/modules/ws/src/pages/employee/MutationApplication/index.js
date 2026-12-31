@@ -46,6 +46,7 @@ const MutationApplication = () => {
   const [generatedAppNo, setGeneratedAppNo] = Digit.Hooks.useSessionStorage("MUTATION_APP_GENERATED_NO", null);
   const [submittedConnectionNo, setSubmittedConnectionNo] = Digit.Hooks.useSessionStorage("MUTATION_APP_SUBMITTED_CONN_NO", "");
   const [submissionIsOtpVerified, setSubmissionIsOtpVerified] = Digit.Hooks.useSessionStorage("MUTATION_APP_IS_OTP_VERIFIED", false);
+  const [submissionIsResubmitted, setSubmissionIsResubmitted] = Digit.Hooks.useSessionStorage("MUTATION_APP_IS_RESUBMITTED", false);
   const [createdMutationApp, setCreatedMutationApp, clearCreatedMutationApp] = Digit.Hooks.useSessionStorage("MUTATION_CREATED_APP", null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [completedSteps, setCompletedSteps, clearCompletedSteps] = Digit.Hooks.useSessionStorage("MUTATION_APP_COMPLETED_STEPS", []);
@@ -70,47 +71,35 @@ const MutationApplication = () => {
   const urlTenantId = filters?.tenantId || urlParams.get("tenantId") || state?.tenantId;
   const urlService = filters?.service || urlParams.get("service") || state?.service;
 
+  const details = cloneDeep(state?.data);
+  const mobileNumber = user?.info?.userName?.match(/^[0-9]{10}$/) ? user?.info?.userName : user?.info?.mobileNumber;
+  const hasStateData = !!details?.applicationData?.id;
+
+  const normalizedPath = (location.pathname || "").replace(/\/+$/, "");
+  const normalizedBasePath = (path || "").replace(/\/+$/, "");
+  const isFreshBasePath = normalizedPath === normalizedBasePath && !urlAppNo && !hasStateData;
+  const isFreshSearchPath = normalizedPath.endsWith("/search-connection") && !urlAppNo && !hasStateData;
+  const isFreshNewMutationEntry = isFreshBasePath || isFreshSearchPath;
+
   useEffect(() => {
-    // FIX: Clear persisted edit parameters if starting a fresh new mutation to prevent state bleeding
-    if (location.pathname.endsWith("/search-connection") && !urlAppNo) {
-      setPersistedEditParams({});
-    } else if (urlAppNo || urlTenantId || urlService) {
+    // Persist edit params only when navigating inside an actual edit flow (URL/state present).
+    if (!isFreshNewMutationEntry && (urlAppNo || urlTenantId || urlService)) {
       setPersistedEditParams({
         applicationNumber: urlAppNo || persistedEditParams?.applicationNumber,
         tenantId: urlTenantId || persistedEditParams?.tenantId,
         service: urlService || persistedEditParams?.service,
       });
     }
-  }, [urlAppNo, urlTenantId, urlService, location.pathname]);
+  }, [isFreshNewMutationEntry, urlAppNo, urlTenantId, urlService]);
 
-  const applicationNumber = urlAppNo || persistedEditParams?.applicationNumber;
-  const serviceType = urlService || persistedEditParams?.service;
+  const applicationNumber = isFreshNewMutationEntry ? urlAppNo : urlAppNo || persistedEditParams?.applicationNumber;
+  const serviceType = isFreshNewMutationEntry ? urlService : urlService || persistedEditParams?.service;
   let tenantId =
     urlTenantId ||
-    persistedEditParams?.tenantId ||
+    (!isFreshNewMutationEntry ? persistedEditParams?.tenantId : null) ||
     Digit.SessionStorage.get("CITIZEN.COMMON.HOME.CITY")?.code ||
     user?.info?.permanentCity ||
     Digit.ULBService.getCurrentTenantId();
-
-  const details = cloneDeep(state?.data);
-  const mobileNumber = user?.info?.userName?.match(/^[0-9]{10}$/) ? user?.info?.userName : user?.info?.mobileNumber;
-
-  const hasStateData = !!details?.applicationData?.id;
-  useEffect(() => {
-    // When a user clicks the sidebar link, they land on the base 'path' before redirecting to step 1.
-    // This is the perfect time to wipe all stale session data so nothing bleeds into the new application.
-    if (location.pathname === path) {
-      if (typeof clearFormData === "function") clearFormData();
-      if (typeof clearSessionFormData === "function") clearSessionFormData();
-      if (typeof clearCompletedSteps === "function") clearCompletedSteps();
-      if (typeof clearAuthKNumber === "function") clearAuthKNumber();
-      if (typeof clearAuthMobileNumber === "function") clearAuthMobileNumber();
-      if (typeof clearAuthServiceType === "function") clearAuthServiceType();
-      if (typeof clearAuthActiveConnection === "function") clearAuthActiveConnection();
-      if (typeof clearCreatedMutationApp === "function") clearCreatedMutationApp();
-      if (typeof setPersistedEditParams === "function") setPersistedEditParams({});
-    }
-  }, [location.pathname, path]);
   // Determine if we are editing an existing application
   const editApplicationNumber = details?.applicationNo || applicationNumber;
   const { isLoading: isWorkflowLoading, data: workflowData } = useQuery({
@@ -185,6 +174,22 @@ const MutationApplication = () => {
   const [sessionFormData, setSessionFormData, clearSessionFormData] = Digit.Hooks.useSessionStorage("PT_CREATE_EMP_WS_NEW_FORM", {});
 
   useEffect(() => {
+    // Wipe all stale mutation session state when starting a fresh New Mutation (base path or search step without edit params/state).
+    if (isFreshNewMutationEntry) {
+      if (typeof clearFormData === "function") clearFormData();
+      if (typeof clearSessionFormData === "function") clearSessionFormData();
+      if (typeof clearCompletedSteps === "function") clearCompletedSteps();
+      if (typeof clearAuthKNumber === "function") clearAuthKNumber();
+      if (typeof clearAuthMobileNumber === "function") clearAuthMobileNumber();
+      if (typeof clearAuthServiceType === "function") clearAuthServiceType();
+      if (typeof clearAuthActiveConnection === "function") clearAuthActiveConnection();
+      if (typeof clearCreatedMutationApp === "function") clearCreatedMutationApp();
+      if (typeof setSubmissionIsResubmitted === "function") setSubmissionIsResubmitted(false);
+      if (typeof setPersistedEditParams === "function") setPersistedEditParams({});
+    }
+  }, [isFreshNewMutationEntry, location.pathname, path]);
+
+  useEffect(() => {
     const fetchAppData = async () => {
       const dataToConvert = applicationDetails || details;
       if (dataToConvert?.applicationData?.id) {
@@ -218,13 +223,16 @@ const MutationApplication = () => {
       setFormData((prev) => {
         if (Object.keys(prev).length > 0) return prev;
 
-        const identityDoc = documents.find((d) =>
+        const activeDocuments = documents.filter((d) => d.status !== "INACTIVE");
+
+        const identityDoc = activeDocuments.find((d) =>
           ["AADHAAR", "VOTERID", "VOTER_ID", "PAN", "DRIVING_LICENSE", "PASSPORT"].includes(d.documentType?.toUpperCase()),
         );
-        const mutationDoc = documents.find((d) =>
+        const mutationDoc = activeDocuments.find((d) =>
           [
             "Purchase of Property Proof",
             "Inheritance Proof",
+            "Will Proof",
             "Devolution/Other Proof",
             "Supporting Document",
             "REGISTERED_SALE_DEED",
@@ -234,10 +242,10 @@ const MutationApplication = () => {
           ].includes(d.documentType),
         );
 
-        const deathCertDoc = documents.find((d) =>
+        const deathCertDoc = activeDocuments.find((d) =>
           ["Death Certificate", "DEATH_CERTIFICATE"].includes(d.documentType),
         );
-        const survivalDoc = documents.find((d) =>
+        const survivalDoc = activeDocuments.find((d) =>
           ["Survival Member Certificate", "SURVIVAL_MEMBER_CERTIFICATE"].includes(d.documentType),
         );
 
@@ -455,7 +463,7 @@ const MutationApplication = () => {
       if (params?.isOtpVerified) {
         if (!convertAppData.additionalDetails) convertAppData.additionalDetails = {};
         convertAppData.additionalDetails.isOtpVerified = true;
-      } else {
+      } else if (!isEditFlow) {
         if (convertAppData?.additionalDetails && "isOtpVerified" in convertAppData.additionalDetails) {
           delete convertAppData.additionalDetails.isOtpVerified;
         }
@@ -471,6 +479,7 @@ const MutationApplication = () => {
           ...convertAppData,
           id: applicationDetails?.applicationData?.id,
           applicationNo: editApplicationNumber,
+          dateEffectiveFrom: convertAppData?.dateEffectiveFrom || applicationDetails?.applicationData?.dateEffectiveFrom || Date.now(),
           action: "RESUBMIT_APPLICATION",
 
           processInstance: {
@@ -482,10 +491,11 @@ const MutationApplication = () => {
 
         if (updatePayload?.documents?.length > 0 && existingDocs.length > 0) {
           const activePayloadDocs = updatePayload.documents;
+          const activeExistingDocs = existingDocs.filter((d) => d.status !== "INACTIVE");
           let finalDocs = [];
 
           activePayloadDocs.forEach((newDoc) => {
-            const oldDoc = existingDocs.find((d) => d.documentType === newDoc.documentType);
+            const oldDoc = activeExistingDocs.find((d) => d.documentType === newDoc.documentType);
             if (oldDoc) {
               if (oldDoc.fileStoreId === newDoc.fileStoreId) {
                 finalDocs.push({ ...newDoc, id: oldDoc.id });
@@ -498,7 +508,7 @@ const MutationApplication = () => {
             }
           });
 
-          existingDocs.forEach((oldDoc) => {
+          activeExistingDocs.forEach((oldDoc) => {
             if (!activePayloadDocs.find((d) => d.documentType === oldDoc.documentType)) {
               finalDocs.push({ ...oldDoc, status: "INACTIVE" });
             }
@@ -507,12 +517,70 @@ const MutationApplication = () => {
           updatePayload.documents = finalDocs;
         }
 
-        setIsSubmitting(false);
-        setCreatedMutationApp(updatePayload);
-        setCompletedSteps((prev) => [...new Set([...prev, 5])]);
-        navigate({
-          pathname: `${path}/verification`,
-          search: `?applicationNumber=${encodeURIComponent(editApplicationNumber)}&tenantId=${tenantId}&service=${resolvedServiceType}`,
+        if (Digit?.Customizations?.WS?.customiseUpdatePayloadOfWS) {
+          updatePayload = Digit.Customizations.WS.customiseUpdatePayloadOfWS(
+            applicationDetails?.applicationData || updatePayload,
+            updatePayload,
+            resolvedServiceType
+          );
+        }
+
+        const preservedOtpVerified = !!updatePayload?.additionalDetails?.isOtpVerified;
+        const resolvedConnNo =
+          authKNumber ||
+          applicationDetails?.applicationData?.connectionNo ||
+          formData?.connectionNo ||
+          formData?.kNumber ||
+          "";
+
+        const reqDetailsUpdate =
+          resolvedServiceType === "WATER"
+            ? { WaterConnection: updatePayload, reconnectRequest: false, disconnectRequest: false }
+            : { SewerageConnection: updatePayload, reconnectRequest: false, disconnectRequest: false };
+
+        const updateMutation = resolvedServiceType === "WATER" ? waterUpdateMutation : sewerageUpdateMutation;
+
+        await updateMutation(reqDetailsUpdate, {
+          onError: (error) => {
+            setIsSubmitting(false);
+            setShowToast({
+              key: "error",
+              message: error?.response?.data?.Errors?.[0]?.message || t("Failed to resubmit application"),
+            });
+          },
+          onSuccess: (updateData) => {
+            setIsSubmitting(false);
+            if (updateData instanceof Error || updateData?.isAxiosError || updateData?.response?.data?.Errors) {
+              const apiErrors = updateData?.response?.data?.Errors;
+              const errorMessage = apiErrors?.[0]?.message || updateData?.message || t("Failed to resubmit application");
+              setShowToast({ key: "error", message: errorMessage });
+              return;
+            }
+
+            if (updateData?.Errors && updateData.Errors.length > 0) {
+              setShowToast({ key: "error", message: updateData.Errors[0].message || t("Failed to resubmit application") });
+              return;
+            }
+
+            const newAppNo =
+              resolvedServiceType === "WATER"
+                ? updateData?.WaterConnection?.[0]?.applicationNo || editApplicationNumber
+                : updateData?.SewerageConnections?.[0]?.applicationNo || editApplicationNumber;
+
+            setSubmittedConnectionNo(resolvedConnNo);
+            clearSessionFormData();
+            clearFormData();
+            clearCompletedSteps();
+            clearAuthKNumber();
+            clearAuthMobileNumber();
+            clearAuthServiceType();
+            clearAuthActiveConnection();
+            clearCreatedMutationApp();
+            setSubmissionIsOtpVerified(preservedOtpVerified);
+            setSubmissionIsResubmitted(true);
+            setGeneratedAppNo(newAppNo);
+            navigate(`${path}/submission`);
+          },
         });
         return;
       }
@@ -585,11 +653,42 @@ const MutationApplication = () => {
     { sectionId: "applicant", route: "applicant-details", actions: "New Consumer Details" },
     { sectionId: "documents", route: "documents", actions: "Documents" },
     { sectionId: "Review", route: "review", actions: "Preview" },
-    { sectionId: "verification", route: "verification", actions: "Verification" },
+    ...(isEditFlow ? [] : [{ sectionId: "verification", route: "verification", actions: "Verification" }]),
   ].map((step, index) => ({
     ...step,
     timeLine: [{ actions: step.actions, currentStep: index + 1 }],
   }));
+
+  const editOriginalDocs = (() => {
+    if (!isEditFlow || !applicationDetails?.applicationData) return null;
+    const data = applicationDetails.applicationData;
+    const addl = data?.additionalDetails || {};
+    const activeDocs = (data?.documents || []).filter((d) => d.status !== "INACTIVE");
+    const identityDoc = activeDocs.find((d) =>
+      ["AADHAAR", "VOTERID", "VOTER_ID", "PAN", "DRIVING_LICENSE", "PASSPORT"].includes(d.documentType?.toUpperCase()),
+    );
+    const mutationDoc = activeDocs.find((d) =>
+      [
+        "Purchase of Property Proof",
+        "Inheritance Proof",
+        "Will Proof",
+        "Devolution/Other Proof",
+        "Supporting Document",
+        "REGISTERED_SALE_DEED",
+        "SALE_DEED",
+        "GIFT_DEED",
+        "WILL",
+      ].includes(d.documentType),
+    );
+    const deathCertDoc = activeDocs.find((d) => ["Death Certificate", "DEATH_CERTIFICATE"].includes(d.documentType));
+    const survivalDoc = activeDocs.find((d) => ["Survival Member Certificate", "SURVIVAL_MEMBER_CERTIFICATE"].includes(d.documentType));
+    return {
+      identityProofDocumentId: addl.identityProofDocumentId || identityDoc?.fileStoreId || "",
+      saleDeedDocumentId: addl.saleDeedDocumentId || mutationDoc?.fileStoreId || "",
+      deathCertificateDocumentId: addl.deathCertificateDocumentId || deathCertDoc?.fileStoreId || "",
+      survivalMemberDocumentId: addl.survivalMemberDocumentId || survivalDoc?.fileStoreId || "",
+    };
+  })();
 
   if (isDetailsLoading || (propertyId && isPropertyLoading) || isWorkflowLoading) {
     return <Loader />;
@@ -660,6 +759,7 @@ const MutationApplication = () => {
                   <Step2_NewConsumerDetails
                     t={t}
                     defaultValues={formData}
+                    isEditFlow={isEditFlow}
                     applicationDetails={authActiveConnection ? { applicationData: authActiveConnection } : applicationDetails}
                     existingConnectionHolders={(authActiveConnection || applicationDetails?.applicationData)?.connectionHolders || []}
                     onNext={(data) => {
@@ -680,6 +780,11 @@ const MutationApplication = () => {
                   <Step3_UploadDocuments
                     t={t}
                     defaultValues={formData}
+                    isEditFlow={isEditFlow}
+                    applicationData={applicationDetails?.applicationData}
+                    workflowData={workflowData}
+                    originalDocs={editOriginalDocs}
+                    onDocumentChange={(updates) => setFormData((prev) => ({ ...prev, ...updates }))}
                     onNext={(data) => {
                       setFormData((prev) => ({ ...prev, ...data }));
                       setCompletedSteps((prev) => [...new Set([...prev, 4])]);
@@ -704,6 +809,7 @@ const MutationApplication = () => {
                     onSubmit={submitApplication}
                     isLoading={isSubmitting}
                     isEditFlow={isEditFlow}
+                    originalDocs={editOriginalDocs}
                     authMobileNumber={authMobileNumber}
                   />
                 </>
@@ -713,39 +819,44 @@ const MutationApplication = () => {
             <Route
               path="verification"
               element={
-                <>
-                  <VerificationModeSelection
-                    t={t}
-                    createdConnection={createdMutationApp}
-                    applicationDetails={authActiveConnection ? { applicationData: authActiveConnection } : applicationDetails}
-                    formData={formData}
-                    resolvedServiceType={resolvedServiceType}
-                    authMobileNumber={authMobileNumber}
-                    isEditFlow={isEditFlow}
-                    onBack={() => navigate(`${path}/preview`)}
-                    onComplete={({ applicationNo: completedAppNo, isOtpVerified }) => {
-                      const resolvedConnNo =
-                        authKNumber ||
-                        createdMutationApp?.connectionNo ||
-                        applicationDetails?.applicationData?.connectionNo ||
-                        formData?.connectionNo ||
-                        formData?.kNumber ||
-                        "";
-                      setSubmittedConnectionNo(resolvedConnNo);
-                      clearSessionFormData();
-                      clearFormData();
-                      clearCompletedSteps();
-                      clearAuthKNumber();
-                      clearAuthMobileNumber();
-                      clearAuthServiceType();
-                      clearAuthActiveConnection();
-                      clearCreatedMutationApp();
-                      setSubmissionIsOtpVerified(!!isOtpVerified);
-                      setGeneratedAppNo(completedAppNo);
-                      navigate(`${path}/submission`);
-                    }}
-                  />
-                </>
+                isEditFlow ? (
+                  <Navigate to={`../preview${location.search}`} state={location.state} replace />
+                ) : (
+                  <>
+                    <VerificationModeSelection
+                      t={t}
+                      createdConnection={createdMutationApp}
+                      applicationDetails={authActiveConnection ? { applicationData: authActiveConnection } : applicationDetails}
+                      formData={formData}
+                      resolvedServiceType={resolvedServiceType}
+                      authMobileNumber={authMobileNumber}
+                      isEditFlow={isEditFlow}
+                      onBack={() => navigate(`${path}/preview`)}
+                      onComplete={({ applicationNo: completedAppNo, isOtpVerified }) => {
+                        const resolvedConnNo =
+                          authKNumber ||
+                          createdMutationApp?.connectionNo ||
+                          applicationDetails?.applicationData?.connectionNo ||
+                          formData?.connectionNo ||
+                          formData?.kNumber ||
+                          "";
+                        setSubmittedConnectionNo(resolvedConnNo);
+                        clearSessionFormData();
+                        clearFormData();
+                        clearCompletedSteps();
+                        clearAuthKNumber();
+                        clearAuthMobileNumber();
+                        clearAuthServiceType();
+                        clearAuthActiveConnection();
+                        clearCreatedMutationApp();
+                        setSubmissionIsOtpVerified(!!isOtpVerified);
+                        setSubmissionIsResubmitted(false);
+                        setGeneratedAppNo(completedAppNo);
+                        navigate(`${path}/submission`);
+                      }}
+                    />
+                  </>
+                )
               }
             />
 
@@ -761,6 +872,7 @@ const MutationApplication = () => {
                     tenantId={tenantId}
                     formData={formData}
                     isOtpVerified={submissionIsOtpVerified}
+                    isResubmitted={submissionIsResubmitted}
                   />
                 </>
               }

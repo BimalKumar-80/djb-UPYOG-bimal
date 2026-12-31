@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Card, CardHeader, CardLabel, TextInput, Dropdown, MobileNumber, CardLabelError, Button, Toast } from "@djb25/digit-ui-react-components";
 import { useForm, Controller, useWatch } from "react-hook-form";
 
-const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicationDetails, existingConnectionHolders }) => {
+const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicationDetails, existingConnectionHolders, isEditFlow = false }) => {
   const userInfo = Digit.UserService.getUser();
   const isCitizen = userInfo?.info?.type === "CITIZEN";
 
@@ -155,6 +155,22 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
   };
 
   const onSubmit = (data) => {
+    if (isEditFlow) {
+      onNext({
+        ...defaultValues,
+        ...data,
+        firstName: (data.firstName ?? defaultValues?.firstName ?? "").trim(),
+        middleName: (data.middleName ?? defaultValues?.middleName ?? "").trim(),
+        lastName: (data.lastName ?? defaultValues?.lastName ?? "").trim(),
+        proposedNewConsumerName:
+          [data.firstName ?? defaultValues?.firstName, data.middleName ?? defaultValues?.middleName, data.lastName ?? defaultValues?.lastName]
+            .map((s) => (s || "").trim())
+            .filter(Boolean)
+            .join(" ") || defaultValues?.proposedNewConsumerName || "",
+      });
+      return;
+    }
+
     const fullName = [data.firstName, data.middleName, data.lastName]
       .map((s) => (s || "").trim())
       .filter(Boolean)
@@ -187,8 +203,8 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
     });
   };
 
-  const onError = () => {
-    const errorCount = Object.keys(errors).length;
+  const onError = (formErrors = {}) => {
+    const errorCount = Object.keys(formErrors).length;
     setShowToast({ key: "error", message: `Please fix ${errorCount} validation error${errorCount > 1 ? "s" : ""} before proceeding.` });
   };
 
@@ -201,7 +217,30 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
         <h2 style={{ fontSize: isMobileView ? "16px" : "18px", fontWeight: "700", margin: 0 }}>2. New Consumer Details.</h2>
       </div>
 
-      {Object.keys(errors).length > 0 && (
+      {isEditFlow && (
+        <div
+          style={{
+            padding: isMobileView ? "10px 12px" : "12px 16px",
+            backgroundColor: "#f0f9ff",
+            color: "#0c4a6e",
+            borderRadius: "8px",
+            border: "1px solid #bae6fd",
+            borderLeft: "4px solid #00497e",
+            marginBottom: "16px",
+            display: "flex",
+            alignItems: "flex-start",
+            gap: "8px",
+          }}
+        >
+          <span style={{ fontWeight: "500", fontSize: isMobileView ? "12px" : "14px", lineHeight: "1.4" }}>
+            {t("Consumer details are read-only for sent-back applications. Click")}{" "}
+            <strong>{t("Proceed to Documents")}</strong>{" "}
+            {t("to update or re-upload the required documents.")}
+          </span>
+        </div>
+      )}
+
+      {!isEditFlow && Object.keys(errors).length > 0 && (
         <div
           style={{
             padding: isMobileView ? "10px 12px" : "12px 16px",
@@ -255,6 +294,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
                     trigger("firstName");
                   }}
                   placeholder="Enter first name"
+                  disabled={isEditFlow}
                   style={getFieldBorderStyle("firstName")}
                 />
               )}
@@ -285,6 +325,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
                     trigger("middleName");
                   }}
                   placeholder="Enter middle name"
+                  disabled={isEditFlow}
                   style={getFieldBorderStyle("middleName")}
                 />
               )}
@@ -315,6 +356,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
                     trigger("lastName");
                   }}
                   placeholder="Enter last name"
+                  disabled={isEditFlow}
                   style={getFieldBorderStyle("lastName")}
                 />
               )}
@@ -339,6 +381,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
                   optionKey="i18nKey"
                   t={t}
                   placeholder="Select Gender"
+                  disable={isEditFlow}
                   disableSort={true}
                 />
               )}
@@ -356,6 +399,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
                 pattern: { value: /^[6-9]\d{9}$/, message: "Enter a valid 10-digit mobile number starting with 6-9" },
                 validate: {
                   notExistingHolder: (val) => {
+                    if (isEditFlow) return true;
                     if (isExistingMobile(val)) {
                       return "Entered mobile number cannot be the same as existing connection holder's mobile number. Please enter a different mobile number.";
                     }
@@ -371,11 +415,13 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
                     clearErrors("newOwnerMobileNumber");
                   }}
                   onBlur={() => {
+                    if (isEditFlow) return;
                     setTouched((p) => ({ ...p, newOwnerMobileNumber: true }));
                     trigger("newOwnerMobileNumber");
                   }}
                   placeholder="Enter 10-digit mobile number"
                   maxLength={10}
+                  disable={isEditFlow}
                 />
               )}
             />
@@ -405,6 +451,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
                     trigger("newOwnerEmailAddress");
                   }}
                   placeholder="example@email.com"
+                  disabled={isEditFlow}
                   style={{ ...getFieldBorderStyle("newOwnerEmailAddress"), marginBottom: "0px" }}
                 />
               )}
@@ -446,6 +493,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
                   optionKey="i18nKey"
                   t={reasonDropdownT}
                   placeholder="Select reason"
+                  disable={isEditFlow}
                   disableSort={true}
                 />
               )}
@@ -476,7 +524,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
                   optionKey="i18nKey"
                   t={t}
                   placeholder="Select relationship"
-                  disable={!isRelationshipEnabled}
+                  disable={isEditFlow || !isRelationshipEnabled}
                   disableSort={true}
                 />
               )}
@@ -516,11 +564,14 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
           <div
             style={{ display: "flex", flexDirection: isMobileView ? "column" : "row", alignItems: isMobileView ? "stretch" : "center", gap: "12px" }}
           >
-            <span style={{ fontSize: "12px", color: "#999", textAlign: isMobileView ? "center" : undefined }}>
-              Fields marked with <span style={{ color: "#d32f2f" }}>*</span> are mandatory
-            </span>
+            {!isEditFlow && (
+              <span style={{ fontSize: "12px", color: "#999", textAlign: isMobileView ? "center" : undefined }}>
+                Fields marked with <span style={{ color: "#d32f2f" }}>*</span> are mandatory
+              </span>
+            )}
             <button
-              type="submit"
+              type="button"
+              onClick={isEditFlow ? () => onSubmit(defaultValues || initialValues) : handleSubmit(onSubmit, onError)}
               style={{
                 padding: isMobileView ? "14px 20px" : "10px 20px",
                 backgroundColor: "#00497e",
@@ -533,7 +584,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
                 fontSize: isMobileView ? "14px" : undefined,
               }}
             >
-              Save & Proceed to Documents →
+              {isEditFlow ? t("Proceed to Documents →") : t("Save & Proceed to Documents →")}
             </button>
           </div>
 
