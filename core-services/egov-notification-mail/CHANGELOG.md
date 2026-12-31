@@ -1,5 +1,9 @@
 All notable changes to this module will be documented in this file.
 
+## 1.2.0 - 2026-12-31
+- Upgraded to Java 17 and Spring Boot 3.5.16
+- A wrong message on the Kafka topic no longer affects the messages after it
+
 ## 1.1.3 - 2023-02-06
 - Transition from 1.1.3-beta version to 1.1.3 version
 - 
