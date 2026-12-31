@@ -11,7 +11,13 @@ const VENDORCreate = ({ parentRoute }) => {
   const { t } = useTranslation();
   const { pathname, search } = useLocation();
 
-  const basePath = parentRoute || pathname.replace(/\/[^/]*$/, "");
+  const additionalDetailsMatch = pathname.match(/^(.*\/registry\/additionaldetails)/);
+
+  const basePath = additionalDetailsMatch
+    ? additionalDetailsMatch[1]
+    : parentRoute
+      ? `${parentRoute}/registry/additionaldetails`
+      : pathname.replace(/\/[^/]*$/, "");
 
   let config = [];
 

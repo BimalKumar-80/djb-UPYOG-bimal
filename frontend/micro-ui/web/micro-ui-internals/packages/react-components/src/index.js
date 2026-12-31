@@ -136,6 +136,12 @@ export { default as useDynamicCheckSubmit } from "./utilities/useDynamicCheckSub
 export { default as useIsMobile } from "./utilities/useIsMobile";
 export { default as useClientPagination } from "./utilities/useClientPagination";
 import {
+  SSOLogo,
+  DigitalIndiaLogo,
+  SwachhBharatLogo,
+  GoiEmblem,
+  DjbLogo,
+  DjbSsoLogo,
   FaUser,
   FaCheckCircle,
   FaUsers,
@@ -311,6 +317,10 @@ import { FilterForm, FilterFormField } from "./molecules/FilterForm";
 import { SearchField, SearchForm } from "./molecules/SearchForm";
 
 export {
+  SSOLogo,
+  DigitalIndiaLogo,
+  SwachhBharatLogo,
+  GoiEmblem,
   FaBuilding,
   FaCheckCircle,
   FaUser,
@@ -553,6 +563,8 @@ export {
   SortDown,
   SortSvg,
   SortUp,
+  DjbSsoLogo,
+  DjbLogo,
   StandaloneSearchBar,
   StatusTable,
   Stepper,
