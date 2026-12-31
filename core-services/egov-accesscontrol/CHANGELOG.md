@@ -3,6 +3,9 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 1.1.6 - 2026-12-31
+- Moved to Spring Boot 3.5.16 (Spring 6.2.19) on Java 17, with the Flyway module that PostgreSQL now needs
+
 ## 1.1.5 - 2026-12-31
 - Removed the login token that was written into the code
 - Role codes, tenant id and action master are checked before they are used in an MDMS filter
