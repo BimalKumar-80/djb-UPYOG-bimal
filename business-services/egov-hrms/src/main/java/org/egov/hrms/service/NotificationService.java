@@ -71,8 +71,9 @@ public class NotificationService {
 			return;
 		}
 		for(Employee employee: request.getEmployees()) {
-			message = buildMessage(employee, message, pwdMap);
-			SMSRequest smsRequest = SMSRequest.builder().mobileNumber(employee.getUser().getMobileNumber()).message(message).build();
+			// The template must stay unchanged, otherwise the next employee gets this one's username and password
+			String employeeMessage = buildMessage(employee, message, pwdMap);
+			SMSRequest smsRequest = SMSRequest.builder().mobileNumber(employee.getUser().getMobileNumber()).message(employeeMessage).build();
 			producer.push(smsTopic, smsRequest);
 		}
 	}
@@ -89,12 +90,11 @@ public class NotificationService {
 				String OTP = getOTP(employee,requestInfo);
 				String link = envHost + "employee/user/otp";
 
-				message = message.replace("{Employee Name}",employee.getUser().getName()).replace("{Username}",employee.getCode());
-				message = message.replace("{date}",(employee.getReactivationDetails().get(0).getEffectiveFrom()).toString());
-				message = message.replace("{password}",OTP).replace("{link}",link);
+				String employeeMessage = message.replace("{Employee Name}",employee.getUser().getName()).replace("{Username}",employee.getCode());
+				employeeMessage = employeeMessage.replace("{date}",(employee.getReactivationDetails().get(0).getEffectiveFrom()).toString());
+				employeeMessage = employeeMessage.replace("{password}",OTP).replace("{link}",link);
 
-				SMSRequest smsRequest = SMSRequest.builder().mobileNumber(employee.getUser().getMobileNumber()).message(message).build();
-				log.info(message );
+				SMSRequest smsRequest = SMSRequest.builder().mobileNumber(employee.getUser().getMobileNumber()).message(employeeMessage).build();
 				producer.push(smsTopic, smsRequest);
 			}
 
