@@ -41,6 +41,14 @@ public class PTConstants {
 
     public static final String MDMS_PT_PROPERTY_CATEGORY = "PropertyCategory";
 
+    public static final String MDMS_PT_UNAUTHORISED_COLONIES = "UnauthorisedColonies";
+
+    public static final String COLONY_TYPE_UNAUTHORISED = "UNAUTHORISED";
+
+    public static final String COLONY_TYPE_AUTHORISED = "AUTHORISED";
+
+    public static final String UNAUTHORISED_COLONY_CODE_PREFIX = "UC_";
+
 
     public static final String MDMS_PT_CONSTRUCTIONSUBTYPE = "ConstructionSubType";
 
