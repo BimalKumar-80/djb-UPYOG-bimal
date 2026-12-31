@@ -65,11 +65,12 @@ public class Property extends PropertyInfo {
 	@JsonProperty("noOfFloors")
 	private Long noOfFloors;
 
-	@Digits(integer = 8, fraction = 2)
+	// More decimals are accepted; the table keeps two
+	@Digits(integer = 8, fraction = 20)
 	@JsonProperty("landArea")
 	private Double landArea;
 
-	@Digits(integer = 8, fraction = 2)
+	@Digits(integer = 8, fraction = 20)
 	@JsonProperty("superBuiltUpArea")
 	private BigDecimal superBuiltUpArea;
 
