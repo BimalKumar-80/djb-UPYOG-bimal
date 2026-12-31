@@ -12,6 +12,7 @@ All notable changes to this module will be documented in this file.
 - The pending check covers every bill being paid
 - Return addresses are checked against `pg.redirect.allowed.hosts`; unknown sites are only logged until `pg.redirect.block.unknown=true`
 - The NTTDATA password and keys are settings (`nttdata.merchant.password`, `hash.key`, `request.key`, `response.key`)
+- With `pg.production=true` the service refuses to start in NPCI test mode or with the NTTDATA test keys
 - One payment that cannot be updated no longer stops the reconciliation jobs
 
 ## 1.2.4 - 2023-02-06
