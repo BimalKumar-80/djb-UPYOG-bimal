@@ -82,6 +82,7 @@ public class PinnacleSMSServiceImpl extends BaseSMSService {
             if (!response.getStatusCode().is2xxSuccessful()) {
                 throw new RuntimeException("Pinnacle SMS gateway returned status: " + response.getStatusCode());
             }
+            checkPinnacleResponse(response);
         } catch (Exception e) {
             log.error("Error occurred while sending SMS via Pinnacle to {}: {}", LogMask.mask(sms.getMobileNumber()), LogMask.maskNumbers(e.toString()));
             throw new RuntimeException("Pinnacle SMS dispatch failed: " + e.getMessage(), e);
