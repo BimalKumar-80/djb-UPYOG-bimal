@@ -1,5 +1,7 @@
 package org.egov.user.domain.service.utils;
 
+import com.nimbusds.jose.JOSEObjectType;
+import com.nimbusds.jose.proc.DefaultJOSEObjectTypeVerifier;
 import org.egov.user.domain.service.TokenRevocationService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
@@ -16,6 +18,7 @@ import java.util.Map;
 public class KeycloakTokenValidator {
 
     private static final String BACKCHANNEL_LOGOUT_EVENT = "http://schemas.openid.net/event/backchannel-logout";
+    private static final JOSEObjectType LOGOUT_TOKEN_TYPE = new JOSEObjectType("logout+jwt");
 
     private final JwtDecoder decoder;
     private final JwtDecoder logoutTokenDecoder;
@@ -42,7 +45,11 @@ public class KeycloakTokenValidator {
         this.decoder = nimbus;
 
         // Logout tokens use client_id as aud rather than "account", so validate signature + issuer only
-        NimbusJwtDecoder logoutNimbus = NimbusJwtDecoder.withJwkSetUri(jwksUrl).build();
+        // Keycloak marks them with the type "logout+jwt", which is refused unless it is allowed here
+        NimbusJwtDecoder logoutNimbus = NimbusJwtDecoder.withJwkSetUri(jwksUrl)
+                .jwtProcessorCustomizer(processor -> processor.setJWSTypeVerifier(
+                        new DefaultJOSEObjectTypeVerifier<>(LOGOUT_TOKEN_TYPE, JOSEObjectType.JWT, null)))
+                .build();
         logoutNimbus.setJwtValidator(withIssuer);
         this.logoutTokenDecoder = logoutNimbus;
     }

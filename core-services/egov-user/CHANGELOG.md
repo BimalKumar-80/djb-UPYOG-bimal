@@ -1,6 +1,9 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 2.9.2 - 2026-12-31
+- A sign-out started in Keycloak is accepted: Keycloak 26 marks its logout token with the type `logout+jwt`, which was refused
+
 ## 2.9.1 - 2026-12-31
 - `isInternal=true` sent by a caller no longer skips the OTP. Registration and DigiLocker sign the user in with a one-time ticket kept in Redis for 60 seconds
 - The fixed OTP for citizens is off by default. A test server that needs it sets `citizen.login.password.otp.fixed.enabled=true`
