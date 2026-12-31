@@ -135,6 +135,11 @@ public class NICSMSServiceImpl extends BaseSMSService {
 			}
 
 			String templateId = resolveTemplateId(sms);
+			if (!StringUtils.hasText(templateId)) {
+				log.info("No DLT templateId resolved for SMS (category={}, mobile={}). Skipping SMS.",
+						sms.getCategory(), mobileNumber);
+				return;
+			}
 			String messageText = formatMessageForTemplate(sms, templateId);
 
 			String messageType = resolveMessageType(messageText, templateId);
@@ -240,15 +245,7 @@ public class NICSMSServiceImpl extends BaseSMSService {
 			}
 		}
 
-		String defaultTemplate = env.getProperty("pinnacle.sms.template.default");
-		if (!StringUtils.hasText(defaultTemplate)) {
-			defaultTemplate = env.getProperty("sms.template.default");
-		}
-		if (!StringUtils.hasText(defaultTemplate)) {
-			defaultTemplate = smsProperties.getPinnacleDefaultTemplateId();
-		}
-
-		return StringUtils.hasText(defaultTemplate) ? defaultTemplate.trim() : "";
+		return "";
 	}
 
 	private String formatMessageForTemplate(Sms sms, String templateId) {
@@ -260,7 +257,7 @@ public class NICSMSServiceImpl extends BaseSMSService {
 		String ekycOtpTemplateId = env.getProperty("pinnacle.sms.template.mapping.eKycOtpSend", "1777179257521369635");
 		boolean isOtpCategory = sms.getCategory() != null && "OTP".equalsIgnoreCase(sms.getCategory().name());
 
-		if (templateId.equals(loginTemplateId) || (sms.getCategory() != null && "OTP".equalsIgnoreCase(sms.getCategory().name()) && !templateId.equals(ekycOtpTemplateId))) {
+		if (isOtpCategory && !templateId.equals(ekycOtpTemplateId)) {
 			Matcher matcher = OTP_PATTERN.matcher(originalMsg);
 			if (matcher.find()) {
 				String otp = matcher.group(1);
