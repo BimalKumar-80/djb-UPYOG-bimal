@@ -1,6 +1,11 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 2.9.7 - 2026-12-31
+- The request number (`x-correlation-id`) and the tenant now reach the services, also for uploads and requests without a body. `egov.service-headers.trace=false` switches this off
+- The services can be told that a request came from outside (`x-pass-through-gateway`). Off by default: `egov.service-headers.outside-mark=true` switches it on
+- A caller who sends one of these headers no longer gets error 500
+
 ## 2.9.6 - 2026-12-31
 - A request limit counts per caller address and no longer per proxy (`egov.rate-limit.trusted-proxies`, default 1). The proxy must know the address of the caller
 

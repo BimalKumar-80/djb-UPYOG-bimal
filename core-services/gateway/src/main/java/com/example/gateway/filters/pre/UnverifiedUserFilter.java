@@ -12,7 +12,6 @@ import org.springframework.core.Ordered;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.server.reactive.ServerHttpRequest;
-import org.springframework.http.server.reactive.ServerHttpRequestDecorator;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
 import org.springframework.web.server.ServerWebExchange;
@@ -77,16 +76,10 @@ public class UnverifiedUserFilter implements GlobalFilter, Ordered {
         if (mode != Mode.BLOCK) {
             return exchange;
         }
-        // The incoming headers can be read-only, so a copy without this header is passed on
         HttpHeaders headers = new HttpHeaders();
         headers.addAll(exchange.getRequest().getHeaders());
         headers.remove(userInfoHeader);
-        return exchange.mutate().request(new ServerHttpRequestDecorator(exchange.getRequest()) {
-            @Override
-            public HttpHeaders getHeaders() {
-                return headers;
-            }
-        }).build();
+        return CommonUtils.withRequestHeaders(exchange, headers);
     }
 
     Publisher<Map> checkBody(ServerWebExchange exchange, Map body) {

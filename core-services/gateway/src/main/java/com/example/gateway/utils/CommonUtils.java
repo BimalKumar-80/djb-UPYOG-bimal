@@ -9,6 +9,7 @@ import org.egov.tracer.model.CustomException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.server.reactive.ServerHttpRequest;
+import org.springframework.http.server.reactive.ServerHttpRequestDecorator;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.MultiValueMap;
@@ -176,4 +177,13 @@ public class CommonUtils {
         }
     }
 
+    /** Incoming headers can be read-only, so a request with other headers is a copy around the original. */
+    public static ServerWebExchange withRequestHeaders(ServerWebExchange exchange, HttpHeaders headers) {
+        return exchange.mutate().request(new ServerHttpRequestDecorator(exchange.getRequest()) {
+            @Override
+            public HttpHeaders getHeaders() {
+                return headers;
+            }
+        }).build();
+    }
 }
