@@ -67,7 +67,6 @@ public class RbacFilterHelper implements RewriteFunction<Map, Map> {
     private void isIncomingURIInAuthorizedActionList(ServerWebExchange exchange, Map map) {
 
         String requestUri = exchange.getRequest().getURI().getPath();
-        log.debug("Full request map: {}", map);
 
         User user;
         if (CommonUtils.isRequestBodyCompatible(exchange.getRequest())) {
@@ -82,9 +81,8 @@ public class RbacFilterHelper implements RewriteFunction<Map, Map> {
 
         log.info("Parsed RequestInfo successfully");
 
-        log.info("RBAC parsed user: id={}, userName={}, tenantId={}, type={}",
+        log.info("RBAC parsed user: id={}, tenantId={}, type={}",
                 user != null ? user.getId() : null,
-                user != null ? user.getUserName() : null,
                 user != null ? user.getTenantId() : null,
                 user != null ? user.getType() : null);
 
@@ -104,8 +102,8 @@ public class RbacFilterHelper implements RewriteFunction<Map, Map> {
             tenantIds = commonUtils.validateRequestAndSetRequestTenantId(exchange,map);
             log.info("after method commonUtils.validateRequestAndSetRequestTenantId");
         } catch (Exception e) {
-            log.error("Exception in validateRequestAndSetRequestTenantId for uri={}, body={}",
-                    requestUri, map, e);
+            log.error("Exception in validateRequestAndSetRequestTenantId for uri={}",
+                    requestUri, e);
             throw e;
         }
 

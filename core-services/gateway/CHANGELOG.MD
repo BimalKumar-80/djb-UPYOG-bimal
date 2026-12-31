@@ -1,6 +1,9 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 2.9.3 - 2026-12-31
+- Login tokens, request bodies and user details are no longer written to the log; addresses are logged without their query
+
 ## 2.9.2 - 2026-12-31
 - User details sent by the caller but not confirmed by a token are now written to the log (`event=UNVERIFIED_USER`)
 - `egov.unverified-user.mode` decides what happens: `log` (default, request unchanged), `block` or `off`

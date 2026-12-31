@@ -44,7 +44,6 @@ public class UserUtils {
     public User getUser(String authToken) {
         Jwt jwt;
         try {
-            log.info("Checking token: {}", authToken);
             jwt = this.tokenValidator.validate(authToken);
         } catch (JwtException var10) {
             log.warn("SECURITY_AUDIT event=AUTH_FAILURE reason=invalid_or_revoked_token error={}", var10.getMessage());
@@ -66,7 +65,9 @@ public class UserUtils {
 
         try {
             User user = (User)this.restTemplate.postForObject(authURL, (Object)null, User.class, new Object[0]);
-            log.info(user.toString());
+            if (user == null) {
+                throw new IllegalStateException("The user service returned no user");
+            }
             return user;
         } catch (Exception var9) {
             log.error("Exception occurred while fetching user: {}", var9.getMessage());

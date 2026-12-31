@@ -80,7 +80,7 @@ public class CommonUtils {
 
 
     public Set<String> validateRequestAndSetRequestTenantId(ServerWebExchange exchange, Map body) {
-        log.info("Resolved tenantIds={} for uri={}", getTenantIdsFromRequest(exchange.getRequest(), body), exchange.getRequest().getURI());
+        log.info("Resolved tenantIds={} for uri={}", getTenantIdsFromRequest(exchange.getRequest(), body), exchange.getRequest().getURI().getPath());
         return getTenantIdsFromRequest(exchange.getRequest(), body);
     }
 
