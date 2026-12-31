@@ -40,6 +40,26 @@ public class CommonUtils {
                 || contentType.contains(X_WWW_FORM_URLENCODED_TYPE));
     }
 
+    /** The gateway reads the token and the user from such a body. Uploads and forms carry the token in a header. */
+    public static boolean hasJsonBody(ServerHttpRequest request) {
+        return isRequestBodyCompatible(request) && getRequestContentType(request).contains(JSON_TYPE);
+    }
+
+    /** The token from Authorization or, as the upload screens send it, from auth-token; null when there is none. */
+    public static String getTokenFromHeader(ServerHttpRequest request) {
+        String token = withoutPrefix(request.getHeaders().getFirst(HttpHeaders.AUTHORIZATION));
+        return token != null ? token : withoutPrefix(request.getHeaders().getFirst(AUTH_TOKEN_HEADER_NAME));
+    }
+
+    private static String withoutPrefix(String header) {
+        String token = header == null ? "" : header.trim();
+        if (token.regionMatches(true, 0, "Bearer ", 0, 7)) {
+            token = token.substring(7).trim();
+        }
+        // A browser without a login can send the words null or undefined
+        return token.isEmpty() || token.equals("null") || token.equals("undefined") ? null : token;
+    }
+
     private static String getRequestMethod(ServerHttpRequest serverHttpRequest) {
         return serverHttpRequest.getMethod().toString();
     }
@@ -89,7 +109,7 @@ public class CommonUtils {
 
         Set<String> tenantIds = new HashSet<>();
 
-        if (CommonUtils.isRequestBodyCompatible(request)) {
+        if (body != null && isRequestBodyCompatible(request)) {
 
             try {
                 ObjectNode requestBody = objectMapper.convertValue(body, ObjectNode.class);

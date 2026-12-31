@@ -59,10 +59,11 @@ public class CorrelationIdFilter implements GlobalFilter, Ordered {
         String contentType = exchange.getRequest().getHeaders().getFirst(HttpHeaders.CONTENT_TYPE);
         String endPointPath = exchange.getRequest().getPath().value();
 
-        if (endPointPath.startsWith("/filestore")) {
+        // Reading an upload as a form fails; ServiceHeadersFilter gives it a request number
+        if (endPointPath.startsWith("/filestore") || contentType != null && contentType.contains("multipart/form-data")) {
             return chain.filter(exchange);
         }
-        else if (contentType != null && (contentType.contains("multipart/form-data") || contentType.contains("application/x-www-form-urlencoded"))) {
+        else if (contentType != null && contentType.contains("application/x-www-form-urlencoded")) {
             return modifyRequestBodyFilter.apply(new ModifyRequestBodyGatewayFilterFactory.Config()
                     .setRewriteFunction(MultiValueMap.class, MultiValueMap.class, correlationIdFormDataFilterHelper))
                     .filter(exchange, chain);

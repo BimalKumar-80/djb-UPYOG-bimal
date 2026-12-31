@@ -1,6 +1,7 @@
 package com.example.gateway.filters.pre;
 
 import com.example.gateway.filters.pre.helpers.RbacFilterHelper;
+import com.example.gateway.utils.CommonUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.http.HttpHeaders;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
@@ -33,6 +34,10 @@ public class RbacFilter implements GlobalFilter , Ordered {
         Boolean rbacFlag = exchange.getAttribute(RBAC_BOOLEAN_FLAG_NAME);
 
         if(rbacFlag) {
+            if (!CommonUtils.hasJsonBody(exchange.getRequest())) {
+                // An upload or a form goes on as it came; the user and the tenant are not in the body
+                return Mono.from(rbacFilterHelper.apply(exchange, null)).then(Mono.defer(() -> chain.filter(exchange)));
+            }
             return modifyRequestBodyFilter.apply(new ModifyRequestBodyGatewayFilterFactory.Config()
                     .setRewriteFunction(Map.class, Map.class, rbacFilterHelper))
                     .filter(exchange, chain);

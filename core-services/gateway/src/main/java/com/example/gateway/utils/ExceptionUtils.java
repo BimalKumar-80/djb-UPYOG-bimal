@@ -7,6 +7,7 @@ import org.egov.tracer.model.CustomException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cloud.gateway.support.NotFoundException;
+import org.springframework.core.io.buffer.DataBufferLimitException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.server.ResponseStatusException;
@@ -64,13 +65,16 @@ public class ExceptionUtils {
                 return _setExceptionBody(exchange,HttpStatus.TOO_MANY_REQUESTS, getErrorInfoObject(exceptionName, "Rate limit exceeded", null));
             } else if (exceptionName.equalsIgnoreCase("JsonParseException")) {
                 return _setExceptionBody(exchange,HttpStatus.BAD_REQUEST, getErrorInfoObject(exceptionName, "Bad request", null));
+            } else if (e instanceof DataBufferLimitException) {
+                return _setExceptionBody(exchange, HttpStatus.PAYLOAD_TOO_LARGE, getErrorInfoObject("REQUEST_TOO_LARGE",
+                        "The request is too large", null));
             } else if (e instanceof ServiceUnavailableException) {
                 return _setExceptionBody(exchange, HttpStatus.SERVICE_UNAVAILABLE, getErrorInfoObject("SERVICE_UNAVAILABLE",
                         "The service is not available at the moment. Please try again.", null));
             } else if (exceptionName.equalsIgnoreCase("CustomException")) {
                 CustomException ce = (CustomException) e;
-//                HttpStatus.valueOf(ce.getCode());
-                return _setExceptionBody(exchange,HttpStatus.valueOf(401), getErrorInfoObject(exceptionName, exceptionMessage, exceptionMessage));
+                HttpStatus status = HttpStatus.FORBIDDEN.toString().equals(ce.getCode()) ? HttpStatus.FORBIDDEN : HttpStatus.UNAUTHORIZED;
+                return _setExceptionBody(exchange, status, getErrorInfoObject(exceptionName, exceptionMessage, exceptionMessage));
             } else {
                 logger.error("Unhandled exception in gateway: {}", exceptionName, e);
                 return _setExceptionBody(exchange,HttpStatus.INTERNAL_SERVER_ERROR, getErrorInfoObject(exceptionName, "An unexpected internal error occurred", null));

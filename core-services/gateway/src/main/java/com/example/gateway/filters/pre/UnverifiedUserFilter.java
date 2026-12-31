@@ -141,7 +141,7 @@ public class UnverifiedUserFilter implements GlobalFilter, Ordered {
     }
 
     private static boolean tokenInHeader(ServerWebExchange exchange) {
-        return !ObjectUtils.isEmpty(exchange.getRequest().getHeaders().getFirst(HttpHeaders.AUTHORIZATION));
+        return CommonUtils.getTokenFromHeader(exchange.getRequest()) != null;
     }
 
     @SuppressWarnings("unchecked")

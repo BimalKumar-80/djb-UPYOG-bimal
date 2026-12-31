@@ -1,6 +1,13 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 2.9.8 - 2026-12-31
+- Uploads and forms can go to addresses that need a login; the tenant must be in the address
+- The token is also read from the `auth-token` header, as the upload screens send it
+- JSON requests may be up to 10 MB (`spring.codec.max-in-memory-size`), before 256 KB; a larger one gets 413
+- A request without a login to a mixed-mode address gets the user ANONYMOUS, and the role check decides with that role. Before, error 500
+- A logged-in user whose role is not allowed gets 403, before 401. Without a login it stays 401
+
 ## 2.9.7 - 2026-12-31
 - The request number (`x-correlation-id`) and the tenant now reach the services, also for uploads and requests without a body. `egov.service-headers.trace=false` switches this off
 - The services can be told that a request came from outside (`x-pass-through-gateway`). Off by default: `egov.service-headers.outside-mark=true` switches it on

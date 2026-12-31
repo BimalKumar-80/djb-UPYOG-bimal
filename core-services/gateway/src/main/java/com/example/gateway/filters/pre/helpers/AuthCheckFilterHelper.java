@@ -13,8 +13,8 @@ import org.egov.tracer.model.CustomException;
 import org.reactivestreams.Publisher;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.factory.rewrite.RewriteFunction;
-import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
+import org.springframework.util.ObjectUtils;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 import java.util.Map;
@@ -47,7 +47,9 @@ public class AuthCheckFilterHelper implements RewriteFunction<Map, Map> {
                 throw new CustomException("INVALID_REQUEST", "Request body is missing");
             }
             RequestInfo requestInfo = objectMapper.convertValue(body.get(REQUEST_INFO_FIELD_NAME_PASCAL_CASE), RequestInfo.class);
-            requestInfo.setUserInfo(userUtils.getUser(requestInfo.getAuthToken()));
+            String token = ObjectUtils.isEmpty(requestInfo.getAuthToken())
+                    ? CommonUtils.getTokenFromHeader(serverWebExchange.getRequest()) : requestInfo.getAuthToken();
+            requestInfo.setUserInfo(userUtils.getUser(token));
             body.put(REQUEST_INFO_FIELD_NAME_PASCAL_CASE, requestInfo);
             return body;
         } catch (ServiceUnavailableException e) {
@@ -65,17 +67,12 @@ public class AuthCheckFilterHelper implements RewriteFunction<Map, Map> {
 
     public Mono<Void> authenticateHeader(ServerWebExchange exchange, GatewayFilterChain chain) {
 
-        String authToken = exchange.getRequest().getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
+        String token = CommonUtils.getTokenFromHeader(exchange.getRequest());
 
-        if (authToken == null || authToken.isBlank()) {
+        if (token == null) {
             throw new CustomException("AUTHENTICATION_ERROR", "Authorization header missing");
         }
 
-        if (authToken.startsWith("Bearer ")) {
-            authToken = authToken.substring(7);
-        }
-
-        String token = authToken;
         return blockingCalls.run(exchange, () -> userUtils.getUser(token)).flatMap(user -> {
             exchange.getAttributes().put(GatewayConstants.USER_INFO_KEY, user);
             return chain.filter(exchange);

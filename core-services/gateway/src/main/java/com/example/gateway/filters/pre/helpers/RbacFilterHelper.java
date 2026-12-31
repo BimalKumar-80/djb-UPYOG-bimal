@@ -65,7 +65,7 @@ public class RbacFilterHelper implements RewriteFunction<Map, Map> {
 
         return blockingCalls.run(serverWebExchange, () -> {
             isIncomingURIInAuthorizedActionList(serverWebExchange, map);
-            if (CommonUtils.isRequestBodyCompatible(serverWebExchange.getRequest()) && map == null) {
+            if (CommonUtils.hasJsonBody(serverWebExchange.getRequest()) && map == null) {
                 throw new CustomException("INVALID_REQUEST", "Request body is missing");
             }
             return map;
@@ -77,12 +77,18 @@ public class RbacFilterHelper implements RewriteFunction<Map, Map> {
         String requestUri = exchange.getRequest().getURI().getPath();
 
         User user;
-        if (CommonUtils.isRequestBodyCompatible(exchange.getRequest())) {
+        if (CommonUtils.hasJsonBody(exchange.getRequest())) {
             if (map == null || map.get(REQUEST_INFO_FIELD_NAME_PASCAL_CASE) == null) {
                 throw new CustomException("INVALID_REQUEST","RequestInfo is missing");
             }
             RequestInfo requestInfo = objectMapper.convertValue(map.get(REQUEST_INFO_FIELD_NAME_PASCAL_CASE), RequestInfo.class);
             user = requestInfo.getUserInfo();
+            if (user == null) {
+                // Without a login: the service gets the same user that the role check uses
+                user = exchange.getAttribute(USER_INFO_KEY);
+                requestInfo.setUserInfo(user);
+                map.put(REQUEST_INFO_FIELD_NAME_PASCAL_CASE, requestInfo);
+            }
         }else {
             user = exchange.getAttribute(USER_INFO_KEY);
         }
@@ -143,7 +149,9 @@ public class RbacFilterHelper implements RewriteFunction<Map, Map> {
         log.info("isUriAuthorised after authorization: {}", isUriAuthorised);
 
         if(!isUriAuthorised) {
-            throw new CustomException(HttpStatus.UNAUTHORIZED.toString(), "You are not authorized to access this resource");
+            boolean loggedIn = Boolean.TRUE.equals(exchange.getAttribute(AUTH_BOOLEAN_FLAG_NAME));
+            throw new CustomException((loggedIn ? HttpStatus.FORBIDDEN : HttpStatus.UNAUTHORIZED).toString(),
+                    "You are not authorized to access this resource");
         }
 
     }

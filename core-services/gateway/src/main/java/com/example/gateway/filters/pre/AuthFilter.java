@@ -37,7 +37,7 @@ public class AuthFilter implements GlobalFilter, Ordered {
         if (Boolean.FALSE.equals(doAuth)) {
             return chain.filter(exchange);
         }
-        if (!CommonUtils.isRequestBodyCompatible(exchange.getRequest())) {
+        if (!CommonUtils.hasJsonBody(exchange.getRequest())) {
 
             return authCheckFilterHelper.authenticateHeader(exchange, chain);
         }
