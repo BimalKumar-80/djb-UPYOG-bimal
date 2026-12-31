@@ -109,17 +109,7 @@ public class RbacFilterHelper implements RewriteFunction<Map, Map> {
             throw new RuntimeException("User information not found. Can't execute RBAC filter");
         }
 
-        Set<String> tenantIds;
-
-        log.info("method commonUtils.validateRequestAndSetRequestTenantId");
-        try {
-            tenantIds = commonUtils.validateRequestAndSetRequestTenantId(exchange,map);
-            log.info("after method commonUtils.validateRequestAndSetRequestTenantId");
-        } catch (Exception e) {
-            log.error("Exception in validateRequestAndSetRequestTenantId for uri={}",
-                    requestUri, e);
-            throw e;
-        }
+        Set<String> tenantIds = tenantsToCheck(exchange, map, user);
 
         log.info("RBAC resolved tenantIds: {}", tenantIds);
 
@@ -154,6 +144,26 @@ public class RbacFilterHelper implements RewriteFunction<Map, Map> {
                     "You are not authorized to access this resource");
         }
 
+    }
+
+    /** A request that names no tenant is checked for the tenant of the user. */
+    private Set<String> tenantsToCheck(ServerWebExchange exchange, Map map, User user) {
+        Set<String> named = commonUtils.getTenantIdsFromRequest(exchange.getRequest(), map);
+        if (named.isEmpty()) {
+            named = exchange.getAttributeOrDefault(FORM_TENANTS, Set.of());
+        }
+        if (!named.isEmpty()) {
+            return named;
+        }
+        // Without a login the user in the body can be written by the caller; the one put here by the gateway is not
+        User confirmed = Boolean.FALSE.equals(exchange.getAttribute(AUTH_BOOLEAN_FLAG_NAME))
+                ? exchange.getAttribute(USER_INFO_KEY) : user;
+        if (confirmed == null || StringUtils.isEmpty(confirmed.getTenantId())) {
+            throw new CustomException("INVALID_TENANT_ID", "No tenantId in the request");
+        }
+        log.info("event=TENANT_FROM_USER method={} path={} tenantId={}", exchange.getRequest().getMethod(),
+                exchange.getRequest().getPath().value(), confirmed.getTenantId());
+        return Set.of(confirmed.getTenantId());
     }
 
     private boolean isUriAuthorized(AuthorizationRequest authorizationRequest , ServerWebExchange exchange) {

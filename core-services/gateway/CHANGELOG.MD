@@ -5,6 +5,7 @@ All notable changes to this module will be documented in this file.
 - Error answers of the gateway carry the content type `application/json`
 - An incomplete request (no body, no tenant on an open address) gives 400, before 401
 - A form without any field is passed on, before 500
+- A request that names no tenant is checked for the tenant of the user, as in Zuul, before 401. The log says `event=TENANT_FROM_USER`
 
 ## 2.9.11 - 2026-12-31
 - Spring Boot 3.5.16 and Spring Cloud Gateway 4.3.5, before 3.2.4 and 4.1.2. Java stays 17

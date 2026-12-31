@@ -2,20 +2,13 @@ package com.example.gateway.filters.pre.helpers;
 
 import com.example.gateway.config.ApplicationProperties;
 import com.example.gateway.utils.CommonUtils;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.JsonNodeType;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.extern.slf4j.Slf4j;
 import org.egov.common.utils.MultiStateInstanceUtil;
-import org.egov.tracer.model.CustomException;
 import org.reactivestreams.Publisher;
 import org.slf4j.MDC;
 import org.springframework.cloud.gateway.filter.factory.rewrite.RewriteFunction;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
-import org.springframework.util.CollectionUtils;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.server.ServerWebExchange;
@@ -51,6 +44,10 @@ public class CorrIdFormDataFilterHelper implements RewriteFunction<MultiValueMap
     @Override
     public Publisher<MultiValueMap> apply(ServerWebExchange exchange, MultiValueMap body) {
 
+        Map<?, ?> form = body == null ? null : body.toSingleValueMap();
+        // The role check gets no form, only this
+        exchange.getAttributes().put(FORM_TENANTS, commonUtils.getTenantIdsFromRequest(exchange.getRequest(), form));
+
         String requestURI = exchange.getRequest().getPath().value();
         String requestPath = exchange.getRequest().getPath().toString();
         Boolean isOpenRequest = applicationProperties.getOpenEndpointsWhitelist().contains(requestPath);
@@ -58,20 +55,8 @@ public class CorrIdFormDataFilterHelper implements RewriteFunction<MultiValueMap
 
         if (centralInstanceUtil.getIsEnvironmentCentralInstance() && (isOpenRequest || isMixModeRequest)
                 && !WITHOUT_TENANT.contains(requestURI)) {
-            /*
-             * Adding tenantid to header for open urls, authorized urls will get ovverrided
-             * in RBAC filter
-             */
-            Set<String> tenantIds = commonUtils.getTenantIdsFromRequest(exchange.getRequest(), body == null ? null : body.toSingleValueMap());
-
-            if (CollectionUtils.isEmpty(tenantIds) && isOpenRequest) {
-                throw new CustomException("INVALID_TENANT_ID", "No tenantId in the request");
-            }
-
-            String tenantId = commonUtils.getLowLevelTenantIdFromSet(tenantIds);
-            MDC.put(TENANTID_MDC, tenantId);
-            exchange.getAttributes().put(TENANTID_MDC, tenantId);
-
+            // For addresses with a login, the role check sets the tenant again
+            commonUtils.setTenantWithoutLogin(exchange, form, isOpenRequest);
         }
 
         String correlationId = UUID.randomUUID().toString();
