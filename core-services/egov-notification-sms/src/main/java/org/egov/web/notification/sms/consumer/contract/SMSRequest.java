@@ -10,8 +10,8 @@ import org.egov.web.notification.sms.models.Category;
 import org.egov.web.notification.sms.models.NotificationChannel;
 import org.egov.web.notification.sms.models.Sms;
 
-import javax.validation.constraints.Pattern;
-import javax.validation.constraints.Size;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import java.util.List;
 import java.util.Map;
 
@@ -20,7 +20,7 @@ import java.util.Map;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-@ToString
+@ToString(exclude = {"mobileNumber", "message", "email", "users", "parameters", "namedParameters"})
 public class SMSRequest {
 
     @Pattern(regexp = "^[0-9]{10}$", message = "MobileNumber should be 10 digit number")

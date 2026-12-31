@@ -1,5 +1,6 @@
 package org.egov.web.notification.sms.consumer;
 
+import org.egov.web.notification.sms.utils.LogMask;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.egov.tracer.kafka.CustomKafkaTemplate;
@@ -76,21 +77,21 @@ public class WhatsAppNotificationListener {
                 long ageMs = System.currentTimeMillis() - receivedTimestamp;
                 if (ageMs > maxMessageAgeMs) {
                     log.warn("Skipping stale WhatsApp message (ageMs={}, maxAgeMs={}) for mobile {}, template {}",
-                            ageMs, maxMessageAgeMs, request.getMobileNumber(),
+                            ageMs, maxMessageAgeMs, LogMask.mask(request.getMobileNumber()),
                             request.getTemplateName() != null ? request.getTemplateName() : request.getTemplateKey());
                     return;
                 }
             }
 
             log.info("Received WhatsApp request for mobile {}, template {}, channel {}",
-                    request.getMobileNumber(),
+                    LogMask.mask(request.getMobileNumber()),
                     request.getTemplateName() != null ? request.getTemplateName() : request.getTemplateKey(),
                     request.getChannel());
 
             Sms sms = request.toDomain();
             if (sms.isExpired()) {
                 log.info("WhatsApp notification expired for mobile {} (expiryTime={})",
-                        request.getMobileNumber(), request.getExpiryTime());
+                        LogMask.mask(request.getMobileNumber()), request.getExpiryTime());
                 if (kafkaTemplate != null && !StringUtils.isEmpty(expiredTopic)) {
                     kafkaTemplate.send(expiredTopic, request);
                 }

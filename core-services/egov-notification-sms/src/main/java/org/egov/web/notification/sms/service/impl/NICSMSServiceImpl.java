@@ -1,5 +1,6 @@
 package org.egov.web.notification.sms.service.impl;
 
+import org.egov.web.notification.sms.utils.LogMask;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -24,7 +25,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManager;
@@ -137,7 +138,7 @@ public class NICSMSServiceImpl extends BaseSMSService {
 			String templateId = resolveTemplateId(sms);
 			if (!StringUtils.hasText(templateId)) {
 				log.info("No DLT templateId resolved for SMS (category={}, mobile={}). Skipping SMS.",
-						sms.getCategory(), mobileNumber);
+						sms.getCategory(), LogMask.mask(mobileNumber));
 				return;
 			}
 			String messageText = formatMessageForTemplate(sms, templateId);
@@ -168,7 +169,7 @@ public class NICSMSServiceImpl extends BaseSMSService {
 
 			if (smsProperties.isPinnacleDebug()) {
 				log.info("Pinnacle SMS Request URL: {}", smsProperties.getPinnacleUrl());
-				log.info("Pinnacle SMS Request Body: {}", rootPayload);
+				log.info("Pinnacle SMS Request: template {}, type {}, mobile {}", templateId, messageType, LogMask.mask(mobileNumber));
 			}
 
 			ResponseEntity<String> response = restTemplate.postForEntity(
@@ -177,10 +178,10 @@ public class NICSMSServiceImpl extends BaseSMSService {
 					String.class
 			);
 
-			log.info("Pinnacle SMS response code: {}, body: {}", response.getStatusCode(), response.getBody());
+			log.info("Pinnacle SMS response code: {}, body: {}", response.getStatusCode(), LogMask.maskNumbers(response.getBody()));
 
 		} catch (Exception e) {
-			log.error("Error occurred while sending SMS via Pinnacle to {}: {}", sms != null ? sms.getMobileNumber() : null, e.getMessage(), e);
+			log.error("Error occurred while sending SMS via Pinnacle to {}: {}", sms != null ? LogMask.mask(sms.getMobileNumber()) : null, LogMask.maskNumbers(e.toString()));
 		}
 	}
 

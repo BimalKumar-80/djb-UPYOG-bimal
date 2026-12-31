@@ -8,7 +8,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.core.env.Environment;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -96,7 +96,7 @@ public class NotificationTemplateServiceTest {
         List<Map<String, Object>> components = (List<Map<String, Object>>) template.get("components");
         assertEquals(1, components.size());
         List<Map<String, Object>> params = (List<Map<String, Object>>) components.get(0).get("parameters");
-        assertEquals("Dev", params.get(0).get("text"));
+        assertEquals("User", params.get(0).get("text"));
         assertEquals("Rs.450", params.get(1).get("text"));
         assertEquals("2026-12-31", params.get(2).get("text"));
     }

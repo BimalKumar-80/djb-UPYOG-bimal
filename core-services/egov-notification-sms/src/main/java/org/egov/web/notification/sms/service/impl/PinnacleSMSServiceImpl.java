@@ -1,5 +1,6 @@
 package org.egov.web.notification.sms.service.impl;
 
+import org.egov.web.notification.sms.utils.LogMask;
 import lombok.extern.slf4j.Slf4j;
 import org.egov.web.notification.sms.models.Sms;
 import org.egov.web.notification.sms.service.BaseSMSService;
@@ -68,7 +69,7 @@ public class PinnacleSMSServiceImpl extends BaseSMSService {
 
         if (smsProperties.isPinnacleDebug()) {
             log.info("Pinnacle SMS Request URL: {}", smsProperties.getPinnacleUrl());
-            log.info("Pinnacle SMS Request Body: {}", rootPayload);
+            log.info("Pinnacle SMS Request: template {}, type {}, mobile {}", templateId, messageType, LogMask.mask(mobileNumber));
         }
 
         try {
@@ -77,12 +78,12 @@ public class PinnacleSMSServiceImpl extends BaseSMSService {
                     requestEntity,
                     String.class
             );
-            log.info("Pinnacle SMS response code: {}, body: {}", response.getStatusCode(), response.getBody());
+            log.info("Pinnacle SMS response code: {}, body: {}", response.getStatusCode(), LogMask.maskNumbers(response.getBody()));
             if (!response.getStatusCode().is2xxSuccessful()) {
                 throw new RuntimeException("Pinnacle SMS gateway returned status: " + response.getStatusCode());
             }
         } catch (Exception e) {
-            log.error("Error occurred while sending SMS via Pinnacle to {}: {}", sms.getMobileNumber(), e.getMessage(), e);
+            log.error("Error occurred while sending SMS via Pinnacle to {}: {}", LogMask.mask(sms.getMobileNumber()), LogMask.maskNumbers(e.toString()));
             throw new RuntimeException("Pinnacle SMS dispatch failed: " + e.getMessage(), e);
         }
     }

@@ -1,6 +1,7 @@
 package org.egov.web.notification.sms.service.impl;
 
 
+import org.egov.web.notification.sms.utils.LogMask;
 import lombok.extern.slf4j.*;
 import org.egov.web.notification.sms.service.*;
 
@@ -48,7 +49,7 @@ public class GenericSMSServiceImpl extends BaseSMSService {
             }
 
         } catch (RestClientException e) {
-            log.error("Error occurred while sending SMS to " + sms.getMobileNumber(), e);
+            log.error("Error occurred while sending SMS to " + LogMask.mask(sms.getMobileNumber()), e);
             throw e;
         }
     }
