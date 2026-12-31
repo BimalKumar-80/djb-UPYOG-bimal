@@ -2,7 +2,7 @@ package org.egov.domain.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.Assert.assertEquals;
-import static org.mockito.Matchers.any;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -30,7 +30,7 @@ import org.junit.*;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.beans.factory.annotation.*;
 import org.springframework.boot.test.context.*;
 import org.springframework.security.crypto.bcrypt.*;
@@ -186,7 +186,7 @@ public class TokenServiceTest {
     public void test_should_enforce_rate_limit_on_rapid_token_creations() {
         TokenRequest request = new TokenRequest("identity_rapid", "tenant");
         Token token = Token.builder().uuid("uuid").identity("identity_rapid").tenantId("tenant").build();
-        when(tokenRepository.save(org.mockito.Matchers.any(Token.class))).thenReturn(token);
+        when(tokenRepository.save(org.mockito.ArgumentMatchers.any(Token.class))).thenReturn(token);
 
         // First creation succeeds
         tokenService.create(request);
