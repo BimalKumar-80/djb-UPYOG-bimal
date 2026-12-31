@@ -1,13 +1,19 @@
 package org.egov.pg.config.scheduler;
 
+import org.quartz.ObjectAlreadyExistsException;
+import org.quartz.Scheduler;
+import org.quartz.SchedulerException;
 import org.quartz.Trigger;
+import org.quartz.TriggerKey;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.PropertiesFactoryBean;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.event.EventListener;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.scheduling.quartz.SchedulerFactoryBean;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -59,6 +65,25 @@ public class QuartzConfig {
         quartzScheduler.setTriggers(triggersList.toArray(new Trigger[triggersList.size()]));
 
         return quartzScheduler;
+    }
+
+    /**
+     * Quartz keeps triggers in the database. Until version 1.2.6 processStatusUpdateTrigger started the early job by
+     * mistake; a trigger cannot move to another job, so dailyReconciliationTrigger replaced it. Spring does not add a
+     * new trigger when its job is already in the database, so missing ones are added here.
+     */
+    @EventListener(ApplicationReadyEvent.class)
+    public void correctStoredTriggers() throws SchedulerException {
+        Scheduler scheduler = applicationContext.getBean(Scheduler.class);
+        scheduler.unscheduleJob(TriggerKey.triggerKey("processStatusUpdateTrigger", "status-update"));
+        for (Trigger trigger : triggersList) {
+            try {
+                if (!scheduler.checkExists(trigger.getKey()))
+                    scheduler.scheduleJob(trigger);
+            } catch (ObjectAlreadyExistsException e) {
+                log.info("Another instance has just added {}", trigger.getKey());
+            }
+        }
     }
 
     private Properties quartzProperties() {

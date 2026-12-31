@@ -3,6 +3,10 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 1.2.7 - 2026-12-31
+- The check at 00:00 and 12:00 works: it asks the bank about payments pending for up to `pg.daily.reconcile.max.age.days` (7). Before, both timers started the 15 minute job
+- The login token of the user is no longer sent to banks
+
 ## 1.2.6 - 2026-12-31
 - Moved to Java 17 and Spring Boot 3.5.16 (Spring 6.2.19), tracer and services-common 2.9.0, Quartz 2.5.2 and jsoup 1.21.2
 - The check for unsafe HTML in payment fields is part of this service, because Hibernate Validator removed it

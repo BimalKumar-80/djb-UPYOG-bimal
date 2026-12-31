@@ -38,6 +38,7 @@ class ReconciliationJobsTest {
     @BeforeEach
     void onePendingPayment() {
         when(props.getEarlyReconcileJobRunInterval()).thenReturn(15);
+        when(props.getDailyReconcileMaxAgeDays()).thenReturn(7);
         when(props.getEgovPgReconciliationSystemUserUuid()).thenReturn("system-user");
         when(repository.fetchTransactionsByTimeRange(any(), any(), any())).thenReturn(
                 Collections.singletonList(Transaction.builder().txnId("T1").build()));
@@ -57,14 +58,14 @@ class ReconciliationJobsTest {
     }
 
     @Test
-    void theDailyJobChecksEverythingOlder() {
+    void theDailyJobChecksOlderPaymentsUpToTheLimit() {
         DailyReconciliationJob job = prepare(new DailyReconciliationJob());
         job.init();
         long before = System.currentTimeMillis();
         job.execute(null);
 
         long[] range = checkedRange();
-        assertEquals(0L, range[0]);
+        assertMinutesBefore(before, 7 * 24 * 60, range[0]);
         assertMinutesBefore(before, 30, range[1]);
     }
 

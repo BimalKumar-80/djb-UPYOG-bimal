@@ -21,6 +21,7 @@ import org.egov.pg.service.Gateway;
 import org.egov.pg.utils.Utils;
 import org.egov.tracer.model.CustomException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -101,7 +102,7 @@ public class PayGovGateway implements Gateway {
      * @param environment containing all required config parameters
      */
     @Autowired
-    public PayGovGateway(RestTemplate restTemplate, Environment environment, ObjectMapper objectMapper,PgDetailRepository pgDetailRepository) {
+    public PayGovGateway(@Qualifier("bankRestTemplate") RestTemplate restTemplate, Environment environment, ObjectMapper objectMapper,PgDetailRepository pgDetailRepository) {
         this.restTemplate = restTemplate;
         ACTIVE = Boolean.valueOf(environment.getRequiredProperty("paygov.active"));
         MESSAGE_TYPE = environment.getRequiredProperty("paygov.messagetype");

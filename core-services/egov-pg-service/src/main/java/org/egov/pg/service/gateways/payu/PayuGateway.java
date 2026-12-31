@@ -9,6 +9,7 @@ import org.egov.pg.utils.Utils;
 import org.egov.tracer.model.CustomException;
 import org.egov.tracer.model.ServiceCallException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -48,7 +49,7 @@ public class PayuGateway implements Gateway {
     private ObjectMapper objectMapper;
 
     @Autowired
-    public PayuGateway(RestTemplate restTemplate, Environment environment, ObjectMapper objectMapper) {
+    public PayuGateway(@Qualifier("bankRestTemplate") RestTemplate restTemplate, Environment environment, ObjectMapper objectMapper) {
         this.restTemplate = restTemplate;
         this.objectMapper = objectMapper;
         this.ACTIVE = Boolean.valueOf(environment.getRequiredProperty("payu.active"));

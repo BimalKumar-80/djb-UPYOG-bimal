@@ -9,6 +9,7 @@ import org.egov.pg.models.Transaction;
 import org.egov.pg.service.Gateway;
 import org.egov.tracer.model.CustomException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -46,7 +47,7 @@ public class NttdataGateway implements Gateway {
     private RestTemplate restTemplate;
 
     @Autowired
-    public NttdataGateway(RestTemplate restTemplate, ObjectMapper objectMapper, Environment environment) {
+    public NttdataGateway(@Qualifier("bankRestTemplate") RestTemplate restTemplate, ObjectMapper objectMapper, Environment environment) {
         this.restTemplate = restTemplate;
         this.objectMapper = objectMapper;
 

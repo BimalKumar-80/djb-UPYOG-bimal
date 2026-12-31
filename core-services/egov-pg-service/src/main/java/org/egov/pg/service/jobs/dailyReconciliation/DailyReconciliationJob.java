@@ -9,6 +9,7 @@ import org.egov.pg.models.Transaction;
 import org.egov.pg.repository.TransactionRepository;
 import org.egov.pg.service.TransactionService;
 import org.egov.pg.web.models.TransactionCriteria;
+import org.quartz.DisallowConcurrentExecution;
 import org.quartz.Job;
 import org.quartz.JobExecutionContext;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +25,7 @@ import java.util.concurrent.TimeUnit;
  */
 @Component
 @Slf4j
+@DisallowConcurrentExecution
 public class DailyReconciliationJob implements Job {
 
     private static RequestInfo requestInfo;
@@ -56,7 +58,8 @@ public class DailyReconciliationJob implements Job {
     @Override
     public void execute(JobExecutionContext jobExecutionContext) {
         List<Transaction> pendingTxns = transactionRepository.fetchTransactionsByTimeRange(TransactionCriteria.builder()
-                        .txnStatus(Transaction.TxnStatusEnum.PENDING).build(), 0L,
+                        .txnStatus(Transaction.TxnStatusEnum.PENDING).build(),
+                System.currentTimeMillis() - TimeUnit.DAYS.toMillis(appProperties.getDailyReconcileMaxAgeDays()),
                 System.currentTimeMillis() - TimeUnit.MINUTES.toMillis(appProperties.getEarlyReconcileJobRunInterval
                         () * 2));
 

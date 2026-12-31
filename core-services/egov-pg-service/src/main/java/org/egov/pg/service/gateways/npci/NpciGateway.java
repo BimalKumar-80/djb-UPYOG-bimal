@@ -8,6 +8,7 @@ import org.egov.pg.service.Gateway;
 import org.egov.pg.utils.Utils;
 import org.egov.tracer.model.CustomException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
 import org.springframework.http.*;
 import org.springframework.stereotype.Component;
@@ -41,7 +42,7 @@ public class NpciGateway implements Gateway {
     private final ObjectMapper objectMapper;
 
     @Autowired
-    public NpciGateway(RestTemplate restTemplate, Environment environment, ObjectMapper objectMapper) {
+    public NpciGateway(@Qualifier("bankRestTemplate") RestTemplate restTemplate, Environment environment, ObjectMapper objectMapper) {
         this.restTemplate = restTemplate;
         this.objectMapper = objectMapper;
 
