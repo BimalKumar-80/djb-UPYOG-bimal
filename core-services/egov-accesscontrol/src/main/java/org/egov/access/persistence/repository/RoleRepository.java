@@ -211,7 +211,6 @@ private MdmsCriteriaReq getRoleMDMSCriteria(RoleSearchCriteria roleSearchCriteri
 				ri.setDid("did");
 				ri.setKey("key");
 				ri.setMsgId("msgId");
-				ri.setRequesterId("requestId");
 		return ri;
 	}
 

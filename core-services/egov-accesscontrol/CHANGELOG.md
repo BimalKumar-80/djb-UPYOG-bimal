@@ -6,6 +6,7 @@ All notable changes to this module will be documented in this file.
 ## 1.1.5 - 2026-12-31
 - Removed the login token that was written into the code
 - Role codes, tenant id and action master are checked before they are used in an MDMS filter
+- Moved to Spring Boot 3.2.4; `ts` in requests and replies is now a number (milliseconds), as in the other upgraded services
 
 ## 1.1.4 - 2023-02-06
 - Transition from 1.1.4-beta version to 1.1.4 version
