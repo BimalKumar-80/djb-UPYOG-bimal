@@ -45,6 +45,7 @@ import org.egov.access.domain.model.Action;
 import org.egov.access.persistence.repository.querybuilder.ActionQueryBuilder;
 import org.egov.access.persistence.repository.rowmapper.ActionSearchRowMapper;
 import org.egov.access.persistence.repository.rowmapper.ModuleSearchRowMapper;
+import org.egov.access.util.MdmsFilterUtil;
 import org.egov.access.web.contract.action.ActionRequest;
 import org.egov.access.web.contract.action.ActionService;
 import org.egov.access.web.contract.action.Module;
@@ -499,17 +500,10 @@ public List<Action> getAllMDMSActions(ActionRequest actionRequest) throws JSONEx
 		String rFilter = roleFilter;
 		String actSearchFilter = actionSearchFilter;
 		List<Action> actionList = new ArrayList<Action>();
-		List<String> rolecodes = actionRequest.getRoleCodes();
-		StringBuffer rolecodelist = new StringBuffer();
-		
-		for(int i=0;i<rolecodes.size();i++) {
-			rolecodelist.append("'");
-			rolecodelist.append(rolecodes.get(i));
-			rolecodelist.append("'");
-			if(i != rolecodes.size()-1)
-				rolecodelist.append(",");
-			
-		}
+		MdmsFilterUtil.validateTenantId(actionRequest.getTenantId());
+		if(actionRequest.getActionMaster() != null)
+			MdmsFilterUtil.validateMasterName(actionRequest.getActionMaster());
+		String rolecodelist = MdmsFilterUtil.toQuotedList(actionRequest.getRoleCodes());
 		if(actionRequest.getTenantId() != null){
 		       tenantid = actionRequest.getTenantId();
 		}
@@ -519,7 +513,7 @@ public List<Action> getAllMDMSActions(ActionRequest actionRequest) throws JSONEx
 				}
 		
 		
-		rFilter = rFilter.replaceAll("\\$rolecode", rolecodelist.toString());
+		rFilter = rFilter.replace("$rolecode", rolecodelist);
 		MdmsCriteriaReq mcq = getRoleActionMDMSCriteria(actionRequest, rFilter);
 		
 		try {
@@ -638,7 +632,8 @@ private List<Action> convertToAction(ActionRequest actionRequest,JSONArray actio
 		act.setUrl(actionsArray.getJSONObject(i).getString("url"));
 		} else {act.setUrl("");}
 		if(actionsArray.getJSONObject(i).has("enabled")){
-		act.setEnabled(actionsArray.getJSONObject(i).getBoolean("enabled"));
+		// MDMS holds this both as true and as "TRUE"; anything else counts as disabled
+		act.setEnabled(Boolean.parseBoolean(String.valueOf(actionsArray.getJSONObject(i).get("enabled"))));
 		} else {act.setEnabled(false);}
 		if(actionsArray.getJSONObject(i).has("id")){
 		act.setId(actionsArray.getJSONObject(i).getLong("id"));
@@ -684,7 +679,6 @@ private List<Action> convertToAction(ActionRequest actionRequest,JSONArray actio
 		// TODO Auto-generated method stub
 				RequestInfo ri = new RequestInfo();
 				ri.setAction("action");
-				ri.setAuthToken("a487e887-cafd-41cf-bb8a-2245acbb6c01");
 				/*ri.setTs(new Date());*/
 				ri.setApiId("apiId");
 				ri.setVer("version");
