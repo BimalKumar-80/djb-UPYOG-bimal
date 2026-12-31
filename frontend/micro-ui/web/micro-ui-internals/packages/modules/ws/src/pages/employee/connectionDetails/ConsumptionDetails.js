@@ -19,11 +19,12 @@ import {
 import React, { useState, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as func from "../../../utils";
 
 const ConsumptionDetails = ({ view }) => {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const location = useLocation();
   const user = Digit.UserService.getUser();
   const tenantId = user?.info?.tenantId || Digit.ULBService.getCurrentTenantId();
@@ -57,7 +58,6 @@ const ConsumptionDetails = ({ view }) => {
   const [showToast, setShowToast] = useState(null);
   const [error, setError] = useState(null);
   const [isEnableLoader, setIsEnableLoader] = useState(false);
-  const [isRefreshingTable, setIsRefreshingTable] = useState(false);
   const [currentMeterReading, setCurrentReading] = useState("");
   const [selectedConsumtion, setConsumption] = useState("");
   const [selectReadingQualityCode, setSelectReadingQualityCode] = useState("");
@@ -106,7 +106,7 @@ const ConsumptionDetails = ({ view }) => {
 
   const { mutate: fetchBillingStatement } = Digit.Hooks.ws.useWSBillingStatement(businessService);
 
-  const { isLoading, isError, data: response, refetch: refetchConsumption } = Digit.Hooks.ws.useWSConsumptionSearch({ filters: filter1 }, { filters: filter1 });
+  const { isLoading, isFetching: isConsumptionFetching, isError, data: response, refetch: refetchConsumption } = Digit.Hooks.ws.useWSConsumptionSearch({ filters: filter1 }, { filters: filter1 });
 
   const { isLoading: meterStatusLoading, data: mdmsMeterStatus } = Digit.Hooks.ws.useGetMeterStatusList(tenantId);
   const { isLoading: billingPeriodLoading, data: mdmsBillingPeriod } = Digit.Hooks.ws.useGetBillingPeriodValidation(tenantId);
@@ -313,24 +313,34 @@ const ConsumptionDetails = ({ view }) => {
       await meterReadingMutation(meterReadingsPayload, {
         onError: (error, variables) => {
           setIsEnableLoader(false);
-          setOpenModal(false);
-          setShowToast({ key: "error", message: error?.message ? error.message : error });
+          const errMsg =
+            error?.response?.data?.Errors?.[0]?.message ||
+            error?.response?.data?.Errors?.[0]?.code ||
+            (typeof error?.message === "string" ? error.message : null) ||
+            "Failed to add meter reading";
+          setShowToast({ key: "error", message: errMsg });
           setTimeout(closeToast, 5000);
         },
         onSuccess: async (data, variables) => {
           setIsEnableLoader(false);
-          closeModal();
-          setIsRefreshingTable(true);
-          try {
-            await Promise.all([
-              refetchConsumption ? refetchConsumption() : Promise.resolve(),
-              refetchBill ? refetchBill() : Promise.resolve(),
-            ]);
-          } finally {
-            setIsRefreshingTable(false);
+          const apiErrors = data?.response?.data?.Errors || data?.data?.Errors;
+          if (Array.isArray(apiErrors) && apiErrors.length > 0) {
+            const errMsg = apiErrors[0]?.message || apiErrors[0]?.code || "Failed to add meter reading";
+            setShowToast({ key: "error", message: errMsg });
+            setTimeout(closeToast, 5000);
+            return;
           }
+          if (data instanceof Error || data?.isAxiosError || data?.error) {
+            const errMsg = (typeof data?.message === "string" ? data.message : null) || "Failed to add meter reading";
+            setShowToast({ key: "error", message: errMsg });
+            setTimeout(closeToast, 5000);
+            return;
+          }
+          closeModal();
           setShowToast({ key: "success", message: "WS_METER_READING_ADDED_SUCCESFULLY" });
           setTimeout(closeToast, 3000);
+          refetchConsumption?.();
+          refetchBill?.();
         },
       });
     }
@@ -666,10 +676,10 @@ const ConsumptionDetails = ({ view }) => {
         Cell: ({ row }) => <span>{row.original?.connectionNo || t("NA")}</span>,
       },
       {
-        Header: t("WS_VIEW_BILL_BILLING_PERIOD_LABEL"),
-        accessor: "billingPeriod",
+        Header: t("BILLING ROUND"),
+        accessor: "billRound",
         disableSortBy: true,
-        Cell: ({ row }) => <span>{row.original?.billingPeriod || t("NA")}</span>,
+        Cell: ({ row }) => <span>{row.original?.billRound || t("NA")}</span>,
       },
       // {
       //   Header: t("WS_CONSUMPTION_DETAILS_METER_STATUS_LABEL"),
@@ -720,15 +730,6 @@ const ConsumptionDetails = ({ view }) => {
         Cell: ({ row }) => <span>{consumption(row.original?.currentReading, row.original?.lastReading)}</span>,
       },
       {
-        Header: t("WS_COMMON_TABLE_COL_AMT_DUE_LABEL") || "Amount Due",
-        id: "amountDue",
-        disableSortBy: true,
-        Cell: ({ row }) => {
-          if (row.index !== 0) return <span>--</span>;
-          return <span>{isBillLoading ? "..." : `₹ ${billData?.totalAmount ?? 0}`}</span>;
-        },
-      },
-      {
         Header: t("WS_COMMON_TABLE_COL_ACTION_LABEL"),
         id: "action",
         disableSortBy: true,
@@ -749,41 +750,8 @@ const ConsumptionDetails = ({ view }) => {
           />
         ),
       },
-      {
-        Header: t("WS_COMMON_COLLECT_LABEL") || "Collect",
-        id: "collect",
-        disableSortBy: true,
-        Cell: ({ row }) => {
-          if (row.index !== 0) return <span>--</span>;
-          if (isBillLoading) return <span>...</span>;
-          if (dueAmount > 0 && applicationNo) {
-            return (
-              <Link
-                to={{
-                  pathname: `/digit-ui/employee/payment/collect/${businessService || "WS"}/${encodeURIComponent(applicationNo)}/${billTenantId}`,
-                  search: `?tenantId=${encodeURIComponent(billTenantId)}&workflow=${businessService || "WS"}&ISWSCON`,
-                }}
-                style={{
-                  display: "inline-block",
-                  padding: "6px 14px",
-                  backgroundColor: "#0b4b6f",
-                  color: "#ffffff",
-                  borderRadius: "4px",
-                  textDecoration: "none",
-                  fontWeight: 600,
-                  fontSize: "12px",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {t("WS_COMMON_COLLECT_LABEL")}
-              </Link>
-            );
-          }
-          return <span style={{ color: "#6b7280", fontSize: "12px", fontWeight: 500 }}>{t("WS_NO_DUES")}</span>;
-        },
-      },
     ],
-    [t, isBillLoading, billData, dueAmount, applicationNo, businessService, billTenantId],
+    [t],
   );
 
   if (isLoading || isConnectionDetailsLoading) {
@@ -821,6 +789,38 @@ const ConsumptionDetails = ({ view }) => {
     { label: t("WS_ZONE_LABEL"), value: meterAccount?.zoneLocation || connAddDetails?.zone || connAddDetails?.zro || t("NA") },
     { label: "MRD Key", value: meterAccount?.meterReaderKey || connAddDetails?.meterReaderKey || t("NA") },
     { label: t("WS_STATUS_LABEL"), value: meterAccount?.accountStatus || connObj?.status || t("NA") },
+    {
+      label: t("WS_COMMON_TABLE_COL_AMT_DUE_LABEL") || "Amount Due",
+      value: isBillLoading ? "..." : `₹ ${billData?.totalAmount ?? 0}`,
+    },
+    {
+      label: t("CS_COMMON_ACTIONS") || "Actions",
+      value: isBillLoading ? (
+        "..."
+      ) : dueAmount > 0 && applicationNo ? (
+        <Link
+          to={{
+            pathname: `/digit-ui/employee/payment/collect/${businessService || "WS"}/${encodeURIComponent(applicationNo)}/${billTenantId}`,
+            search: `?tenantId=${encodeURIComponent(billTenantId)}&workflow=${businessService || "WS"}&ISWSCON`,
+          }}
+          style={{
+            display: "inline-block",
+            padding: "6px 14px",
+            backgroundColor: "#0b4b6f",
+            color: "#ffffff",
+            borderRadius: "4px",
+            textDecoration: "none",
+            fontWeight: 600,
+            fontSize: "13px",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {t("WS_COMMON_COLLECT_LABEL")}
+        </Link>
+      ) : (
+        <span style={{ color: "#6b7280" }}>{t("WS_NO_DUES")}</span>
+      ),
+    },
   ];
 
   return (
@@ -846,7 +846,7 @@ const ConsumptionDetails = ({ view }) => {
             ))}
           </div>
         </Card>
-        {isRefreshingTable ? (
+        {isConsumptionFetching ? (
           <Card>
             <Loader />
           </Card>
@@ -1446,11 +1446,12 @@ const ConsumptionDetails = ({ view }) => {
                                     [selectedMeterReadingRow.fileDetails.fileStoreId],
                                     uploadTenant,
                                   );
-                                  const url =
-                                    res?.data?.[selectedMeterReadingRow.fileDetails.fileStoreId] ||
+                                  const rawUrl =
                                     res?.data?.fileStoreIds?.[0]?.url ||
+                                    res?.data?.[selectedMeterReadingRow.fileDetails.fileStoreId] ||
                                     Object.values(res?.data || {})[0];
-                                  if (url) window.open(url, "_blank");
+                                  const fileUrl = typeof rawUrl === "string" ? rawUrl.split(",")[0] : "";
+                                  if (fileUrl) window.open(fileUrl, "_blank");
                                 } catch (e) {
                                   console.error("Failed to fetch document", e);
                                 }

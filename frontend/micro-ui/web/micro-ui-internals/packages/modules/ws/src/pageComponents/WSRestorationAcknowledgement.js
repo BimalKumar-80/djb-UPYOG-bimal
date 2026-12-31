@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { Banner, Card, CardSectionHeader, CardText, LinkButton, SubmitBar, SuccessSvg } from "@djb25/digit-ui-react-components";
+import { Banner, Card, CardSectionHeader, CardText, LinkButton, SubmitBar } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { pdfDocumentName, pdfDownloadLink } from "../utils";
@@ -36,8 +36,7 @@ const WSDisconnectAcknowledgement = () => {
           isSuccess={true}
           message={t("WS_APPLICATION_COMPLETED_SUCCESSFULLY_LABEL")}
           applicationNumber={disconnectionData?.DisconnectionResponse?.applicationNo}
-        />{" "}
-        <SuccessSvg />
+        />
       </CardSectionHeader>
       <CardText>{t("WS_RESTORATION_APPLICATION_SUCC_MSG")}</CardText>
       {<SubmitBar label={t("WS_DOWNLOAD_ACK_FORM")} onSubmit={handleDownloadPdf} />}

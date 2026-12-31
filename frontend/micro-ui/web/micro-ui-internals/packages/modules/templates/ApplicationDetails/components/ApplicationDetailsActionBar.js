@@ -93,6 +93,16 @@ function ApplicationDetailsActionBar({
       return userRoles?.some((role) => e.roles?.includes(role)) || !e.roles;
     });
 
+  const isDisconnectionApp =
+    applicationDetails?.applicationData?.applicationType?.includes("DISCONNECT") ||
+    applicationData?.applicationType?.includes("DISCONNECT") ||
+    businessService?.toUpperCase()?.includes("DISCONNECT") ||
+    applicationData?.applicationNo?.includes("DC");
+
+  if (isDisconnectionApp) {
+    actions = actions?.filter((e) => String(e?.action || "").toUpperCase() !== "EDIT");
+  }
+
   const isMutationOrReconnection =
     applicationDetails?.applicationData?.applicationType?.includes("MUTATION") ||
     applicationData?.applicationType?.includes("MUTATION") ||
@@ -110,6 +120,7 @@ function ApplicationDetailsActionBar({
 
   const isWSNewConn =
     !isMutationOrReconnection &&
+    !isDisconnectionApp &&
     (businessService?.toUpperCase() === "NEWWS1" ||
       businessService?.toUpperCase() === "NEWSW1" ||
       applicationData?.applicationType?.includes("NEW_") ||
@@ -226,7 +237,7 @@ function ApplicationDetailsActionBar({
     normState === "PENDING_FOR_DA_VERIFICATION";
 
   let isSubmitDisabled = false;
-  if (isConnectionActivationState) {
+  if (isConnectionActivationState || isDisconnectionApp) {
     isSubmitDisabled = false;
   } else if (isWSNewConn) {
     if (isFirstEEApproval || isJEVerification) {

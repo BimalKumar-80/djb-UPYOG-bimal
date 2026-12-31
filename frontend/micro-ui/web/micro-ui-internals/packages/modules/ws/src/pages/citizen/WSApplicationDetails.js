@@ -158,11 +158,177 @@ const WSApplicationDetails = () => {
   const [appointmentToast, setAppointmentToast] = useState(null);
   const [localAppointment, setLocalAppointment] = useState(null);
   const [localConnectionAppointment, setLocalConnectionAppointment] = useState(null);
+  const [showWorkflowRemarks, setShowWorkflowRemarks] = useState(false);
+  const [showApprovalChecklist, setShowApprovalChecklist] = useState(false);
 
   const closeModal = () => {
     setShowOptions(false);
   };
   Digit.Hooks.useClickOutside(menuRef, closeModal, showOptions);
+
+  const appObj = data?.WaterConnection?.[0] || data?.SewerageConnections?.[0];
+  const rawAppPrefix = appObj?.applicationNo?.split("_")?.[0];
+  const isSWApp = rawAppPrefix === "SW" || appObj?.applicationNo?.includes("SW");
+  const isModifyApp = appObj?.applicationType?.includes("MODIFY");
+  const isDisconnectApp = appObj?.applicationType?.includes("DISCONNECT");
+  const isReconnectApp = appObj?.applicationType?.includes("RECONNECT");
+  const defaultWfBusinessService = isSWApp
+    ? isModifyApp
+      ? "ModifySWConnection"
+      : isDisconnectApp
+        ? "DisconnectSWConnection"
+        : isReconnectApp
+          ? "SWReconnection"
+          : "NewSW1"
+    : isModifyApp
+      ? "ModifyWSConnection"
+      : isDisconnectApp
+        ? "DisconnectWSConnection"
+        : isReconnectApp
+          ? "WSReconnection"
+          : "NewWS1";
+  const wfBusinessService = appObj?.processInstance?.businessService || defaultWfBusinessService;
+  const { data: wfDetailsData } = Digit.Hooks.useWorkflowDetails({
+    tenantId: appObj?.tenantId,
+    id: appObj?.applicationNo,
+    moduleCode: wfBusinessService,
+    config: { enabled: Boolean(appObj?.applicationNo) },
+  });
+
+  const citizenWorkflowRemarks = React.useMemo(() => {
+    const isNewConnOnly =
+      !isDisconnectApp &&
+      !isModifyApp &&
+      !isReconnectApp &&
+      !appObj?.applicationType?.includes("MUTATION") &&
+      !appObj?.applicationNo?.includes("MUT");
+    if (!isNewConnOnly) return [];
+    const timeline = wfDetailsData?.timeline;
+    if (!Array.isArray(timeline)) return [];
+    const COMPLETED_MAP = {
+      INITIATED: "Application Initiated",
+      PENDING_FOR_PAYMENT: "Payment Done Successfully",
+      PENDING_PAYMENT: "Payment Done Successfully",
+      PENDING_FOR_JE_VERIFICATION: "JE Verification Completed",
+      PENDING_FOR_DOCUMENT_VERIFICATION: "Document Verification Completed",
+      PENDING_FOR_FIELD_INSPECTOR: "Field Inspection Completed",
+      PENDING_FOR_FIELD_INSPECTION: "Field Inspection Completed",
+      PENDING_FOR_APPROVAL: "Approval Completed",
+      PENDING_FOR_METER_INSTALLATION: "Meter Details Submitted",
+      PENDING_FOR_CONNECTION_ACTIVATION: "Connection Activated",
+      PENDING_FOR_DISCONNECTION_EXECUTION: "Disconnection Executed",
+      PENDING_FOR_CITIZEN_ACTION: "Citizen Action Completed",
+      CONNECTION_ACTIVATED: "Connection Activated",
+      APPROVED: "Approved",
+      REJECTED: "Rejected",
+    };
+    return timeline
+      .map((cp, idx) => {
+        const rawComment = Array.isArray(cp?.wfComment)
+          ? cp.wfComment.filter(Boolean).join(", ")
+          : typeof cp?.wfComment === "string"
+            ? cp.wfComment
+            : cp?.comment || "";
+        const commentText = String(rawComment || "").trim();
+        const rawState = String(cp?.state || cp?.status || "").trim();
+        const isJECheckpoint = rawState === "PENDING_FOR_JE_VERIFICATION" || rawState.includes("JE_VERIF");
+        const addDet = appObj?.additionalDetails || {};
+        const jeFallbackComment =
+          isJECheckpoint && !commentText
+            ? addDet?.notCompletelySatisfiedRemarks || addDet?.completelySatisfiedRemarks || ""
+            : "";
+        const finalComment = commentText || String(jeFallbackComment || "").trim();
+        if (!finalComment && !isJECheckpoint) return null;
+        const csKey = `CS_COMPLETED_${rawState}`;
+        const wfKey = `WF_COMPLETED_${rawState}`;
+        const csVal = rawState ? t(csKey) : "";
+        const wfVal = rawState ? t(wfKey) : "";
+        const stateLabel =
+          csVal && csVal !== csKey
+            ? csVal
+            : wfVal && wfVal !== wfKey
+              ? wfVal
+              : COMPLETED_MAP[rawState] ||
+                (rawState
+                  ? `${rawState
+                      .replace(/^WF_/, "")
+                      .replace(/^PENDING_APPROVAL_FOR_/, "")
+                      .replace(/^PENDING_FOR_/, "")
+                      .replace(/^PENDING_/, "")
+                      .replace(/_/g, " ")
+                      .toLowerCase()
+                      .replace(/\b\w/g, (c) => c.toUpperCase())} Completed`
+                  : t("Status"));
+        const actorName = cp?.assigner?.name || cp?.assignes?.[0]?.name || cp?.auditDetails?.lastModifiedBy || "";
+        const ts = cp?.auditDetails?.lastModified;
+        const dateStr = ts && !isNaN(Number(ts)) && Number(ts) > 0 ? Digit.DateUtils.ConvertTimestampToDate(Number(ts)) : "";
+        return {
+          key: cp?.id || `${rawState}-${idx}`,
+          stateLabel,
+          actorName,
+          dateStr,
+          commentText: finalComment || t("Verified"),
+        };
+      })
+      .filter(Boolean);
+  }, [wfDetailsData, appObj, t]);
+
+  const citizenApprovalChecklist = React.useMemo(() => {
+    const isNewConnOnly =
+      !isDisconnectApp &&
+      !isModifyApp &&
+      !isReconnectApp &&
+      !appObj?.applicationType?.includes("MUTATION") &&
+      !appObj?.applicationNo?.includes("MUT");
+    if (!isNewConnOnly) return [];
+    const addDet = appObj?.additionalDetails;
+    if (!addDet || typeof addDet !== "object") return [];
+    const parseB = (v) => {
+      if (typeof v === "boolean") return v;
+      if (v === "true" || v === "TRUE" || v === "Yes" || v === "YES") return true;
+      if (v === "false" || v === "FALSE" || v === "No" || v === "NO") return false;
+      return undefined;
+    };
+    const items = [
+      {
+        key: "waterPipelineFacility",
+        label: t("I hereby confirm the availability of a water pipeline facility at the premises."),
+        value: parseB(addDet.waterPipelineFacility),
+        remark: addDet.waterPipelineFacilityRemarks,
+      },
+      {
+        key: "sewerageFacility",
+        label: t("I hereby confirm the availability of a sewerage facility at the premises."),
+        value: parseB(addDet.sewerageFacility),
+        remark: addDet.sewerageFacilityRemarks,
+      },
+      {
+        key: "infrastructureChargesApplicable",
+        label: t("I hereby confirm whether infrastructure charges are applicable to the premises."),
+        value: parseB(addDet.infrastructureChargesApplicable),
+        remark: addDet.infrastructureChargesApplicableRemarks,
+      },
+      {
+        key: "rainWaterHarvesting",
+        label: t("I hereby confirm the availability of a functional Rainwater Harvesting Structure at the premises."),
+        value: parseB(addDet.rainWaterHarvesting),
+        remark: addDet.rainWaterHarvestingRemarks,
+      },
+      {
+        key: "bulkConnectionVerification",
+        label: t("I hereby confirm that the bulk water connection has been duly verified."),
+        value: parseB(addDet.bulkConnectionVerification),
+        remark: addDet.bulkConnectionVerificationRemarks,
+      },
+      {
+        key: "isFullySatisfied",
+        label: t("I am fully satisfied with the information and documents provided and confirm that they have been duly verified to the best of my knowledge and satisfaction."),
+        value: parseB(addDet.isFullySatisfied),
+        remark: parseB(addDet.isFullySatisfied) === false ? addDet.notCompletelySatisfiedRemarks : addDet.completelySatisfiedRemarks,
+      },
+    ];
+    return items.filter((item) => item.value === true || item.value === false);
+  }, [appObj, t]);
 
   const fetchBillParams = {
     consumerCode: data?.WaterConnection?.[0]?.applicationNo || data?.SewerageConnections?.[0]?.applicationNo,
@@ -2795,6 +2961,193 @@ const WSApplicationDetails = () => {
                         </div>
                       ))}
                 </React.Fragment>
+              )}
+
+              {citizenWorkflowRemarks.length > 0 && (
+                <div
+                  style={{
+                    marginTop: "24px",
+                    marginBottom: "16px",
+                    border: "1px solid #cbd5e1",
+                    borderLeft: "4px solid #00497e",
+                    borderRadius: "6px",
+                    backgroundColor: "#f8fafc",
+                    overflow: "hidden",
+                  }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setShowWorkflowRemarks((prev) => !prev)}
+                    style={{
+                      width: "100%",
+                      padding: "12px 16px",
+                      backgroundColor: "#f1f5f9",
+                      border: "none",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: "12px",
+                      flexWrap: "wrap",
+                      cursor: "pointer",
+                      textAlign: "left",
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                      <span style={{ fontSize: "14px", fontWeight: "700", color: "#00497e", textTransform: "uppercase", letterSpacing: "0.02em" }}>
+                        {t("Workflow Remarks Summary")}
+                      </span>
+                      <span
+                        style={{
+                          padding: "2px 8px",
+                          borderRadius: "999px",
+                          fontSize: "11px",
+                          fontWeight: "700",
+                          backgroundColor: "#e0f2fe",
+                          color: "#0369a1",
+                          border: "1px solid #bae6fd",
+                        }}
+                      >
+                        {citizenWorkflowRemarks.length}
+                      </span>
+                    </div>
+                    <span style={{ fontSize: "13px", fontWeight: "600", color: "#00497e", whiteSpace: "nowrap" }}>
+                      {showWorkflowRemarks ? `${t("Hide")} ▲` : `${t("View Remarks")} ▼`}
+                    </span>
+                  </button>
+                  {showWorkflowRemarks && (
+                    <div style={{ padding: "12px 16px", display: "flex", flexDirection: "column", gap: "10px", borderTop: "1px solid #cbd5e1" }}>
+                      {citizenWorkflowRemarks.map((item) => (
+                        <div
+                          key={item.key}
+                          style={{
+                            padding: "10px 12px",
+                            backgroundColor: "#ffffff",
+                            border: "1px solid #e2e8f0",
+                            borderRadius: "4px",
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: "4px",
+                          }}
+                        >
+                          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", flexWrap: "wrap" }}>
+                            <span style={{ fontSize: "13px", fontWeight: "700", color: "#00497e" }}>{item.stateLabel}</span>
+                            <div style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "12px", color: "#64748b" }}>
+                              {item.actorName && (
+                                <span>
+                                  <strong style={{ color: "#475569" }}>{t("By")}:</strong> {item.actorName}
+                                </span>
+                              )}
+                              {item.dateStr && <span>{item.dateStr}</span>}
+                            </div>
+                          </div>
+                          <div style={{ fontSize: "13px", color: "#0B0C0C" }}>
+                            <strong style={{ color: "#475569" }}>{t("Remark")}:</strong> {item.commentText}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {citizenApprovalChecklist.length > 0 && (
+                <div
+                  style={{
+                    marginTop: "12px",
+                    marginBottom: "16px",
+                    border: "1px solid #cbd5e1",
+                    borderLeft: "4px solid #00497e",
+                    borderRadius: "6px",
+                    backgroundColor: "#f8fafc",
+                    overflow: "hidden",
+                  }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setShowApprovalChecklist((prev) => !prev)}
+                    style={{
+                      width: "100%",
+                      padding: "12px 16px",
+                      backgroundColor: "#f1f5f9",
+                      border: "none",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: "12px",
+                      flexWrap: "wrap",
+                      cursor: "pointer",
+                      textAlign: "left",
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                      <span style={{ fontSize: "14px", fontWeight: "700", color: "#00497e", textTransform: "uppercase", letterSpacing: "0.02em" }}>
+                        {t("Approval Checklist (JE Verification)")}
+                      </span>
+                      <span
+                        style={{
+                          padding: "2px 8px",
+                          borderRadius: "999px",
+                          fontSize: "11px",
+                          fontWeight: "700",
+                          backgroundColor: "#e0f2fe",
+                          color: "#0369a1",
+                          border: "1px solid #bae6fd",
+                        }}
+                      >
+                        {`${citizenApprovalChecklist.length} ${t("Answered")}`}
+                      </span>
+                    </div>
+                    <span style={{ fontSize: "13px", fontWeight: "600", color: "#00497e", whiteSpace: "nowrap" }}>
+                      {showApprovalChecklist ? `${t("Hide")} ▲` : `${t("View Checklist")} ▼`}
+                    </span>
+                  </button>
+                  {showApprovalChecklist && (
+                    <div style={{ padding: "12px 16px", display: "flex", flexDirection: "column", gap: "10px", borderTop: "1px solid #cbd5e1" }}>
+                      {citizenApprovalChecklist.map((item) => {
+                        const isYes = item.value === true;
+                        return (
+                          <div
+                            key={item.key}
+                            style={{
+                              padding: "10px 12px",
+                              backgroundColor: "#ffffff",
+                              border: "1px solid #e2e8f0",
+                              borderRadius: "4px",
+                              display: "flex",
+                              flexDirection: "column",
+                              gap: "4px",
+                            }}
+                          >
+                            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
+                              <span style={{ fontSize: "13px", fontWeight: "600", color: "#0B0C0C", flex: "1", minWidth: "200px" }}>
+                                {item.label}
+                              </span>
+                              <span
+                                style={{
+                                  padding: "2px 10px",
+                                  borderRadius: "999px",
+                                  fontSize: "11px",
+                                  fontWeight: "700",
+                                  backgroundColor: isYes ? "#dcfce7" : "#fee2e2",
+                                  color: isYes ? "#166534" : "#991b1b",
+                                  border: isYes ? "1px solid #86efac" : "1px solid #fca5a5",
+                                  flexShrink: 0,
+                                }}
+                              >
+                                {isYes ? t("CORE_COMMON_YES") : t("CORE_COMMON_NO")}
+                              </span>
+                            </div>
+                            {item.remark && String(item.remark).trim() && (
+                              <div style={{ fontSize: "12px", color: "#505a5f" }}>
+                                <strong style={{ color: "#0B0C0C" }}>{t("Remarks")}:</strong> {item.remark}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               )}
 
               {data?.WaterConnection?.[0]?.applicationStatus === "PENDING_FOR_PAYMENT" ||
