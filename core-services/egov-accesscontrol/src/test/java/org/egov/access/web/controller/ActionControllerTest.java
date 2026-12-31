@@ -1,6 +1,6 @@
 package org.egov.access.web.controller;
 
-import static org.mockito.Matchers.any;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -216,7 +216,7 @@ public class ActionControllerTest {
 				.thenReturn(responseInfo);
 
 		responseInfo.setApiId("org.egov.accesscontrol");
-		responseInfo.setTs("Thu Mar 09 18:30:00 UTC 2017");
+		responseInfo.setTs(1489084200000L);
 		responseInfo.setResMsgId("uief87324");
 
 		mockMvc.perform(post("/v1/actions/_update").contentType(MediaType.APPLICATION_JSON_UTF8)
@@ -253,7 +253,7 @@ public class ActionControllerTest {
 		ResponseInfo responseInfo = ResponseInfo.builder().build();
 
 		responseInfo.setApiId("org.egov.accesscontrol");
-		responseInfo.setTs("Thu Mar 09 18:30:00 UTC 2017");
+		responseInfo.setTs(1489084200000L);
 		responseInfo.setMsgId("20170310130900");
 		responseInfo.setResMsgId("uief87324");
 		responseInfo.setVer("1.0");

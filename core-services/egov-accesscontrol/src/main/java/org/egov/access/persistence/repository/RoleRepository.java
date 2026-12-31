@@ -10,6 +10,7 @@ import java.util.Map;
 import org.egov.access.domain.criteria.RoleSearchCriteria;
 import org.egov.access.domain.model.Role;
 import org.egov.access.persistence.repository.querybuilder.RoleQueryBuilder;
+import org.egov.access.util.MdmsFilterUtil;
 import org.egov.access.web.contract.role.RoleRequest;
 import org.egov.common.contract.request.RequestInfo;
 import org.egov.mdms.model.MasterDetail;
@@ -119,17 +120,9 @@ public List<Role> getAllMDMSRoles(RoleSearchCriteria roleSearchCriteria) throws 
 		String res = "";
 		String rFilter = roleFilter;
 		List<Role> roleList = new ArrayList<Role>();
-		List<String> rolecodes = roleSearchCriteria.getCodes();
-		StringBuffer rolecodelist = new StringBuffer();
-		
-		for(int i=0;i<rolecodes.size();i++) {
-			rolecodelist.append("'");
-			rolecodelist.append(rolecodes.get(i));
-			rolecodelist.append("'");
-			if(i != rolecodes.size()-1)
-				rolecodelist.append(",");
-		}
-		rFilter = rFilter.replaceAll("\\$code", rolecodelist.toString());
+		MdmsFilterUtil.validateTenantId(roleSearchCriteria.getTenantId());
+		String rolecodelist = MdmsFilterUtil.toQuotedList(roleSearchCriteria.getCodes());
+		rFilter = rFilter.replace("$code", rolecodelist);
 		MdmsCriteriaReq mcq = getRoleMDMSCriteria(roleSearchCriteria, rFilter);
 		LOGGER.info("Role Filter: "+rFilter.toString());
 		LOGGER.info("The URL is: "+ url);
@@ -212,14 +205,12 @@ private MdmsCriteriaReq getRoleMDMSCriteria(RoleSearchCriteria roleSearchCriteri
 		// TODO Auto-generated method stub
 				RequestInfo ri = new RequestInfo();
 				ri.setAction("action");
-				ri.setAuthToken("a487e887-cafd-41cf-bb8a-2245acbb6c01");
 				/*ri.setTs(new Date());*/
 				ri.setApiId("apiId");
 				ri.setVer("version");
 				ri.setDid("did");
 				ri.setKey("key");
 				ri.setMsgId("msgId");
-				ri.setRequesterId("requestId");
 		return ri;
 	}
 
