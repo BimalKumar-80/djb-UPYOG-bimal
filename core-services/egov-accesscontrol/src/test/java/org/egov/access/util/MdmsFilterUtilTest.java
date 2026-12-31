@@ -32,9 +32,9 @@ class MdmsFilterUtilTest {
 
     @Test
     void limitsTheNumberOfCodes() {
-        assertDoesNotThrow(() -> MdmsFilterUtil.toQuotedList(codes(100)));
+        assertDoesNotThrow(() -> MdmsFilterUtil.toQuotedList(codes(500)));
         assertEquals("TOO_MANY_ROLE_CODES", assertThrows(CustomException.class,
-                () -> MdmsFilterUtil.toQuotedList(codes(101))).getCode());
+                () -> MdmsFilterUtil.toQuotedList(codes(501))).getCode());
     }
 
     private static List<String> codes(int count) {
