@@ -1,6 +1,10 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 2.9.9 - 2026-12-31
+- User details written by the caller and not confirmed by a token are no longer passed on: `egov.unverified-user.mode` is now `block`. `log` brings the old behaviour back without a new build
+- Needs egov-user 2.9.3, otherwise forgot password fails for a screen that sends user details
+
 ## 2.9.8 - 2026-12-31
 - Uploads and forms can go to addresses that need a login; the tenant must be in the address
 - The token is also read from the `auth-token` header, as the upload screens send it

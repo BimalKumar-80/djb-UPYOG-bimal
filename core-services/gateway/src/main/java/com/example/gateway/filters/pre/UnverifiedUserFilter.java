@@ -47,7 +47,7 @@ public class UnverifiedUserFilter implements GlobalFilter, Ordered {
 
     public UnverifiedUserFilter(ModifyRequestBodyGatewayFilterFactory modifyRequestBodyFilter,
                                 @Value("${egov.user-info-header}") String userInfoHeader,
-                                @Value("${egov.unverified-user.mode:log}") String mode) {
+                                @Value("${egov.unverified-user.mode:block}") String mode) {
         this.modifyRequestBodyFilter = modifyRequestBodyFilter;
         this.userInfoHeader = userInfoHeader;
         this.mode = Mode.valueOf(mode.trim().toUpperCase(Locale.ROOT));
