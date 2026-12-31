@@ -1,6 +1,26 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 2.9.5 - 2026-12-31
+- Citizen login on `/user/oauth/token` accepts the right OTP again: the code is checked for the plain mobile number, not for the encrypted one
+
+## 2.9.4 - 2026-12-31
+- Login tokens, passwords, password hashes and OTPs are no longer written to the log
+
+## 2.9.3 - 2026-12-31
+- Forgot password (`/user/password/nologin/_update`) no longer needs user details from the caller; without them it failed. The change is recorded under the account itself
+- Changing an account without a gender no longer fails; this also stopped forgot password for such accounts
+
+## 2.9.2 - 2026-12-31
+- A sign-out started in Keycloak is accepted: Keycloak 26 marks its logout token with the type `logout+jwt`, which was refused
+
+## 2.9.1 - 2026-12-31
+- `isInternal=true` sent by a caller no longer skips the OTP. Registration and DigiLocker sign the user in with a one-time ticket kept in Redis for 60 seconds
+- The fixed OTP for citizens is off by default. A test server that needs it sets `citizen.login.password.otp.fixed.enabled=true`
+- DigiLocker login no longer passes the caller's Content-Length on to requester-services, which made some logins fail
+- Moved to Spring Boot 3.5.16 (Spring 6.2.19) on Java 17
+- Removed two security rules that could never run; the newer version does not start with them
+
 ## 2.0.0 - 2025-04-20
 - Added 3 Api endpoints V2 for new address fields to create, update and search users
 - Added new address fields in address model and table - address2, houseNumber,houseName, streetName, landmark, locality

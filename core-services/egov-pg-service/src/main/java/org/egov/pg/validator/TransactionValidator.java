@@ -7,10 +7,16 @@ import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.concurrent.TimeUnit;
+import java.util.Set;
+import java.util.Objects;
+import java.util.LinkedHashSet;
 import java.util.Optional;
 
 import org.egov.common.contract.request.User;
 import org.egov.pg.config.AppProperties;
+import org.egov.pg.config.RedirectSites;
 import org.egov.pg.constants.PgConstants;
 import org.egov.pg.models.TaxAndPayment;
 import org.egov.pg.models.Transaction;
@@ -34,6 +40,7 @@ public class TransactionValidator {
     private TransactionRepository transactionRepository;
     private PaymentsService paymentsService;
     private AppProperties props;
+    private RedirectSites redirectSites;
 
     @Value("${npci.sandbox:false}")
     private boolean npciSandbox;
@@ -41,7 +48,8 @@ public class TransactionValidator {
 
     @Autowired
     public TransactionValidator(GatewayService gatewayService, TransactionRepository transactionRepository, 
-    		PaymentsService paymentsService, AppProperties props) {
+    		PaymentsService paymentsService, AppProperties props, RedirectSites redirectSites) {
+        this.redirectSites = redirectSites;
         this.gatewayService = gatewayService;
         this.transactionRepository = transactionRepository;
         this.paymentsService = paymentsService;
@@ -59,6 +67,7 @@ public class TransactionValidator {
         Map<String, String> errorMap = new HashMap<>();
 //        isUserDetailPresent(transactionRequest, errorMap);
         isGatewayActive(transactionRequest.getTransaction(), errorMap);
+        validateReturnSite(transactionRequest.getTransaction(), errorMap);
         validateIfTxnExistsForBill(transactionRequest, errorMap);
         validateTxnAmount(transactionRequest, errorMap);
 
@@ -120,6 +129,9 @@ public class TransactionValidator {
                 newStatus.setTxnStatusMsg(PgConstants.TXN_FAILURE_AMT_MISMATCH);
                 return false;
             }
+        } else if (isStillPending(prevStatus, newStatus)) {
+            newStatus.setTxnStatusMsg(PgConstants.TXN_PENDING_GATEWAY);
+            return false;
         } else {
             newStatus.setTxnStatus(Transaction.TxnStatusEnum.FAILURE);
             newStatus.setTxnStatusMsg(PgConstants.TXN_FAILURE_GATEWAY);
@@ -137,11 +149,10 @@ public class TransactionValidator {
      */
     private void validateIfTxnExistsForBill(TransactionRequest transactionRequest, Map<String, String> errorMap) {
         Transaction txn = transactionRequest.getTransaction();
-        TransactionCriteria criteria = TransactionCriteria.builder()
-                .billId(txn.getBillId())
-                .build();
-
-        List<Transaction> existingTxnsForBill = transactionRepository.fetchTransactions(criteria);
+        List<Transaction> existingTxnsForBill = billsToPay(txn, errorMap).stream()
+                .flatMap(billId -> transactionRepository.fetchTransactions(
+                        TransactionCriteria.builder().billId(billId).build()).stream())
+                .collect(Collectors.toList());
 
         for (Transaction curr : existingTxnsForBill) {
             if (curr.getTxnStatus().equals(Transaction.TxnStatusEnum.PENDING)) {
@@ -178,6 +189,34 @@ public class TransactionValidator {
             errorMap.put("TXN_CREATE_INVALID_TXN_AMT", "Transaction amount should be equal to sum of all " +
                     " amountPaids in taxAndPayments");
 
+    }
+
+    /**
+     * A payment the bank is still working on stays pending, so that the reconciliation jobs ask again. After the time
+     * limit it is a failure, otherwise an abandoned payment would block the bill for ever. The same object in both
+     * places means that the bank does not know the payment.
+     */
+    private boolean isStillPending(Transaction prevStatus, Transaction newStatus) {
+        if (newStatus == prevStatus || newStatus.getTxnStatus() != Transaction.TxnStatusEnum.PENDING
+                || prevStatus.getAuditDetails() == null || prevStatus.getAuditDetails().getCreatedTime() == null)
+            return false;
+        long age = System.currentTimeMillis() - prevStatus.getAuditDetails().getCreatedTime();
+        return age < TimeUnit.HOURS.toMillis(props.getPendingMaxAgeHours());
+    }
+
+    private void validateReturnSite(Transaction transaction, Map<String, String> errorMap) {
+        if (!redirectSites.accepts(transaction.getCallbackUrl()))
+            errorMap.put("INVALID_CALLBACK_URL", "The return address is not an allowed website");
+    }
+
+    /** The bills paid are those in taxAndPayments. The outer bill id is the one saved, so it must be one of them. */
+    private Set<String> billsToPay(Transaction transaction, Map<String, String> errorMap) {
+        Set<String> bills = transaction.getTaxAndPayments().stream().map(TaxAndPayment::getBillId)
+                .filter(Objects::nonNull).collect(Collectors.toCollection(LinkedHashSet::new));
+        if (!bills.isEmpty() && !bills.contains(transaction.getBillId()))
+            errorMap.put("TXN_CREATE_INVALID_BILL", "The bill id should be one of the bills in taxAndPayments");
+        bills.add(transaction.getBillId());
+        return bills;
     }
 
     private void isGatewayActive(Transaction transaction, Map<String, String> errorMap) {

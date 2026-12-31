@@ -69,26 +69,4 @@ public class SecurityConfig {
             )
             .build();
     }
-
-    // API endpoints that require authentication
-    @Bean
-    @Order(5)
-    public SecurityFilterChain apiSecurityFilterChain(HttpSecurity http) throws Exception {
-        return http
-            .securityMatcher(request ->
-                // Only match endpoints that explicitly need authentication
-                request.getRequestURI().startsWith("/api/") ||
-                request.getRequestURI().startsWith("/secure/")
-            )
-            .csrf(csrf -> csrf.disable())
-            .authorizeHttpRequests(authz -> authz
-                .anyRequest().authenticated()
-            )
-            .oauth2ResourceServer(oauth2 -> oauth2.opaqueToken(opaque -> {
-                // Configure opaque token introspection if needed
-                opaque.introspectionUri("http://localhost:8080/user/oauth/introspect");
-                opaque.introspectionClientCredentials("egov-user-client", "egov-user-secret");
-            }))
-            .build();
-    }
 }

@@ -31,10 +31,19 @@ class MdmsFilterUtilTest {
     }
 
     @Test
+    void superuserSkipsOnlyTheNumberLimit() {
+        assertEquals("INVALID_ROLE_CODE", assertThrows(CustomException.class,
+                () -> MdmsFilterUtil.toQuotedList(Arrays.asList("SUPERUSER", "X' || 1==1"))).getCode());
+        List<String> many = codes(1000);
+        many.add("SUPERUSER");
+        assertDoesNotThrow(() -> MdmsFilterUtil.toQuotedList(many));
+    }
+
+    @Test
     void limitsTheNumberOfCodes() {
-        assertDoesNotThrow(() -> MdmsFilterUtil.toQuotedList(codes(100)));
+        assertDoesNotThrow(() -> MdmsFilterUtil.toQuotedList(codes(150)));
         assertEquals("TOO_MANY_ROLE_CODES", assertThrows(CustomException.class,
-                () -> MdmsFilterUtil.toQuotedList(codes(101))).getCode());
+                () -> MdmsFilterUtil.toQuotedList(codes(151))).getCode());
     }
 
     private static List<String> codes(int count) {

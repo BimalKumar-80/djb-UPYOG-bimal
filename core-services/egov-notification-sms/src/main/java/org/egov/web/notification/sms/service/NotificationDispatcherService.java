@@ -1,5 +1,6 @@
 package org.egov.web.notification.sms.service;
 
+import org.egov.web.notification.sms.utils.LogMask;
 import lombok.extern.slf4j.Slf4j;
 import org.egov.web.notification.sms.config.NotificationTemplateProperties;
 import org.egov.web.notification.sms.models.BatchNotificationResponse;
@@ -64,7 +65,7 @@ public class NotificationDispatcherService {
             return dispatchAsync(sms, requestId).get(dispatchTimeoutMs, TimeUnit.MILLISECONDS);
         } catch (TimeoutException te) {
             log.warn("Notification dispatch [{}] timed out after {}ms for mobile {}",
-                    requestId, dispatchTimeoutMs, sms != null ? sms.getMobileNumber() : null);
+                    requestId, dispatchTimeoutMs, sms != null ? LogMask.mask(sms.getMobileNumber()) : null);
             return NotificationResponse.builder()
                     .requestId(requestId)
                     .mobileNumber(sms != null ? sms.getMobileNumber() : null)
@@ -76,7 +77,7 @@ public class NotificationDispatcherService {
                     .timestamp(System.currentTimeMillis())
                     .build();
         } catch (Exception e) {
-            log.error("Unexpected error dispatching notification [{}]: {}", requestId, e.getMessage(), e);
+            log.error("Unexpected error dispatching notification [{}]: {}", requestId, LogMask.maskNumbers(e.toString()));
             return NotificationResponse.builder()
                     .requestId(requestId)
                     .mobileNumber(sms != null ? sms.getMobileNumber() : null)
@@ -113,7 +114,7 @@ public class NotificationDispatcherService {
         // Enforce expiryTime for all time-sensitive notifications across all channels
         if (sms.isExpired()) {
             log.info("Notification expired [{}] for mobile {} (expiryTime={}, now={})",
-                    requestId, sms.getMobileNumber(), sms.getExpiryTime(), now);
+                    requestId, LogMask.mask(sms.getMobileNumber()), sms.getExpiryTime(), now);
             return CompletableFuture.completedFuture(NotificationResponse.builder()
                     .requestId(requestId)
                     .mobileNumber(sms.getMobileNumber())
@@ -240,7 +241,7 @@ public class NotificationDispatcherService {
             smsService.sendSMS(sms);
             return ChannelResult.sent("SMS dispatched");
         } catch (Exception e) {
-            log.error("Failed to send SMS to {}: {}", sms.getMobileNumber(), e.getMessage(), e);
+            log.error("Failed to send SMS to {}: {}", LogMask.mask(sms.getMobileNumber()), LogMask.maskNumbers(e.toString()));
             return ChannelResult.failed(e.getMessage());
         }
     }
@@ -250,7 +251,7 @@ public class NotificationDispatcherService {
             whatsAppService.sendWhatsApp(sms);
             return ChannelResult.sent("WhatsApp dispatched");
         } catch (Exception e) {
-            log.error("Failed to send WhatsApp to {}: {}", sms.getMobileNumber(), e.getMessage(), e);
+            log.error("Failed to send WhatsApp to {}: {}", LogMask.mask(sms.getMobileNumber()), LogMask.maskNumbers(e.toString()));
             return ChannelResult.failed(e.getMessage());
         }
     }

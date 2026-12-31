@@ -23,12 +23,16 @@ import jakarta.validation.constraints.Size;
 public class NonLoggedInUserUpdatePasswordRequest {
 
     @JsonProperty("RequestInfo")
+    @ToString.Exclude
     private RequestInfo requestInfo;
+
+    @ToString.Exclude
 
     private String otpReference;
 
     @Size(max = 64)
     private String userName;
+    @ToString.Exclude
     private String newPassword;
 
     @Pattern(regexp = UserServiceConstants.PATTERN_TENANT)

@@ -240,7 +240,7 @@ public class EmployeeService {
 			employee.getUser().setUserServiceUuid(user.getUserServiceUuid());
 		}catch(Exception e) {
 			log.error("Exception while creating user: ",e);
-			log.error("request: "+request);
+			log.error("Employee code: {}", employee.getCode());
 			throw new CustomException(ErrorConstants.HRMS_USER_CREATION_FAILED_CODE, ErrorConstants.HRMS_USER_CREATION_FAILED_MSG);
 		}
 
@@ -370,7 +370,7 @@ public class EmployeeService {
 			userService.updateUser(request);
 		}catch(Exception e) {
 			log.error("Exception while updating user: ",e);
-			log.error("request: "+request);
+			log.error("Employee code: {}", employee.getCode());
 			throw new CustomException(ErrorConstants.HRMS_USER_UPDATION_FAILED_CODE, ErrorConstants.HRMS_USER_UPDATION_FAILED_MSG);
 		}
 

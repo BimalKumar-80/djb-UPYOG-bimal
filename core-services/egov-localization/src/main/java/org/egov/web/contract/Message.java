@@ -7,8 +7,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.egov.domain.model.MessageIdentity;
 import org.egov.domain.model.Tenant;
-import org.hibernate.validator.constraints.NotEmpty;
-import org.hibernate.validator.constraints.SafeHtml;
+import jakarta.validation.constraints.NotEmpty;
+import org.egov.web.validator.SafeHtml;
 
 @Builder
 @Getter

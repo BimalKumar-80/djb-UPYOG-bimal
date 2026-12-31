@@ -9,7 +9,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,10 +23,11 @@ import java.util.Map;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
-import static org.mockito.Matchers.any;
-import static org.mockito.Matchers.anyString;
-import static org.mockito.Matchers.eq;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -154,5 +155,26 @@ public class NICSMSServiceImplTest {
         Map<String, Object> payload = templateService.buildWhatsAppPayload(configured);
         assertNotNull(payload);
         assertEquals("template", payload.get("type"));
+    }
+
+    private void sendWithAnswer(String answer) {
+        when(restTemplate.postForEntity(anyString(), any(), eq(String.class)))
+                .thenReturn(new ResponseEntity<>(answer, HttpStatus.OK));
+        service.submitToExternalSmsService(Sms.builder().mobileNumber("9999999999").message("Your OTP is 123456")
+                .category(Category.OTP).build());
+    }
+
+    @Test
+    public void smsRefusedByTheProviderIsReportedAsFailed() {
+        RuntimeException refused = assertThrows(RuntimeException.class, () -> sendWithAnswer(
+                "{\"req_id\":\"1\",\"status\":{\"reason\":\"Mobile Number is not valid\",\"code\":\"312\",\"info\":\"REJECTED\"}}"));
+        assertTrue(refused.getMessage().contains("Mobile Number is not valid"));
+    }
+
+    @Test
+    public void acceptedOrUnknownAnswerIsTakenAsSent() {
+        sendWithAnswer("{\"req_id\":\"1\",\"status\":{\"reason\":\"Application Accepted\",\"code\":\"200\",\"info\":\"ACCEPTED\"}}");
+        sendWithAnswer("OK");
+        sendWithAnswer(null);
     }
 }

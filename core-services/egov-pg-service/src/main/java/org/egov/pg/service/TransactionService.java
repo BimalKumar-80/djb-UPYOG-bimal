@@ -12,6 +12,7 @@ import org.egov.pg.models.TransactionDump;
 import org.egov.pg.models.TransactionDumpRequest;
 import org.egov.pg.producer.Producer;
 import org.egov.pg.repository.TransactionRepository;
+import org.egov.pg.utils.PayerAccess;
 import org.egov.pg.validator.TransactionValidator;
 import org.egov.pg.web.models.TransactionCriteria;
 import org.egov.pg.web.models.TransactionRequest;
@@ -134,6 +135,12 @@ public class TransactionService {
      * @param transactionCriteria Search Conditions that should be matched
      * @return List of transactions matching the conditions.
      */
+    public List<Transaction> getTransactions(TransactionCriteria transactionCriteria, RequestInfo requestInfo) {
+        transactionCriteria.setVisibleTo(PayerAccess.limitedTo(requestInfo));
+        return getTransactions(transactionCriteria);
+    }
+
+    /** For use inside this service: the answer is not limited to one payer. */
     public List<Transaction> getTransactions(TransactionCriteria transactionCriteria) {
         log.info(transactionCriteria.toString());
         try {
@@ -162,8 +169,12 @@ public class TransactionService {
 
         Transaction currentTxnStatus = validator.validateUpdateTxn(requestParams);
 
-        log.debug(currentTxnStatus.toString());
-        log.debug(requestParams.toString());
+        if (!PayerAccess.canSee(requestInfo, currentTxnStatus))
+            throw new CustomException("TXN_UPDATE_NOT_FOUND", "Transaction not found");
+
+        // SUCCESS is saved only after the receipt is made, so there is nothing left to do
+        if (currentTxnStatus.getTxnStatus() == Transaction.TxnStatusEnum.SUCCESS)
+            return Collections.singletonList(currentTxnStatus);
 
         Transaction newTxn = null;
 

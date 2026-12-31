@@ -165,7 +165,6 @@ public class TokenService {
 
             String sub = jwt.getSubject();
             log.info("sub: {}", sub);
-            log.info("JWT claims = {}", jwt.getClaims());
             String uuid = extractUuidFromSub(sub);
 
             List<UserRoleDTO> dbRoles = userService.getUserRolesByIdentifier(null, username, null, null, tenantId);
@@ -232,14 +231,14 @@ public class TokenService {
         Map<String, Object> tokenMetadata = (Map<String, Object>) redisTemplate.opsForValue().get(tokenKey);
         
         if (tokenMetadata == null) {
-            log.error("Token metadata not found in Redis for token: {}", accessToken.substring(0, Math.min(8, accessToken.length())) + "...");
+            log.error("Token metadata not found in Redis");
             throw new InvalidAccessTokenException();
         }
         
         // Extract user information from token metadata
         Map<String, Object> userRequest = (Map<String, Object>) tokenMetadata.get("UserRequest");
         if (userRequest == null) {
-            log.error("UserRequest not found in token metadata for token: {}", accessToken.substring(0, Math.min(8, accessToken.length())) + "...");
+            log.error("UserRequest not found in token metadata");
             throw new InvalidAccessTokenException();
         }
         

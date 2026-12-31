@@ -115,4 +115,10 @@ public class OtpControllerTest {
 				.andExpect(status().isInternalServerError()).andExpect(content().string(exceptionMessage));
 	}
 
+	@Test
+	public void test_should_return_not_found_for_unknown_address() throws Exception {
+		mockMvc.perform(post("/v1/_none").contentType(MediaType.APPLICATION_JSON).content("{}"))
+				.andExpect(status().isNotFound());
+	}
+
 }

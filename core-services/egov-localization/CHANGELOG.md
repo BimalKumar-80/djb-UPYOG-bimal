@@ -1,6 +1,13 @@
 
 All notable changes to this module will be documented in this file.
 
+## 1.2.0 - 2027-01-01
+- Moved to Java 17 and Spring Boot 3.5.16
+- The settings `SPRING_REDIS_HOST` and `SPRING_REDIS_PORT` stay as they are
+- The check for unsafe HTML in messages is now part of this service, because the library removed it
+- An address that starts with two slashes still works; pdf-service calls the service that way
+- `ts` in a request must be a number (milliseconds); an unknown address gives 400 instead of 404; error replies have the extra fields `id` and `parentId`
+
 ## 1.1.4 - 2023-02-06
 - Transition from 1.1.4-beta version to 1.1.4 version
 

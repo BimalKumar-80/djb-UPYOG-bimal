@@ -17,6 +17,7 @@ import lombok.ToString;
 @ToString
 public class OtpValidateRequest {
     @JsonProperty("RequestInfo")
+    @ToString.Exclude
     private RequestInfo requestInfo;
     private Otp otp;
 }

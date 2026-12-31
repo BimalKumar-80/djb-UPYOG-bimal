@@ -1,6 +1,14 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 1.2.0 - 2026-12-31
+- Java 17 and Spring Boot 3.5.16
+- An address with a slash at the end is no longer accepted
+
+## 1.1.7 - 2026-12-31
+- One phone has one SMS limit, also when the number is written with 0 or 91 in front
+- The log shows only the last 4 characters of the mobile number or email
+
 ## 1.1.6 - 2023-02-06
 
 - Transition from 1.1.6-beta version to 1.1.6 version

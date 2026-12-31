@@ -5,7 +5,7 @@
 
     <groupId>org.egov</groupId>
     <artifactId>egov-accesscontrol</artifactId>
-    <version>1.1.5-SNAPSHOT</version>
+    <version>1.1.7-SNAPSHOT</version>
     <packaging>jar</packaging>
 
     <name>egov-accesscontrol</name>
@@ -14,7 +14,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.2.4</version>
+        <version>3.5.16</version>
         <!--<commons-lang-version>2.6</commons-lang-version>-->
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
@@ -139,6 +139,10 @@
         <dependency>
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
         </dependency>
 
 

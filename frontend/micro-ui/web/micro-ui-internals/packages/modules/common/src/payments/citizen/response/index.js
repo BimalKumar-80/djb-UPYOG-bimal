@@ -1,4 +1,4 @@
-import { Banner, Card, CardText, Loader, Row, StatusTable, SubmitBar, DownloadPrefixIcon } from "@djb25/digit-ui-react-components";
+import { Banner, Card, CardHeader, CardText, Loader, Row, StatusTable, SubmitBar, DownloadPrefixIcon } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "react-query";
@@ -11,6 +11,41 @@ export const SuccessfulPayment = (props)=>{
  }
  return <WrapPaymentComponent {...props}/>
 }
+
+// egov-pg-service sends this text, together with FAILURE, while the bank has not decided yet
+const PENDING_AT_BANK = "Transaction pending at gateway";
+
+/** The bank has not decided, or the money is taken and the receipt is not ready. Nobody should pay again. */
+export const isBeingConfirmed = (data) => {
+  if (data?.txnStatus === "SUCCESS") return !data.payments?.Payments?.length;
+  return data?.txnStatus === "FAILURE" && data.txnStatusMsg === PENDING_AT_BANK;
+};
+
+const PaymentBeingConfirmed = ({ transactionId, onCheckAgain, checking }) => {
+  const { t } = useTranslation();
+  return (
+    <Card>
+      <CardHeader>{t("CS_PAYMENT_BEING_CONFIRMED", "Your payment is being confirmed")}</CardHeader>
+      <CardText>
+        {t(
+          "CS_PAYMENT_BEING_CONFIRMED_MESSAGE",
+          "We are waiting for the bank. Please do not pay again. The receipt appears here once the payment is confirmed."
+        )}
+      </CardText>
+      <CardText>
+        {t("CS_PAYMENT_TRANSANCTION_ID")}: <strong>{transactionId}</strong>
+      </CardText>
+      <SubmitBar
+        label={checking ? t("CS_PAYMENT_CHECKING", "Checking...") : t("CS_PAYMENT_CHECK_AGAIN", "Check again")}
+        disabled={checking}
+        onSubmit={onCheckAgain}
+      />
+      <div className="link" style={{ marginTop: "8px" }}>
+        <Link to="/digit-ui/citizen">{t("CORE_COMMON_GO_TO_HOME")}</Link>
+      </div>
+    </Card>
+  );
+};
 
 export const convertEpochToDate = (dateEpoch) => {
   // Returning NA in else case because new Date(null) returns Current date from calender
@@ -37,13 +72,12 @@ export const convertEpochToDate = (dateEpoch) => {
     "", {}, tenantId, { applicationNo: consumerCode }, {}, {enabled:(window.location.href.includes("bpa") || window.location.href.includes("BPA"))}
   );
   
-  const { isLoading, data, isError } = Digit.Hooks.usePaymentUpdate({ egId, tenantId }, business_service, {
+  const { isLoading, data, isError, refetch, isFetching } = Digit.Hooks.usePaymentUpdate({ egId, tenantId }, business_service, {
     
     retry: false,
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   });
-  console.log("datatatataty",data)
 
   const { label } = Digit.Hooks.useApplicationsForBusinessServiceSearch({ businessService: business_service }, { enabled: false });
 
@@ -125,7 +159,7 @@ export const convertEpochToDate = (dateEpoch) => {
   }, []);
 
   useEffect(() => {
-    if (data && data.txnStatus && data.txnStatus !== "FAILURE") {
+    if (data && data.txnStatus && data.txnStatus !== "FAILURE" && !isBeingConfirmed(data)) {
       setallowFetchBill(true);
     }
   }, [data]);
@@ -138,6 +172,11 @@ export const convertEpochToDate = (dateEpoch) => {
 
   const isMobile = window.Digit.Utils.browser.isMobile();
 
+
+  // Before the check for errors: a failed "Check again" does not mean that the payment failed
+  if (isBeingConfirmed(data)) {
+    return <PaymentBeingConfirmed transactionId={egId} onCheckAgain={() => refetch()} checking={isFetching} />;
+  }
 
   if (isError || !payments || !payments.Payments || payments.Payments.length === 0 || data.txnStatus === "FAILURE") {
     return (

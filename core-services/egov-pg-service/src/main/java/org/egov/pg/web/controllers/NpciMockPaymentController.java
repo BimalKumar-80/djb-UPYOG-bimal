@@ -1,93 +1,63 @@
 package org.egov.pg.web.controllers;
 
-import lombok.extern.slf4j.Slf4j;
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
+
+import org.egov.pg.config.RedirectSites;
 import org.egov.pg.service.gateways.npci.NpciGateway;
-import org.springframework.http.HttpHeaders;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.util.HtmlUtils;
+import org.springframework.web.util.UriUtils;
 
-import javax.servlet.http.HttpServletRequest;
-import java.net.URI;
-import java.net.URLEncoder;
-import java.util.Enumeration;
+import lombok.extern.slf4j.Slf4j;
 
+/** The test payment page. It exists only in test mode, and it is open without login. */
 @Controller
+@ConditionalOnProperty(name = "npci.sandbox", havingValue = "true")
 @Slf4j
 public class NpciMockPaymentController {
+
+    private final RedirectSites redirectSites;
+    private final String citizenHome;
+
+    public NpciMockPaymentController(RedirectSites redirectSites, @Value("${egov.default.citizen.url}") String citizenHome) {
+        this.redirectSites = redirectSites;
+        this.citizenHome = citizenHome;
+    }
 
     @GetMapping(value = "/transaction/v1/_redirect")
     public Object handleMockPaymentOrSubmit(@RequestParam("txnId") String txnId,
                                             @RequestParam(value = "amount", required = false) String amount,
                                             @RequestParam("callbackUrl") String callbackUrl,
-                                            @RequestParam(value = "status", required = false) String status,
-                                            @RequestParam(value = "auth-token", required = false) String authToken,
-                                            HttpServletRequest request) {
+                                            @RequestParam(value = "status", required = false) String status) {
+        if (status == null || status.isEmpty())
+            return ResponseEntity.ok().contentType(MediaType.TEXT_HTML).body(getHtmlTemplate(
+                    HtmlUtils.htmlEscape(txnId), HtmlUtils.htmlEscape(String.valueOf(amount)),
+                    choiceUrl(txnId, "SUCCESS", callbackUrl), choiceUrl(txnId, "FAILURE", callbackUrl)));
 
-        // --- LOGGING ALL REQUEST DETAILS ---
-        log.info("================ INCOMING _REDIRECT REQUEST ================");
-        log.info("Request URI: {}", request.getRequestURI());
-        log.info("Query String: {}", request.getQueryString());
+        log.info("Test payment page: status chosen for txnId={}", encode(txnId));
+        NpciGateway.MOCK_STATUSES.put(txnId, status);
+        String returnUrl = redirectSites.accepts(callbackUrl)
+                ? callbackUrl + (callbackUrl.contains("?") ? "&" : "?") + "eg_pg_txnid=" + encode(txnId)
+                : citizenHome;
+        return ResponseEntity.status(HttpStatus.FOUND).location(URI.create(returnUrl)).build();
+    }
 
-        log.info("--- Headers ---");
-        Enumeration<String> headerNames = request.getHeaderNames();
-        while (headerNames.hasMoreElements()) {
-            String headerName = headerNames.nextElement();
-            // Masking auth-tokens for security logs, but confirming existence
-            if(headerName.equalsIgnoreCase("authorization") || headerName.equalsIgnoreCase("auth-token")) {
-                log.info("{}: [PRESENT - LENGTH: {}]", headerName, request.getHeader(headerName).length());
-            } else {
-                log.info("{}: {}", headerName, request.getHeader(headerName));
-            }
-        }
+    /** Safe inside the script of the page, because everything taken from the request is encoded. */
+    private static String choiceUrl(String txnId, String status, String callbackUrl) {
+        return "/pg-service/transaction/v1/_redirect?txnId=" + encode(txnId) + "&status=" + status
+                + "&callbackUrl=" + encode(callbackUrl);
+    }
 
-        log.info("--- Extracted Params ---");
-        log.info("txnId: {}", txnId);
-        log.info("amount: {}", amount);
-        log.info("status: {}", status);
-        log.info("auth-token param present: {}", (authToken != null && !authToken.isEmpty()));
-        log.info("============================================================");
-
-
-        if (status != null && !status.isEmpty()) {
-            log.info("NpciMockPaymentController: Submitted mock payment status '{}' for txnId={}", status, txnId);
-            NpciGateway.MOCK_STATUSES.put(txnId, status);
-
-            String separator = callbackUrl.contains("?") ? "&" : "?";
-            String finalRedirectUrl = callbackUrl + separator + "eg_pg_txnid=" + txnId;
-
-            HttpHeaders httpHeaders = new HttpHeaders();
-            httpHeaders.setLocation(URI.create(finalRedirectUrl));
-            return new ResponseEntity<>(httpHeaders, HttpStatus.FOUND);
-        } else {
-            String successUrl = "";
-            String failureUrl = "";
-            try {
-                successUrl = "/pg-service/transaction/v1/_redirect?txnId=" + txnId + "&status=SUCCESS&callbackUrl=" + URLEncoder.encode(callbackUrl, "UTF-8");
-                failureUrl = "/pg-service/transaction/v1/_redirect?txnId=" + txnId + "&status=FAILURE&callbackUrl=" + URLEncoder.encode(callbackUrl, "UTF-8");
-
-                if (authToken != null && !authToken.isEmpty()) {
-                    successUrl += "&auth-token=" + authToken;
-                    failureUrl += "&auth-token=" + authToken;
-                }
-            } catch (Exception e) {
-                successUrl = "/pg-service/transaction/v1/_redirect?txnId=" + txnId + "&status=SUCCESS&callbackUrl=" + callbackUrl;
-                failureUrl = "/pg-service/transaction/v1/_redirect?txnId=" + txnId + "&status=FAILURE&callbackUrl=" + callbackUrl;
-                if (authToken != null && !authToken.isEmpty()) {
-                    successUrl += "&auth-token=" + authToken;
-                    failureUrl += "&auth-token=" + authToken;
-                }
-            }
-
-            String html = getHtmlTemplate(txnId, amount, successUrl, failureUrl);
-
-            return ResponseEntity.ok()
-                    .contentType(MediaType.TEXT_HTML)
-                    .body(html);
-        }
+    private static String encode(String value) {
+        return UriUtils.encode(value, StandardCharsets.UTF_8);
     }
 
     private String getHtmlTemplate(String txnId, String amount, String successUrl, String failureUrl) {

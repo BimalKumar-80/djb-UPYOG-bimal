@@ -71,7 +71,8 @@ public class Unit {
 	@JsonProperty("auditDetails")
 	private AuditDetails auditDetails;
 
-	@Digits(integer = 10, fraction = 2)
+	// More decimals are accepted; the table keeps two
+	@Digits(integer = 10, fraction = 20)
 	@JsonProperty("arv")
 	private BigDecimal arv;
 

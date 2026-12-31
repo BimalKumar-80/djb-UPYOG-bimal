@@ -14,7 +14,8 @@ import java.util.stream.Collectors;
  */
 public final class MdmsFilterUtil {
 
-    private static final int MAX_ROLE_CODES = 100;
+    private static final int MAX_ROLE_CODES = 150;
+    private static final String SUPERUSER = "SUPERUSER";
     private static final Pattern ROLE_CODE = Pattern.compile("[A-Za-z0-9_. -]{1,100}");
     private static final Pattern TENANT_ID = Pattern.compile("[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*");
     private static final Pattern MASTER_NAME = Pattern.compile("[A-Za-z0-9_-]{1,100}");
@@ -28,7 +29,8 @@ public final class MdmsFilterUtil {
             throw new CustomException("INVALID_ROLE_CODE", "Role codes are required");
         // a user can hold the same role in several tenants, so repeats do not count towards the limit
         Set<String> codes = new LinkedHashSet<>(roleCodes);
-        if (codes.size() > MAX_ROLE_CODES)
+        // a superuser may hold any number of roles; the characters of each code are still checked below
+        if (codes.size() > MAX_ROLE_CODES && !codes.contains(SUPERUSER))
             throw new CustomException("TOO_MANY_ROLE_CODES", "At most " + MAX_ROLE_CODES + " role codes are allowed");
         for (String code : codes)
             check(ROLE_CODE, code, "INVALID_ROLE_CODE", "Role code contains characters that are not allowed");

@@ -3,6 +3,11 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 1.4.0 - 2027-01-01
+- Moved to Java 17 and Spring Boot 3.5.16
+- Addresses with a double slash inside the path keep working
+- `ts` in a request must be a number (milliseconds); an unknown address gives 400 instead of 404; error replies have the extra fields `id` and `parentId`
+
 ## 1.3.2 - 2022-01-13
 - Updated to log4j2 version 2.17.1
 

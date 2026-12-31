@@ -29,6 +29,10 @@ public class TransactionCriteria {
 
     private Transaction.TxnStatusEnum txnStatus;
 
+    /** Set by the service, never by the caller: only payments started by or for this user. */
+    @JsonIgnore
+    private String visibleTo;
+
     @JsonIgnore
     private int limit;
 

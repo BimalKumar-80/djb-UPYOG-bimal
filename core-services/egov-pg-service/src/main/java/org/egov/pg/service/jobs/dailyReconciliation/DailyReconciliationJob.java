@@ -9,12 +9,13 @@ import org.egov.pg.models.Transaction;
 import org.egov.pg.repository.TransactionRepository;
 import org.egov.pg.service.TransactionService;
 import org.egov.pg.web.models.TransactionCriteria;
+import org.quartz.DisallowConcurrentExecution;
 import org.quartz.Job;
 import org.quartz.JobExecutionContext;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -24,6 +25,7 @@ import java.util.concurrent.TimeUnit;
  */
 @Component
 @Slf4j
+@DisallowConcurrentExecution
 public class DailyReconciliationJob implements Job {
 
     private static RequestInfo requestInfo;
@@ -56,16 +58,21 @@ public class DailyReconciliationJob implements Job {
     @Override
     public void execute(JobExecutionContext jobExecutionContext) {
         List<Transaction> pendingTxns = transactionRepository.fetchTransactionsByTimeRange(TransactionCriteria.builder()
-                        .txnStatus(Transaction.TxnStatusEnum.PENDING).build(), 0L,
+                        .txnStatus(Transaction.TxnStatusEnum.PENDING).build(),
+                System.currentTimeMillis() - TimeUnit.DAYS.toMillis(appProperties.getDailyReconcileMaxAgeDays()),
                 System.currentTimeMillis() - TimeUnit.MINUTES.toMillis(appProperties.getEarlyReconcileJobRunInterval
                         () * 2));
 
         log.info("Attempting to reconcile {} pending transactions", pendingTxns.size());
 
         for (Transaction txn : pendingTxns) {
-            log.info(transactionService.updateTransaction(requestInfo, Collections.singletonMap(PgConstants.PG_TXN_IN_LABEL, txn
-                    .getTxnId
-                    ())).toString());
+            try {
+                log.info(transactionService.updateTransaction(requestInfo,
+                        Collections.singletonMap(PgConstants.PG_TXN_IN_LABEL, txn.getTxnId())).toString());
+            } catch (Exception e) {
+                // one payment that cannot be updated must not stop the others
+                log.error("Unable to reconcile txnId={}", txn.getTxnId(), e);
+            }
         }
 
     }

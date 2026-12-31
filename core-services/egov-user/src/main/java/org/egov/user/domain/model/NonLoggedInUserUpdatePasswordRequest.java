@@ -20,8 +20,10 @@ import static org.apache.commons.lang3.StringUtils.isEmpty;
 @EqualsAndHashCode
 @ToString
 public class NonLoggedInUserUpdatePasswordRequest {
+    @ToString.Exclude
     private String otpReference;
     private String userName;
+    @ToString.Exclude
     private String newPassword;
     private String tenantId;
     private UserType type;

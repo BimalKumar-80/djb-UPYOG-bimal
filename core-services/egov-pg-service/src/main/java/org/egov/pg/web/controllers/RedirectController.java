@@ -2,6 +2,8 @@ package org.egov.pg.web.controllers;
 
 import java.util.List;
 
+import org.egov.pg.utils.Utils;
+import org.egov.pg.config.RedirectSites;
 import org.egov.pg.constants.PgConstants;
 import org.egov.pg.models.Transaction;
 import org.egov.pg.service.TransactionService;
@@ -36,17 +38,18 @@ public class RedirectController {
 
 
     private final TransactionService transactionService;
+    private final RedirectSites redirectSites;
 
 
     @Autowired
-    public RedirectController(TransactionService transactionService) {
+    public RedirectController(TransactionService transactionService, RedirectSites redirectSites) {
         this.transactionService = transactionService;
+        this.redirectSites = redirectSites;
     }
 
     @PostMapping(value = "/transaction/v1/_redirect", consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
     public ResponseEntity<Object> method(@RequestBody MultiValueMap<String, String> formData) {
         
-        log.info("formData in redirect::::"+formData);
 
     	String returnURL = formData.get(returnUrlKey).get(0); 
     	String txnId=null;
@@ -64,8 +67,9 @@ public class RedirectController {
     	}
 
         //MultiValueMap<String, String> params = UriComponentsBuilder.fromUriString(returnURL).build().getQueryParams();
-        log.info("returnUrl in redirect::::"+returnURL);
-        log.info("txn Id"+txnId);
+        log.info("Return from the bank for txnId={}", txnId);
+        if (!redirectSites.accepts(returnURL))
+            return redirectToCitizenHome();
         /*
          * From redirect URL get transaction id.
          * And using transaction id fetch transaction details.
@@ -93,7 +97,7 @@ public class RedirectController {
             StringBuilder redirectURL = new StringBuilder();
             redirectURL.append(returnURL);
             formData.remove(returnUrlKey);
-            httpHeaders.setLocation(UriComponentsBuilder.fromHttpUrl(redirectURL.toString())
+            httpHeaders.setLocation(Utils.webAddress(redirectURL.toString())
                     .queryParams(formData).build().encode().toUri());
         } 
         else if(gateway != null && gateway.equalsIgnoreCase("NTTDATA")) {
@@ -105,10 +109,10 @@ public class RedirectController {
             formData.remove("merchId");
             formData.remove(PgConstants.PG_TXN_IN_LABEL_NTTDATA);
 
-            httpHeaders.setLocation(UriComponentsBuilder.fromHttpUrl(redirectURL.toString())
+            httpHeaders.setLocation(Utils.webAddress(redirectURL.toString())
                     .queryParams(formData).build().encode().toUri());
         }else {
-            httpHeaders.setLocation(UriComponentsBuilder.fromHttpUrl(formData.get(returnUrlKey).get(0))
+            httpHeaders.setLocation(Utils.webAddress(formData.get(returnUrlKey).get(0))
                     .queryParams(formData).build().encode().toUri());
         }
 
@@ -118,6 +122,10 @@ public class RedirectController {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Object> handleError(Exception e) {
         log.error("EXCEPTION_WHILE_REDIRECTING", e);
+        return redirectToCitizenHome();
+    }
+
+    private ResponseEntity<Object> redirectToCitizenHome() {
         HttpHeaders httpHeaders = new HttpHeaders();
         httpHeaders.setLocation(UriComponentsBuilder.fromHttpUrl(defaultURL).build().encode().toUri());
         return new ResponseEntity<>(httpHeaders, HttpStatus.FOUND);

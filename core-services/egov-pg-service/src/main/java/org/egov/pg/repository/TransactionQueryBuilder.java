@@ -97,6 +97,12 @@ class TransactionQueryBuilder {
             }
         }
 
+        if (transactionCriteria.getVisibleTo() != null) {
+            builder.append(queryParams.isEmpty() ? " WHERE " : " AND ").append("(pg.user_uuid = ? OR pg.created_by = ?) ");
+            preparedStmtList.add(transactionCriteria.getVisibleTo());
+            preparedStmtList.add(transactionCriteria.getVisibleTo());
+        }
+
         return builder.toString();
     }
 

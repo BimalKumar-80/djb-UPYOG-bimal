@@ -7,6 +7,7 @@ import org.egov.pg.service.Gateway;
 import org.egov.pg.utils.Utils;
 import org.egov.tracer.model.ServiceCallException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
@@ -63,7 +64,7 @@ public class AxisGateway implements Gateway {
      * @param environment containing all required config parameters
      */
     @Autowired
-    public AxisGateway(RestTemplate restTemplate, Environment environment, ObjectMapper objectMapper) {
+    public AxisGateway(@Qualifier("bankRestTemplate") RestTemplate restTemplate, Environment environment, ObjectMapper objectMapper) {
         this.restTemplate = restTemplate;
         this.objectMapper = objectMapper;
 

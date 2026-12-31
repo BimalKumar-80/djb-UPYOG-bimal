@@ -28,4 +28,10 @@ public enum Category {
     public String toString() {
         return name();
     }
+
+    /** The category is not always sent, so the name of the template counts as well. */
+    public static boolean isOtp(Category category, String... templateNames) {
+        return category == OTP || java.util.Arrays.stream(templateNames)
+                .anyMatch(name -> name != null && name.toLowerCase().contains("otp"));
+    }
 }

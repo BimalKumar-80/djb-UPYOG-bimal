@@ -2,6 +2,7 @@ package org.egov.domain.service;
 
 import lombok.extern.slf4j.Slf4j;
 import org.egov.domain.exception.TokenCreationRateLimitException;
+import org.egov.web.util.LogMask;
 import org.egov.web.util.OtpConfiguration;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -50,7 +51,7 @@ public class OtpSecurityService {
         // Lockout expired - clear tracker if lock time passed
         if (tracker.lockedUntilTimestamp > 0 && tracker.lockedUntilTimestamp <= now) {
             validationTrackers.remove(key);
-            log.info("OTP_LOCKOUT_EXPIRED: Lockout expired for identity={}", identity);
+            log.info("OTP_LOCKOUT_EXPIRED: Lockout expired for identity={}", LogMask.mask(identity));
         }
         return false;
     }
@@ -80,14 +81,14 @@ public class OtpSecurityService {
         ValidationTracker tracker = validationTrackers.computeIfAbsent(key, k -> new ValidationTracker());
         synchronized (tracker) {
             tracker.lockedUntilTimestamp = System.currentTimeMillis() + (durationSeconds * 1000);
-            log.warn("OTP_LOCKED: Locked identity={} until timestamp={}", identity, tracker.lockedUntilTimestamp);
+            log.warn("OTP_LOCKED: Locked identity={} until timestamp={}", LogMask.mask(identity), tracker.lockedUntilTimestamp);
         }
     }
 
     public void recordSuccess(String tenantId, String identity) {
         String key = buildKey(tenantId, identity);
         validationTrackers.remove(key);
-        log.info("OTP_SUCCESS: Reset validation tracker for identity={}", identity);
+        log.info("OTP_SUCCESS: Reset validation tracker for identity={}", LogMask.mask(identity));
     }
 
     public int getFailedAttempts(String tenantId, String identity) {
@@ -113,7 +114,7 @@ public class OtpSecurityService {
             long minIntervalMillis = otpConfiguration.getMinCreationIntervalSeconds() * 1000;
             if (minIntervalMillis > 0 && (now - tracker.lastCreationTimestamp) < minIntervalMillis) {
                 long remainingSeconds = (minIntervalMillis - (now - tracker.lastCreationTimestamp)) / 1000;
-                log.warn("OTP_CREATION_COOLDOWN: Cooldown active for identity={}, remainingSeconds={}", identity, remainingSeconds);
+                log.warn("OTP_CREATION_COOLDOWN: Cooldown active for identity={}, remainingSeconds={}", LogMask.mask(identity), remainingSeconds);
                 throw new TokenCreationRateLimitException(
                         "Please wait " + Math.max(1, remainingSeconds) + " seconds before requesting another OTP.",
                         remainingSeconds
@@ -129,7 +130,7 @@ public class OtpSecurityService {
                 long oldestInWindow = tracker.creationTimestamps.get(0);
                 long remainingWindowSeconds = (windowMillis - (now - oldestInWindow)) / 1000;
                 long remainingMinutes = Math.max(1, (remainingWindowSeconds + 59) / 60);
-                log.warn("OTP_CREATION_LIMIT_EXCEEDED: Max OTP creations exceeded for identity={}", identity);
+                log.warn("OTP_CREATION_LIMIT_EXCEEDED: Max OTP creations exceeded for identity={}", LogMask.mask(identity));
                 throw new TokenCreationRateLimitException(
                         "Maximum OTP request limit reached. Please try again after " + remainingMinutes + " minute(s).",
                         remainingWindowSeconds

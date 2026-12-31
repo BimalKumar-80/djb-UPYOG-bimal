@@ -119,6 +119,16 @@ public class NotificationUtil {
 	}
 
 	/**
+	 * An encrypted (keyId|value) or masked (*****) mobile number cannot receive a message.
+	 *
+	 * @param mobileNumber - mobile number
+	 * @return - true if the number can be used
+	 */
+	public boolean isPlainMobileNumber(String mobileNumber) {
+		return mobileNumber != null && mobileNumber.trim().matches("\\+?[0-9]{10,13}");
+	}
+
+	/**
 	 * Send the SMSRequest on the SMSNotification kafka topic
 	 * 
 	 * @param smsRequestList
@@ -129,6 +139,10 @@ public class NotificationUtil {
 			if (CollectionUtils.isEmpty(smsRequestList))
 				log.info("Messages from localization couldn't be fetched!");
 			for (SMSRequest smsRequest : smsRequestList) {
+				if (!isPlainMobileNumber(smsRequest.getMobileNumber())) {
+					log.info("Skipping an SMS without a usable mobile number");
+					continue;
+				}
 				producer.push(tenantId, config.getSmsNotifTopic(), smsRequest);
 				StringBuilder builder = new StringBuilder();
 				builder.append(" Messages: ")

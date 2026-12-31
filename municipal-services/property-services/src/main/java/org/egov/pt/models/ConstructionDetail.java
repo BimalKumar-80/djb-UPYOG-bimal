@@ -27,19 +27,20 @@ import lombok.ToString;
 @Builder
 public class ConstructionDetail {
 
-	@Digits(integer = 8, fraction = 2)
+	// More decimals are accepted; the table keeps two
+	@Digits(integer = 8, fraction = 20)
 	@JsonProperty("carpetArea")
 	private BigDecimal carpetArea;
 
-	@Digits(integer = 8, fraction = 2)
+	@Digits(integer = 8, fraction = 20)
 	@JsonProperty("builtUpArea")
 	private BigDecimal builtUpArea;
 
-	@Digits(integer = 8, fraction = 2)
+	@Digits(integer = 8, fraction = 20)
 	@JsonProperty("plinthArea")
 	private BigDecimal plinthArea;
 
-	@Digits(integer = 8, fraction = 2)
+	@Digits(integer = 8, fraction = 20)
 	@JsonProperty("superBuiltUpArea")
 	private BigDecimal superBuiltUpArea;
 

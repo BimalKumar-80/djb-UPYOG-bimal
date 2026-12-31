@@ -1,6 +1,13 @@
 
 All notable changes to this module will be documented in this file.
 
+## 1.3.0 - 2027-01-01
+
+- Moved to Spring Boot 3.5.16 (Java 17 as before)
+- A Kafka message that is not valid JSON is skipped; before, it stopped all messages after it
+- The field checks of property and assessment requests work again; they were off since the move to Java 17 in May 2026. Areas with more than two decimals, an empty or masked Aadhaar number and a missing document type or owner name are still accepted
+- An unknown address, or one ending with a slash, gives 400
+
 ## 1.2.2 - 2023-08-10
 
 - Central Instance Library Integration

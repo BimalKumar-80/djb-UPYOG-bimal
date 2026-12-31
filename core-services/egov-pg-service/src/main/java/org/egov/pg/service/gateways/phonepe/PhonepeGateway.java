@@ -9,6 +9,7 @@ import org.egov.pg.utils.Utils;
 import org.egov.tracer.model.CustomException;
 import org.egov.tracer.model.ServiceCallException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
@@ -42,7 +43,7 @@ public class PhonepeGateway implements Gateway {
     private RestTemplate restTemplate;
 
     @Autowired
-    public PhonepeGateway(RestTemplate restTemplate, ObjectMapper objectMapper, Environment environment) {
+    public PhonepeGateway(@Qualifier("bankRestTemplate") RestTemplate restTemplate, ObjectMapper objectMapper, Environment environment) {
         this.restTemplate = restTemplate;
         this.objectMapper = objectMapper;
 

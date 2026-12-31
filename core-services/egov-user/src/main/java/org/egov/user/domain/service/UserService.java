@@ -118,6 +118,9 @@ public class UserService {
     @Autowired
     private NotificationUtil notificationUtil;
 
+    @Autowired
+    private LoginTicketService loginTicketService;
+
 	public UserService(UserRepository userRepository, OtpRepository otpRepository, FileStoreRepository fileRepository,
                        PasswordEncoder passwordEncoder, EncryptionDecryptionUtil encryptionDecryptionUtil,
                        // REMOVED: OAuth2AuthorizationService authorizationService,
@@ -168,7 +171,7 @@ public class UserService {
         userSearchCriteria = encryptionDecryptionUtil.encryptObject(userSearchCriteria, "User", UserSearchCriteria.class);
         log.info("userSearchCriteria"+ userSearchCriteria);
         List<User> users = userRepository.findAll(userSearchCriteria);
-        log.info("users"+users);
+        log.info("Users found: {}", users.size());
 
         if (users.isEmpty())
             throw new UserNotFoundException(userSearchCriteria);
@@ -419,7 +422,6 @@ public class UserService {
                 }
                 String generatedPassword = defaultPasswordPattern.replace("{username}", username);
                 log.info("/_createCitizen endpoint called with default password enabled");
-                log.debug("Default password set is {}", generatedPassword);
                 user.setPassword(generatedPassword);
             }
             else{
@@ -435,7 +437,6 @@ public class UserService {
                 }
                 String generatedPassword = defaultPasswordPattern.replace("{username}", username);
                 log.info("/_create Employee endpoint called with default password enabled");
-                log.debug("Default password set is {}", generatedPassword);
                 user.setPassword(generatedPassword);
             }
             else {
@@ -524,7 +525,9 @@ public class UserService {
             map.add("scope", "read write");
             map.add("tenantId", user.getTenantId());
             map.add("userType", UserType.CITIZEN.name());
-            map.add("isInternal", "true");
+            // The OTP is already used, so this login is allowed by a one-time ticket instead
+            map.add(LoginTicketService.TICKET_PARAMETER,
+                    loginTicketService.issue(user.getUsername(), user.getTenantId()));
 
             HttpEntity<MultiValueMap<String, String>> request = new HttpEntity<>(map, headers);
             
@@ -722,7 +725,8 @@ public class UserService {
         /* encrypt here */
         /* encrypted value is stored in DB*/
         user = encryptionDecryptionUtil.encryptObject(user, "User", User.class);
-        userRepository.update(user, user, requestInfo.getUserInfo().getId(), requestInfo.getUserInfo().getUuid());
+        // Nobody is logged in here, so the change is recorded under the account itself
+        userRepository.update(user, user, user.getId(), user.getUuid());
     }
 
 

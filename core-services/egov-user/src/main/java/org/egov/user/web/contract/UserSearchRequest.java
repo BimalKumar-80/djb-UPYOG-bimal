@@ -21,6 +21,7 @@ import java.util.List;
 public class UserSearchRequest {
 
     @JsonProperty("RequestInfo")
+    @ToString.Exclude
     private RequestInfo requestInfo;
 
     @JsonProperty("id")

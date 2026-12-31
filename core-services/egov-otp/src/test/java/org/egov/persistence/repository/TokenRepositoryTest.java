@@ -89,9 +89,15 @@ public class TokenRepositoryTest {
     @Test
     @Sql(scripts = {"/sql/clearTokens.sql", "/sql/createTokens.sql"})
     public void test_should_return_true_when_token_is_updated_to_validated() {
-        final Token token = Token.builder().uuid("id1").build();
+        final Token token = Token.builder().uuid("id2").build();
         tokenRepository.markAsValidated(token);
         assertTrue(token.isValidated());
+    }
+
+    @Test(expected = TokenUpdateException.class)
+    @Sql(scripts = {"/sql/clearTokens.sql", "/sql/createTokens.sql"})
+    public void test_should_refuse_a_token_that_is_already_validated() {
+        tokenRepository.markAsValidated(Token.builder().uuid("id1").build());
     }
 
     @Test(expected = TokenUpdateException.class)

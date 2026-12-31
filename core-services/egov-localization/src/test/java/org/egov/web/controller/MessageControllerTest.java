@@ -19,9 +19,9 @@ import java.util.Arrays;
 import java.util.List;
 
 import static org.hamcrest.Matchers.containsString;
-import static org.mockito.Matchers.anyList;
-import static org.mockito.Matchers.anyListOf;
-import static org.mockito.Matchers.eq;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -109,7 +109,7 @@ public class MessageControllerTest {
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_UTF8))
             .andExpect(content().json(getFileContents("messagesResponse.json")));
 
-        verify(messageService).create(eq(defaultTenant), anyListOf(Message.class), eq(new AuthenticatedUser(1L)));
+        verify(messageService).create(eq(defaultTenant), anyList(), eq(new AuthenticatedUser(1L)));
     }
 
     @Test
@@ -120,11 +120,11 @@ public class MessageControllerTest {
             .contentType(MediaType.APPLICATION_JSON_UTF8))
             .andExpect(status().isBadRequest())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_UTF8))
-            .andExpect(content().string(containsString("createMessages.messageRequest.messages[1].message: may not be empty")))
-            .andExpect(content().string(containsString("createMessages.messageRequest.messages[1].module: may not be empty")))
-            .andExpect(content().string(containsString("createMessages.messageRequest.messages[1].code: may not be empty")))
-            .andExpect(content().string(containsString("createMessages.messageRequest.messages[1].locale: may not be empty")))
-            .andExpect(content().string(containsString("createMessages.messageRequest.tenantId: may not be empty")));
+            .andExpect(content().string(containsString("createMessages.messageRequest.messages[1].message: must not be empty")))
+            .andExpect(content().string(containsString("createMessages.messageRequest.messages[1].module: must not be empty")))
+            .andExpect(content().string(containsString("createMessages.messageRequest.messages[1].code: must not be empty")))
+            .andExpect(content().string(containsString("createMessages.messageRequest.messages[1].locale: must not be empty")))
+            .andExpect(content().string(containsString("createMessages.messageRequest.tenantId: must not be empty")));
     }
 
     @Test
@@ -136,7 +136,7 @@ public class MessageControllerTest {
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_UTF8))
             .andExpect(content().json(getFileContents("createNewMessageResponse.json")));
         verify(messageService)
-            .updateMessagesForModule(eq(new Tenant("default")), anyListOf(Message.class),
+            .updateMessagesForModule(eq(new Tenant("default")), anyList(),
                 eq(new AuthenticatedUser(1L)));
     }
 
@@ -148,11 +148,11 @@ public class MessageControllerTest {
             .contentType(MediaType.APPLICATION_JSON_UTF8))
             .andExpect(status().isBadRequest())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_UTF8))
-            .andExpect(content().string(containsString("update.messageRequest.messages[1].message: may not be empty")))
-            .andExpect(content().string(containsString("update.messageRequest.messages[1].code: may not be empty")))
-            .andExpect(content().string(containsString("update.messageRequest.locale: may not be empty")))
-            .andExpect(content().string(containsString("update.messageRequest.tenantId: may not be empty")))
-            .andExpect(content().string(containsString("update.messageRequest.module: may not be empty")));
+            .andExpect(content().string(containsString("update.messageRequest.messages[1].message: must not be empty")))
+            .andExpect(content().string(containsString("update.messageRequest.messages[1].code: must not be empty")))
+            .andExpect(content().string(containsString("update.messageRequest.locale: must not be empty")))
+            .andExpect(content().string(containsString("update.messageRequest.tenantId: must not be empty")))
+            .andExpect(content().string(containsString("update.messageRequest.module: must not be empty")));
     }
 
     @Test

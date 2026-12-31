@@ -2,6 +2,8 @@ package org.egov.pg.service.gateways.nttdata;
 
 
 
+import lombok.extern.slf4j.Slf4j;
+
 import javax.net.ssl.SSLException;
 
 import org.springframework.http.MediaType;
@@ -19,6 +21,7 @@ import reactor.netty.http.client.HttpClient;
 
 //import com.nttdatapay.aipayclient.utils.Utility;
 
+@Slf4j
 public class AipayService {
 	
 	  public static String getAtomTokenId(String merchantId, String serverResp, String atomUrl)
@@ -26,7 +29,6 @@ public class AipayService {
 	    String result = "";
 	    try
 	    {
-	    	System.out.println("in get atomtokenID method Merchant Id ="+merchantId+ "&&&&&& Encypted text ="+ serverResp);
 //	      result = Utility.httpPostCaller("merchId=" + merchantId + "&encData=" + serverResp, "https://caller.atomtech.in/ots/aipay/auth");
 	      WebClient.Builder webClientBuilder=WebClient.builder();
 	      webClientBuilder= getCertificateSkippedRestObject();
@@ -36,9 +38,8 @@ public class AipayService {
 	    		  .retrieve()
 	    		  .bodyToMono(String.class)
 	    		  .block();
-	    	System.out.println("Server result----------: " + result);
 	    } catch (Exception e) {
-	      e.getStackTrace();
+	      log.error("Call to the NTTDATA payment server failed: {}", e.getClass().getSimpleName());
 	    }
 
 	    return result;
@@ -57,7 +58,6 @@ public class AipayService {
 	    String result = "";
 	    try
 	    {
-	    	System.out.println("in fetch Status method Merchant Id ="+merchantId+ "&&&&&& Encypted text ="+ serverResp);
 //	      result = Utility.httpPostCaller("merchId=" + merchantId + "&encData=" + serverResp, "https://caller.atomtech.in/ots/aipay/auth");
 	      WebClient.Builder webClientBuilder=WebClient.builder();
 	      webClientBuilder=getCertificateSkippedRestObject();
@@ -67,9 +67,8 @@ public class AipayService {
 	    		  .retrieve()
 	    		  .bodyToMono(String.class)
 	    		  .block();
-	    	System.out.println("Server result----------: " + result);
 	    } catch (Exception e) {
-	      e.getStackTrace();
+	      log.error("Call to the NTTDATA payment server failed: {}", e.getClass().getSimpleName());
 	    }
 
 	    return result;

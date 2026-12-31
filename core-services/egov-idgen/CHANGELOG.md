@@ -1,5 +1,8 @@
 All notable changes to this module will be documented in this file.
 
+## 1.2.6 - 2026-12-31
+- Moved to Spring Boot 3.5.16 (Spring 6.2.19) on Java 17, with the Flyway module that PostgreSQL now needs
+
 ## 1.2.5 - 2026-12-31
 - Upgraded to Java 17, spring-boot-starter-parent 3.2.4 (Spring 6.1.5), tracer and mdms-client 2.9.0 and lombok 1.18.32
 - Sequence names taken from an id format are checked before they are used in SQL

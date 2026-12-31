@@ -41,7 +41,7 @@
 package org.egov.hrms.model;
 
 import org.egov.hrms.model.enums.EmployeeDocumentReferenceType;
-import org.hibernate.validator.constraints.SafeHtml;
+import org.egov.hrms.web.validator.SafeHtml;
 import org.springframework.validation.annotation.Validated;
 
 import lombok.AllArgsConstructor;
