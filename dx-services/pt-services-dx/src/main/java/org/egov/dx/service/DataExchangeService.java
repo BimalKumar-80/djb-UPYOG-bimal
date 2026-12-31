@@ -91,22 +91,12 @@ public class DataExchangeService {
         request.setApiId("Rainmaker");
         request.setMsgId("1670564653696|en_IN");
         RequestInfoWrapper requestInfoWrapper=new RequestInfoWrapper();
-//        UserResponse userResponse =new UserResponse();
-//        try {
-//        	userResponse=userService.getUser();
-//        	}
-//        catch(Exception e)
-//        {
-//        	
-//        }
         User userInfo = User.builder()
                 .uuid(configurations.getAuthTokenVariable())
                 .type("EMPLOYEE")
                 .roles(Collections.emptyList()).id(0L).tenantId("pg.".concat(searchCriteria.getCity())).build();
 
         request = new RequestInfo("", "", 0L, "", "", "", "", "", "", userInfo);
-        //request.setAuthToken(userResponse.getAuthToken());
-        //request.setUserInfo(userResponse.getUser());
         requestInfoWrapper.setRequestInfo(request);
 		List<Payment> payments = paymentService.getPayments(criteria,searchCriteria.getDocType(), requestInfoWrapper);
 		log.info("Payments found are:---" + ((!payments.isEmpty()?payments.size():"No payments found")));

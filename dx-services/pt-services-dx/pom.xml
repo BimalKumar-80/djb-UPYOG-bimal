@@ -10,7 +10,7 @@
   </parent>
   <groupId>pt-services-dx</groupId>
   <artifactId>pt-services-dx</artifactId>
-  <version>1.1.6-SNAPSHOT</version>
+  <version>1.1.7-SNAPSHOT</version>
   <name>pt-services-dx</name>
   <description>Spring Boot Project for Collection Services</description>
   <properties>
