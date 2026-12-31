@@ -38,6 +38,7 @@ public class User {
     private Long id;
     private String uuid;
     private String digilockerid;
+    @ToString.Exclude
     private String access_token;
 
     @Pattern(regexp = UserServiceConstants.PATTERN_TENANT)
@@ -45,6 +46,7 @@ public class User {
     private String tenantId;
     private String username;
     private String title;
+    @ToString.Exclude
     private String password;
     private String salutation;
 
@@ -82,6 +84,7 @@ public class User {
     private Long accountLockedDate;
     private Date lastModifiedDate;
     private Date createdDate;
+    @ToString.Exclude
     private String otpReference;
     private Long createdBy;
     private Long lastModifiedBy;

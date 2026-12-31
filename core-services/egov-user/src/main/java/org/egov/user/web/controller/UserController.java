@@ -152,7 +152,7 @@ public class UserController {
      */
     @PostMapping("/_details")
     public org.egov.common.contract.request.User getUser(@RequestParam(value = "access_token") String accessToken) {
-        log.info("/_details endpoint called with token: {}...", accessToken.substring(0, Math.min(8, accessToken.length())));
+        log.info("/_details endpoint called");
 
         final UserDetail userDetail = tokenService.getUser(accessToken);
         log.info("TokenService returned userDetail: {}", userDetail != null ? "not null" : "NULL");
@@ -323,7 +323,6 @@ public class UserController {
 
         UserSearchCriteria searchCriteria = request.toDomain();
         log.info("searchCriteria_in controller"+searchCriteria);
-        log.info("headers"+headers);
 
         if (!isInterServiceCall(headers)) {
             if ((isEmpty(searchCriteria.getId()) && isEmpty(searchCriteria.getUuid())) && (searchCriteria.getLimit() > defaultSearchSize
@@ -342,7 +341,6 @@ public class UserController {
 
         UserSearchCriteria searchCriteria = request.toDomain();
         log.info("searchCriteria_in controller"+searchCriteria);
-        log.info("headers"+headers);
 
         if (!isInterServiceCall(headers)) {
             if ((isEmpty(searchCriteria.getId()) && isEmpty(searchCriteria.getUuid())) && (searchCriteria.getLimit() > defaultSearchSize

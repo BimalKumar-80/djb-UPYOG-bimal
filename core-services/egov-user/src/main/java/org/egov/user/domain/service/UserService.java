@@ -171,7 +171,7 @@ public class UserService {
         userSearchCriteria = encryptionDecryptionUtil.encryptObject(userSearchCriteria, "User", UserSearchCriteria.class);
         log.info("userSearchCriteria"+ userSearchCriteria);
         List<User> users = userRepository.findAll(userSearchCriteria);
-        log.info("users"+users);
+        log.info("Users found: {}", users.size());
 
         if (users.isEmpty())
             throw new UserNotFoundException(userSearchCriteria);
@@ -422,7 +422,6 @@ public class UserService {
                 }
                 String generatedPassword = defaultPasswordPattern.replace("{username}", username);
                 log.info("/_createCitizen endpoint called with default password enabled");
-                log.debug("Default password set is {}", generatedPassword);
                 user.setPassword(generatedPassword);
             }
             else{
@@ -438,7 +437,6 @@ public class UserService {
                 }
                 String generatedPassword = defaultPasswordPattern.replace("{username}", username);
                 log.info("/_create Employee endpoint called with default password enabled");
-                log.debug("Default password set is {}", generatedPassword);
                 user.setPassword(generatedPassword);
             }
             else {
