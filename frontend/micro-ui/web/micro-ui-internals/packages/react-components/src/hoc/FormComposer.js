@@ -178,6 +178,7 @@ export const FormComposer = (props) => {
           <Controller
             render={(prop) => (
               <Component
+                {...props}
                 userType={"employee"}
                 isInline={true}
                 t={t}
@@ -193,7 +194,6 @@ export const FormComposer = (props) => {
                 clearErrors={clearErrors}
                 formState={formState}
                 onBlur={prop.onBlur}
-                {...props}
               />
             )}
             name={config.key}
@@ -204,6 +204,7 @@ export const FormComposer = (props) => {
         return (
           <form className={props.formClassName}>
             <Component
+              {...props}
               userType={"employee"}
               t={t}
               setValue={setValue}
@@ -217,7 +218,6 @@ export const FormComposer = (props) => {
               clearErrors={clearErrors}
               formState={formState}
               control={control}
-              {...props}
             />
           </form>
         );

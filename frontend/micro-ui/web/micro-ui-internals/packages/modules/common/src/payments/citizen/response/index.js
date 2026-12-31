@@ -184,7 +184,11 @@ const WrapPaymentComponent = (props) => {
 
   useEffect(() => {
     return () => {
-      localStorage.setItem("BillPaymentEnabled", "false")
+      try {
+        localStorage.setItem("BillPaymentEnabled", "false");
+      } catch (e) {
+        console.warn("Unable to persist BillPaymentEnabled in localStorage:", e);
+      }
       queryClient.clear();
     };
   }, []);

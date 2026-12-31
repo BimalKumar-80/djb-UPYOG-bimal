@@ -63,7 +63,11 @@ export const SelectPaymentType = (props) => {
     }
   }, [paymentdetails]);
   useEffect(() => {
-    localStorage.setItem("BillPaymentEnabled", "true");
+    try {
+      localStorage.setItem("BillPaymentEnabled", "true");
+    } catch (e) {
+      console.warn("Unable to persist BillPaymentEnabled in localStorage:", e);
+    }
   }, []);
   const { name, mobileNumber } = state || {};
 
