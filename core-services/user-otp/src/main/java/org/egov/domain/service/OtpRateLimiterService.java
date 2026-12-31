@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
 
 @Service
 @Slf4j
@@ -30,6 +31,9 @@ public class OtpRateLimiterService {
     @Value("${otp.rate.limit.min.interval.seconds:60}")
     private long minIntervalSeconds = 60;
 
+    private static final int MOBILE_NUMBER_LENGTH = 10;
+    private static final Pattern LONG_NUMBER = Pattern.compile("[0-9]{11,}");
+
     // Track state per mobile number
     private final Map<String, MobileOtpTracker> trackers = new ConcurrentHashMap<>();
 
@@ -41,14 +45,14 @@ public class OtpRateLimiterService {
         String sanitizedMobile = mobileNumber.trim();
         long now = System.currentTimeMillis();
 
-        MobileOtpTracker tracker = trackers.computeIfAbsent(sanitizedMobile, k -> new MobileOtpTracker());
+        MobileOtpTracker tracker = trackers.computeIfAbsent(limitKey(sanitizedMobile), k -> new MobileOtpTracker());
 
         synchronized (tracker) {
             // 1. Check if currently blocked
             if (tracker.blockedUntilTimestamp > now) {
                 long remainingSeconds = (tracker.blockedUntilTimestamp - now) / 1000;
                 long remainingMinutes = Math.max(1, (remainingSeconds + 59) / 60);
-                log.warn("OTP_FLOOD_BLOCKED: Mobile {} is blocked. Remaining seconds: {}", sanitizedMobile, remainingSeconds);
+                log.warn("OTP_FLOOD_BLOCKED: Mobile {} is blocked. Remaining seconds: {}", mask(sanitizedMobile), remainingSeconds);
                 throw new OtpFloodLimitExceededException(
                         sanitizedMobile,
                         "Maximum OTP request limit exceeded for mobile number: " + sanitizedMobile
@@ -61,7 +65,7 @@ public class OtpRateLimiterService {
             if (tracker.blockedUntilTimestamp > 0 && tracker.blockedUntilTimestamp <= now) {
                 tracker.blockedUntilTimestamp = 0;
                 tracker.requestTimestamps.clear();
-                log.info("OTP_BLOCK_RESET: Block expired for mobile {}", sanitizedMobile);
+                log.info("OTP_BLOCK_RESET: Block expired for mobile {}", mask(sanitizedMobile));
             }
 
             // 2. Check minimum cooldown interval between consecutive requests
@@ -70,7 +74,7 @@ public class OtpRateLimiterService {
                 long elapsed = now - tracker.lastRequestTimestamp;
                 if (elapsed < minIntervalMillis) {
                     long remainingSeconds = (minIntervalMillis - elapsed) / 1000;
-                    log.warn("OTP_COOLDOWN_ACTIVE: Mobile {} cooldown active. Remaining seconds: {}", sanitizedMobile, remainingSeconds);
+                    log.warn("OTP_COOLDOWN_ACTIVE: Mobile {} cooldown active. Remaining seconds: {}", mask(sanitizedMobile), remainingSeconds);
                     throw new OtpCooldownException(
                             sanitizedMobile,
                             "Please wait " + Math.max(1, remainingSeconds) + " seconds before requesting another OTP.",
@@ -88,7 +92,7 @@ public class OtpRateLimiterService {
                 tracker.blockedUntilTimestamp = now + (blockDurationSeconds * 1000);
                 long blockMinutes = Math.max(1, (blockDurationSeconds + 59) / 60);
                 log.warn("OTP_FLOOD_TRIGGERED: Mobile {} exceeded {} requests in window. Blocked for {} seconds.",
-                        sanitizedMobile, maxRequests, blockDurationSeconds);
+                        mask(sanitizedMobile), maxRequests, blockDurationSeconds);
                 throw new OtpFloodLimitExceededException(
                         sanitizedMobile,
                         "Maximum " + maxRequests + " OTP requests allowed within " + (windowSeconds / 60)
@@ -102,10 +106,20 @@ public class OtpRateLimiterService {
             tracker.lastRequestTimestamp = now;
             tracker.requestTimestamps.add(now);
             log.info("OTP_REQUEST_RECORDED: Mobile {}, count in window: {}/{}",
-                    sanitizedMobile, tracker.requestTimestamps.size(), maxRequests);
+                    mask(sanitizedMobile), tracker.requestTimestamps.size(), maxRequests);
         }
 
         cleanupStaleTrackersIfNecessary();
+    }
+
+    /** One phone has one limit, also when it is written with 0 or 91 in front. Email and user names stay as they are. */
+    private static String limitKey(String identity) {
+        return LONG_NUMBER.matcher(identity).matches()
+                ? identity.substring(identity.length() - MOBILE_NUMBER_LENGTH) : identity;
+    }
+
+    private static String mask(String identity) {
+        return "****" + (identity.length() > 4 ? identity.substring(identity.length() - 4) : "");
     }
 
     private void cleanupStaleTrackersIfNecessary() {
@@ -121,7 +135,7 @@ public class OtpRateLimiterService {
 
     public void clear(String mobileNumber) {
         if (mobileNumber != null) {
-            trackers.remove(mobileNumber.trim());
+            trackers.remove(limitKey(mobileNumber.trim()));
         }
     }
 
