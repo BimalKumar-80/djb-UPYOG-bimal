@@ -117,6 +117,15 @@ export const useFetchPayment = ({ tenantId, consumerCode, businessService }, con
 
 const paymentUpdatePromiseCache = new Map();
 
+// egov-pg-service sends this text, together with FAILURE, while the bank has not decided yet
+const PENDING_AT_BANK = "Transaction pending at gateway";
+
+/** The bank has not decided, or the money is taken and the receipt is not ready. Nobody should pay again. */
+const isBeingConfirmed = ({ txnStatus, txnStatusMsg }, payments) => {
+  if (txnStatus === "SUCCESS") return !payments?.Payments?.length;
+  return txnStatus === "FAILURE" && txnStatusMsg === PENDING_AT_BANK;
+};
+
 export const usePaymentUpdate = ({ egId, tenantId }, businessService, config) => {
   const getPaymentData = async (egId, tenantId) => {
     const cacheKey = `${egId}_${tenantId || ""}_${businessService || ""}`;
@@ -126,7 +135,10 @@ export const usePaymentUpdate = ({ egId, tenantId }, businessService, config) =>
         const payments = await Digit.PaymentService.getReciept(transaction.Transaction[0].tenantId, businessService, {
           consumerCodes: transaction.Transaction[0].consumerCode,
         });
-        return { payments, applicationNo: transaction.Transaction[0].consumerCode, txnStatus: transaction.Transaction[0].txnStatus };
+        const beingConfirmed = isBeingConfirmed(transaction.Transaction[0], payments);
+        // Not a final answer, so the next check has to ask again
+        if (beingConfirmed) paymentUpdatePromiseCache.delete(cacheKey);
+        return { payments, applicationNo: transaction.Transaction[0].consumerCode, txnStatus: transaction.Transaction[0].txnStatus, beingConfirmed };
       })().catch((err) => {
         paymentUpdatePromiseCache.delete(cacheKey);
         throw err;
