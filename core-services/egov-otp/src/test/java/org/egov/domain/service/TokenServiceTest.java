@@ -3,6 +3,7 @@ package org.egov.domain.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.Assert.assertEquals;
 import static org.mockito.Matchers.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -73,6 +74,17 @@ public class TokenServiceTest {
         final Token actualToken = tokenService.create(tokenRequest);
 
         assertEquals(savedToken, actualToken);
+    }
+
+    @Test
+    public void test_should_cancel_older_tokens_before_saving_a_new_one() {
+        when(tokenRepository.save(any(Token.class))).thenReturn(Token.builder().build());
+
+        tokenService.create(new TokenRequest("identity", "tenant"));
+
+        final org.mockito.InOrder order = inOrder(tokenRepository);
+        order.verify(tokenRepository).invalidateTokens("tenant", "identity");
+        order.verify(tokenRepository).save(any(Token.class));
     }
 
     @Test

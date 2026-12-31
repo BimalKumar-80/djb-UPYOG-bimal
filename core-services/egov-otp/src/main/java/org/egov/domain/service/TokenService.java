@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.*;
 import org.springframework.security.crypto.password.*;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -45,6 +46,7 @@ public class TokenService {
         this(tokenRepository, passwordEncoder, otpConfiguration, new OtpSecurityService(otpConfiguration));
     }
 
+    @Transactional
     public Token create(TokenRequest tokenRequest) {
         tokenRequest.validate();
 
@@ -67,6 +69,8 @@ public class TokenService {
         Token token = Token.builder().uuid(UUID.randomUUID().toString()).tenantId(tokenRequest.getTenantId())
                 .identity(tokenRequest.getIdentity()).number(encryptedOtp)
                 .timeToLiveInSeconds(otpConfiguration.getTtl()).build();
+        // Only the latest code works. In one transaction, so the older code stays if the new one is not saved
+        tokenRepository.invalidateTokens(tokenRequest.getTenantId(), tokenRequest.getIdentity());
         token = tokenRepository.save(token);
 
         // Record creation for rate limiting tracking

@@ -1,6 +1,9 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 1.2.4 - 2026-12-31
+- A new code cancels the older codes of the same mobile number and tenant
+
 ## 1.2.3 - 2023-02-06
 - Transition from 1.2.3-beta version to 1.2.3 version
 
