@@ -335,10 +335,11 @@ public class PaymentUpdateService {
 		}
 
 		//Send the notification to applicant
-		if(!org.apache.commons.lang.StringUtils.isEmpty(request.getRequestInfo().getUserInfo().getMobileNumber()))
+		User applicant = workflowNotificationService.getApplicant(request.getRequestInfo(), request.getSewerageConnection().getTenantId());
+		if(!org.apache.commons.lang.StringUtils.isEmpty(applicant.getMobileNumber()))
 		{
-			mobileNumbersAndNames.put(request.getRequestInfo().getUserInfo().getMobileNumber(), request.getRequestInfo().getUserInfo().getName());
-			mapOfPhnoAndUUIDs.put(request.getRequestInfo().getUserInfo().getMobileNumber(), request.getRequestInfo().getUserInfo().getUuid());
+			mobileNumbersAndNames.put(applicant.getMobileNumber(), applicant.getName());
+			mapOfPhnoAndUUIDs.put(applicant.getMobileNumber(), applicant.getUuid());
 		}
 
 		Map<String, String> getReplacedMessage = workflowNotificationService.getMessageForMobileNumber(mobileNumbersAndNames, request,
@@ -420,9 +421,10 @@ public class PaymentUpdateService {
 		}
 
 		//Send the notification to applicant
-		if(!StringUtils.isEmpty(sewerageConnectionRequest.getRequestInfo().getUserInfo().getMobileNumber()))
+		User applicant = workflowNotificationService.getApplicant(sewerageConnectionRequest.getRequestInfo(), sewerageConnectionRequest.getSewerageConnection().getTenantId());
+		if(!StringUtils.isEmpty(applicant.getMobileNumber()))
 		{
-			mobileNumbersAndNames.put(sewerageConnectionRequest.getRequestInfo().getUserInfo().getMobileNumber(), sewerageConnectionRequest.getRequestInfo().getUserInfo().getName());
+			mobileNumbersAndNames.put(applicant.getMobileNumber(), applicant.getName());
 		}
 
 		Map<String, String> getReplacedMessage = workflowNotificationService.getMessageForMobileNumber(mobileNumbersAndNames,
@@ -506,10 +508,11 @@ public class PaymentUpdateService {
 		}
 
 		//Send the notification to applicant
-		if (!StringUtils.isEmpty(sewerageConnectionRequest.getRequestInfo().getUserInfo().getMobileNumber())) {
-			mobileNumbersAndNames.put(sewerageConnectionRequest.getRequestInfo().getUserInfo().getMobileNumber(), sewerageConnectionRequest.getRequestInfo().getUserInfo().getName());
-			mobileNumbers.add(sewerageConnectionRequest.getRequestInfo().getUserInfo().getMobileNumber());
-			mobileNumberAndEmailId.put(sewerageConnectionRequest.getRequestInfo().getUserInfo().getMobileNumber(), sewerageConnectionRequest.getRequestInfo().getUserInfo().getEmailId());
+		User applicant = workflowNotificationService.getApplicant(sewerageConnectionRequest.getRequestInfo(), sewerageConnectionRequest.getSewerageConnection().getTenantId());
+		if (!StringUtils.isEmpty(applicant.getMobileNumber())) {
+			mobileNumbersAndNames.put(applicant.getMobileNumber(), applicant.getName());
+			mobileNumbers.add(applicant.getMobileNumber());
+			mobileNumberAndEmailId.put(applicant.getMobileNumber(), applicant.getEmailId());
 		}
 
 		Map<String, String> getReplacedMessage = workflowNotificationService.getMessageForMobileNumber(mobileNumbersAndNames,

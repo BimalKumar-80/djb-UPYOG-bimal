@@ -222,10 +222,11 @@ public class WorkflowNotificationService {
 		}
 
 			//Send the notification to applicant
-			if(!StringUtils.isEmpty(sewerageConnectionRequest.getRequestInfo().getUserInfo().getMobileNumber()))
+			User applicant = getApplicant(sewerageConnectionRequest.getRequestInfo(), sewerageConnectionRequest.getSewerageConnection().getTenantId());
+			if(!StringUtils.isEmpty(applicant.getMobileNumber()))
 			{
-				mobileNumbersAndNames.put(sewerageConnectionRequest.getRequestInfo().getUserInfo().getMobileNumber(), sewerageConnectionRequest.getRequestInfo().getUserInfo().getName());
-				mapOfPhoneNoAndUUIDs.put(sewerageConnectionRequest.getRequestInfo().getUserInfo().getMobileNumber(), sewerageConnectionRequest.getRequestInfo().getUserInfo().getUuid());
+				mobileNumbersAndNames.put(applicant.getMobileNumber(), applicant.getName());
+				mapOfPhoneNoAndUUIDs.put(applicant.getMobileNumber(), applicant.getUuid());
 			}
 
 
@@ -384,9 +385,10 @@ public class WorkflowNotificationService {
 			}
 
 			//Send the notification to applicant
-			if(!StringUtils.isEmpty(sewerageConnectionRequest.getRequestInfo().getUserInfo().getMobileNumber()))
+			User applicant = getApplicant(sewerageConnectionRequest.getRequestInfo(), sewerageConnectionRequest.getSewerageConnection().getTenantId());
+			if(!StringUtils.isEmpty(applicant.getMobileNumber()))
 			{
-				mobileNumbersAndNames.put(sewerageConnectionRequest.getRequestInfo().getUserInfo().getMobileNumber(), sewerageConnectionRequest.getRequestInfo().getUserInfo().getName());
+				mobileNumbersAndNames.put(applicant.getMobileNumber(), applicant.getName());
 			}
 
 		List<SMSRequest> smsRequest = new ArrayList<>();
@@ -486,11 +488,12 @@ public class WorkflowNotificationService {
 		}
 
 		//Send the notification to applicant
-		if(!StringUtils.isEmpty(sewerageConnectionRequest.getRequestInfo().getUserInfo().getMobileNumber()))
+		User applicant = getApplicant(sewerageConnectionRequest.getRequestInfo(), sewerageConnectionRequest.getSewerageConnection().getTenantId());
+		if(!StringUtils.isEmpty(applicant.getMobileNumber()))
 		{
-			mobileNumbersAndNames.put(sewerageConnectionRequest.getRequestInfo().getUserInfo().getMobileNumber(), sewerageConnectionRequest.getRequestInfo().getUserInfo().getName());
-			mobileNumbers.add(sewerageConnectionRequest.getRequestInfo().getUserInfo().getMobileNumber());
-			mobileNumberAndEmailId.put(sewerageConnectionRequest.getRequestInfo().getUserInfo().getMobileNumber(), sewerageConnectionRequest.getRequestInfo().getUserInfo().getEmailId());
+			mobileNumbersAndNames.put(applicant.getMobileNumber(), applicant.getName());
+			mobileNumbers.add(applicant.getMobileNumber());
+			mobileNumberAndEmailId.put(applicant.getMobileNumber(), applicant.getEmailId());
 		}
 
 		Map<String, String> mobileNumberAndMessage = getMessageForMobileNumber(mobileNumbersAndNames,
@@ -837,6 +840,46 @@ public class WorkflowNotificationService {
 		Object response = serviceRequestRepository.fetchResult(URL,requestInfoWrapper);
 		PaymentResponse paymentResponse = mapper.convertValue(response, PaymentResponse.class);
 		return paymentResponse.getPayments().get(0).getPaymentDetails().get(0).getReceiptNumber();
+	}
+
+	/**
+	 * Returns the logged-in user with a usable mobile number. The user details in the request
+	 * can still be encrypted or masked, in that case the user is fetched from the user service.
+	 *
+	 * @param requestInfo - Request Info Object
+	 * @param tenantId - Tenant Id
+	 * @return - the user, without a mobile number if no usable one is found
+	 */
+	public User getApplicant(RequestInfo requestInfo, String tenantId) {
+		User userInfo = requestInfo.getUserInfo();
+		if (userInfo == null)
+			return new User();
+		if (StringUtils.isEmpty(userInfo.getMobileNumber()) || notificationUtil.isPlainMobileNumber(userInfo.getMobileNumber()))
+			return userInfo;
+
+		if (StringUtils.isEmpty(userInfo.getUuid()))
+			return new User();
+
+		try {
+			requestInfo.setUserInfo(notificationUtil.getInternalMicroserviceUser(tenantId));
+			UserSearchRequest userSearchRequest = userService.getBaseUserSearchRequest(
+					StringUtils.isEmpty(userInfo.getTenantId()) ? tenantId : userInfo.getTenantId(), requestInfo);
+			userSearchRequest.setUserType(userInfo.getType());
+			userSearchRequest.setUuid(Collections.singleton(userInfo.getUuid()));
+			UserDetailResponse userDetailResponse = userService.getUser(userSearchRequest);
+			if (!CollectionUtils.isEmpty(userDetailResponse.getUser())) {
+				OwnerInfo user = userDetailResponse.getUser().get(0);
+				if (notificationUtil.isPlainMobileNumber(user.getMobileNumber()))
+					return User.builder().uuid(userInfo.getUuid()).type(userInfo.getType()).name(user.getName())
+							.mobileNumber(user.getMobileNumber()).emailId(user.getEmailId()).build();
+			}
+		} catch (Exception e) {
+			log.error("Error while fetching the logged-in user for the notification", e);
+		} finally {
+			requestInfo.setUserInfo(userInfo);
+		}
+		log.info("No usable mobile number for user {}, skipping the notification", userInfo.getUuid());
+		return User.builder().uuid(userInfo.getUuid()).type(userInfo.getType()).build();
 	}
 
 	/**

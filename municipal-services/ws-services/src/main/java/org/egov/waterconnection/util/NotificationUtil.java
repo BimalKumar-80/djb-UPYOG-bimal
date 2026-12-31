@@ -126,6 +126,16 @@ public class NotificationUtil {
 	
 	
 	/**
+	 * An encrypted (keyId|value) or masked (*****) mobile number cannot receive a message.
+	 *
+	 * @param mobileNumber - mobile number
+	 * @return - true if the number can be used
+	 */
+	public boolean isPlainMobileNumber(String mobileNumber) {
+		return mobileNumber != null && mobileNumber.trim().matches("\\+?[0-9]{10,13}");
+	}
+
+	/**
 	 * Send the SMSRequest on the SMSNotification kafka topic
 	 * @param smsRequestList The list of SMSRequest to be sent
 	 */
@@ -136,6 +146,10 @@ public class NotificationUtil {
 				return;
 			}
 			for (SMSRequest smsRequest : smsRequestList) {
+				if (!isPlainMobileNumber(smsRequest.getMobileNumber())) {
+					log.info("Skipping an SMS without a usable mobile number");
+					continue;
+				}
 				producer.push(tenantId, config.getSmsNotifTopic(), smsRequest);
 				log.info("Messages: " + smsRequest.getMessage());
 			}
@@ -152,6 +166,10 @@ public class NotificationUtil {
 			return;
 		}
 		for (WhatsAppRequest whatsappRequest : whatsappRequestList) {
+			if (!isPlainMobileNumber(whatsappRequest.getMobileNumber())) {
+				log.info("Skipping a WhatsApp message without a usable mobile number");
+				continue;
+			}
 			producer.push(tenantId, config.getWhatsappNotificationTopic(), whatsappRequest);
 			log.info("WhatsApp Request Pushed: " + whatsappRequest.toString());
 		}
