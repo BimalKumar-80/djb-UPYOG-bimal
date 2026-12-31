@@ -1,5 +1,6 @@
 package org.egov.web.notification.sms.consumer;
 
+import org.egov.web.notification.sms.utils.LogMask;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.egov.tracer.kafka.CustomKafkaTemplate;
@@ -106,7 +107,7 @@ public class SmsNotificationListener {
             Sms sms = request.toDomain();
 
             if (sms.isExpired()) {
-                log.info("Notification Expired (expiryTime={}) for mobile {}", sms.getExpiryTime(), sms.getMobileNumber());
+                log.info("Notification Expired (expiryTime={}) for mobile {}", sms.getExpiryTime(), LogMask.mask(sms.getMobileNumber()));
                 if (!StringUtils.isEmpty(expiredSmsTopic)) {
                     kafkaTemplate.send(expiredSmsTopic, request);
                 }
@@ -149,7 +150,7 @@ public class SmsNotificationListener {
                 try {
                     smsService.sendSMS(sms);
                 } catch (Exception e) {
-                    log.error("Failed to send SMS to {}: {}", sms != null ? sms.getMobileNumber() : null, e.getMessage(), e);
+                    log.error("Failed to send SMS to {}: {}", sms != null ? LogMask.mask(sms.getMobileNumber()) : null, LogMask.maskNumbers(e.toString()));
                 }
             }, notificationExecutor);
         }
@@ -160,7 +161,7 @@ public class SmsNotificationListener {
                 try {
                     whatsAppService.sendWhatsApp(sms);
                 } catch (Exception e) {
-                    log.error("Failed to send WhatsApp to {}: {}", sms != null ? sms.getMobileNumber() : null, e.getMessage(), e);
+                    log.error("Failed to send WhatsApp to {}: {}", sms != null ? LogMask.mask(sms.getMobileNumber()) : null, LogMask.maskNumbers(e.toString()));
                 }
             }, notificationExecutor);
         }
@@ -175,7 +176,7 @@ public class SmsNotificationListener {
             }
         } catch (TimeoutException te) {
             log.warn("Notification dispatch timed out after 15 seconds for mobile {}.",
-                    sms != null ? sms.getMobileNumber() : null);
+                    sms != null ? LogMask.mask(sms.getMobileNumber()) : null);
             if (whatsappFuture != null && !whatsappFuture.isDone()) {
                 whatsappFuture.cancel(true);
             }
@@ -184,7 +185,7 @@ public class SmsNotificationListener {
             }
         } catch (Exception e) {
             log.error("Exception waiting for parallel notification dispatch to {}: {}",
-                    sms != null ? sms.getMobileNumber() : null, e.getMessage(), e);
+                    sms != null ? LogMask.mask(sms.getMobileNumber()) : null, LogMask.maskNumbers(e.toString()));
         }
     }
 }

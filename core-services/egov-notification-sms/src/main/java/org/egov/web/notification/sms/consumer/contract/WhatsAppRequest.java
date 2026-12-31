@@ -18,7 +18,7 @@ import java.util.Map;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@ToString
+@ToString(exclude = {"mobileNumber", "message", "parameters", "namedParameters"})
 public class WhatsAppRequest {
     private String mobileNumber;
     private String templateName;

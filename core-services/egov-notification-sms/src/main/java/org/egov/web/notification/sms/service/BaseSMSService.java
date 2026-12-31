@@ -1,10 +1,14 @@
 package org.egov.web.notification.sms.service;
 
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
+import org.apache.hc.client5.http.ssl.DefaultClientTlsStrategy;
+import org.apache.hc.client5.http.ssl.NoopHostnameVerifier;
+import org.egov.web.notification.sms.utils.LogMask;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.jayway.jsonpath.*;
 import lombok.extern.slf4j.*;
-import org.apache.http.conn.ssl.*;
-import org.apache.http.impl.client.*;
 import org.egov.web.notification.sms.config.*;
 import org.egov.web.notification.sms.models.*;
 import org.springframework.asm.*;
@@ -19,7 +23,7 @@ import org.springframework.util.*;
 import org.springframework.web.client.*;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import javax.annotation.*;
+import jakarta.annotation.*;
 import javax.net.ssl.*;
 import java.io.*;
 import java.lang.reflect.Type;
@@ -66,17 +70,17 @@ abstract public class BaseSMSService implements SMSService, SMSBodyBuilder {
         }
 
         if (sms.isExpired()) {
-            log.info("Sms to {} is expired (expiryTime={}), skipping.", sms.getMobileNumber(), sms.getExpiryTime());
+            log.info("Sms to {} is expired (expiryTime={}), skipping.", LogMask.mask(sms.getMobileNumber()), sms.getExpiryTime());
             return;
         }
 
         if (smsProperties.isNumberBlacklisted(sms.getMobileNumber())) {
-            log.error(String.format("Sms to %s is blacklisted", sms.getMobileNumber()));
+            log.error(String.format("Sms to %s is blacklisted", LogMask.mask(sms.getMobileNumber())));
             return;
         }
 
         if (!smsProperties.isNumberWhitelisted(sms.getMobileNumber())) {
-            log.error(String.format("Sms to %s is not in whitelist", sms.getMobileNumber()));
+            log.error(String.format("Sms to %s is not in whitelist", LogMask.mask(sms.getMobileNumber())));
             return;
         }
         log.info("calling submitToExternalSmsService() method");
@@ -88,7 +92,7 @@ abstract public class BaseSMSService implements SMSService, SMSBodyBuilder {
     protected <T> ResponseEntity<T> executeAPI(URI uri, HttpMethod method, HttpEntity<?> requestEntity, Class<T> type) {
         log.info("executeAPI() start");
 
-        log.info("calling third party api with url: "+uri+"  method:"+method);
+        log.info("calling third party api with url: {}://{}{}  method: {}", uri.getScheme(), uri.getAuthority(), uri.getPath(), method);
         @SuppressWarnings("unchecked")
         ResponseEntity<T> res = (ResponseEntity<T>) restTemplate.exchange(uri, method, requestEntity, String.class);
         log.info("third part api call done");
@@ -147,12 +151,12 @@ abstract public class BaseSMSService implements SMSService, SMSBodyBuilder {
     }
 
     protected boolean isResponseCodeInKnownErrorCodeList(ResponseEntity<?> response) {
-        final String responseCode = Integer.toString(response.getStatusCodeValue());
+        final String responseCode = Integer.toString(response.getStatusCode().value());
         return smsProperties.getSmsErrorCodes().stream().anyMatch(errorCode -> errorCode.equals(responseCode));
     }
 
     protected boolean isResponseCodeInKnownSuccessCodeList(ResponseEntity<?> response) {
-        final String responseCode = Integer.toString(response.getStatusCodeValue());
+        final String responseCode = Integer.toString(response.getStatusCode().value());
         return smsProperties.getSmsSuccessCodes().stream().anyMatch(successCode -> successCode.equals(responseCode));
     }
 
@@ -234,11 +238,16 @@ abstract public class BaseSMSService implements SMSService, SMSBodyBuilder {
             } catch (KeyManagementException e) {
                 e.printStackTrace();
             }
-            SSLConnectionSocketFactory csf = new SSLConnectionSocketFactory(ctx, new NoopHostnameVerifier());
-            CloseableHttpClient httpClient = HttpClients.custom().setSSLSocketFactory(csf).build();
+            CloseableHttpClient httpClient = HttpClients.custom()
+                    .setConnectionManager(PoolingHttpClientConnectionManagerBuilder.create()
+                            .setTlsSocketStrategy(new DefaultClientTlsStrategy(ctx, NoopHostnameVerifier.INSTANCE))
+                            .build())
+                    .disableAutomaticRetries()
+                    .build();
             HttpComponentsClientHttpRequestFactory requestFactory = new HttpComponentsClientHttpRequestFactory();
             requestFactory.setHttpClient(httpClient);
-            restTemplate.setRequestFactory(requestFactory);
+            // Buffered, so that the request carries its length: the providers get the same request as before
+            restTemplate.setRequestFactory(new BufferingClientHttpRequestFactory(requestFactory));
         }
     }
 

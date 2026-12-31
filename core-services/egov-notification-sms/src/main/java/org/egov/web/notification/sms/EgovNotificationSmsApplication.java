@@ -1,5 +1,15 @@
 package org.egov.web.notification.sms;
 
+import org.apache.hc.client5.http.config.ConnectionConfig;
+import org.apache.hc.client5.http.config.RequestConfig;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
+import org.apache.hc.client5.http.ssl.DefaultClientTlsStrategy;
+import org.apache.hc.client5.http.ssl.NoopHostnameVerifier;
+import org.apache.hc.core5.util.Timeout;
+import org.apache.hc.core5.ssl.SSLContexts;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -20,21 +30,11 @@ import org.springframework.kafka.annotation.*;
 import org.springframework.util.*;
 import org.springframework.web.client.RestTemplate;
 
-import org.apache.http.client.config.RequestConfig;
-import org.apache.http.config.RegistryBuilder;
-import org.apache.http.conn.socket.ConnectionSocketFactory;
-import org.apache.http.conn.socket.PlainConnectionSocketFactory;
-import org.apache.http.conn.ssl.NoopHostnameVerifier;
-import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.DefaultConnectionKeepAliveStrategy;
-import org.apache.http.impl.client.HttpClients;
-import org.apache.http.impl.conn.PoolingHttpClientConnectionManager;
-import org.apache.http.ssl.SSLContexts;
+import org.springframework.http.client.BufferingClientHttpRequestFactory;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
-import javax.annotation.*;
+import jakarta.annotation.*;
 import javax.net.ssl.SSLContext;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -77,37 +77,32 @@ public class EgovNotificationSmsApplication {
                     .loadTrustMaterial(null, (chain, authType) -> true)
                     .build();
 
-            SSLConnectionSocketFactory csf = new SSLConnectionSocketFactory(
-                    sslContext,
-                    NoopHostnameVerifier.INSTANCE
-            );
-
-            PoolingHttpClientConnectionManager connectionManager = new PoolingHttpClientConnectionManager(
-                    RegistryBuilder.<ConnectionSocketFactory>create()
-                            .register("http", PlainConnectionSocketFactory.getSocketFactory())
-                            .register("https", csf)
-                            .build()
-            );
-            connectionManager.setMaxTotal(maxTotal);
-            connectionManager.setDefaultMaxPerRoute(defaultMaxPerRoute);
-
-            RequestConfig requestConfig = RequestConfig.custom()
-                    .setConnectTimeout(connectTimeout)
-                    .setSocketTimeout(socketTimeout)
-                    .setConnectionRequestTimeout(connectionRequestTimeout)
+            PoolingHttpClientConnectionManager connectionManager = PoolingHttpClientConnectionManagerBuilder.create()
+                    .setTlsSocketStrategy(new DefaultClientTlsStrategy(sslContext, NoopHostnameVerifier.INSTANCE))
+                    .setMaxConnTotal(maxTotal)
+                    .setMaxConnPerRoute(defaultMaxPerRoute)
+                    .setDefaultConnectionConfig(ConnectionConfig.custom()
+                            .setConnectTimeout(Timeout.ofMilliseconds(connectTimeout))
+                            .setSocketTimeout(Timeout.ofMilliseconds(socketTimeout))
+                            .build())
                     .build();
 
+            RequestConfig requestConfig = RequestConfig.custom()
+                    .setResponseTimeout(Timeout.ofMilliseconds(socketTimeout))
+                    .setConnectionRequestTimeout(Timeout.ofMilliseconds(connectionRequestTimeout))
+                    .build();
+
+            // No automatic repeat: the same SMS would be sent twice
             CloseableHttpClient httpClient = HttpClients.custom()
                     .setConnectionManager(connectionManager)
                     .setDefaultRequestConfig(requestConfig)
-                    .setSSLSocketFactory(csf)
-                    .setSSLHostnameVerifier(NoopHostnameVerifier.INSTANCE)
-                    .setKeepAliveStrategy(new DefaultConnectionKeepAliveStrategy())
+                    .disableAutomaticRetries()
                     .build();
 
             HttpComponentsClientHttpRequestFactory requestFactory = new HttpComponentsClientHttpRequestFactory();
             requestFactory.setHttpClient(httpClient);
-            return new RestTemplate(requestFactory);
+            // Buffered, so that the request carries its length: the providers get the same request as before
+            return new RestTemplate(new BufferingClientHttpRequestFactory(requestFactory));
         } catch (Exception e) {
             log.error("Failed to initialize pooling RestTemplate, using fallback", e);
             HttpComponentsClientHttpRequestFactory fallbackFactory = new HttpComponentsClientHttpRequestFactory();
