@@ -1,5 +1,9 @@
 All notable changes to this module will be documented in this file.
 
+## 1.2.5 - 2026-12-31
+- Upgraded to Java 17, spring-boot-starter-parent 2.7.18 (Spring 5.3.31) and lombok 1.18.32
+- Sequence names taken from an id format are checked before they are used in SQL
+
 ## 1.2.4 - 2023-02-06
 - Transition from 1.2.4-beta version to 1.2.4 version
 
