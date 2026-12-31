@@ -2,6 +2,7 @@ package org.egov.pg.web.controllers;
 
 import java.util.List;
 
+import org.egov.pg.utils.Utils;
 import org.egov.pg.config.RedirectSites;
 import org.egov.pg.constants.PgConstants;
 import org.egov.pg.models.Transaction;
@@ -96,7 +97,7 @@ public class RedirectController {
             StringBuilder redirectURL = new StringBuilder();
             redirectURL.append(returnURL);
             formData.remove(returnUrlKey);
-            httpHeaders.setLocation(UriComponentsBuilder.fromHttpUrl(redirectURL.toString())
+            httpHeaders.setLocation(Utils.webAddress(redirectURL.toString())
                     .queryParams(formData).build().encode().toUri());
         } 
         else if(gateway != null && gateway.equalsIgnoreCase("NTTDATA")) {
@@ -108,10 +109,10 @@ public class RedirectController {
             formData.remove("merchId");
             formData.remove(PgConstants.PG_TXN_IN_LABEL_NTTDATA);
 
-            httpHeaders.setLocation(UriComponentsBuilder.fromHttpUrl(redirectURL.toString())
+            httpHeaders.setLocation(Utils.webAddress(redirectURL.toString())
                     .queryParams(formData).build().encode().toUri());
         }else {
-            httpHeaders.setLocation(UriComponentsBuilder.fromHttpUrl(formData.get(returnUrlKey).get(0))
+            httpHeaders.setLocation(Utils.webAddress(formData.get(returnUrlKey).get(0))
                     .queryParams(formData).build().encode().toUri());
         }
 

@@ -14,13 +14,13 @@ import org.egov.pg.web.models.TransactionCriteria;
 import org.egov.pg.web.models.TransactionRequest;
 import org.egov.pg.web.models.User;
 import org.egov.tracer.model.CustomException;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.TransientDataAccessResourceException;
 
 import lombok.extern.slf4j.Slf4j;
@@ -30,13 +30,14 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
 
-import static junit.framework.TestCase.assertEquals;
-import static junit.framework.TestCase.assertTrue;
-import static org.mockito.Matchers.any;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 @Slf4j
 public class TransactionServiceTest {
 
@@ -66,7 +67,7 @@ public class TransactionServiceTest {
     private User user;
     private RequestInfo requestInfo;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         user = User.builder().userName("USER001").mobileNumber("9XXXXXXXXX").name("XYZ").tenantId("pb").emailId("").build();
         requestInfo = new RequestInfo();
@@ -111,19 +112,21 @@ public class TransactionServiceTest {
     /**
      * Test for invalid or inactive gateway
      */
-    @Test(expected = CustomException.class)
+    @Test
     public void initiateTransactionFailTest(){
-        Transaction txn = Transaction.builder().txnAmount("100")
-                .billId("ORDER0012")
-                .productInfo("Property Tax Payment")
-                .gateway("ABCD123")
-                .build();
-        TransactionRequest transactionRequest = new TransactionRequest(requestInfo, txn);
+        assertThrows(CustomException.class, () -> {
+            Transaction txn = Transaction.builder().txnAmount("100")
+                    .billId("ORDER0012")
+                    .productInfo("Property Tax Payment")
+                    .gateway("ABCD123")
+                    .build();
+            TransactionRequest transactionRequest = new TransactionRequest(requestInfo, txn);
 
-        Mockito.doThrow(new CustomException("INVALID_GATEWAY", "Invalid Gateway")).when(validator).validateCreateTxn(any(TransactionRequest.class));
-        lenient().when(gatewayService.initiateTxn(any(Transaction.class))).thenThrow(new CustomException());
+            Mockito.doThrow(new CustomException("INVALID_GATEWAY", "Invalid Gateway")).when(validator).validateCreateTxn(any(TransactionRequest.class));
+            lenient().when(gatewayService.initiateTxn(any(Transaction.class))).thenThrow(new CustomException());
 
-        Transaction resp = transactionService.initiateTransaction(transactionRequest);
+            Transaction resp = transactionService.initiateTransaction(transactionRequest);
+        });
     }
 
     /**
@@ -174,12 +177,14 @@ public class TransactionServiceTest {
     /**
      * DB error occurs while running fetch
      */
-    @Test(expected = CustomException.class)
+    @Test
     public void getTransactionsFailTest(){
-        TransactionCriteria criteria = TransactionCriteria.builder().tenantId("pb").txnId("PT_001").build();
-        when(transactionRepository.fetchTransactions(criteria)).thenThrow(new TransientDataAccessResourceException("test"));
+        assertThrows(CustomException.class, () -> {
+            TransactionCriteria criteria = TransactionCriteria.builder().tenantId("pb").txnId("PT_001").build();
+            when(transactionRepository.fetchTransactions(criteria)).thenThrow(new TransientDataAccessResourceException("test"));
 
-        transactionService.getTransactions(criteria);
+            transactionService.getTransactions(criteria);
+        });
     }
 
     @Test
@@ -215,23 +220,26 @@ public class TransactionServiceTest {
      * Invalid transaction id key,
      *  ex, ORDERID, specific to gateway
      */
-    @Test(expected = CustomException.class)
+    @Test
     public void updateTransactionFailTest(){
+        assertThrows(CustomException.class, () -> {
 
-        when(validator.validateUpdateTxn(any(Map.class))).thenThrow(new CustomException("MISSING_TXN_ID", "Cannot process request, missing transaction id"));
+            when(validator.validateUpdateTxn(any(Map.class))).thenThrow(new CustomException("MISSING_TXN_ID", "Cannot process request, missing transaction id"));
 
-        transactionService.updateTransaction(requestInfo, Collections.singletonMap("abc", "PT_001"));
-
+            transactionService.updateTransaction(requestInfo, Collections.singletonMap("abc", "PT_001"));
+        });
     }
 
     /**
      * No record of the Transaction exists in DB
      */
-    @Test(expected = CustomException.class)
+    @Test
     public void updateTransactionInvalidTxnIdTest() {
+        assertThrows(CustomException.class, () -> {
 
-        when(validator.validateUpdateTxn(any(Map.class))).thenThrow(new CustomException("TXN_NOT_FOUND", "Transaction not found"));
+            when(validator.validateUpdateTxn(any(Map.class))).thenThrow(new CustomException("TXN_NOT_FOUND", "Transaction not found"));
 
-        transactionService.updateTransaction(requestInfo, Collections.singletonMap("abc", "PT_001"));
+            transactionService.updateTransaction(requestInfo, Collections.singletonMap("abc", "PT_001"));
+        });
     }
 }

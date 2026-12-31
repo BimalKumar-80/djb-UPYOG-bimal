@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Objects;
 
 import org.egov.common.contract.request.RequestInfo;
+import org.egov.pg.utils.Utils;
 import org.egov.pg.constants.PgConstants;
 import org.egov.pg.constants.TransactionAdditionalFields;
 import org.egov.pg.models.AuditDetails;
@@ -19,7 +20,6 @@ import org.egov.pg.web.models.TransactionRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.web.util.UriComponentsBuilder;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -68,8 +68,7 @@ public class EnrichmentService {
             transaction.setAdditionalDetails(objectMapper.convertValue(additionDetailsMap,Object.class));
         }
         
-        String uri = UriComponentsBuilder
-                .fromHttpUrl(transaction.getCallbackUrl())
+        String uri = Utils.webAddress(transaction.getCallbackUrl())
                 .queryParams(new LinkedMultiValueMap<>(singletonMap(PgConstants.PG_TXN_IN_LABEL,
                         Collections.singletonList(txnId))))
                 .build()

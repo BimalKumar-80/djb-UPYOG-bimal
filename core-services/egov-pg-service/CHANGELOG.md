@@ -3,6 +3,12 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 1.2.6 - 2026-12-31
+- Moved to Java 17 and Spring Boot 3.5.16 (Spring 6.2.19), tracer and services-common 2.9.0, Quartz 2.5.2 and jsoup 1.21.2
+- The check for unsafe HTML in payment fields is part of this service, because Hibernate Validator removed it
+- An address that is not http or https is refused here, because Spring no longer refuses it
+- Unknown paths answer 400 instead of 404, and an address with an extra slash is no longer accepted
+
 ## 1.2.5 - 2026-12-31
 - The NPCI test payment page exists only when `npci.sandbox=true`, and text from the address is shown safely
 - A payment the bank reports as pending stays pending for up to `pg.pending.max.age.hours`, so a later success gets its receipt

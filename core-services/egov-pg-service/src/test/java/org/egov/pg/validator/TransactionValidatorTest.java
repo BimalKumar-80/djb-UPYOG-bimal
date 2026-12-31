@@ -1,6 +1,7 @@
 package org.egov.pg.validator;
 
-import static org.mockito.Matchers.any;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
@@ -23,13 +24,13 @@ import org.egov.pg.service.PaymentsService;
 import org.egov.pg.web.models.TransactionCriteria;
 import org.egov.pg.web.models.TransactionRequest;
 import org.egov.tracer.model.CustomException;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class TransactionValidatorTest {
 
     @Mock
@@ -48,7 +49,7 @@ public class TransactionValidatorTest {
     private List<Bill> bills;
     private Transaction txn;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         validator = new TransactionValidator(gatewayService, transactionRepository, paymentsService, props,
                 new RedirectSites("", false));
@@ -105,32 +106,34 @@ public class TransactionValidatorTest {
     /**
      * Duplicate order id and module combination
      */
-    @Test(expected = CustomException.class)
+    @Test
     public void validateCreateTxnDuplicateOrder() {
-        User user = User.builder().userName("").name("XYZ").uuid("").tenantId("").mobileNumber("9999999999").build();
-        RequestInfo requestInfo = RequestInfo.builder().userInfo(user).build();
-        TransactionRequest transactionRequest = new TransactionRequest(requestInfo, txn);
+        assertThrows(CustomException.class, () -> {
+            User user = User.builder().userName("").name("XYZ").uuid("").tenantId("").mobileNumber("9999999999").build();
+            RequestInfo requestInfo = RequestInfo.builder().userInfo(user).build();
+            TransactionRequest transactionRequest = new TransactionRequest(requestInfo, txn);
 
-        when(transactionRepository.fetchTransactions(any(TransactionCriteria.class))).thenReturn(Collections.singletonList(txn));
-        when(gatewayService.isGatewayActive(txn.getGateway())).thenReturn(true);
+            when(transactionRepository.fetchTransactions(any(TransactionCriteria.class))).thenReturn(Collections.singletonList(txn));
+            when(gatewayService.isGatewayActive(txn.getGateway())).thenReturn(true);
 
-        validator.validateCreateTxn(transactionRequest);
-
+            validator.validateCreateTxn(transactionRequest);
+        });
     }
 
     /**
      * Invalid Gateway, inactive or not available
      */
-    @Test(expected = CustomException.class)
+    @Test
     public void validateCreateTxnInvalidGateway() {
-        User user = User.builder().userName("").name("XYZ").uuid("").tenantId("").mobileNumber("9999999999").build();
-        RequestInfo requestInfo = RequestInfo.builder().userInfo(user).build();
-        TransactionRequest transactionRequest = new TransactionRequest(requestInfo, txn);
+        assertThrows(CustomException.class, () -> {
+            User user = User.builder().userName("").name("XYZ").uuid("").tenantId("").mobileNumber("9999999999").build();
+            RequestInfo requestInfo = RequestInfo.builder().userInfo(user).build();
+            TransactionRequest transactionRequest = new TransactionRequest(requestInfo, txn);
 
-        when(gatewayService.isGatewayActive(txn.getGateway())).thenReturn(false);
+            when(gatewayService.isGatewayActive(txn.getGateway())).thenReturn(false);
 
-        validator.validateCreateTxn(transactionRequest);
-
+            validator.validateCreateTxn(transactionRequest);
+        });
     }
 
 
@@ -155,24 +158,28 @@ public class TransactionValidatorTest {
     /**
      * Transaction Id not found in the request params
      */
-    @Test(expected = CustomException.class)
+    @Test
     public void validateUpdateTxnIdNotFound() {
+        assertThrows(CustomException.class, () -> {
 
-        when(gatewayService.getTxnId(any(Map.class))).thenReturn(Optional.empty());
+            when(gatewayService.getTxnId(any(Map.class))).thenReturn(Optional.empty());
 
-        validator.validateUpdateTxn(Collections.singletonMap("transactionId", "PB_PG_001"));
+            validator.validateUpdateTxn(Collections.singletonMap("transactionId", "PB_PG_001"));
+        });
     }
 
     /**
      * Invalid Transaction id, not available in our store
      */
-    @Test(expected = CustomException.class)
+    @Test
     public void validateUpdateTxnInvalidId() {
+        assertThrows(CustomException.class, () -> {
 
-        when(gatewayService.getTxnId(any(Map.class))).thenReturn(Optional.of("PB_PG_001"));
-        when(transactionRepository.fetchTransactions(any(TransactionCriteria.class))).thenReturn(Collections.emptyList());
+            when(gatewayService.getTxnId(any(Map.class))).thenReturn(Optional.of("PB_PG_001"));
+            when(transactionRepository.fetchTransactions(any(TransactionCriteria.class))).thenReturn(Collections.emptyList());
 
-        validator.validateUpdateTxn(Collections.singletonMap("transactionId", "PB_PG_001"));
+            validator.validateUpdateTxn(Collections.singletonMap("transactionId", "PB_PG_001"));
+        });
     }
 
 }
