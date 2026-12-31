@@ -1,10 +1,10 @@
 package org.egov.hrms.model;
 
 import lombok.*;
-import org.hibernate.validator.constraints.SafeHtml;
+import org.egov.hrms.web.validator.SafeHtml;
 import org.springframework.validation.annotation.Validated;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 
 @Validated
 @EqualsAndHashCode(exclude = {"auditDetails"})
