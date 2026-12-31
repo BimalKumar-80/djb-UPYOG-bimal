@@ -1,6 +1,11 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 2.9.11 - 2026-12-31
+- Spring Boot 3.5.16 and Spring Cloud Gateway 4.3.5, before 3.2.4 and 4.1.2. Java stays 17
+- Routes are still accepted under their old names (`spring.cloud.gateway.routes`), so the discovery container needs no change. New name: `spring.cloud.gateway.server.webflux.routes`
+- Services still get the `X-Forwarded` headers: `spring.cloud.gateway.server.webflux.trusted-proxies`
+
 ## 2.9.10 - 2026-12-31
 - Time limits for the services: 20 seconds to connect, 60 seconds until the answer starts (`GATEWAY_HOST_CONNECT_TIMEOUT_MILLIS`, `GATEWAY_HOST_SOCKET_TIMEOUT_MILLIS`). Before, the gateway waited without a limit
 - A service that does not answer in time gives 504, one that cannot be reached 503, before 500
