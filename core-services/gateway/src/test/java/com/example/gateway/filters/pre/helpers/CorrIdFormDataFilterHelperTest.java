@@ -17,6 +17,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -33,8 +34,10 @@ class CorrIdFormDataFilterHelperTest {
         MultiStateInstanceUtil instance = mock(MultiStateInstanceUtil.class);
         when(instance.getIsEnvironmentCentralInstance()).thenReturn(true);
         ObjectMapper mapper = new ObjectMapper();
-        MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
-        body.setAll(form);
+        MultiValueMap<String, String> body = form == null ? null : new LinkedMultiValueMap<>();
+        if (form != null) {
+            body.setAll(form);
+        }
         return Mono.from(new CorrIdFormDataFilterHelper(properties, instance, mapper, new CommonUtils(mapper))
                 .apply(MockServerWebExchange.from(MockServerHttpRequest.post(path)
                         .header("Content-Type", "application/x-www-form-urlencoded")), body)).block();
@@ -44,6 +47,11 @@ class CorrIdFormDataFilterHelperTest {
     void keycloakLogoutAndLoginNeedNoTenant() {
         assertEquals("t", send(KEYCLOAK_LOGOUT, Map.of("logout_token", "t")).getFirst("logout_token"));
         assertEquals("u", send(LOGIN, Map.of("username", "u")).getFirst("username"));
+    }
+
+    @Test
+    void aFormWithoutFieldsIsPassedOn() {
+        assertTrue(send("/svc/protected", null).isEmpty());
     }
 
     @Test

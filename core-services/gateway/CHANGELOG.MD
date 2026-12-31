@@ -1,6 +1,11 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 2.9.12 - 2026-12-31
+- Error answers of the gateway carry the content type `application/json`
+- An incomplete request (no body, no tenant on an open address) gives 400, before 401
+- A form without any field is passed on, before 500
+
 ## 2.9.11 - 2026-12-31
 - Spring Boot 3.5.16 and Spring Cloud Gateway 4.3.5, before 3.2.4 and 4.1.2. Java stays 17
 - Routes are still accepted under their old names (`spring.cloud.gateway.routes`), so the discovery container needs no change. New name: `spring.cloud.gateway.server.webflux.routes`

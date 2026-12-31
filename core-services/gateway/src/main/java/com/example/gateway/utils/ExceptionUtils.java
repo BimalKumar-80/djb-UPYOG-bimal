@@ -11,6 +11,7 @@ import org.springframework.cloud.gateway.support.TimeoutException;
 import org.springframework.core.codec.DecodingException;
 import org.springframework.core.io.buffer.DataBufferLimitException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.server.ServerWebExchange;
@@ -19,15 +20,20 @@ import reactor.core.publisher.Mono;
 import java.io.IOException;
 import java.net.ConnectException;
 import java.net.UnknownHostException;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static com.example.gateway.constants.GatewayConstants.REQUEST_INFO_FIELD_NAME_PASCAL_CASE;
 
 public class ExceptionUtils {
 
     private static final Logger logger = LoggerFactory.getLogger(ExceptionUtils.class);
+
+    /** A login does not help here: something is missing in the request itself. */
+    private static final Set<String> INCOMPLETE_REQUEST = Set.of("INVALID_REQUEST", "INVALID_TENANT_ID", "TENANT_ID_MANDATORY");
 
     public static Mono<Void> raiseErrorFilterException(ServerWebExchange exchange , Throwable e) {
 
@@ -85,8 +91,7 @@ public class ExceptionUtils {
                         "The service is not available at the moment. Please try again.", null));
             } else if (exceptionName.equalsIgnoreCase("CustomException")) {
                 CustomException ce = (CustomException) e;
-                HttpStatus status = HttpStatus.FORBIDDEN.toString().equals(ce.getCode()) ? HttpStatus.FORBIDDEN : HttpStatus.UNAUTHORIZED;
-                return _setExceptionBody(exchange, status, getErrorInfoObject(exceptionName, exceptionMessage, exceptionMessage));
+                return _setExceptionBody(exchange, statusOf(ce.getCode()), getErrorInfoObject(exceptionName, exceptionMessage, exceptionMessage));
             } else {
                 logger.error("Unhandled exception in gateway: {}", exceptionName, e);
                 return _setExceptionBody(exchange,HttpStatus.INTERNAL_SERVER_ERROR, getErrorInfoObject(exceptionName, "An unexpected internal error occurred", null));
@@ -99,9 +104,19 @@ public class ExceptionUtils {
 
     private static Mono<Void> _setExceptionBody(ServerWebExchange exchange , HttpStatus status, Object body) throws JsonProcessingException {
         exchange.getResponse().setStatusCode(status);
+        if (!exchange.getResponse().isCommitted()) {
+            exchange.getResponse().getHeaders().setContentType(MediaType.APPLICATION_JSON);
+        }
         return exchange.getResponse().writeWith(Mono.just(exchange.getResponse()
-                .bufferFactory().wrap(getObjectJSONString(body).getBytes())));
+                .bufferFactory().wrap(getObjectJSONString(body).getBytes(StandardCharsets.UTF_8))));
 
+    }
+
+    private static HttpStatus statusOf(String code) {
+        if (HttpStatus.FORBIDDEN.toString().equals(code)) {
+            return HttpStatus.FORBIDDEN;
+        }
+        return INCOMPLETE_REQUEST.contains(code) ? HttpStatus.BAD_REQUEST : HttpStatus.UNAUTHORIZED;
     }
 
     private static String getObjectJSONString(Object obj) throws JsonProcessingException {

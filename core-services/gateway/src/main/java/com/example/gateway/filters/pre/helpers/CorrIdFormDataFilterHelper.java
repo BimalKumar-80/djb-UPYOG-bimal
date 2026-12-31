@@ -16,6 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
+import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
@@ -61,7 +62,7 @@ public class CorrIdFormDataFilterHelper implements RewriteFunction<MultiValueMap
              * Adding tenantid to header for open urls, authorized urls will get ovverrided
              * in RBAC filter
              */
-            Set<String> tenantIds = commonUtils.getTenantIdsFromRequest(exchange.getRequest(), body.toSingleValueMap());
+            Set<String> tenantIds = commonUtils.getTenantIdsFromRequest(exchange.getRequest(), body == null ? null : body.toSingleValueMap());
 
             if (CollectionUtils.isEmpty(tenantIds) && isOpenRequest) {
                 throw new CustomException("INVALID_TENANT_ID", "No tenantId in the request");
@@ -78,7 +79,8 @@ public class CorrIdFormDataFilterHelper implements RewriteFunction<MultiValueMap
         exchange.getAttributes().put(CORRELATION_ID_KEY, correlationId);
         log.debug(RECEIVED_REQUEST_MESSAGE, requestURI);
 
-        return Mono.just(body);
+        // A form without any field arrives as null and cannot be passed on as such
+        return Mono.just(body == null ? new LinkedMultiValueMap<>() : body);
     }
 
 }

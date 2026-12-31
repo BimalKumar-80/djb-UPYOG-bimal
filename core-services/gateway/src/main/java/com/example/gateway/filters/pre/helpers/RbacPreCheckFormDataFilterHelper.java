@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.reactivestreams.Publisher;
 import org.springframework.cloud.gateway.filter.factory.rewrite.RewriteFunction;
 import org.springframework.stereotype.Component;
+import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
@@ -38,6 +39,6 @@ public class RbacPreCheckFormDataFilterHelper implements RewriteFunction<MultiVa
         else {
             exchange.getAttributes().put(RBAC_BOOLEAN_FLAG_NAME, true);
         }
-        return Mono.just(body);
+        return Mono.just(body == null ? new LinkedMultiValueMap<>() : body);
     }
 }
