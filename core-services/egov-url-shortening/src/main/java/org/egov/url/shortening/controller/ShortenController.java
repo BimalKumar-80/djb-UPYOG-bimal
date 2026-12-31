@@ -45,6 +45,8 @@ public class ShortenController {
         String redirectUrlString = urlConverterService.getLongURLFromID(id);
         RedirectView redirectView = new RedirectView();
         redirectView.setUrl(redirectUrlString);
+        // The saved link is opened as it is, also when it contains curly brackets
+        redirectView.setExpandUriTemplateVariables(false);
         return redirectView;
     }
 }

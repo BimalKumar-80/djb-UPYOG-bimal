@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
@@ -150,6 +151,21 @@ public class URLConverterServiceTest {
         assertNull(
                 (new URLConverterService(urlRepositories, objectMapper, restTemplate, new Producer())).getUserUUID("foo"));
         verify(restTemplate).postForObject((String) any(), (Object) any(), (Class<Object>) any(), any(Object[].class));
+    }
+
+    @Test
+    void testIndexDataWhenTagOrValueIsMissing() {
+        Producer producer = mock(Producer.class);
+        URLConverterService service = new URLConverterService(new ArrayList<>(), new ObjectMapper(),
+                mock(RestTemplate.class), producer);
+        ReflectionTestUtils.setField(service, "hostName", "https://a.test/");
+        ReflectionTestUtils.setField(service, "serverContextPath", "/egov-url-shortening");
+        ReflectionTestUtils.setField(service, "kafkaTopic", "topic");
+
+        service.indexData("https://a.test/x?flag&name=&=&channel=sms", "abc");
+        service.indexData("https://a.test/x?channel=sms&tag=billPayment", "abc");
+
+        verify(producer, times(2)).push(eq("topic"), any());
     }
 
     @Test

@@ -3,6 +3,11 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 1.2.1 - 2027-01-01
+
+- A link for SMS or WhatsApp without a `tag`, or with a parameter without a value, opens
+- A link with curly brackets opens
+
 ## 1.2.0 - 2027-01-01
 
 - Moved to Java 17 and Spring Boot 3.5.16
