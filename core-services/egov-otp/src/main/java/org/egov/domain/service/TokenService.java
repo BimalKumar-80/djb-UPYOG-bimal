@@ -4,6 +4,8 @@ import static org.apache.commons.lang3.RandomStringUtils.randomNumeric;
 
 import java.util.UUID;
 
+import org.egov.domain.exception.TokenAlreadyUsedException;
+import org.egov.domain.exception.TokenUpdateException;
 import org.egov.domain.exception.TokenValidationFailureException;
 import org.egov.domain.exception.TokenValidationLockoutException;
 import org.egov.domain.model.Token;
@@ -90,7 +92,7 @@ public class TokenService {
         if (otpSecurityService.isLockedOut(tenantId, identity)) {
             long remainingSeconds = otpSecurityService.getRemainingLockoutSeconds(tenantId, identity);
             long remainingMinutes = Math.max(1, (remainingSeconds + 59) / 60);
-            log.warn("OTP_VALIDATE_LOCKED: Identity {} is currently locked out. Remaining seconds: {}", identity, remainingSeconds);
+            log.warn("OTP_VALIDATE_LOCKED: Identity {} is currently locked out. Remaining seconds: {}", LogMask.mask(identity), remainingSeconds);
             throw new TokenValidationLockoutException(
                     "Account is temporarily locked due to excessive failed OTP attempts. Please try again after "
                             + remainingMinutes + " minute(s).",
@@ -104,7 +106,7 @@ public class TokenService {
 
         log.info("OTP_VALIDATE: tenantId={}, identity={}, encryptOTP={}, tokenCount={}",
                 tenantId,
-                identity,
+                LogMask.mask(identity),
                 otpConfiguration.isEncryptOTP(),
                 tokenCount);
 
@@ -114,12 +116,11 @@ public class TokenService {
         }
 
         for (Token t: tokens.getTokens()) {
-            log.info("Token check : getNumber = {}, getUuid = {}, getTenantId = {}, getIdentity ={}, getExpiryDateTime = {} ",
-                    t.getNumber(), t.getUuid(), t.getTenantId(), t.getIdentity(), t.getExpiryDateTime());
+            log.info("OTP_CHECK: tokenId={}, tenantId={}, expiry={}", t.getUuid(), t.getTenantId(), t.getExpiryDateTime());
             if (!otpConfiguration.isEncryptOTP() && validateRequest.getOtp().equalsIgnoreCase(t.getNumber())
                     || otpConfiguration.isEncryptOTP() && passwordEncoder.matches(validateRequest.getOtp(), t.getNumber())) {
                 log.info("OTP_MATCHED: tokenId={} -> marking validated", t.getUuid());
-                tokenRepository.markAsValidated(t);
+                markAsUsed(t);
                 // Validation succeeded -> clear failed attempt history
                 otpSecurityService.recordSuccess(tenantId, identity);
                 return t;
@@ -127,6 +128,16 @@ public class TokenService {
         }
 
         throw handleFailedAttempt(tenantId, identity);
+    }
+
+    /** Only one of several requests with the same code gets through; the database decides which. */
+    private void markAsUsed(Token token) {
+        try {
+            tokenRepository.markAsValidated(token);
+        } catch (TokenUpdateException e) {
+            log.warn("OTP_ALREADY_USED: tokenId={}", token.getUuid());
+            throw new TokenAlreadyUsedException();
+        }
     }
 
     private RuntimeException handleFailedAttempt(String tenantId, String identity) {
@@ -139,7 +150,7 @@ public class TokenService {
             tokenRepository.invalidateTokens(tenantId, identity);
             long lockoutMinutes = Math.max(1, (lockoutDuration + 59) / 60);
             log.warn("OTP_VALIDATE_MAX_EXCEEDED: Identity {} reached max failed attempts ({}/{}). Active tokens invalidated and locked for {} seconds.",
-                    identity, failedAttempts, maxAttempts, lockoutDuration);
+                    LogMask.mask(identity), failedAttempts, maxAttempts, lockoutDuration);
             return new TokenValidationLockoutException(
                     "Maximum OTP validation attempts exceeded. Active OTP has been invalidated. Please try again after "
                             + lockoutMinutes + " minute(s) or request a new OTP.",
@@ -148,7 +159,7 @@ public class TokenService {
         } else {
             int remaining = maxAttempts - failedAttempts;
             log.warn("OTP_VALIDATE_FAILED: Identity {} failed validation. Attempt {} of {}. Remaining: {}",
-                    identity, failedAttempts, maxAttempts, remaining);
+                    LogMask.mask(identity), failedAttempts, maxAttempts, remaining);
             return new TokenValidationFailureException(
                     "Invalid OTP. " + remaining + " attempt(s) remaining.",
                     remaining

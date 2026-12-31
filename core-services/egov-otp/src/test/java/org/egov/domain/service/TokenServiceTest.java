@@ -87,6 +87,17 @@ public class TokenServiceTest {
         order.verify(tokenRepository).save(any(Token.class));
     }
 
+    /** Two requests with the same code at the same moment: both find it unused, the database accepts one. */
+    @Test(expected = TokenAlreadyUsedException.class)
+    public void test_should_refuse_a_code_that_another_request_used_first() {
+        final ValidateRequest request = new ValidateRequest("tenant", "123456", "identity");
+        final Token token = Token.builder().uuid("id").number(new BCryptPasswordEncoder().encode("123456")).build();
+        when(tokenRepository.findByIdentityAndTenantId(request)).thenReturn(new Tokens(Collections.singletonList(token)));
+        when(tokenRepository.markAsValidated(token)).thenThrow(new org.egov.domain.exception.TokenUpdateException(token));
+
+        tokenService.validate(request);
+    }
+
     @Test
     @Ignore
     public void test_should_validate_token_request() {
