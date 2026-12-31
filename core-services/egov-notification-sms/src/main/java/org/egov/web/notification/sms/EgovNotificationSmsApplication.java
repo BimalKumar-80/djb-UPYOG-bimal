@@ -1,15 +1,13 @@
 package org.egov.web.notification.sms;
 
+import org.egov.web.notification.sms.utils.ProviderTls;
 import org.apache.hc.client5.http.config.ConnectionConfig;
 import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
-import org.apache.hc.client5.http.ssl.DefaultClientTlsStrategy;
-import org.apache.hc.client5.http.ssl.NoopHostnameVerifier;
 import org.apache.hc.core5.util.Timeout;
-import org.apache.hc.core5.ssl.SSLContexts;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -35,7 +33,6 @@ import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 import jakarta.annotation.*;
-import javax.net.ssl.SSLContext;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ThreadPoolExecutor;
 
@@ -71,14 +68,11 @@ public class EgovNotificationSmsApplication {
             @Value("${http.pool.default.max.per.route:50}") int defaultMaxPerRoute,
             @Value("${http.connect.timeout:5000}") int connectTimeout,
             @Value("${http.socket.timeout:10000}") int socketTimeout,
-            @Value("${http.connection.request.timeout:3000}") int connectionRequestTimeout) {
+            @Value("${http.connection.request.timeout:3000}") int connectionRequestTimeout,
+            @Value("${sms.verify.certificate:true}") boolean verifyCertificate) {
         try {
-            SSLContext sslContext = SSLContexts.custom()
-                    .loadTrustMaterial(null, (chain, authType) -> true)
-                    .build();
-
             PoolingHttpClientConnectionManager connectionManager = PoolingHttpClientConnectionManagerBuilder.create()
-                    .setTlsSocketStrategy(new DefaultClientTlsStrategy(sslContext, NoopHostnameVerifier.INSTANCE))
+                    .setTlsSocketStrategy(ProviderTls.strategy(verifyCertificate))
                     .setMaxConnTotal(maxTotal)
                     .setMaxConnPerRoute(defaultMaxPerRoute)
                     .setDefaultConnectionConfig(ConnectionConfig.custom()

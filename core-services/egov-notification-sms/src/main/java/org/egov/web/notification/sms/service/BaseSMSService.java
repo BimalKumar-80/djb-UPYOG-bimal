@@ -1,10 +1,9 @@
 package org.egov.web.notification.sms.service;
 
+import org.egov.web.notification.sms.utils.ProviderTls;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
-import org.apache.hc.client5.http.ssl.DefaultClientTlsStrategy;
-import org.apache.hc.client5.http.ssl.NoopHostnameVerifier;
 import org.egov.web.notification.sms.utils.LogMask;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.jayway.jsonpath.*;
@@ -167,10 +166,10 @@ abstract public class BaseSMSService implements SMSService, SMSBodyBuilder {
             if (value.startsWith("$")) {
                 switch (value) {
                     case "$username":
-                        map.add(key, /*smsProperties.getUsername()*/"pbdwss.sms");
+                        map.add(key, smsProperties.getUsername());
                         break;
                     case "$password":
-                        map.add(key, /*smsProperties.getPassword()*/"Nkyf%403254");
+                        map.add(key, smsProperties.getPassword());
                         break;
                     case "$senderid":
                         map.add(key, smsProperties.getSenderid());
@@ -224,23 +223,12 @@ abstract public class BaseSMSService implements SMSService, SMSBodyBuilder {
     }
 
     @PostConstruct
-    protected void setupSSL() {
+    protected void setupSSL() throws GeneralSecurityException {
         if (!smsProperties.isVerifySSL()) {
 
-            SSLContext ctx = null;
-            try {
-
-                ctx =  SSLContext.getInstance("SSL");
-                ctx.init(null, null, SecureRandom.getInstance("SHA1PRNG"));
-
-            } catch (NoSuchAlgorithmException e) {
-                e.printStackTrace();
-            } catch (KeyManagementException e) {
-                e.printStackTrace();
-            }
             CloseableHttpClient httpClient = HttpClients.custom()
                     .setConnectionManager(PoolingHttpClientConnectionManagerBuilder.create()
-                            .setTlsSocketStrategy(new DefaultClientTlsStrategy(ctx, NoopHostnameVerifier.INSTANCE))
+                            .setTlsSocketStrategy(ProviderTls.strategy(smsProperties.isVerifyCertificate()))
                             .build())
                     .disableAutomaticRetries()
                     .build();

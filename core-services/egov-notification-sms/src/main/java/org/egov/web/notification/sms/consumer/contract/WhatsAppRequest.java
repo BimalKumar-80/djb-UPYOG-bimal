@@ -49,4 +49,14 @@ public class WhatsAppRequest {
                 .namedParameters(namedParameters)
                 .build();
     }
+
+    /** For the error and expiry topics: an OTP is of no use there and must not stay readable. */
+    public WhatsAppRequest withoutOtp() {
+        if (Category.isOtp(category, templateKey, templateName)) {
+            message = null;
+            parameters = null;
+            namedParameters = null;
+        }
+        return this;
+    }
 }

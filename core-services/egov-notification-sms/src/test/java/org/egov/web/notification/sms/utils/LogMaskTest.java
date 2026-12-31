@@ -45,4 +45,23 @@ public class LogMaskTest {
             assertFalse(message.toString().contains(MOBILE));
         }
     }
+
+    @Test
+    public void anOtpIsNotKeptOnTheErrorTopicButOtherMessagesAre() {
+        SMSRequest otp = new SMSRequest();
+        otp.setMobileNumber(MOBILE);
+        otp.setMessage("Your OTP is " + CODE);
+        otp.setUsers(new String[]{"eKycOtpSend", CODE});
+        assertNull(otp.withoutOtp().getMessage());
+        assertEquals(1, otp.getUsers().length);
+        assertEquals(MOBILE, otp.getMobileNumber());
+
+        WhatsAppRequest whatsApp = WhatsAppRequest.builder().templateName("djb_portal_otp_verification")
+                .parameters(Arrays.asList(CODE)).build();
+        assertNull(whatsApp.withoutOtp().getParameters());
+
+        SMSRequest bill = new SMSRequest();
+        bill.setMessage("Your bill is due");
+        assertEquals("Your bill is due", bill.withoutOtp().getMessage());
+    }
 }
