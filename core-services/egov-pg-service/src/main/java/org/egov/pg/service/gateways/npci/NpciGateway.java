@@ -12,8 +12,6 @@ import org.springframework.core.env.Environment;
 import org.springframework.http.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
@@ -59,38 +57,9 @@ public class NpciGateway implements Gateway {
         ORIGINAL_RETURN_URL_KEY = environment.getProperty("npci.original.return.url.key", "originalreturnurl");
     }
 
-    /**
-     * Extracts the Authorization or auth-token header from the incoming request context.
-     * This is required to append the auth-token to the redirect URL so that the citizen
-     * does not lose their session when redirected to the gateway/sandbox.
-     */
-    private String extractAuthToken() {
-        try {
-            ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-            if (attributes != null) {
-                // Check for 'Authorization' header first (e.g. "Bearer eyJhbG...")
-                String authToken = attributes.getRequest().getHeader("Authorization");
-                if (authToken != null && authToken.toLowerCase().startsWith("bearer ")) {
-                    authToken = authToken.substring(7).trim();
-                }
-                // Fallback to checking 'auth-token' header if Authorization is absent
-                if (authToken == null || authToken.trim().isEmpty()) {
-                    authToken = attributes.getRequest().getHeader("auth-token");
-                }
-                return authToken != null ? authToken : "";
-            }
-        } catch (Exception e) {
-            log.error("NpciGateway: Failed to extract auth-token from request headers", e);
-        }
-        return "";
-    }
-
     @Override
     public URI generateRedirectURI(Transaction transaction) {
         log.info("NpciGateway: Generating redirect URI for txnId={}", transaction.getTxnId());
-
-        // Fetch the auth token from the incoming _create request
-        String authToken = extractAuthToken();
 
         if (SANDBOX) {
             log.info("NpciGateway: Sandbox mode enabled, redirecting to mock payment page");
@@ -107,11 +76,6 @@ public class NpciGateway implements Gateway {
                         + "?txnId=" + transaction.getTxnId()
                         + "&amount=" + transaction.getTxnAmount()
                         + "&callbackUrl=" + java.net.URLEncoder.encode(transaction.getCallbackUrl(), "UTF-8");
-
-                // Append the auth-token to the URL if it exists
-                if (!authToken.isEmpty()) {
-                    redirectUrl += "&auth-token=" + authToken;
-                }
                 return URI.create(redirectUrl);
 
             } catch (Exception e) {
@@ -119,16 +83,11 @@ public class NpciGateway implements Gateway {
                 String callbackUrl = transaction.getCallbackUrl();
                 String separator = callbackUrl.contains("?") ? "&" : "?";
                 String fallbackUrl = callbackUrl + separator + "eg_pg_txnid=" + transaction.getTxnId();
-
-                // Append the auth-token to the fallback URL if it exists
-                if (!authToken.isEmpty()) {
-                    fallbackUrl += "&auth-token=" + authToken;
-                }
                 return URI.create(fallbackUrl);
             }
         }
 
-        String returnUrl = getReturnUrl(transaction.getCallbackUrl(), REDIRECT_URL, authToken);
+        String returnUrl = getReturnUrl(transaction.getCallbackUrl(), REDIRECT_URL);
 
         Map<String, String> params = new LinkedHashMap<>();
         params.put("merchantId",     MERCHANT_ID);
@@ -155,8 +114,6 @@ public class NpciGateway implements Gateway {
     public String generateRedirectFormData(Transaction transaction) {
         log.info("NpciGateway: Generating form data for txnId={}", transaction.getTxnId());
 
-        String authToken = extractAuthToken();
-
         Map<String, String> params = new LinkedHashMap<>();
         params.put("merchantId",   MERCHANT_ID);
         params.put("orderId",      transaction.getTxnId());
@@ -164,7 +121,7 @@ public class NpciGateway implements Gateway {
         params.put("currency",     CURRENCY);
         params.put("customerId",   transaction.getUser() != null ? transaction.getUser().getUuid() : "");
         params.put("mobileNumber", transaction.getUser() != null ? transaction.getUser().getMobileNumber() : "");
-        params.put("returnUrl",    getReturnUrl(transaction.getCallbackUrl(), REDIRECT_URL, authToken));
+        params.put("returnUrl",    getReturnUrl(transaction.getCallbackUrl(), REDIRECT_URL));
         params.put("consumerCode", transaction.getConsumerCode());
         params.put("txnDateTime",  String.valueOf(System.currentTimeMillis()));
         params.put("checksum",     generateChecksum(params, MERCHANT_SECRET_KEY));
@@ -278,13 +235,9 @@ public class NpciGateway implements Gateway {
     @Override
     public String transactionIdKeyInResponse() { return "orderId"; }
 
-    private String getReturnUrl(String callbackUrl, String baseRedirectUrl, String authToken) {
-        UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(baseRedirectUrl)
-                .queryParam(ORIGINAL_RETURN_URL_KEY, callbackUrl);
-        if (authToken != null && !authToken.isEmpty()) {
-            builder.queryParam("auth-token", authToken);
-        }
-        return builder.build().toUriString();
+    private String getReturnUrl(String callbackUrl, String baseRedirectUrl) {
+        return UriComponentsBuilder.fromHttpUrl(baseRedirectUrl)
+                .queryParam(ORIGINAL_RETURN_URL_KEY, callbackUrl).build().toUriString();
     }
 
     private String generateChecksum(Map<String, String> params, String secretKey) {

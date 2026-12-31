@@ -16,6 +16,7 @@ import java.util.stream.Collectors;
 
 import org.egov.common.contract.request.RequestInfo;
 import org.egov.pg.config.AppProperties;
+import org.egov.pg.config.RedirectSites;
 import org.egov.pg.models.AuditDetails;
 import org.egov.pg.models.BankAccount;
 import org.egov.pg.models.CollectionPayment;
@@ -58,6 +59,7 @@ class PaymentFlowFixture {
         when(props.getUpdateTxnTopic()).thenReturn("update");
         when(props.getSaveTxnDumpTopic()).thenReturn("save-dump");
         when(props.getUpdateTxnDumpTopic()).thenReturn("update-dump");
+        when(props.getPendingMaxAgeHours()).thenReturn(24);
         when(props.getEarlyReconcileJobRunInterval()).thenReturn(15);
         when(props.getCollectionServiceHost()).thenReturn("http://collection/");
         when(props.getPaymentCreatePath()).thenReturn("create");
@@ -89,7 +91,8 @@ class PaymentFlowFixture {
         ReflectionTestUtils.setField(payments, "mapper", mapper);
 
         GatewayService gatewayService = new GatewayService(Arrays.asList(gateways));
-        validator = new TransactionValidator(gatewayService, transactions, payments, props);
+        validator = new TransactionValidator(gatewayService, transactions, payments, props,
+                new RedirectSites("djb.example", true));
         ReflectionTestUtils.setField(validator, "npciSandbox", npciSandbox);
         service = new TransactionService(validator, gatewayService, producer, transactions, payments,
                 new EnrichmentService(idGen, accounts, mapper, users), props);
@@ -123,13 +126,17 @@ class PaymentFlowFixture {
         txn.setTxnId(TXN_ID);
         txn.setTxnStatus(status);
         txn.setAdditionalDetails(mapper.createObjectNode());
-        txn.setAuditDetails(AuditDetails.builder().createdBy("starter").createdTime(1000L).build());
+        txn.setAuditDetails(AuditDetails.builder().createdBy("starter").createdTime(System.currentTimeMillis()).build());
         stored.add(txn);
     }
 
     static RequestInfo requestBy(String uuid) {
+        return requestBy(uuid, "CITIZEN");
+    }
+
+    static RequestInfo requestBy(String uuid, String type) {
         return RequestInfo.builder().userInfo(
-                org.egov.common.contract.request.User.builder().uuid(uuid).build()).build();
+                org.egov.common.contract.request.User.builder().uuid(uuid).type(type).build()).build();
     }
 
     Transaction start(Transaction txn) {

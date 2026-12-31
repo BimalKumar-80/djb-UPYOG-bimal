@@ -118,8 +118,8 @@ public class TransactionsApiControllerTest {
 
     @Test
     public void transactionsV1SearchPostSuccess() throws Exception {
-        when(transactionService.getTransactions(any(TransactionCriteria.class))).thenReturn(Collections.singletonList
-                (new Transaction()));
+        when(transactionService.getTransactions(any(TransactionCriteria.class), any())).thenReturn(
+                Collections.singletonList(new Transaction()));
 
         mockMvc.perform(post("/transaction/v1/_search").param("txnId", "PT_001").contentType
                 (MediaType
@@ -135,6 +135,18 @@ public class TransactionsApiControllerTest {
         mockMvc.perform(post("/transaction/v1/_search").contentType(MediaType
                 .APPLICATION_JSON_UTF8))
                 .andExpect(status().isBadRequest());
+    }
+
+    /** The payment screens treat every status except FAILURE as paid. */
+    @Test
+    public void aPendingPaymentIsNeverShownAsPaid() throws Exception {
+        when(transactionService.updateTransaction(any(), any())).thenReturn(Collections.singletonList(
+                Transaction.builder().txnStatus(Transaction.TxnStatusEnum.PENDING).build()));
+
+        mockMvc.perform(post("/transaction/v1/_update").contentType(MediaType.APPLICATION_JSON_UTF8).content("{}"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .jsonPath("$.Transaction[0].txnStatus").value("FAILURE"));
     }
 
     @Test

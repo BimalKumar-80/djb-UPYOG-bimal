@@ -3,6 +3,17 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 1.2.5 - 2026-12-31
+- The NPCI test payment page exists only when `npci.sandbox=true`, and text from the address is shown safely
+- A payment the bank reports as pending stays pending for up to `pg.pending.max.age.hours`, so a later success gets its receipt
+- Opening the success page of a paid payment again changes nothing
+- The login token is no longer part of the payment page address, and is not logged
+- A citizen sees only payments they started or are the payer for
+- The pending check covers every bill being paid
+- Return addresses are checked against `pg.redirect.allowed.hosts`; unknown sites are only logged until `pg.redirect.block.unknown=true`
+- The NTTDATA password and keys are settings (`nttdata.merchant.password`, `hash.key`, `request.key`, `response.key`)
+- One payment that cannot be updated no longer stops the reconciliation jobs
+
 ## 1.2.4 - 2023-02-06
 - Transition from 1.2.4-beta version to 1.2.4 version
 

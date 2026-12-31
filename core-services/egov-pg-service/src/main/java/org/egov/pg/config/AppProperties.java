@@ -98,9 +98,13 @@ public class AppProperties {
 
     private final String internalMicroserviceUserType;
 
+    /** How long a payment the bank reports as pending may block its bill. */
+    private final Integer pendingMaxAgeHours;
+
     @Autowired
     public AppProperties(Environment environment){
         this.earlyReconcileJobRunInterval = Integer.valueOf(environment.getRequiredProperty("pg.earlyReconcileJobRunInterval.mins"));
+        this.pendingMaxAgeHours = Integer.valueOf(environment.getRequiredProperty("pg.pending.max.age.hours"));
         this.saveTxnTopic = environment.getRequiredProperty("persister.save.pg.txns");
         this.updateTxnTopic = environment.getRequiredProperty("persister.update.pg.txns");
         this.saveTxnDumpTopic = environment.getRequiredProperty("persister.save.pg.txnsDump");

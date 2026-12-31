@@ -1,11 +1,15 @@
 package org.egov.pg.service.jobs;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.concurrent.TimeUnit;
 
@@ -21,6 +25,7 @@ import org.egov.pg.web.models.TransactionCriteria;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.quartz.Job;
 import org.springframework.test.util.ReflectionTestUtils;
 
 /** The two jobs that ask the bank again about payments still pending. */
@@ -63,6 +68,20 @@ class ReconciliationJobsTest {
         assertMinutesBefore(before, 30, range[1]);
     }
 
+    @Test
+    void onePaymentThatFailsDoesNotStopTheOthers() {
+        when(repository.fetchTransactionsByTimeRange(any(), any(), any())).thenReturn(Arrays.asList(
+                Transaction.builder().txnId("BROKEN").build(), Transaction.builder().txnId("T1").build()));
+        when(service.updateTransaction(any(), eq(Collections.singletonMap("eg_pg_txnid", "BROKEN"))))
+                .thenThrow(new IllegalStateException("bank not reachable"));
+
+        for (Job job : new Job[] {prepare(new EarlyReconciliationJob()), prepare(new DailyReconciliationJob())}) {
+            clearInvocations(service);
+            assertDoesNotThrow(() -> job.execute(null));
+            verify(service).updateTransaction(any(), eq(Collections.singletonMap("eg_pg_txnid", "T1")));
+        }
+    }
+
     private <T> T prepare(T job) {
         ReflectionTestUtils.setField(job, "appProperties", props);
         ReflectionTestUtils.setField(job, "transactionService", service);
@@ -74,7 +93,7 @@ class ReconciliationJobsTest {
     private long[] checkedRange() {
         ArgumentCaptor<RequestInfo> request = ArgumentCaptor.forClass(RequestInfo.class);
         verify(service).updateTransaction(request.capture(),
-                org.mockito.ArgumentMatchers.eq(Collections.singletonMap("eg_pg_txnid", "T1")));
+                eq(Collections.singletonMap("eg_pg_txnid", "T1")));
         assertEquals("system-user", request.getValue().getUserInfo().getUuid());
         assertEquals("SYSTEM", request.getValue().getUserInfo().getType());
 

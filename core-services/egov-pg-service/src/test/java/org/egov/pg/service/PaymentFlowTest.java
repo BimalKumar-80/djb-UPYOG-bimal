@@ -4,8 +4,10 @@ import static org.egov.pg.service.PaymentFlowFixture.TXN_ID;
 import static org.egov.pg.service.PaymentFlowFixture.VALIDATE_PAYMENT;
 import static org.egov.pg.service.PaymentFlowFixture.bank;
 import static org.egov.pg.service.PaymentFlowFixture.payment;
+import static org.egov.pg.service.PaymentFlowFixture.requestBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -13,15 +15,21 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 import java.math.BigDecimal;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
+import org.egov.common.contract.request.RequestInfo;
 import org.egov.pg.models.CollectionPayment;
 import org.egov.pg.models.Transaction;
 import org.egov.pg.models.Transaction.TxnStatusEnum;
 import org.egov.pg.models.enums.CollectionPaymentModeEnum;
 import org.egov.pg.service.gateways.nttdata.NttdataGateway;
+import org.egov.pg.web.models.TransactionCriteria;
 import org.egov.tracer.model.CustomException;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.mock.env.MockEnvironment;
 import org.springframework.web.client.RestTemplate;
 
@@ -169,10 +177,116 @@ class PaymentFlowTest {
         assertEquals("TXN_UPDATE_NOT_FOUND", assertThrows(CustomException.class, flow::openSuccessPage).getCode());
     }
 
+    @Test
+    void aPaymentPendingAtTheBankStaysPendingAndCanStillGetItsReceipt() {
+        PaymentFlowFixture pending = pendingAtTheBank();
+
+        assertEquals(TxnStatusEnum.PENDING, pending.openSuccessPage().getTxnStatus());
+        assertEquals(Collections.singletonList(TxnStatusEnum.PENDING), pending.saved("update"));
+        assertTrue(pending.receiptsRequested().isEmpty());
+
+        flow.stored.addAll(pending.stored);
+        assertEquals(TxnStatusEnum.SUCCESS, flow.openSuccessPage().getTxnStatus());
+        assertEquals(1, flow.receiptsRequested().size());
+    }
+
+    @Test
+    void aPaymentPendingForTooLongIsAFailure() {
+        PaymentFlowFixture pending = pendingAtTheBank();
+        pending.stored.get(0).getAuditDetails().setCreatedTime(System.currentTimeMillis() - TimeUnit.HOURS.toMillis(25));
+
+        assertEquals(TxnStatusEnum.FAILURE, pending.openSuccessPage().getTxnStatus());
+    }
+
+    /** Some gateways return the payment unchanged when they do not know it. */
+    @Test
+    void aPaymentTheBankDoesNotKnowIsAFailure() {
+        PaymentFlowFixture pending = pendingAtTheBank();
+        org.mockito.Mockito.doAnswer(call -> call.getArgument(0)).when(pendingBank).fetchStatus(any(), any());
+
+        assertEquals(TxnStatusEnum.FAILURE, pending.openSuccessPage().getTxnStatus());
+    }
+
+    @Test
+    void refreshingAPaidPageChangesNothing() {
+        flow.store(payment("AXIS", "bill-1", "100"), TxnStatusEnum.SUCCESS);
+
+        Transaction shown = flow.openSuccessPage();
+
+        assertEquals(TxnStatusEnum.SUCCESS, shown.getTxnStatus());
+        assertEquals("WS/1", shown.getConsumerCode());
+        assertEquals("dl.djb", shown.getTenantId());
+        assertTrue(flow.receiptsRequested().isEmpty());
+        assertTrue(flow.saved("update").isEmpty());
+        verify(successBank, never()).fetchStatus(any(), any());
+    }
+
+    @Test
+    void theBillIdMustBeOneOfTheBillsPaid() {
+        flow.store(payment("AXIS", "bill-1", "100"), TxnStatusEnum.PENDING);
+        Transaction second = payment("AXIS", "bill-1", "100");
+        second.setBillId("bill-2");
+
+        assertThrows(CustomException.class, () -> flow.start(second));
+    }
+
+    @Test
+    void aPendingPaymentForAnyOfTheBillsStopsANewOne() {
+        flow.store(payment("AXIS", "bill-2", "50"), TxnStatusEnum.PENDING);
+        Transaction both = payment("AXIS", "bill-1", "100");
+        both.setTaxAndPayments(Arrays.asList(payment("AXIS", "bill-1", "50").getTaxAndPayments().get(0),
+                payment("AXIS", "bill-2", "50").getTaxAndPayments().get(0)));
+
+        assertEquals("TXN_ABRUPTLY_DISCARDED", refusal(both));
+    }
+
+    @Test
+    void aReturnAddressOutsideTheListIsRefusedBeforeAnyMoneyIsPaid() {
+        Transaction txn = payment("AXIS", "bill-1", "100");
+        txn.setCallbackUrl("https://other.example/success");
+
+        assertEquals("INVALID_CALLBACK_URL", refusal(txn));
+    }
+
+    @Test
+    void onlyThePayerTheStarterAndStaffCanUpdateAPayment() {
+        flow.store(payment("AXIS", "bill-1", "100"), TxnStatusEnum.PENDING);
+        Map<String, String> params = Collections.singletonMap("eg_pg_txnid", TXN_ID);
+
+        assertEquals("TXN_UPDATE_NOT_FOUND", assertThrows(CustomException.class,
+                () -> flow.service.updateTransaction(requestBy("stranger"), params)).getCode());
+        assertTrue(flow.receiptsRequested().isEmpty());
+        for (RequestInfo allowed : Arrays.asList(requestBy("starter"), requestBy("payer"),
+                requestBy("clerk", "EMPLOYEE"), requestBy("system-user", "SYSTEM")))
+            assertEquals(TxnStatusEnum.SUCCESS, flow.service.updateTransaction(allowed, params).get(0).getTxnStatus());
+    }
+
+    @Test
+    void aSearchIsLimitedToTheCitizenAndNotToStaff() {
+        ArgumentCaptor<TransactionCriteria> asked = ArgumentCaptor.forClass(TransactionCriteria.class);
+        TransactionCriteria forged = TransactionCriteria.builder().visibleTo("someone-else").build();
+
+        flow.service.getTransactions(forged, requestBy("starter"));
+        flow.service.getTransactions(new TransactionCriteria(), requestBy("clerk", "EMPLOYEE"));
+
+        verify(flow.transactions, org.mockito.Mockito.times(2)).fetchTransactions(asked.capture());
+        assertEquals("starter", asked.getAllValues().get(0).getVisibleTo());
+        assertNull(asked.getAllValues().get(1).getVisibleTo());
+    }
+
+    private final Gateway pendingBank = bank("AXIS", "vpc_MerchTxnRef", TxnStatusEnum.PENDING, "100.00");
+
+    private PaymentFlowFixture pendingAtTheBank() {
+        PaymentFlowFixture pending = new PaymentFlowFixture(false, pendingBank);
+        pending.store(payment("AXIS", "bill-1", "100"), TxnStatusEnum.PENDING);
+        return pending;
+    }
+
     private static Gateway nttdata() {
         MockEnvironment settings = new MockEnvironment().withProperty("nttdata.active", "true");
         for (String name : new String[] {"merchant.id", "merchant.checkout.host", "gateway.url.atom", "gateway.url.status",
-                "redirect.url", "original.return.url.key"})
+                "merchant.password", "merchant.hash.key",
+                "merchant.request.key", "merchant.response.key", "redirect.url", "original.return.url.key"})
             settings.setProperty("nttdata." + name, "x");
         return new NttdataGateway(new RestTemplate(), new ObjectMapper(), settings);
     }

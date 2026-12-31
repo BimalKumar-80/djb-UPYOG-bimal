@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import java.util.Collections;
 
+import org.egov.pg.config.RedirectSites;
 import org.egov.pg.models.Transaction;
 import org.egov.pg.service.TransactionService;
 import org.junit.jupiter.api.Test;
@@ -26,7 +27,8 @@ class RedirectControllerTest {
     private final MockMvc mvc = MockMvcBuilders.standaloneSetup(controller()).build();
 
     private RedirectController controller() {
-        RedirectController controller = new RedirectController(transactions);
+        RedirectController controller = new RedirectController(transactions,
+                new RedirectSites("djb.example", true));
         ReflectionTestUtils.setField(controller, "defaultURL", HOME);
         ReflectionTestUtils.setField(controller, "returnUrlKey", "originalreturnurl");
         return controller;
@@ -48,6 +50,11 @@ class RedirectControllerTest {
     @Test
     void anAnswerWithoutAReturnAddressGoesToTheCitizenHomePage() throws Exception {
         assertEquals(HOME, returnFrom("PAYGOV", "status", "S"));
+    }
+
+    @Test
+    void anUnknownReturnSiteGoesToTheCitizenHomePage() throws Exception {
+        assertEquals(HOME, returnFrom("PAYGOV", "originalreturnurl", "https://other.example/?eg_pg_txnid=T1"));
     }
 
     private String returnFrom(String gateway, String... fields) throws Exception {

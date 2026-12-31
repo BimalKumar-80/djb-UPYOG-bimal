@@ -429,7 +429,6 @@ public class PayGovGateway implements Gateway {
             String requestmsg =SEPERATOR+ PAYGOV_MERCHENT_ID +SEPERATOR+currentStatus.getTxnId();
             params.add("requestMsg", requestmsg);
             HttpEntity<MultiValueMap<String, String>> entity = new HttpEntity<>(params, headers);
-            log.debug("Auth Info : "+ authStr);
             log.debug("requestmsg : "+ requestmsg);
             // make a request
             ResponseEntity<String> response = new RestTemplate().exchange(GATEWAY_TRANSACTION_STATUS_URL, HttpMethod.POST, entity, String.class);

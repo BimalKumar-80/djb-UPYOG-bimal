@@ -12,6 +12,7 @@ import java.util.Optional;
 import org.egov.common.contract.request.RequestInfo;
 import org.egov.common.contract.request.User;
 import org.egov.pg.config.AppProperties;
+import org.egov.pg.config.RedirectSites;
 import org.egov.pg.models.Bill;
 import org.egov.pg.models.BillDetail;
 import org.egov.pg.models.TaxAndPayment;
@@ -49,7 +50,8 @@ public class TransactionValidatorTest {
 
     @Before
     public void setUp() {
-        validator = new TransactionValidator(gatewayService, transactionRepository, paymentsService, props);
+        validator = new TransactionValidator(gatewayService, transactionRepository, paymentsService, props,
+                new RedirectSites("", false));
         TaxAndPayment taxAndPayment = TaxAndPayment.builder()
                 .amountPaid(new BigDecimal("100"))
                 .taxAmount(new BigDecimal("100"))
