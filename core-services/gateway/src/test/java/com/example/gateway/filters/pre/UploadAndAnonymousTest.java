@@ -11,6 +11,7 @@ import org.springframework.mock.http.server.reactive.MockServerHttpRequest;
 import org.springframework.mock.web.server.MockServerWebExchange;
 import reactor.core.publisher.Mono;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -69,6 +70,20 @@ class UploadAndAnonymousTest {
         helper().processWithoutBody(with, next -> Mono.empty()).block();
         assertEquals(true, with.getAttribute(AUTH_BOOLEAN_FLAG_NAME));
         assertNull(with.getAttribute(USER_INFO_KEY));
+    }
+
+    @Test
+    void jsonWithoutRequestInfoNeedsALoginInTheHeader() {
+        MockServerWebExchange with = MockServerWebExchange.from(MockServerHttpRequest.post("/svc")
+                .header("Content-Type", "application/json").header("Authorization", "Bearer t"));
+        Map<?, ?> body = Mono.from(helper().apply(with, new HashMap<>(Map.of("module", "WS")))).block();
+        assertEquals(true, with.getAttribute(AUTH_BOOLEAN_FLAG_NAME));
+        assertNotNull(body.get("RequestInfo"));
+
+        MockServerWebExchange without = MockServerWebExchange.from(MockServerHttpRequest.post("/svc")
+                .header("Content-Type", "application/json"));
+        CustomException refused = assertThrows(CustomException.class, () -> helper().apply(without, new HashMap<>()));
+        assertEquals("401 UNAUTHORIZED", refused.getCode());
     }
 
     @Test

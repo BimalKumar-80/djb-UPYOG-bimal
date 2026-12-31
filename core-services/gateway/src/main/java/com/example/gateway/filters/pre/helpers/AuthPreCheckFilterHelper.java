@@ -69,6 +69,11 @@ public class AuthPreCheckFilterHelper implements RewriteFunction<Map, Map> {
                     throw new CustomException("INVALID_REQUEST","Request body is missing.");
                 }
                 RequestInfo requestInfo = objectMapper.convertValue(body.get(REQUEST_INFO_FIELD_NAME_PASCAL_CASE), RequestInfo.class);
+                if (requestInfo == null) {
+                    // Some screens send none; the next steps write the user and the request number into it
+                    requestInfo = new RequestInfo();
+                    body.put(REQUEST_INFO_FIELD_NAME_PASCAL_CASE, requestInfo);
+                }
                 if (!ObjectUtils.isEmpty(requestInfo.getAuthToken())) {
                     authToken = requestInfo.getAuthToken();
                 } 
