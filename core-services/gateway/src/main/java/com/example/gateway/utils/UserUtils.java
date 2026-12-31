@@ -19,6 +19,8 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
+import org.springframework.dao.DataAccessException;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.Collections;
@@ -45,6 +47,10 @@ public class UserUtils {
         Jwt jwt;
         try {
             jwt = this.tokenValidator.validate(authToken);
+        } catch (DataAccessException e) {
+            // Without Redis a cancelled token cannot be recognised, so the request is not let through
+            log.error("Redis did not answer: {}", e.getMessage());
+            throw new ServiceUnavailableException("Unable to check the token", e);
         } catch (JwtException var10) {
             log.warn("SECURITY_AUDIT event=AUTH_FAILURE reason=invalid_or_revoked_token error={}", var10.getMessage());
             throw new CustomException("INVALID_TOKEN", "Invalid or expired authentication token");
@@ -69,6 +75,9 @@ public class UserUtils {
                 throw new IllegalStateException("The user service returned no user");
             }
             return user;
+        } catch (ResourceAccessException e) {
+            log.error("The user service did not answer: {}", e.getClass().getSimpleName());
+            throw new ServiceUnavailableException("The user service did not answer", e);
         } catch (Exception var9) {
             log.error("Exception occurred while fetching user: {}", var9.getMessage());
             throw new CustomException("AUTHENTICATION_ERROR", "Unable to authenticate user");

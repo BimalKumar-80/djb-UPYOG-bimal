@@ -3,7 +3,9 @@ package com.example.gateway.filters.pre.helpers;
 import com.example.gateway.config.ApplicationProperties;
 import com.example.gateway.model.AuthorizationRequest;
 import com.example.gateway.model.AuthorizationRequestWrapper;
+import com.example.gateway.utils.BlockingCalls;
 import com.example.gateway.utils.CommonUtils;
+import com.example.gateway.utils.ServiceUnavailableException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.egov.common.contract.request.RequestInfo;
@@ -20,6 +22,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
@@ -44,12 +47,15 @@ public class RbacFilterHelper implements RewriteFunction<Map, Map> {
 
     private RestTemplate restTemplate;
 
-    public RbacFilterHelper(ObjectMapper objectMapper, MultiStateInstanceUtil centralInstanceUtil, CommonUtils commonUtils, ApplicationProperties applicationProperties, RestTemplate restTemplate) {
+    private final BlockingCalls blockingCalls;
+
+    public RbacFilterHelper(ObjectMapper objectMapper, MultiStateInstanceUtil centralInstanceUtil, CommonUtils commonUtils, ApplicationProperties applicationProperties, RestTemplate restTemplate, BlockingCalls blockingCalls) {
         this.objectMapper = objectMapper;
         this.centralInstanceUtil = centralInstanceUtil;
         this.commonUtils = commonUtils;
         this.applicationProperties = applicationProperties;
         this.restTemplate = restTemplate;
+        this.blockingCalls = blockingCalls;
     }
 
     @Override
@@ -57,11 +63,13 @@ public class RbacFilterHelper implements RewriteFunction<Map, Map> {
         log.info("RBAC helper invoked for URI: {}", serverWebExchange.getRequest().getURI().getPath());
         log.debug("Incoming request body keys: {}", map != null ? map.keySet() : "NULL BODY");
 
-        isIncomingURIInAuthorizedActionList(serverWebExchange,map);
-        if (CommonUtils.isRequestBodyCompatible(serverWebExchange.getRequest()) && map == null) {
-            throw new CustomException("INVALID_REQUEST", "Request body is missing");
-        }
-        return Mono.justOrEmpty(map);
+        return blockingCalls.run(serverWebExchange, () -> {
+            isIncomingURIInAuthorizedActionList(serverWebExchange, map);
+            if (CommonUtils.isRequestBodyCompatible(serverWebExchange.getRequest()) && map == null) {
+                throw new CustomException("INVALID_REQUEST", "Request body is missing");
+            }
+            return map;
+        });
     }
 
     private void isIncomingURIInAuthorizedActionList(ServerWebExchange exchange, Map map) {
@@ -165,6 +173,9 @@ public class RbacFilterHelper implements RewriteFunction<Map, Map> {
         } catch (HttpClientErrorException e) {
             log.warn("Exception while attempting to authorize via access control", e);
             return false;
+        } catch (ResourceAccessException e) {
+            log.error("Access control did not answer: {}", e.getMessage());
+            throw new ServiceUnavailableException("Access control did not answer", e);
         } catch (Exception e) {
             log.error("Unknown exception occurred while attempting to authorize via access control", e);
             return false;

@@ -64,6 +64,9 @@ public class ExceptionUtils {
                 return _setExceptionBody(exchange,HttpStatus.TOO_MANY_REQUESTS, getErrorInfoObject(exceptionName, "Rate limit exceeded", null));
             } else if (exceptionName.equalsIgnoreCase("JsonParseException")) {
                 return _setExceptionBody(exchange,HttpStatus.BAD_REQUEST, getErrorInfoObject(exceptionName, "Bad request", null));
+            } else if (e instanceof ServiceUnavailableException) {
+                return _setExceptionBody(exchange, HttpStatus.SERVICE_UNAVAILABLE, getErrorInfoObject("SERVICE_UNAVAILABLE",
+                        "The service is not available at the moment. Please try again.", null));
             } else if (exceptionName.equalsIgnoreCase("CustomException")) {
                 CustomException ce = (CustomException) e;
 //                HttpStatus.valueOf(ce.getCode());

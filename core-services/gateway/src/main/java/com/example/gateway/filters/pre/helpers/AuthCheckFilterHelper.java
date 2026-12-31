@@ -1,7 +1,9 @@
 package com.example.gateway.filters.pre.helpers;
 
 import com.example.gateway.constants.GatewayConstants;
+import com.example.gateway.utils.BlockingCalls;
 import com.example.gateway.utils.CommonUtils;
+import com.example.gateway.utils.ServiceUnavailableException;
 import com.example.gateway.utils.UserUtils;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
@@ -26,13 +28,20 @@ public class AuthCheckFilterHelper implements RewriteFunction<Map, Map> {
 
     private UserUtils userUtils;
 
-    public AuthCheckFilterHelper(ObjectMapper objectMapper, UserUtils userUtils) {
+    private final BlockingCalls blockingCalls;
+
+    public AuthCheckFilterHelper(ObjectMapper objectMapper, UserUtils userUtils, BlockingCalls blockingCalls) {
         this.objectMapper = objectMapper;
         this.userUtils = userUtils;
+        this.blockingCalls = blockingCalls;
     }
 
     @Override
     public Publisher<Map> apply(ServerWebExchange serverWebExchange, Map body) {
+        return blockingCalls.run(serverWebExchange, () -> addUser(serverWebExchange, body));
+    }
+
+    private Map addUser(ServerWebExchange serverWebExchange, Map body) {
         try {
             if (CommonUtils.isRequestBodyCompatible(serverWebExchange.getRequest()) && body == null) {
                 throw new CustomException("INVALID_REQUEST", "Request body is missing");
@@ -40,7 +49,9 @@ public class AuthCheckFilterHelper implements RewriteFunction<Map, Map> {
             RequestInfo requestInfo = objectMapper.convertValue(body.get(REQUEST_INFO_FIELD_NAME_PASCAL_CASE), RequestInfo.class);
             requestInfo.setUserInfo(userUtils.getUser(requestInfo.getAuthToken()));
             body.put(REQUEST_INFO_FIELD_NAME_PASCAL_CASE, requestInfo);
-            return Mono.just(body);
+            return body;
+        } catch (ServiceUnavailableException e) {
+            throw e;
         } catch (CustomException cex) {
             log.error("Authentication/validation error in AuthCheckFilterHelper: {}", cex.getMessage());
             throw cex;
@@ -64,11 +75,11 @@ public class AuthCheckFilterHelper implements RewriteFunction<Map, Map> {
             authToken = authToken.substring(7);
         }
 
-        User user = userUtils.getUser(authToken);
-
-        exchange.getAttributes().put(GatewayConstants.USER_INFO_KEY, user);
-
-        return chain.filter(exchange);
+        String token = authToken;
+        return blockingCalls.run(exchange, () -> userUtils.getUser(token)).flatMap(user -> {
+            exchange.getAttributes().put(GatewayConstants.USER_INFO_KEY, user);
+            return chain.filter(exchange);
+        });
     }
 
 }
