@@ -128,6 +128,11 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
 
             log.info("Password validation - OTP based: {}, UserType: {}", isOtpBased, userTypeEnum);
 
+            // The OTP service knows the plain mobile number, so the user is decrypted before the code is checked
+            if (isOtpBased) {
+                user = decryptUser(user);
+            }
+
             // CRITICAL FIX: Restore fixed OTP validation logic from Dev-3.0 (lost during upgrade)
             // This allows citizen login with fixed OTP for testing/automation without calling external OTP service
             boolean isPasswordMatched;
@@ -150,56 +155,8 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
             
             log.info("Password validation successful");
 
-            // CRITICAL FIX: Decrypt user data during authentication (like Dev-3.0)
-            // This ensures both CITIZEN and EMPLOYEE data is decrypted before storing in token
-            log.info("Decrypting user data after authentication with UserSelf key");
-            try {
-                Set<org.egov.user.domain.model.Role> domainRoles = user.getRoles();
-                List<org.egov.common.contract.request.Role> contractRoles = new ArrayList<>();
-                if (domainRoles != null) {
-                    for (org.egov.user.domain.model.Role role : domainRoles) {
-                        contractRoles.add(org.egov.common.contract.request.Role.builder()
-                            .code(role.getCode())
-                            .name(role.getName())
-                            .tenantId(role.getTenantId())
-                            .build());
-                    }
-                }
-
-                org.egov.common.contract.request.User userInfo =
-                    org.egov.common.contract.request.User.builder()
-                        .uuid(user.getUuid())
-                        .id(user.getId())
-                        .type(user.getType() != null ? user.getType().name() : null)
-                        .tenantId(user.getTenantId())
-                        .roles(contractRoles)
-                        .build();
-
-                RequestInfo decryptRequestInfo = RequestInfo.builder()
-                    .userInfo(userInfo)
-                    .action("authenticate")
-                    .ts(System.currentTimeMillis())
-                    .build();
-
-                // IMPORTANT: decryptObject expects a List, not a single object
-                // Wrap user in a list, decrypt, then extract back
-                List<User> userList = new ArrayList<>();
-                userList.add(user);
-
-                List<User> decryptedUserList = encryptionDecryptionUtil.decryptObject(
-                    userList,
-                    "UserSelf",
-                    User.class,
-                    decryptRequestInfo
-                );
-
-                if (decryptedUserList != null && !decryptedUserList.isEmpty()) {
-                    user = decryptedUserList.get(0);
-                    log.info("User data decrypted successfully after authentication");
-                }
-            } catch (Exception e) {
-                log.warn("Failed to decrypt user data after authentication: {}. Continuing with encrypted data.", e.getMessage());
-                // Continue with encrypted data - will be attempted again during token generation
+            if (!isOtpBased) {
+                user = decryptUser(user);
             }
 
             // Create SecureUser
@@ -228,6 +185,60 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
         }
     }
     
+    /** Citizen and employee data is stored encrypted. If it cannot be decrypted, the user is returned as stored. */
+    private User decryptUser(User user) {
+        log.info("Decrypting user data with UserSelf key");
+        try {
+            Set<org.egov.user.domain.model.Role> domainRoles = user.getRoles();
+            List<org.egov.common.contract.request.Role> contractRoles = new ArrayList<>();
+            if (domainRoles != null) {
+                for (org.egov.user.domain.model.Role role : domainRoles) {
+                    contractRoles.add(org.egov.common.contract.request.Role.builder()
+                        .code(role.getCode())
+                        .name(role.getName())
+                        .tenantId(role.getTenantId())
+                        .build());
+                }
+            }
+
+            org.egov.common.contract.request.User userInfo =
+                org.egov.common.contract.request.User.builder()
+                    .uuid(user.getUuid())
+                    .id(user.getId())
+                    .type(user.getType() != null ? user.getType().name() : null)
+                    .tenantId(user.getTenantId())
+                    .roles(contractRoles)
+                    .build();
+
+            RequestInfo decryptRequestInfo = RequestInfo.builder()
+                .userInfo(userInfo)
+                .action("authenticate")
+                .ts(System.currentTimeMillis())
+                .build();
+
+            // IMPORTANT: decryptObject expects a List, not a single object
+            // Wrap user in a list, decrypt, then extract back
+            List<User> userList = new ArrayList<>();
+            userList.add(user);
+
+            List<User> decryptedUserList = encryptionDecryptionUtil.decryptObject(
+                userList,
+                "UserSelf",
+                User.class,
+                decryptRequestInfo
+            );
+
+            if (decryptedUserList != null && !decryptedUserList.isEmpty()) {
+                user = decryptedUserList.get(0);
+                log.info("User data decrypted successfully");
+            }
+        } catch (Exception e) {
+            log.warn("Failed to decrypt user data: {}. Continuing with encrypted data.", e.getMessage());
+            // Continue with encrypted data - will be attempted again during token generation
+        }
+        return user;
+    }
+
     private boolean isPasswordMatch(Boolean isOtpBased, String password, User user, Authentication authentication) {
         BCryptPasswordEncoder bcrypt = new BCryptPasswordEncoder();
         final Map<String, String> details = (Map<String, String>) authentication.getDetails();
@@ -235,22 +246,22 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
         
         // Log the validation attempt
         log.info("Password validation - OTP based: {}, Internal call: {}, User: {}", 
-                isOtpBased, isCallInternal, user.getUsername());
+                isOtpBased, isCallInternal, user.getUuid());
         
         if (isOtpBased) {
             // For OTP-based authentication, only skip validation for legitimate internal system calls
             // This should be used very carefully and only for system-to-system communication
             if (null != isCallInternal && isCallInternal.equals("true")) {
-                log.warn("Skipping OTP validation for internal system call - User: {}", user.getUsername());
+                log.warn("Skipping OTP validation for internal system call - User: {}", user.getUuid());
                 return true;
             }
             user.setOtpReference(password);
             try {
                 boolean otpValid = userService.validateOtp(user);
-                log.info("OTP validation result for user {}: {}", user.getUsername(), otpValid);
+                log.info("OTP validation result for user {}: {}", user.getUuid(), otpValid);
                 return otpValid;
             } catch (ServiceCallException e) {
-                log.error("OTP validation failed for user {}: {}", user.getUsername(), e.getMessage());
+                log.error("OTP validation failed for user {}: {}", user.getUuid(), e.getMessage());
                 return false;
             }
         } else {
@@ -258,12 +269,12 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
             // The isCallInternal flag should only be used for very specific system operations
             // and should never bypass regular user authentication
             if (null != isCallInternal && isCallInternal.equals("true")) {
-                log.warn("Internal call detected but still validating password for security - User: {}", user.getUsername());
+                log.warn("Internal call detected but still validating password for security - User: {}", user.getUuid());
                 // Continue with normal password validation instead of bypassing
             }
             
             boolean passwordValid = passwordEncoder.matches(password, user.getPassword());
-            log.info("Password validation result for user {}: {}", user.getUsername(), passwordValid);
+            log.info("Password validation result for user {}: {}", user.getUuid(), passwordValid);
             return passwordValid;
         }
     }
