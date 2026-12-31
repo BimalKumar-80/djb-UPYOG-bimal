@@ -76,4 +76,16 @@ public class SMSRequest {
                 .namedParameters(namedParameters)
                 .build();
     }
+
+    /** For the error and expiry topics: an OTP is of no use there and must not stay readable. */
+    public SMSRequest withoutOtp() {
+        String firstUser = users != null && users.length > 0 ? users[0] : null;
+        if (Category.isOtp(category, templateKey, whatsappTemplateName, firstUser)) {
+            message = null;
+            parameters = null;
+            namedParameters = null;
+            users = firstUser == null ? null : new String[]{firstUser};
+        }
+        return this;
+    }
 }

@@ -1,5 +1,6 @@
 package org.egov.web.notification.sms.controller;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.egov.web.notification.sms.models.Category;
 import org.egov.web.notification.sms.models.NotificationChannel;
 import org.egov.web.notification.sms.models.NotificationResponse;
@@ -16,7 +17,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/** Sends an SMS without login. Only for tests on a developer machine or a test server. */
 @RestController
+@ConditionalOnProperty(value = "sms.test.endpoint.enabled", havingValue = "true")
 @RequestMapping("/otp")
 public class TestController {
 

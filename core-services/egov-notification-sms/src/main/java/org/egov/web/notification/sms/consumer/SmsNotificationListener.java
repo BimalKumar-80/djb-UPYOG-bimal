@@ -109,7 +109,7 @@ public class SmsNotificationListener {
             if (sms.isExpired()) {
                 log.info("Notification Expired (expiryTime={}) for mobile {}", sms.getExpiryTime(), LogMask.mask(sms.getMobileNumber()));
                 if (!StringUtils.isEmpty(expiredSmsTopic)) {
-                    kafkaTemplate.send(expiredSmsTopic, request);
+                    kafkaTemplate.send(expiredSmsTopic, request.withoutOtp());
                 }
                 return;
             }
@@ -117,9 +117,9 @@ public class SmsNotificationListener {
             if (notificationDispatcherService != null) {
                 NotificationResponse response = notificationDispatcherService.dispatch(sms);
                 if (response.getOverallStatus() == NotificationStatus.EXPIRED && !StringUtils.isEmpty(expiredSmsTopic)) {
-                    kafkaTemplate.send(expiredSmsTopic, request);
+                    kafkaTemplate.send(expiredSmsTopic, request.withoutOtp());
                 } else if (response.getOverallStatus() == NotificationStatus.FAILED && !StringUtils.isEmpty(errorSmsTopic)) {
-                    kafkaTemplate.send(errorSmsTopic, request);
+                    kafkaTemplate.send(errorSmsTopic, request.withoutOtp());
                 }
             } else {
                 dispatchNotificationsInParallel(sms);
@@ -129,14 +129,14 @@ public class SmsNotificationListener {
             if (!StringUtils.isEmpty(backupSmsTopic)) {
                 kafkaTemplate.send(backupSmsTopic, request);
             } else if (!StringUtils.isEmpty(errorSmsTopic)) {
-                kafkaTemplate.send(errorSmsTopic, request);
+                kafkaTemplate.send(errorSmsTopic, request == null ? null : request.withoutOtp());
             } else {
                 throw rx;
             }
         } catch (Exception ex) {
             log.error("Notification processing failed", ex);
             if (!StringUtils.isEmpty(errorSmsTopic)) {
-                kafkaTemplate.send(errorSmsTopic, request);
+                kafkaTemplate.send(errorSmsTopic, request == null ? null : request.withoutOtp());
             } else {
                 throw ex;
             }
