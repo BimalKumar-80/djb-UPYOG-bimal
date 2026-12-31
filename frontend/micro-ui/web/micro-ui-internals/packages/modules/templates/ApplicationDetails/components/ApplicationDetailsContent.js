@@ -414,6 +414,7 @@ function ApplicationDetailsContent({
   const [zroRecommendationRemark, setZroRecommendationRemark] = useState("");
   const [zroSelectedReason, setZroSelectedReason] = useState(null);
   const [showDaRemarksPanel, setShowDaRemarksPanel] = useState(false);
+  const [showApprovalChecklistPanel, setShowApprovalChecklistPanel] = useState(false);
 
   const isNewConn =
     !isMutation && (
@@ -434,6 +435,10 @@ function ApplicationDetailsContent({
     (currentWorkflowStatus === "PENDING_APPROVAL_FOR_MUTATION" ||
       workflowDetails?.data?.actionState?.state === "PENDING_APPROVAL_FOR_MUTATION" ||
       workflowDetails?.data?.processInstances?.[0]?.state?.state === "PENDING_APPROVAL_FOR_MUTATION");
+
+  const recommendationLabel = isNewConn
+    ? t("I hereby agree with and approve the recommendation for new connection.")
+    : t("I hereby agree with and approve the recommendation for mutation.");
 
   const isDAState =
     currentWorkflowStatus === "PENDING_FOR_DEALING_ASSISTENCE_VERIFICATION" ||
@@ -458,6 +463,8 @@ function ApplicationDetailsContent({
     workflowDetails?.data?.actionState?.state === "WF_PENDING_FOR_ZRO_APPROVAL" ||
     String(currentWorkflowStatus).toUpperCase().includes("ZRO_APPROVAL") ||
     String(workflowDetails?.data?.actionState?.state).toUpperCase().includes("ZRO_APPROVAL");
+
+  const isZROPreviewState = isMutationZROState || (isEmployeeSide && isNewConn && isZROState);
 
   const hasDAVerified = hasDAVerifiedInWorkflow(applicationData, workflowDetails);
   const cameFromCitizenAction = checkCameFromCitizenAction(applicationData, workflowDetails);
@@ -487,6 +494,23 @@ function ApplicationDetailsContent({
     workflowDetails?.data?.actionState?.state === "PENDING_FOR_CONNECTION_ACTIVATION" ||
     String(currentWorkflowStatus || "").toUpperCase().includes("CONNECTION_ACTIVATION") ||
     String(workflowDetails?.data?.actionState?.state || "").toUpperCase().includes("CONNECTION_ACTIVATION");
+
+  const isMeterVerificationStage =
+    isNewConn &&
+    (String(currentWorkflowStatus || "").toUpperCase().includes("METER_VERIFICATION") ||
+      String(workflowDetails?.data?.actionState?.state || "").toUpperCase().includes("METER_VERIFICATION"));
+
+  const isMeterDocumentItem = (doc) => {
+    const titleStr = String(doc?.title || "").toUpperCase();
+    const docTypeStr = String(doc?.documentType || "").toUpperCase();
+    return (
+      titleStr.includes("METER_PHOTO") ||
+      titleStr.includes("METER_WARRANTY") ||
+      docTypeStr.includes("METER_PHOTO") ||
+      docTypeStr.includes("METER_WARRANTY") ||
+      docTypeStr.includes("METER")
+    );
+  };
 
   const isCheckboxDisabled = !isEmployeeSide || isZROState || isConnectionActivationState;
 
@@ -555,6 +579,9 @@ function ApplicationDetailsContent({
   const allDocumentsVerified =
     allRequiredDocs.length === 0 ||
     allRequiredDocs.every((doc) => {
+      if (isMeterVerificationStage && !isMeterDocumentItem(doc)) {
+        return true;
+      }
       const entry = docVerificationMap[doc.fileStoreId];
       if (entry && entry.isVerified !== undefined) {
         if (entry.isVerified === true) return true;
@@ -569,15 +596,21 @@ function ApplicationDetailsContent({
       return isDocChecked(doc) === true;
     });
 
+  const hasRecommendationDeclaration = isMutationWaterConnection || isNewConn;
+  const isTerminalNewConnStatus = ["CONNECTION_ACTIVATED", "REJECTED", "APPLICATION_REJECTED", "APPROVED"].includes(
+    String(currentWorkflowStatus || "").toUpperCase(),
+  );
+  const isRecommendationStage =
+    (isPendingDAStatus && hasRecommendationDeclaration) ||
+    (isEmployeeSide && isNewConn && !isZROPreviewState && !isTerminalNewConnStatus);
   const isMutationDeclarationValid =
-    !isPendingDAStatus ||
-    !isMutationWaterConnection ||
+    !isRecommendationStage ||
     mutationRecommendationApproved === true ||
     (mutationRecommendationApproved === false && String(mutationRecommendationRemark || "").trim().length > 0);
 
   const isDocVerifState =
     isNewConn
-      ? isDAState || (isZROState && hasDAVerified) || (isZROState && cameFromCitizenAction)
+      ? isDAState || isMeterVerificationStage || (isZROState && hasDAVerified) || (isZROState && cameFromCitizenAction)
       : [
           "PENDING_FOR_DOCUMENT_VERIFICATION",
           "PENDING_APPROVAL_FOR_MUTATION",
@@ -587,28 +620,33 @@ function ApplicationDetailsContent({
           "PENDING_FOR_DEALING_ASSISTANT_VERIFICATION",
         ].includes(currentWorkflowStatus);
 
-  const finalVerified = isDocVerifState ? allDocumentsVerified && isMutationDeclarationValid : true;
+  const finalVerified = (isDocVerifState ? allDocumentsVerified : true) && isMutationDeclarationValid;
+  const shouldGateActionBar = isDocVerifState || isRecommendationStage;
 
-  if (typeof window !== "undefined" && isEmployeeSide && isDocVerifState) {
+  if (typeof window !== "undefined" && isEmployeeSide && shouldGateActionBar) {
     window.isDocumentsVerified = finalVerified;
   }
 
   const visibleDocIdsKey = allRequiredDocs.map((d) => d.fileStoreId).filter(Boolean).join(",");
 
   useEffect(() => {
-    if (isEmployeeSide && isPendingDAStatus) {
+    if (isEmployeeSide && isRecommendationStage) {
       const visibleDocIds = new Set(visibleDocIdsKey ? visibleDocIdsKey.split(",") : []);
       window.daVerificationPayload = {
-        daDocumentVerification: Object.entries(docVerificationMap)
-          .filter(([fileStoreId]) => visibleDocIds.has(fileStoreId))
-          .map(([fileStoreId, info]) => ({
-            fileStoreId,
-            documentType: info?.documentType || "",
-            title: info?.title || "",
-            isVerified: info?.isVerified,
-            ...(info?.isVerified === false ? { remark: String(info?.remark || "").trim() } : {}),
-          })),
-        ...(isMutationWaterConnection
+        ...(isPendingDAStatus
+          ? {
+              daDocumentVerification: Object.entries(docVerificationMap)
+                .filter(([fileStoreId]) => visibleDocIds.has(fileStoreId))
+                .map(([fileStoreId, info]) => ({
+                  fileStoreId,
+                  documentType: info?.documentType || "",
+                  title: info?.title || "",
+                  isVerified: info?.isVerified,
+                  ...(info?.isVerified === false ? { remark: String(info?.remark || "").trim() } : {}),
+                })),
+            }
+          : {}),
+        ...(hasRecommendationDeclaration
           ? {
               mutationRecommendationApproved,
               ...(mutationRecommendationApproved === false
@@ -625,17 +663,17 @@ function ApplicationDetailsContent({
         delete window.daVerificationPayload;
       }
     };
-  }, [isEmployeeSide, isPendingDAStatus, docVerificationMap, visibleDocIdsKey, isMutationWaterConnection, mutationRecommendationApproved, mutationRecommendationRemark]);
+  }, [isEmployeeSide, isRecommendationStage, isPendingDAStatus, docVerificationMap, visibleDocIdsKey, hasRecommendationDeclaration, mutationRecommendationApproved, mutationRecommendationRemark]);
 
   useEffect(() => {
-    if (isEmployeeSide && isDocVerifState) {
+    if (isEmployeeSide && shouldGateActionBar) {
       window.isDocumentsVerified = finalVerified;
       window.dispatchEvent(new CustomEvent("DOCUMENTS_VERIFIED", { detail: finalVerified }));
     }
-  }, [docCheckedMap, docVerificationMap, mutationRecommendationApproved, mutationRecommendationRemark, finalVerified, isEmployeeSide, isDocVerifState]);
+  }, [docCheckedMap, docVerificationMap, mutationRecommendationApproved, mutationRecommendationRemark, finalVerified, isEmployeeSide, shouldGateActionBar]);
 
   useEffect(() => {
-    if (isMutationZROState) {
+    if (isZROPreviewState) {
       const visibleIds = new Set(visibleDocIdsKey ? visibleDocIdsKey.split(",") : []);
       const zroDaDocs = Object.entries(docVerificationMap)
         .filter(([fileStoreId]) => visibleIds.has(fileStoreId))
@@ -683,7 +721,7 @@ function ApplicationDetailsContent({
       }
     };
   }, [
-    isMutationZROState,
+    isZROPreviewState,
     zroRecommendationApproved,
     zroSelectedReason,
     zroRecommendationRemark,
@@ -833,6 +871,7 @@ function ApplicationDetailsContent({
                               </div>
                               {canVerifyDocuments &&
                                 (() => {
+                                  const isRowDisabled = isCheckboxDisabled || (isMeterVerificationStage && !isMeterDocumentItem(value));
                                   const docEntry = docVerificationMap[value.fileStoreId] || {};
                                   const isVerifiedVal = docEntry.isVerified !== undefined ? docEntry.isVerified : isChecked ? true : undefined;
                                   const remarkVal = docEntry.remark || "";
@@ -863,21 +902,21 @@ function ApplicationDetailsContent({
                                               gap: "6px",
                                               fontSize: "14px",
                                               color: "#0B0C0C",
-                                              cursor: isCheckboxDisabled ? "not-allowed" : "pointer",
+                                              cursor: isRowDisabled ? "not-allowed" : "pointer",
                                               margin: 0,
                                             }}
                                           >
                                             <input
                                               type="radio"
                                               name={`doc-verify-sec-${value.fileStoreId}`}
-                                              disabled={isCheckboxDisabled}
+                                              disabled={isRowDisabled}
                                               checked={isVerifiedVal === true}
                                               onChange={() => updateDocVerify(true, "")}
                                               style={{
                                                 width: "16px",
                                                 height: "16px",
                                                 accentColor: "#1a67a3",
-                                                cursor: isCheckboxDisabled ? "not-allowed" : "pointer",
+                                                cursor: isRowDisabled ? "not-allowed" : "pointer",
                                                 margin: 0,
                                               }}
                                             />
@@ -890,21 +929,21 @@ function ApplicationDetailsContent({
                                               gap: "6px",
                                               fontSize: "14px",
                                               color: "#0B0C0C",
-                                              cursor: isCheckboxDisabled ? "not-allowed" : "pointer",
+                                              cursor: isRowDisabled ? "not-allowed" : "pointer",
                                               margin: 0,
                                             }}
                                           >
                                             <input
                                               type="radio"
                                               name={`doc-verify-sec-${value.fileStoreId}`}
-                                              disabled={isCheckboxDisabled}
+                                              disabled={isRowDisabled}
                                               checked={isVerifiedVal === false}
                                               onChange={() => updateDocVerify(false, remarkVal)}
                                               style={{
                                                 width: "16px",
                                                 height: "16px",
                                                 accentColor: "#1a67a3",
-                                                cursor: isCheckboxDisabled ? "not-allowed" : "pointer",
+                                                cursor: isRowDisabled ? "not-allowed" : "pointer",
                                                 margin: 0,
                                               }}
                                             />
@@ -919,7 +958,7 @@ function ApplicationDetailsContent({
                                           </label>
                                           <input
                                             type="text"
-                                            disabled={isCheckboxDisabled}
+                                            disabled={isRowDisabled}
                                             value={remarkVal}
                                             placeholder={t("Enter remark for mismatch / unverified document")}
                                             onChange={(e) => updateDocVerify(false, e.target.value)}
@@ -1129,7 +1168,7 @@ function ApplicationDetailsContent({
                 onDocVerifyChange={handleDocVerifyChange}
                 isPendingDAStatus={isPendingDAStatus}
               />
-              {isPendingDAStatus && isMutationWaterConnection && (
+              {isRecommendationStage && (
                 <div
                   style={{
                     marginTop: "16px",
@@ -1143,7 +1182,7 @@ function ApplicationDetailsContent({
                   }}
                 >
                   <div style={{ fontSize: "14px", fontWeight: "600", color: "#0B0C0C" }}>
-                    {t("I hereby agree with and approve the recommendation for mutation.")}
+                    {recommendationLabel}
                     <span style={{ color: "#d32f2f", marginLeft: "4px" }}>*</span>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
@@ -1194,7 +1233,7 @@ function ApplicationDetailsContent({
                   )}
                 </div>
               )}
-              {isMutationZROState &&
+              {(isZROPreviewState || (isEmployeeSide && isNewConn && !isPendingDAStatus)) &&
                 (() => {
                   const visibleIds = new Set(allRequiredDocs.map((d) => d.fileStoreId).filter(Boolean));
                   const zroDaDocs = Object.entries(docVerificationMap)
@@ -1343,7 +1382,7 @@ function ApplicationDetailsContent({
                             >
                               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
                                 <span style={{ fontSize: "13px", fontWeight: "600", color: "#0B0C0C", flex: "1", minWidth: "200px" }}>
-                                  {t("I hereby agree with and approve the recommendation for mutation.")}
+                                  {recommendationLabel}
                                 </span>
                                 <span
                                   style={{
@@ -1372,7 +1411,7 @@ function ApplicationDetailsContent({
                     </div>
                   );
                 })()}
-              {isMutationZROState && (
+              {isZROPreviewState && (
                 <div
                   style={{
                     marginTop: "16px",
@@ -1386,7 +1425,7 @@ function ApplicationDetailsContent({
                   }}
                 >
                   <div style={{ fontSize: "14px", fontWeight: "600", color: "#0B0C0C" }}>
-                    {t("I hereby agree with and approve the recommendation for mutation.")}
+                    {recommendationLabel}
                     <span style={{ color: "#d32f2f", marginLeft: "4px" }}>*</span>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
@@ -1566,16 +1605,65 @@ function ApplicationDetailsContent({
             ) && <ViewBreakup wsAdditionalDetails={detail} workflowDetails={workflowDetails} />}
         </React.Fragment>
       ))}
-      {showApprovalChecklist && (
-        <WSApprovalChecklist
-          applicationData={applicationData}
-          workflowDetails={workflowDetails}
-          showApprovalChecklist={showApprovalChecklist}
-          values={approvalChecklist}
-          onChange={onApprovalChecklistChange}
-          isReadOnly={isApprovalChecklistReadOnly}
-        />
-      )}
+      {showApprovalChecklist &&
+        (isNewConn && !isJEState && !isEEState ? (
+          <div
+            style={{
+              marginTop: "16px",
+              border: "1px solid #cbd5e1",
+              borderLeft: "4px solid #00497e",
+              borderRadius: "6px",
+              backgroundColor: "#f8fafc",
+              overflow: "hidden",
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setShowApprovalChecklistPanel((prev) => !prev)}
+              style={{
+                width: "100%",
+                padding: "12px 16px",
+                backgroundColor: "#f1f5f9",
+                border: "none",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "12px",
+                flexWrap: "wrap",
+                cursor: "pointer",
+                textAlign: "left",
+              }}
+            >
+              <span style={{ fontSize: "14px", fontWeight: "700", color: "#00497e" }}>
+                {t("Approval Checklist")}
+              </span>
+              <span style={{ fontSize: "13px", fontWeight: "600", color: "#00497e", whiteSpace: "nowrap" }}>
+                {showApprovalChecklistPanel ? `${t("Hide")} ▲` : `${t("View Checklist")} ▼`}
+              </span>
+            </button>
+            {showApprovalChecklistPanel && (
+              <div style={{ padding: "12px 16px", borderTop: "1px solid #cbd5e1", backgroundColor: "#ffffff" }}>
+                <WSApprovalChecklist
+                  applicationData={applicationData}
+                  workflowDetails={workflowDetails}
+                  showApprovalChecklist={showApprovalChecklist}
+                  values={approvalChecklist}
+                  onChange={onApprovalChecklistChange}
+                  isReadOnly={isApprovalChecklistReadOnly}
+                />
+              </div>
+            )}
+          </div>
+        ) : (
+          <WSApprovalChecklist
+            applicationData={applicationData}
+            workflowDetails={workflowDetails}
+            showApprovalChecklist={showApprovalChecklist}
+            values={approvalChecklist}
+            onChange={onApprovalChecklistChange}
+            isReadOnly={isApprovalChecklistReadOnly}
+          />
+        ))}
       {showTimeLine && workflowDetails?.data?.timeline?.length > 0 && (
         <React.Fragment>
           <BreakLine />

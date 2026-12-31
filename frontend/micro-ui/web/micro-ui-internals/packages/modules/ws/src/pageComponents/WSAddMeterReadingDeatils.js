@@ -167,7 +167,7 @@ const WSAddMeterReadingDeatils = () => {
       !(accountForm.meterStatus?.code || accountForm.meterStatus?.name) ||
       !(accountForm.readingQualityCode?.code || accountForm.readingQualityCode?.name) ||
       accountForm.initialReading === "" ||
-      !accountForm.readingDate
+      !(accountForm.readingDate || accountForm.meterInstallationDate)
     ) {
       setToast({ error: true, label: t("ES_COMMON_PLEASE_FILL_ALL_MANDATORY_FIELDS") });
       setTimeout(() => setToast(null), 4000);
@@ -194,7 +194,7 @@ const WSAddMeterReadingDeatils = () => {
       return;
     }
     const installEpoch = toEpoch(accountForm.meterInstallationDate);
-    const readingEpoch = toEpoch(accountForm.readingDate);
+    const readingEpoch = toEpoch(accountForm.readingDate || accountForm.meterInstallationDate);
     const readingDateFormatted = formatDDMMYYYY(readingEpoch);
     const initialReadingNum = Number(accountForm.initialReading);
     const connNo = accountForm.connectionNo.trim();
@@ -293,36 +293,36 @@ const WSAddMeterReadingDeatils = () => {
   const rows = data?.rows || [];
   const totalRecords = data?.totalCount ?? rows.length;
 
-  const connNosKey = rows
-    .map((r) => r?.connectionNo)
-    .filter(Boolean)
-    .join(",");
-  const { isLoading: isBillsLoading, data: billsMap = {} } = useQuery({
-    queryKey: ["WS_METER_ACCOUNT_FETCH_BILLS", tenantId, connNosKey],
-    queryFn: async () => {
-      const map = {};
-      await Promise.all(
-        rows.map(async (r) => {
-          const connNo = r?.connectionNo;
-          if (!connNo) return;
-          const rowTenant = r?.tenantId || tenantId;
-          try {
-            const res = await Digit.PaymentService.fetchBill(rowTenant, {
-              consumerCode: connNo,
-              businessService: "WS",
-            });
-            if (res?.Bill?.length > 0) {
-              map[connNo] = res.Bill[0];
-            }
-          } catch (err) {
-            // ignore individual connection bill fetch errors
-          }
-        }),
-      );
-      return map;
-    },
-    enabled: rows.length > 0,
-  });
+  // const connNosKey = rows
+  //   .map((r) => r?.connectionNo)
+  //   .filter(Boolean)
+  //   .join(",");
+  // const { isLoading: isBillsLoading, data: billsMap = {} } = useQuery({
+  //   queryKey: ["WS_METER_ACCOUNT_FETCH_BILLS", tenantId, connNosKey],
+  //   queryFn: async () => {
+  //     const map = {};
+  //     await Promise.all(
+  //       rows.map(async (r) => {
+  //         const connNo = r?.connectionNo;
+  //         if (!connNo) return;
+  //         const rowTenant = r?.tenantId || tenantId;
+  //         try {
+  //           const res = await Digit.PaymentService.fetchBill(rowTenant, {
+  //             consumerCode: connNo,
+  //             businessService: "WS",
+  //           });
+  //           if (res?.Bill?.length > 0) {
+  //             map[connNo] = res.Bill[0];
+  //           }
+  //         } catch (err) {
+  //           // ignore individual connection bill fetch errors
+  //         }
+  //       }),
+  //     );
+  //     return map;
+  //   },
+  //   enabled: rows.length > 0,
+  // });
 
   const columns = React.useMemo(
     () => [
@@ -383,53 +383,53 @@ const WSAddMeterReadingDeatils = () => {
         accessor: "meterReaderKey",
         Cell: ({ row }) => row.original?.meterReaderKey || "NA",
       },
-      {
-        Header: t("WS_COMMON_TABLE_COL_AMT_DUE_LABEL"),
-        accessor: "totalAmount",
-        Cell: ({ row }) => {
-          if (isBillsLoading) return "...";
-          const bill = billsMap?.[row.original?.connectionNo];
-          const amt = bill?.totalAmount;
-          return amt !== undefined && amt !== null ? `₹ ${amt}` : "₹ 0";
-        },
-      },
-      {
-        Header: t("CS_COMMON_ACTIONS"),
-        accessor: "action",
-        Cell: ({ row }) => {
-          const connNo = row.original?.connectionNo;
-          const rowTenant = row.original?.tenantId || tenantId;
-          const bill = billsMap?.[connNo];
-          const dueAmount = Number(bill?.totalAmount || 0);
-          if (isBillsLoading) return "...";
-          if (!connNo || dueAmount <= 0) {
-            return <span style={{ color: "#6b7280" }}>{t("WS_NO_DUES")}</span>;
-          }
-          return (
-            <Link
-              to={{
-                pathname: `/digit-ui/employee/payment/collect/WS/${encodeURIComponent(connNo)}/${rowTenant}`,
-                search: `?tenantId=${encodeURIComponent(rowTenant)}&workflow=WS&ISWSCON`,
-              }}
-              style={{
-                display: "inline-block",
-                padding: "6px 14px",
-                backgroundColor: "#0b4b6f",
-                color: "#ffffff",
-                borderRadius: "4px",
-                textDecoration: "none",
-                fontWeight: 600,
-                fontSize: "13px",
-                whiteSpace: "nowrap",
-              }}
-            >
-              {t("WS_COMMON_COLLECT_LABEL")}
-            </Link>
-          );
-        },
-      },
+      // {
+      //   Header: t("WS_COMMON_TABLE_COL_AMT_DUE_LABEL"),
+      //   accessor: "totalAmount",
+      //   Cell: ({ row }) => {
+      //     if (isBillsLoading) return "...";
+      //     const bill = billsMap?.[row.original?.connectionNo];
+      //     const amt = bill?.totalAmount;
+      //     return amt !== undefined && amt !== null ? `₹ ${amt}` : "₹ 0";
+      //   },
+      // },
+      // {
+      //   Header: t("CS_COMMON_ACTIONS"),
+      //   accessor: "action",
+      //   Cell: ({ row }) => {
+      //     const connNo = row.original?.connectionNo;
+      //     const rowTenant = row.original?.tenantId || tenantId;
+      //     const bill = billsMap?.[connNo];
+      //     const dueAmount = Number(bill?.totalAmount || 0);
+      //     if (isBillsLoading) return "...";
+      //     if (!connNo || dueAmount <= 0) {
+      //       return <span style={{ color: "#6b7280" }}>{t("WS_NO_DUES")}</span>;
+      //     }
+      //     return (
+      //       <Link
+      //         to={{
+      //           pathname: `/digit-ui/employee/payment/collect/WS/${encodeURIComponent(connNo)}/${rowTenant}`,
+      //           search: `?tenantId=${encodeURIComponent(rowTenant)}&workflow=WS&ISWSCON`,
+      //         }}
+      //         style={{
+      //           display: "inline-block",
+      //           padding: "6px 14px",
+      //           backgroundColor: "#0b4b6f",
+      //           color: "#ffffff",
+      //           borderRadius: "4px",
+      //           textDecoration: "none",
+      //           fontWeight: 600,
+      //           fontSize: "13px",
+      //           whiteSpace: "nowrap",
+      //         }}
+      //       >
+      //         {t("WS_COMMON_COLLECT_LABEL")}
+      //       </Link>
+      //     );
+      //   },
+      // },
     ],
-    [t, billsMap, isBillsLoading, tenantId],
+    [t, tenantId],
   );
 
   return (
@@ -776,15 +776,10 @@ const WSAddMeterReadingDeatils = () => {
                     {t("WS_INIT_METER_READING")} <span style={{ color: "#d4351c" }}>*</span>
                   </label>
                   <TextInput
-                    type="number"
-                    min={0}
+                    type="text"
+                    inputMode="decimal"
                     value={accountForm.initialReading}
                     placeholder="1000"
-                    onKeyDown={(e) => {
-                      if (e.key === "-" || e.key === "e" || e.key === "E" || e.key === "+") {
-                        e.preventDefault();
-                      }
-                    }}
                     onChange={(e) => {
                       const val = e.target.value.replace(/[^0-9.]/g, "");
                       setAccountForm((prev) => ({ ...prev, initialReading: val }));
@@ -810,7 +805,7 @@ const WSAddMeterReadingDeatils = () => {
         </Modal>
       )}
 
-      {toast && <Toast error={toast.error} label={toast.label} onClose={() => setToast(null)} />}
+      {toast && <Toast style={{ zIndex: 10000 }} error={toast.error} label={toast.label} onClose={() => setToast(null)} />}
     </React.Fragment>
   );
 };
