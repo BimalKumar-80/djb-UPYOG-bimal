@@ -124,7 +124,7 @@ const CitizenSurveyQuestion = ({ t, question, control, register, values, formSta
       //     <Fragment>
       //     {question.options.map((option,index) => (
       //     <div>
-      //       <label for="checkbox">
+      //       <label htmlFor="checkbox">
       //         <input
       //         control={control}
       //         id={option}

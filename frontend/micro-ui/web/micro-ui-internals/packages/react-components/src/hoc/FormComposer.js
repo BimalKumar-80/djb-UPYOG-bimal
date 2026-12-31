@@ -95,7 +95,7 @@ export const FormComposer = (props) => {
     props.onFormValueChange && props.onFormValueChange(setValue, formData, formState);
   }, [formData]);
 
-  const fieldSelector = (type, populators, isMandatory, disable = false, component, config, props) => {
+  const fieldSelector = (type, populators, isMandatory, disable = false, component, config) => {
     const Component = typeof component === "string" ? Digit.ComponentRegistryService.getComponent(component) : component;
 
     switch (type) {
@@ -141,12 +141,23 @@ export const FormComposer = (props) => {
       case "mobileNumber":
         return (
           <Controller
-            render={(props) => (
-              <MobileNumber className={populators?.className || "field"} onChange={props.onChange} value={props.value} disable={disable} />
-            )}
-            defaultValue={populators.defaultValue}
             name={populators?.name}
             control={control}
+            rules={populators?.validation}
+            defaultValue={populators?.defaultValue ?? ""}
+            render={({ field }) => (
+              <MobileNumber
+                className={populators?.className || "field"}
+                name={field.name}
+                value={field.value ?? ""}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                inputRef={field.ref}
+                disable={disable}
+                placeholder={populators?.placeholder}
+                // labelStyle={populators?.labelStyle}
+              />
+            )}
           />
         );
       case "custom":

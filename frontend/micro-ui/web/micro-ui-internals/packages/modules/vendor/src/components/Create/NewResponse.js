@@ -43,12 +43,10 @@ const NewResponse = ({ data, onSuccess }) => {
       data.tenantId = data.address?.city?.code;
 
       let formdata = VendorData(data);
-      console.log("formdata in acknowejkfdlgi ::: ", formdata);
       mutation.mutate(formdata, {
         onSuccess,
       });
 
-      console.log("mutation in acknowejkfdlgi ::: ", mutation);
     } catch (err) {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

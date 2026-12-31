@@ -144,7 +144,7 @@ function UploadDrawer({ setProfilePic, closeDrawer, userType, removeProfilePic, 
         <div
           style={{ display: "flex", flex: "1", flexDirection: "column", width: "100%", justifyContent: "center", alignItems: "center", gap: "8px 0" }}
         >
-          <label for="file" style={{ cursor: "pointer" }}>
+          <label htmlFor="file" style={{ cursor: "pointer" }}>
             {" "}
             <GalleryIcon />
           </label>
