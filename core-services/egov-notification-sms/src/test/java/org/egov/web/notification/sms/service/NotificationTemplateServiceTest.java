@@ -83,7 +83,7 @@ public class NotificationTemplateServiceTest {
                 .mobileNumber("9999999999")
                 .templateKey("billAlert")
                 .category(Category.TRANSACTION)
-                .parameters(Arrays.asList("Devendra", "450"))
+                .parameters(Arrays.asList("User", "450"))
                 .namedParameters(named)
                 .build();
 
@@ -122,8 +122,6 @@ public class NotificationTemplateServiceTest {
 
     @Test
     public void testUnicodeAutoDetectionWithoutHardcodedTemplateIds() {
-        when(smsProperties.getPinnacleDefaultTemplateId()).thenReturn("9999");
-
         Sms sms = Sms.builder()
                 .mobileNumber("9999999999")
                 .message("प्रिय उपभोक्ता, आपका बिल तैयार है।")

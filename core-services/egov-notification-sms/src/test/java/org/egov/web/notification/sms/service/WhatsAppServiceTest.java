@@ -45,7 +45,7 @@ public class WhatsAppServiceTest {
         ReflectionTestUtils.setField(whatsAppService, "secureRestTemplate", secureRestTemplate);
         ReflectionTestUtils.setField(whatsAppService, "env", env);
         ReflectionTestUtils.setField(whatsAppService, "smsProperties", smsProperties);
-        ReflectionTestUtils.setField(whatsAppService, "whatsappUrl", "https://partnersv221.pinbot.ai/v3/1232341649968357/messages");
+        ReflectionTestUtils.setField(whatsAppService, "whatsappUrl", "https://partnersv11.pinbot.ai/v3/1232341649968357/messages");
         ReflectionTestUtils.setField(whatsAppService, "whatsappApikey", "TEST_KEY");
         ReflectionTestUtils.setField(whatsAppService, "defaultWhatsAppTemplate", "djb_portal_otp_verification");
 
@@ -68,7 +68,7 @@ public class WhatsAppServiceTest {
                 Category.OTP,
                 null,
                 null,
-                new String[]{"eKycOtpSend", "Devendra"}
+                new String[]{"eKycOtpSend", "Dev"}
         );
 
         whatsAppService.sendWhatsApp(sms);
@@ -126,7 +126,7 @@ public class WhatsAppServiceTest {
 
     @Test
     public void testBlacklistedNumber_NotSent() {
-        when(smsProperties.isNumberBlacklisted("9857346587")).thenReturn(true);
+        when(smsProperties.isNumberBlacklisted("9999999999")).thenReturn(true);
 
         Sms sms = new Sms("9999999999", "OTP is 123456", Category.OTP, null, null, null);
 

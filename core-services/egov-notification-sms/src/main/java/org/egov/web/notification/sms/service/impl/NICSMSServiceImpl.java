@@ -257,8 +257,8 @@ public class NICSMSServiceImpl extends BaseSMSService {
 			return originalMsg;
 		}
 
-		String loginTemplateId = env.getProperty("pinnacle.sms.template.loginOtp", "1777179257652604066");
 		String ekycOtpTemplateId = env.getProperty("pinnacle.sms.template.mapping.eKycOtpSend", "1777179257521369635");
+		boolean isOtpCategory = sms.getCategory() != null && "OTP".equalsIgnoreCase(sms.getCategory().name());
 
 		if (templateId.equals(loginTemplateId) || (sms.getCategory() != null && "OTP".equalsIgnoreCase(sms.getCategory().name()) && !templateId.equals(ekycOtpTemplateId))) {
 			Matcher matcher = OTP_PATTERN.matcher(originalMsg);

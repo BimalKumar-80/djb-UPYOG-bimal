@@ -160,12 +160,16 @@ public class WhatsAppService {
 
         log.info("Sending WhatsApp message to {}", sms.getMobileNumber());
         try {
+            NotificationTemplateService resolver = getOrCreateTemplateService();
+            Map<String, Object> requestBody = resolver.buildWhatsAppPayload(sms);
+            if (requestBody == null || requestBody.isEmpty()) {
+                log.info("No WhatsApp template resolved for mobile {}. Skipping WhatsApp message.", sms.getMobileNumber());
+                return;
+            }
+
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
             headers.set("apikey", whatsappApikey);
-
-            NotificationTemplateService resolver = getOrCreateTemplateService();
-            Map<String, Object> requestBody = resolver.buildWhatsAppPayload(sms);
 
             HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
             RestTemplate client = secureRestTemplate != null ? secureRestTemplate : restTemplate;
