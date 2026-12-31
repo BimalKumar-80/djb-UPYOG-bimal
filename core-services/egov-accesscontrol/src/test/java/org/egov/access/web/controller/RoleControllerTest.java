@@ -1,6 +1,6 @@
 package org.egov.access.web.controller;
 
-import static org.mockito.Matchers.any;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -177,7 +177,7 @@ public class RoleControllerTest {
 		responseInfo.setApiId("org.egov.accesscontrol");
 		responseInfo.setMsgId("20170310130900");
 		responseInfo.setResMsgId("uief87324");
-		responseInfo.setTs("Thu Mar 09 18:30:00 UTC 2017");
+		responseInfo.setTs(1489084200000L);
 		responseInfo.setVer("1.0");
 
 		when(responseInfoFactory.createResponseInfoFromRequestInfo(any(RequestInfo.class), any(Boolean.class)))
