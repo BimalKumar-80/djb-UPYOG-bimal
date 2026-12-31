@@ -118,6 +118,9 @@ public class UserService {
     @Autowired
     private NotificationUtil notificationUtil;
 
+    @Autowired
+    private LoginTicketService loginTicketService;
+
 	public UserService(UserRepository userRepository, OtpRepository otpRepository, FileStoreRepository fileRepository,
                        PasswordEncoder passwordEncoder, EncryptionDecryptionUtil encryptionDecryptionUtil,
                        // REMOVED: OAuth2AuthorizationService authorizationService,
@@ -524,7 +527,9 @@ public class UserService {
             map.add("scope", "read write");
             map.add("tenantId", user.getTenantId());
             map.add("userType", UserType.CITIZEN.name());
-            map.add("isInternal", "true");
+            // The OTP is already used, so this login is allowed by a one-time ticket instead
+            map.add(LoginTicketService.TICKET_PARAMETER,
+                    loginTicketService.issue(user.getUsername(), user.getTenantId()));
 
             HttpEntity<MultiValueMap<String, String>> request = new HttpEntity<>(map, headers);
             

@@ -5,6 +5,7 @@ import org.egov.common.contract.request.RequestInfo;
 import org.egov.user.domain.model.SecureUser;
 import org.egov.user.domain.model.User;
 import org.egov.user.domain.model.enums.UserType;
+import org.egov.user.domain.service.LoginTicketService;
 import org.egov.user.domain.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -44,6 +45,9 @@ public class CustomAuthenticationController {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private LoginTicketService loginTicketService;
 
     @Value("${access.token.validity.in.minutes}")
     private int accessTokenValidityInMinutes;
@@ -137,10 +141,13 @@ public class CustomAuthenticationController {
             Map<String, Object> details = new HashMap<>();
             details.put("tenantId", tenantId);
             details.put("userType", userType);
-            // Only set isInternal if it was explicitly passed as a parameter
-            // Never hardcode it to "true" for regular user login
-            if (request.getParameter("isInternal") != null) {
-                details.put("isInternal", request.getParameter("isInternal"));
+            // isInternal skips the OTP check, so a value sent by the caller is never used.
+            // Only a one-time ticket issued by this service sets it.
+            String loginTicket = request.getParameter(LoginTicketService.TICKET_PARAMETER);
+            if (UserType.CITIZEN.name().equals(userType) && loginTicketService.redeem(loginTicket, username, tenantId)) {
+                details.put("isInternal", "true");
+            } else if ("true".equals(request.getParameter("isInternal"))) {
+                log.warn("SECURITY_AUDIT event=IS_INTERNAL_IGNORED userType={}", userType);
             }
             authToken.setDetails(details);
             

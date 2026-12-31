@@ -1,6 +1,10 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 2.9.1 - 2026-12-31
+- `isInternal=true` sent by a caller no longer skips the OTP. Registration and DigiLocker sign the user in with a one-time ticket kept in Redis for 60 seconds
+- The fixed OTP for citizens is off by default. A test server that needs it sets `citizen.login.password.otp.fixed.enabled=true`
+
 ## 2.0.0 - 2025-04-20
 - Added 3 Api endpoints V2 for new address fields to create, update and search users
 - Added new address fields in address model and table - address2, houseNumber,houseName, streetName, landmark, locality
