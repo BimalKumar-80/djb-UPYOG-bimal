@@ -5,6 +5,7 @@ All notable changes to this module will be documented in this file.
 
 ## 1.4.0 - 2027-01-01
 - Moved to Java 17 and Spring Boot 3.5.16
+- A master the city (`dl.djb`) does not have is now taken from the state (`dl`), as in mdms-v2; before, the answer was empty
 - `ts` in a request must be a number (milliseconds); an unknown address gives 400 instead of 404; error replies have the extra fields `id` and `parentId`
 
 ## 1.3.3 - 2023-02-06
