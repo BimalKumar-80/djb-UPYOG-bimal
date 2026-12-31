@@ -7,6 +7,8 @@ import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuil
 import org.egov.web.notification.sms.utils.LogMask;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.jayway.jsonpath.*;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.*;
 import org.egov.web.notification.sms.config.*;
 import org.egov.web.notification.sms.models.*;
@@ -157,6 +159,21 @@ abstract public class BaseSMSService implements SMSService, SMSBodyBuilder {
     protected boolean isResponseCodeInKnownSuccessCodeList(ResponseEntity<?> response) {
         final String responseCode = Integer.toString(response.getStatusCode().value());
         return smsProperties.getSmsSuccessCodes().stream().anyMatch(successCode -> successCode.equals(responseCode));
+    }
+
+    /** Pinnacle also answers 200 when it refuses an SMS; the result is in the body: {"status":{"info":"REJECTED",...}}. */
+    protected void checkPinnacleResponse(ResponseEntity<String> response) {
+        JsonNode status;
+        try {
+            status = new ObjectMapper().readTree(response.getBody() == null ? "" : response.getBody()).path("status");
+        } catch (IOException e) {
+            log.warn("The answer of the SMS provider is not JSON, the SMS is taken as sent");
+            return;
+        }
+        if ("REJECTED".equalsIgnoreCase(status.path("info").asText())) {
+            throw new RuntimeException("SMS refused by the provider: " + status.path("reason").asText()
+                    + " (code " + status.path("code").asText() + ")");
+        }
     }
 
     public MultiValueMap<String, String> getSmsRequestBody(Sms sms) {

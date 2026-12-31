@@ -179,9 +179,11 @@ public class NICSMSServiceImpl extends BaseSMSService {
 			);
 
 			log.info("Pinnacle SMS response code: {}, body: {}", response.getStatusCode(), LogMask.maskNumbers(response.getBody()));
+			checkPinnacleResponse(response);
 
 		} catch (Exception e) {
 			log.error("Error occurred while sending SMS via Pinnacle to {}: {}", sms != null ? LogMask.mask(sms.getMobileNumber()) : null, LogMask.maskNumbers(e.toString()));
+			throw new RuntimeException("SMS dispatch failed: " + e.getMessage(), e);
 		}
 	}
 
