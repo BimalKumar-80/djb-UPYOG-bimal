@@ -1,73 +1,55 @@
-/*package org.egov.web.notification.mail.service.email;
+package org.egov.web.notification.mail.service.email;
 
-import org.egov.web.notification.mail.model.Email;
+import jakarta.mail.Session;
+import jakarta.mail.internet.MimeMessage;
+import org.egov.web.notification.mail.config.EmailProperties;
+import org.egov.web.notification.mail.consumer.contract.Email;
 import org.egov.web.notification.mail.service.ExternalEmailService;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.mockito.Mock;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 
-import javax.mail.MessagingException;
-import javax.mail.internet.MimeMessage;
+import java.util.Collections;
+import java.util.Properties;
 
-import static org.mockito.Matchers.any;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@RunWith(MockitoJUnitRunner.class)
 public class ExternalEmailServiceTest {
 
-    @Mock
-    private JavaMailSenderImpl javaMailSender;
+    private final JavaMailSenderImpl mailSender = mock(JavaMailSenderImpl.class);
+    private final EmailProperties properties = mock(EmailProperties.class);
+    private final ExternalEmailService service = new ExternalEmailService(mailSender, properties);
 
-    private ExternalEmailService externalEmailService;
-
-    @Before
-    public void before() {
-		externalEmailService = new ExternalEmailService(javaMailSender);
+    private Email email(boolean html) {
+        return Email.builder().emailTo(Collections.singleton("to@example.com")).subject("Subject").body("Body").isHTML(html).build();
     }
 
     @Test
-    public void test_email_service_uses_mail_sender_to_send_text_email() {
-        final String EMAIL_ADDRESS = "email@gmail.com";
-        final String SUBJECT = "Subject";
-        final String BODY = "body of the email";
-        final Email email = Email.builder()
-				.toAddress(EMAIL_ADDRESS)
-				.body(BODY)
-				.subject(SUBJECT)
-				.html(false)
-				.build();
-        SimpleMailMessage expectedMailMessage = new SimpleMailMessage();
-        expectedMailMessage.setTo(EMAIL_ADDRESS);
-        expectedMailMessage.setSubject(SUBJECT);
-        expectedMailMessage.setText(BODY);
+    public void htmlMailWithoutAttachmentIsSent() throws Exception {
+        MimeMessage message = new MimeMessage(Session.getInstance(new Properties()));
+        when(mailSender.createMimeMessage()).thenReturn(message);
+        when(properties.getMailSenderFrom()).thenReturn("djb@example.com");
 
-        externalEmailService.sendEmail(email);
+        service.sendEmail(email(true));
 
-        verify(javaMailSender).send(expectedMailMessage);
+        verify(mailSender).send(message);
+        assertEquals("djb@example.com", message.getFrom()[0].toString());
     }
 
-	@Test
-	public void test_email_service_uses_mail_sender_to_send_html_email() throws MessagingException {
-		final String EMAIL_ADDRESS = "email@gmail.com";
-		final String SUBJECT = "Subject";
-		final String BODY = "body of the email";
-		final Email email = Email.builder()
-				.toAddress(EMAIL_ADDRESS)
-				.body(BODY)
-				.subject(SUBJECT)
-				.html(true)
-				.build();
-		final MimeMessage mimeMessage = mock(MimeMessage.class);
-		when(javaMailSender.createMimeMessage()).thenReturn(mimeMessage);
+    @Test
+    public void userNameThatIsNoMailAddressIsNotUsedAsSender() {
+        when(properties.getMailSenderFrom()).thenReturn("test");
+        ArgumentCaptor<SimpleMailMessage> sent = ArgumentCaptor.forClass(SimpleMailMessage.class);
 
-		externalEmailService.sendEmail(email);
+        service.sendEmail(email(false));
 
-		verify(javaMailSender).send(mimeMessage);
-	}
-}*/
+        verify(mailSender).send(sent.capture());
+        assertNull(sent.getValue().getFrom());
+        assertEquals("Body", sent.getValue().getText());
+    }
+}

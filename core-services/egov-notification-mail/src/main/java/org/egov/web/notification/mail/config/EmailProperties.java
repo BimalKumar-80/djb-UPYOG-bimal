@@ -63,6 +63,10 @@ public class EmailProperties {
     @Getter
     private String mailSenderUsername;
 
+    @Value("${mail.sender.from:${mail.sender.username}}")
+    @Getter
+    private String mailSenderFrom;
+
     @Value("${mail.sender.password}")
     @Getter
     private String mailSenderPassword;
