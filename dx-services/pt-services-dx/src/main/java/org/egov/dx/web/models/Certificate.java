@@ -1,7 +1,7 @@
 package org.egov.dx.web.models;
 
-import javax.validation.constraints.Size;
-import javax.xml.bind.annotation.XmlAttribute;
+import jakarta.validation.constraints.Size;
+import jakarta.xml.bind.annotation.XmlAttribute;
 
 import com.thoughtworks.xstream.annotations.XStreamAlias;
 
