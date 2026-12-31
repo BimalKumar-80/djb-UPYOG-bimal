@@ -3,6 +3,12 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 1.2.0 - 2027-01-01
+- Moved to Java 17 and Spring Boot 3.5.16
+- `ts` in replies is now a number, not a date text; without `ts` in the request it is null
+- Boundary search also works when the request has a `ts`; before, the list was empty
+- `ts` in a request must be a number (milliseconds); an unknown address gives 400 instead of 404; error replies have the extra fields `id` and `parentId`
+
 ## 1.1.5 - 2023-02-06
 - Transition from 1.1.5-beta version to 1.1.5 version
 
