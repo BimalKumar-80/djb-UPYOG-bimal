@@ -2,6 +2,11 @@
 
 All notable changes to this module will be documented in this file.
 
+## 0.1.1 - 2027-01-01
+
+- The id, localization and MDMS services are called at their address in the cluster when the deployment gives none
+- The link in the notice of a new survey uses the address of the site (`HOST_NAME`)
+
 ## 0.1.0 - 2027-01-01
 
 - Moved to Java 17 and Spring Boot 3.5.16
