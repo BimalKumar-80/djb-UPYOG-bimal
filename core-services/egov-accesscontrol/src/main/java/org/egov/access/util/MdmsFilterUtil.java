@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
  */
 public final class MdmsFilterUtil {
 
-    private static final int MAX_ROLE_CODES = 500;
+    private static final int MAX_ROLE_CODES = 150;
     private static final String SUPERUSER = "SUPERUSER";
     private static final Pattern ROLE_CODE = Pattern.compile("[A-Za-z0-9_. -]{1,100}");
     private static final Pattern TENANT_ID = Pattern.compile("[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*");

@@ -4,7 +4,7 @@
 All notable changes to this module will be documented in this file.
 
 ## 1.1.7 - 2026-12-31
-- A user can hold up to 500 different roles, and a superuser any number; the earlier limit of 100 could leave a superuser without menus
+- A user can hold up to 150 different roles, and a superuser any number; the earlier limit of 100 could leave a superuser without menus
 
 ## 1.1.6 - 2026-12-31
 - Moved to Spring Boot 3.5.16 (Spring 6.2.19) on Java 17, with the Flyway module that PostgreSQL now needs
