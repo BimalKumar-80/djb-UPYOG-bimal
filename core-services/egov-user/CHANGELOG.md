@@ -1,6 +1,9 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 2.9.5 - 2026-12-31
+- Citizen login on `/user/oauth/token` accepts the right OTP again: the code is checked for the plain mobile number, not for the encrypted one
+
 ## 2.9.4 - 2026-12-31
 - Login tokens, passwords, password hashes and OTPs are no longer written to the log
 
