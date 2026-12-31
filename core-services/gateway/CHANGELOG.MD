@@ -1,6 +1,11 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 2.9.10 - 2026-12-31
+- Time limits for the services: 20 seconds to connect, 60 seconds until the answer starts (`GATEWAY_HOST_CONNECT_TIMEOUT_MILLIS`, `GATEWAY_HOST_SOCKET_TIMEOUT_MILLIS`). Before, the gateway waited without a limit
+- A service that does not answer in time gives 504, one that cannot be reached 503, before 500
+- A request that is not valid JSON gets 400, before 500
+
 ## 2.9.9 - 2026-12-31
 - User details written by the caller and not confirmed by a token are no longer passed on: `egov.unverified-user.mode` is now `block`. `log` brings the old behaviour back without a new build
 - Needs egov-user 2.9.3, otherwise forgot password fails for a screen that sends user details

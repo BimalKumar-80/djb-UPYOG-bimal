@@ -7,6 +7,8 @@ import org.egov.tracer.model.CustomException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cloud.gateway.support.NotFoundException;
+import org.springframework.cloud.gateway.support.TimeoutException;
+import org.springframework.core.codec.DecodingException;
 import org.springframework.core.io.buffer.DataBufferLimitException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.client.HttpClientErrorException;
@@ -15,6 +17,8 @@ import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
 import java.io.IOException;
+import java.net.ConnectException;
+import java.net.UnknownHostException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -68,7 +72,15 @@ public class ExceptionUtils {
             } else if (e instanceof DataBufferLimitException) {
                 return _setExceptionBody(exchange, HttpStatus.PAYLOAD_TOO_LARGE, getErrorInfoObject("REQUEST_TOO_LARGE",
                         "The request is too large", null));
-            } else if (e instanceof ServiceUnavailableException) {
+            } else if (e instanceof DecodingException) {
+                return _setExceptionBody(exchange, HttpStatus.BAD_REQUEST, getErrorInfoObject("INVALID_JSON",
+                        "The request is not valid JSON", null));
+            } else if (e instanceof TimeoutException) {
+                logger.error("No answer in time: {}", exchange.getRequest().getPath());
+                return _setExceptionBody(exchange, HttpStatus.GATEWAY_TIMEOUT, getErrorInfoObject("SERVICE_TIMEOUT",
+                        "The service did not answer in time. Please try again.", null));
+            } else if (e instanceof ServiceUnavailableException || e instanceof ConnectException || e instanceof UnknownHostException) {
+                logger.error("Not reachable: {} - {}", exchange.getRequest().getPath(), exceptionName);
                 return _setExceptionBody(exchange, HttpStatus.SERVICE_UNAVAILABLE, getErrorInfoObject("SERVICE_UNAVAILABLE",
                         "The service is not available at the moment. Please try again.", null));
             } else if (exceptionName.equalsIgnoreCase("CustomException")) {
