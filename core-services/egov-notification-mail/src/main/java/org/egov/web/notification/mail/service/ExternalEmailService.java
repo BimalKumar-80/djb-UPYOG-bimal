@@ -1,7 +1,7 @@
 package org.egov.web.notification.mail.service;
 
-import javax.mail.MessagingException;
-import javax.mail.internet.MimeMessage;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
 
 import org.egov.web.notification.mail.consumer.contract.Attachments;
 import org.egov.web.notification.mail.consumer.contract.Email;
