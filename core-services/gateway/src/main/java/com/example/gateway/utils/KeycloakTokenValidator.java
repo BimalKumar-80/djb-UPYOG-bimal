@@ -13,6 +13,7 @@ import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestTemplate;
 
 @Component
 public class KeycloakTokenValidator {
@@ -22,9 +23,9 @@ public class KeycloakTokenValidator {
    private final JwtDecoder decoder;
    private final StringRedisTemplate stringRedisTemplate;
 
-   public KeycloakTokenValidator(ApplicationProperties props, StringRedisTemplate stringRedisTemplate) {
+   public KeycloakTokenValidator(ApplicationProperties props, StringRedisTemplate stringRedisTemplate, RestTemplate restTemplate) {
       this.stringRedisTemplate = stringRedisTemplate;
-      NimbusJwtDecoder nimbus = NimbusJwtDecoder.withJwkSetUri(props.getKeycloakJwksUrl()).build();
+      NimbusJwtDecoder nimbus = NimbusJwtDecoder.withJwkSetUri(props.getKeycloakJwksUrl()).restOperations(restTemplate).build();
       OAuth2TokenValidator<Jwt> withIssuer = JwtValidators.createDefaultWithIssuer(props.getKeycloakIssuer());
       OAuth2TokenValidator<Jwt> withAudience = new AudienceValidator(props.getKeycloakAudience());
       nimbus.setJwtValidator(new DelegatingOAuth2TokenValidator(new OAuth2TokenValidator[]{withIssuer, withAudience}));

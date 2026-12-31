@@ -1,6 +1,11 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 2.9.5 - 2026-12-31
+- A slow user service or access-control no longer stops other requests: these calls run on their own threads (`egov.internal-call.threads`)
+- Time limits for these calls (`egov.internal-call.connect-timeout-ms`, `egov.internal-call.read-timeout-ms`) and for Redis (`spring.data.redis.timeout`)
+- When one of them does not answer, the caller gets 503 instead of 401 or no answer
+
 ## 2.9.4 - 2026-12-31
 - A sign-out started in Keycloak reaches the user service: `/user/_keycloak-backchannel-logout` no longer needs a tenant. The address must be in `egov.open-endpoints-whitelist`
 
