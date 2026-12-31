@@ -40,21 +40,21 @@ class ServiceRequestRepositoryTest {
     void testFetchResult() throws RestClientException {
         HashMap<Object, Object> objectObjectMap = new HashMap<>();
         when(this.restTemplate.postForObject((String) any(), (Object) any(), (Class<Map<Object, Object>>) any(),
-                (Object[]) any())).thenReturn(objectObjectMap);
+                any(Object[].class))).thenReturn(objectObjectMap);
         when(this.objectMapper.configure((com.fasterxml.jackson.databind.SerializationFeature) any(), anyBoolean()))
                 .thenReturn(this.objectMapper);
         Object actualFetchResultResult = this.serviceRequestRepository.fetchResult(new StringBuilder("Str"), "Request");
         assertSame(objectObjectMap, actualFetchResultResult);
         assertTrue(((Map<Object, Object>) actualFetchResultResult).isEmpty());
         verify(this.restTemplate).postForObject((String) any(), (Object) any(), (Class<Map<Object, Object>>) any(),
-                (Object[]) any());
+                any(Object[].class));
         verify(this.objectMapper).configure((com.fasterxml.jackson.databind.SerializationFeature) any(), anyBoolean());
     }
 
 
     @Test
     void testFetchResultWithPostObject() throws RestClientException {
-        when(this.restTemplate.postForObject((String) any(), (Object) any(), (Class<Object>) any(), (Object[]) any()))
+        when(this.restTemplate.postForObject((String) any(), (Object) any(), (Class<Object>) any(), any(Object[].class)))
                 .thenReturn("Post For Object");
 
         when(this.objectMapper.configure((com.fasterxml.jackson.databind.SerializationFeature) any(), anyBoolean()))

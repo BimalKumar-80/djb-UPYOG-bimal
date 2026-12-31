@@ -11,9 +11,9 @@ import org.egov.wf.repository.ServiceRequestRepository;
 import org.egov.wf.util.WorkflowConstants;
 import org.egov.wf.web.models.ProcessInstanceRequest;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Service;
 
+import jakarta.annotation.PostConstruct;
 import java.util.*;
 
 import static org.egov.wf.util.WorkflowConstants.*;
@@ -42,7 +42,7 @@ public class MDMSService {
     }
 
 
-    @Bean
+    @PostConstruct
     public void stateLevelMapping(){
         Map<String, Boolean> stateLevelMapping = new HashMap<>();
 
