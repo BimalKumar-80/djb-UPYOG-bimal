@@ -155,7 +155,7 @@ public class User   {
         @JsonProperty("identificationMark")
         private String identificationMark;
 
-        // The user service gives the web address of the photo, so there is no length limit here
+        @Size(max=36)
         @JsonProperty("photo")
         private String photo;
 
