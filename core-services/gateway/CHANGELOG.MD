@@ -1,6 +1,9 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 2.9.4 - 2026-12-31
+- A sign-out started in Keycloak reaches the user service: `/user/_keycloak-backchannel-logout` no longer needs a tenant. The address must be in `egov.open-endpoints-whitelist`
+
 ## 2.9.3 - 2026-12-31
 - Login tokens, request bodies and user details are no longer written to the log; addresses are logged without their query
 

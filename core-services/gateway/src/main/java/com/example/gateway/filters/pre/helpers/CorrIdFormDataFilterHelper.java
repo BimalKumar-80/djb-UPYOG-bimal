@@ -28,6 +28,9 @@ import static com.example.gateway.constants.GatewayConstants.*;
 @Component
 public class CorrIdFormDataFilterHelper implements RewriteFunction<MultiValueMap, MultiValueMap> {
 
+    /** These callers do not send a tenant: the login form, and Keycloak when it ends a session. */
+    private static final Set<String> WITHOUT_TENANT = Set.of("/user/oauth/token", "/user/_keycloak-backchannel-logout");
+
     private ApplicationProperties applicationProperties;
 
     private MultiStateInstanceUtil centralInstanceUtil;
@@ -53,7 +56,7 @@ public class CorrIdFormDataFilterHelper implements RewriteFunction<MultiValueMap
         Boolean isMixModeRequest = applicationProperties.getMixedModeEndpointsWhitelist().contains(requestPath);
 
         if (centralInstanceUtil.getIsEnvironmentCentralInstance() && (isOpenRequest || isMixModeRequest)
-                && !requestURI.equalsIgnoreCase("/user/oauth/token")) {
+                && !WITHOUT_TENANT.contains(requestURI)) {
             /*
              * Adding tenantid to header for open urls, authorized urls will get ovverrided
              * in RBAC filter
