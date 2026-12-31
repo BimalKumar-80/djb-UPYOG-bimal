@@ -1,6 +1,9 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 2.9.6 - 2026-12-31
+- A request limit counts per caller address and no longer per proxy (`egov.rate-limit.trusted-proxies`, default 1). The proxy must know the address of the caller
+
 ## 2.9.5 - 2026-12-31
 - A slow user service or access-control no longer stops other requests: these calls run on their own threads (`egov.internal-call.threads`)
 - Time limits for these calls (`egov.internal-call.connect-timeout-ms`, `egov.internal-call.read-timeout-ms`) and for Redis (`spring.data.redis.timeout`)
