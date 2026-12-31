@@ -361,9 +361,9 @@ const DataReport = () => {
           disableSort={false}
           autoSort={false}
           isLoading={isLoading || isFetching}
-          showCSVExport={true}
-          csvExportFileName="ekyc-data-report"
-          csvExportButtonLabel="Export CSV"
+          // showCSVExport={false}
+          // csvExportFileName="ekyc-data-report"
+          // csvExportButtonLabel="Export CSV"
           isTableScrollable={true}
         />
       </div>
