@@ -10,7 +10,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
@@ -18,7 +17,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
@@ -106,38 +104,38 @@ public class URLConverterServiceTest {
     void testGetUserUUIDMapUser() throws RestClientException {
 
         RestTemplate restTemplate = mock(RestTemplate.class);
-        when(restTemplate.postForObject((String) any(), (Object) any(), (Class<Object>) any(), (Object[]) any()))
+        when(restTemplate.postForObject((String) any(), (Object) any(), (Class<Object>) any(), any(Object[].class)))
                 .thenReturn(new HashMap<>());
         ArrayList<URLRepository> urlRepositories = new ArrayList<>();
         ObjectMapper objectMapper = new ObjectMapper();
         assertNull(
                 (new URLConverterService(urlRepositories, objectMapper, restTemplate, new Producer())).getUserUUID("foo"));
-        verify(restTemplate).postForObject((String) any(), (Object) any(), (Class<Object>) any(), (Object[]) any());
+        verify(restTemplate).postForObject((String) any(), (Object) any(), (Class<Object>) any(), any(Object[].class));
     }
 
     @Test
     void testGetUserUUIDNull() throws RestClientException {
 
         RestTemplate restTemplate = mock(RestTemplate.class);
-        when(restTemplate.postForObject((String) any(), (Object) any(), (Class<Object>) any(), (Object[]) any()))
+        when(restTemplate.postForObject((String) any(), (Object) any(), (Class<Object>) any(), any(Object[].class)))
                 .thenReturn(null);
         ArrayList<URLRepository> urlRepositories = new ArrayList<>();
         ObjectMapper objectMapper = new ObjectMapper();
         assertNull(
                 (new URLConverterService(urlRepositories, objectMapper, restTemplate, new Producer())).getUserUUID("foo"));
-        verify(restTemplate).postForObject((String) any(), (Object) any(), (Class<Object>) any(), (Object[]) any());
+        verify(restTemplate).postForObject((String) any(), (Object) any(), (Class<Object>) any(), any(Object[].class));
     }
 
     @Test
     void testGetUserUUIDErrorOccur() throws RestClientException {
         RestTemplate restTemplate = mock(RestTemplate.class);
-        when(restTemplate.postForObject((String) any(), (Object) any(), (Class<Object>) any(), (Object[]) any()))
+        when(restTemplate.postForObject((String) any(), (Object) any(), (Class<Object>) any(), any(Object[].class)))
                 .thenThrow(new CustomException("type", "An error occurred"));
         ArrayList<URLRepository> urlRepositories = new ArrayList<>();
         ObjectMapper objectMapper = new ObjectMapper();
         assertNull(
                 (new URLConverterService(urlRepositories, objectMapper, restTemplate, new Producer())).getUserUUID("foo"));
-        verify(restTemplate).postForObject((String) any(), (Object) any(), (Class<Object>) any(), (Object[]) any());
+        verify(restTemplate).postForObject((String) any(), (Object) any(), (Class<Object>) any(), any(Object[].class));
     }
 
     @Test
@@ -145,13 +143,13 @@ public class URLConverterServiceTest {
         HashMap<Object, Object> objectObjectMap = new HashMap<>();
         objectObjectMap.put("Key", "Value");
         RestTemplate restTemplate = mock(RestTemplate.class);
-        when(restTemplate.postForObject((String) any(), (Object) any(), (Class<Object>) any(), (Object[]) any()))
+        when(restTemplate.postForObject((String) any(), (Object) any(), (Class<Object>) any(), any(Object[].class)))
                 .thenReturn(objectObjectMap);
         ArrayList<URLRepository> urlRepositories = new ArrayList<>();
         ObjectMapper objectMapper = new ObjectMapper();
         assertNull(
                 (new URLConverterService(urlRepositories, objectMapper, restTemplate, new Producer())).getUserUUID("foo"));
-        verify(restTemplate).postForObject((String) any(), (Object) any(), (Class<Object>) any(), (Object[]) any());
+        verify(restTemplate).postForObject((String) any(), (Object) any(), (Class<Object>) any(), any(Object[].class));
     }
 
     @Test
