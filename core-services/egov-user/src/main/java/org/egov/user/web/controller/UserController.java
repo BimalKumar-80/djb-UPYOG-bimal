@@ -251,7 +251,12 @@ public class UserController {
                 .tokenReq(tokenReq)
                 .build();
 
-        HttpEntity<TokenRequest> entity = new HttpEntity<>(tokenRequest, headers);
+        // The body is different from the one received, so its length must be worked out again
+        HttpHeaders requesterHeaders = new HttpHeaders();
+        requesterHeaders.addAll(headers);
+        requesterHeaders.remove(HttpHeaders.CONTENT_LENGTH);
+        requesterHeaders.remove(HttpHeaders.TRANSFER_ENCODING);
+        HttpEntity<TokenRequest> entity = new HttpEntity<>(tokenRequest, requesterHeaders);
 
         ResponseEntity<String> validationApiResponse;
         try {
