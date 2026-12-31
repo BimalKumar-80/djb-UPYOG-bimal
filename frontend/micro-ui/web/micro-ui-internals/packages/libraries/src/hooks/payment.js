@@ -121,7 +121,8 @@ export const usePaymentUpdate = ({ egId, tenantId }, businessService, config) =>
     const payments = await Digit.PaymentService.getReciept(transaction.Transaction[0].tenantId, businessService, {
       consumerCodes: transaction.Transaction[0].consumerCode,
     });
-    return { payments, applicationNo: transaction.Transaction[0].consumerCode, txnStatus: transaction.Transaction[0].txnStatus };
+    const { consumerCode, txnStatus, txnStatusMsg } = transaction.Transaction[0];
+    return { payments, applicationNo: consumerCode, txnStatus, txnStatusMsg };
   };
 
   return useQuery(["paymentUpdate", egId], () => getPaymentData(egId, tenantId), config);

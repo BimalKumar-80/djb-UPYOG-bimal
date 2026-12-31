@@ -137,12 +137,16 @@ public class TransactionsApiControllerTest {
     @Test
     public void aPendingPaymentIsNeverShownAsPaid() throws Exception {
         when(transactionService.updateTransaction(any(), any())).thenReturn(Collections.singletonList(
-                Transaction.builder().txnStatus(Transaction.TxnStatusEnum.PENDING).build()));
+                Transaction.builder().txnStatus(Transaction.TxnStatusEnum.PENDING)
+                        .txnStatusMsg(org.egov.pg.constants.PgConstants.TXN_PENDING_GATEWAY).build()));
 
         mockMvc.perform(post("/transaction/v1/_update").contentType(MediaType.APPLICATION_JSON_UTF8).content("{}"))
                 .andExpect(status().isOk())
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
-                        .jsonPath("$.Transaction[0].txnStatus").value("FAILURE"));
+                        .jsonPath("$.Transaction[0].txnStatus").value("FAILURE"))
+                // With this text the screen shows "being confirmed" and not "failed"
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .jsonPath("$.Transaction[0].txnStatusMsg").value("Transaction pending at gateway"));
     }
 
     @Test
