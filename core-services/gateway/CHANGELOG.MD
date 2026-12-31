@@ -1,6 +1,10 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 2.9.2 - 2026-12-31
+- User details sent by the caller but not confirmed by a token are now written to the log (`event=UNVERIFIED_USER`)
+- `egov.unverified-user.mode` decides what happens: `log` (default, request unchanged), `block` or `off`
+
 ## 2.9.1 - 2025-05-21
 - Upgraded tracer version from 2.9.0 to 2.9.1
 - added variables in application.properties required for opentelemetry
