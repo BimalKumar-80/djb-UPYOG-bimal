@@ -1,6 +1,10 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 2.9.3 - 2026-12-31
+- Forgot password (`/user/password/nologin/_update`) no longer needs user details from the caller; without them it failed. The change is recorded under the account itself
+- Changing an account without a gender no longer fails; this also stopped forgot password for such accounts
+
 ## 2.9.2 - 2026-12-31
 - A sign-out started in Keycloak is accepted: Keycloak 26 marks its logout token with the type `logout+jwt`, which was refused
 

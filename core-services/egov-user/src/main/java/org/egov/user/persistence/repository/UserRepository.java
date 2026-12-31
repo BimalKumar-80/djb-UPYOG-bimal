@@ -276,23 +276,26 @@ public class UserRepository {
         }
         updateuserInputs.put("EmailId", user.getEmailId());
 
-        if (user.getGender() != null) {
-            if (Gender.FEMALE.toString().equals(user.getGender().toString())) {
+        Gender gender = user.getGender() != null ? user.getGender() : oldUser.getGender();
+        if (gender != null) {
+            if (Gender.FEMALE.toString().equals(gender.toString())) {
                 updateuserInputs.put("Gender", 1);
-            } else if (Gender.MALE.toString().equals(user.getGender().toString())) {
+            } else if (Gender.MALE.toString().equals(gender.toString())) {
                 updateuserInputs.put("Gender", 2);
-            } else if (Gender.OTHERS.toString().equals(user.getGender().toString())) {
+            } else if (Gender.OTHERS.toString().equals(gender.toString())) {
                 updateuserInputs.put("Gender", 3);
-            } else if (Gender.TRANSGENDER.toString().equals(user.getGender().toString())) {
+            } else if (Gender.TRANSGENDER.toString().equals(gender.toString())) {
                 updateuserInputs.put("Gender", 4);
-            } else if (Gender.THIRD_GENDER.toString().equals(user.getGender().toString())) {
+            } else if (Gender.THIRD_GENDER.toString().equals(gender.toString())) {
                 updateuserInputs.put("Gender", 5);
 
-            } else if (Gender.NOT_DISCLOSED.toString().equals(user.getGender().toString())) {
+            } else if (Gender.NOT_DISCLOSED.toString().equals(gender.toString())) {
                 updateuserInputs.put("Gender", 6);
             } else {
                 updateuserInputs.put("Gender", 0);
             }
+        } else {
+            updateuserInputs.put("Gender", 0);
         }
         updateuserInputs.put("Guardian", user.getGuardian());
 
