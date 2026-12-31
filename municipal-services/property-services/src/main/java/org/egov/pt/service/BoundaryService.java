@@ -9,6 +9,7 @@ import org.egov.common.contract.request.RequestInfo;
 import org.egov.pt.models.Locality;
 import org.egov.pt.models.Property;
 import org.egov.pt.repository.ServiceRequestRepository;
+import org.egov.pt.util.PTConstants;
 import org.egov.pt.web.contracts.RequestInfoWrapper;
 import org.egov.tracer.model.CustomException;
 import org.json.JSONObject;
@@ -17,11 +18,16 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.ObjectUtils;
+import org.springframework.util.StringUtils;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jayway.jsonpath.DocumentContext;
 import com.jayway.jsonpath.JsonPath;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Service
 public class BoundaryService {
 
@@ -52,6 +58,16 @@ public class BoundaryService {
 
 		if (ObjectUtils.isEmpty(property))
 			return;
+
+		if (isUnauthorisedColony(property)) {
+			ensureUnauthorisedLocality(property);
+			log.info("Skipping egov-location boundary lookup for unauthorised colony property [{}], localityCode=[{}]",
+					property.getPropertyId(),
+					property.getAddress() != null && property.getAddress().getLocality() != null
+							? property.getAddress().getLocality().getCode()
+							: null);
+			return;
+		}
 
 		String tenantId = property.getTenantId();
 
@@ -94,6 +110,78 @@ public class BoundaryService {
 
 		// $..boundary[?(@.code=="JLC476")].area
 
+	}
+
+	/**
+	 * Determines whether a property belongs to an unauthorised colony based on either
+	 * {@code additionalDetails.colonyType == "UNAUTHORISED"},
+	 * {@code additionalDetails.isUnauthorisedColony == true}, or a locality code prefixed with {@code UC_}.
+	 */
+	public static boolean isUnauthorisedColony(Property property) {
+		if (property == null) {
+			return false;
+		}
+		if (property.getAddress() != null
+				&& property.getAddress().getLocality() != null
+				&& StringUtils.hasText(property.getAddress().getLocality().getCode())
+				&& property.getAddress().getLocality().getCode().trim().toUpperCase()
+						.startsWith(PTConstants.UNAUTHORISED_COLONY_CODE_PREFIX)) {
+			return true;
+		}
+		JsonNode additionalDetails = property.getAdditionalDetails();
+		if (additionalDetails != null && additionalDetails.isObject()) {
+			JsonNode isUcNode = additionalDetails.get("isUnauthorisedColony");
+			if (isUcNode != null && !isUcNode.isNull()) {
+				if (isUcNode.isBoolean() && isUcNode.asBoolean()) {
+					return true;
+				}
+				if (isUcNode.isTextual() && "true".equalsIgnoreCase(isUcNode.asText().trim())) {
+					return true;
+				}
+			}
+			JsonNode colonyTypeNode = additionalDetails.get("colonyType");
+			if (colonyTypeNode != null && colonyTypeNode.isTextual()
+					&& PTConstants.COLONY_TYPE_UNAUTHORISED.equalsIgnoreCase(colonyTypeNode.asText().trim())) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private void ensureUnauthorisedLocality(Property property) {
+		if (property.getAddress() == null) {
+			return;
+		}
+		Locality locality = property.getAddress().getLocality();
+		JsonNode ucNode = (property.getAdditionalDetails() != null && property.getAdditionalDetails().isObject())
+				? property.getAdditionalDetails().get("unauthorisedColony")
+				: null;
+		String ucCode = (ucNode != null && ucNode.isObject() && ucNode.hasNonNull("code"))
+				? ucNode.get("code").asText().trim()
+				: null;
+		String ucName = (ucNode != null && ucNode.isObject() && ucNode.hasNonNull("name"))
+				? ucNode.get("name").asText().trim()
+				: null;
+
+		if (locality == null) {
+			if (StringUtils.hasText(ucCode)) {
+				property.getAddress().setLocality(Locality.builder()
+						.code(ucCode)
+						.name(StringUtils.hasText(ucName) ? ucName : ucCode)
+						.build());
+			}
+			return;
+		}
+		if (!StringUtils.hasText(locality.getCode()) && StringUtils.hasText(ucCode)) {
+			locality.setCode(ucCode);
+		}
+		if (!StringUtils.hasText(locality.getName())) {
+			if (StringUtils.hasText(ucName)) {
+				locality.setName(ucName);
+			} else if (StringUtils.hasText(locality.getCode())) {
+				locality.setName(locality.getCode());
+			}
+		}
 	}
 
 	/**
