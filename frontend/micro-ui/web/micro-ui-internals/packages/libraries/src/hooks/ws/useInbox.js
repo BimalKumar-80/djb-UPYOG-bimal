@@ -81,6 +81,7 @@ const useWSInbox = ({ tenantId, filters, config = {} }) => {
             status: application?.businessObject?.Data?.history?.[0]?.state?.state,
             owner: fullHolderName || application?.businessObject?.Data?.additionalDetails?.ownerName || "NA",
             sla: application?.businessObject?.serviceSLA, //Math.round(application?.businessObject?.Data?.history?.[0]?.businesssServiceSla / (24 * 60 * 60 * 1000)),
+            stateSla: application?.businessObject?.stateSLA,
             connectionNo: application?.businessObject?.Data?.connectionNo || "NA",
           }
         }),

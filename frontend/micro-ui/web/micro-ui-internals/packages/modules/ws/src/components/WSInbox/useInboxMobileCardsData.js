@@ -6,8 +6,12 @@ import { Link } from "react-router-dom";
 
 const useInboxMobileCardsData = ({ parentRoute, table }) => {
   const { t } = useTranslation();
-  const GetStatusCell = (value) =>
-    value === "Active" || value > 0 ? <span className="sla-cell-success">{value}</span> : <span className="sla-cell-error">{value}</span>;
+  const GetStatusCell = (value) => {
+    if (value === null || value === undefined || value === "-") {
+      return <span>-</span>;
+    }
+    return value === "Active" || value > 0 ? <span className="sla-cell-success">{value}</span> : <span className="sla-cell-error">{value}</span>;
+  };
 
   const GetStatusLinkCell = (value, tenantId, applicationType) => {
     const resolvedTenantId = tenantId || Digit.ULBService.getCurrentTenantId();
@@ -27,14 +31,15 @@ const useInboxMobileCardsData = ({ parentRoute, table }) => {
       </div>
     );
   };
-  const dataForMobileInboxCards = table?.map(({ applicationNo, status, owner, sla, businessService, connectionNo, applicationType, tenantId }) => ({
+  const dataForMobileInboxCards = table?.map(({ applicationNo, status, owner, sla, stateSla, businessService, connectionNo, applicationType, tenantId }) => ({
     [t("WS_ACK_COMMON_APP_NO_LABEL")]: GetStatusLinkCell(applicationNo, tenantId, applicationType),
     [t("WS_COMMON_TABLE_COL_CONSUMER_NO_LABEL")]: connectionNo,
     [t("WS_COMMON_TABLE_COL_OWN_NAME_LABEL")]: owner,
     [t("WS_COMMON_TABLE_COL_APP_TYPE_LABEL")]: t(`WS_${applicationType?.toUpperCase()}`),
     [t("WS_COMMON_TABLE_COL_SERVICE_LABEL")]: businessService ? t(`WS_COMMON_INBOX_${businessService?.toUpperCase()}`) : "NA",
     [t("WS_COMMON_TABLE_COL_APPLICATION_STATUS")]: t(`CS_${status}`),
-    [t("ES_INBOX_SLA_DAYS_REMAINING")]: GetStatusCell(sla),
+    // [t("ES_INBOX_SLA_DAYS_REMAINING")]: GetStatusCell(sla),
+    [t("ES_INBOX_SLA_DAYS_REMAINING")]: GetStatusCell(stateSla),
   }));
 
   const MobileSortFormValues = () => {
