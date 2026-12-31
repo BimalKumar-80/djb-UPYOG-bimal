@@ -104,7 +104,7 @@ public class DataExchangeService {
                 .type("EMPLOYEE")
                 .roles(Collections.emptyList()).id(0L).tenantId("pg.".concat(searchCriteria.getCity())).build();
 
-        request = new RequestInfo("", "", 0L, "", "", "", "", "", "", userInfo);
+        request = new RequestInfo("", "", 0L, "", "", "", "", "", "", null, userInfo);
         //request.setAuthToken(userResponse.getAuthToken());
         //request.setUserInfo(userResponse.getUser());
         requestInfoWrapper.setRequestInfo(request);

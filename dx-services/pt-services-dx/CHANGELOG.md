@@ -2,6 +2,12 @@
 
 # Changelog
 All notable changes to this module will be documented in this file.
+## 1.1.7 - 2026-12-31
+- Moved to Java 17 and Spring Boot 3.5.16, tracer and services-common 2.9.0
+- Libraries that no code used are removed
+- The check for unsafe HTML is removed from the payment and user classes. It never ran, because they only hold answers of other services
+- Unknown paths answer 400 instead of 404, and an address with an extra slash is no longer accepted
+
 ## 1.1.6 - 2022-01-13
 - Updated to log4j2 version 2.17.1
 
