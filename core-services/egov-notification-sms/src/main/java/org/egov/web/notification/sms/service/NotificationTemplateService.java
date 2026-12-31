@@ -165,18 +165,8 @@ public class NotificationTemplateService {
             }
         }
 
-        // 5. Fallback to plain WhatsApp text message
-        requestBody.put("type", "text");
-        Map<String, String> textBody = new HashMap<>();
-        String msg = sms.getMessage();
-        if (msg != null) {
-            msg = msg.replaceAll("(?<!\\d)(\\d{6})(?!\\d)", "*$1*");
-        } else {
-            msg = "";
-        }
-        textBody.put("body", msg);
-        requestBody.put("text", textBody);
-        return requestBody;
+        // 5. No configured WhatsApp template found - do not send fallback plain text
+        return null;
     }
 
     private Map<String, Object> buildExplicitTemplateBody(String templateName, String languageCode, List<String> params) {
@@ -308,14 +298,7 @@ public class NotificationTemplateService {
                 return loginTemplate.trim();
             }
         }
-        String defaultTemplate = env.getProperty("pinnacle.sms.template.default");
-        if (!StringUtils.hasText(defaultTemplate)) {
-            defaultTemplate = env.getProperty("sms.template.default");
-        }
-        if (!StringUtils.hasText(defaultTemplate)) {
-            defaultTemplate = smsProperties.getPinnacleDefaultTemplateId();
-        }
-        return StringUtils.hasText(defaultTemplate) ? defaultTemplate.trim() : "";
+        return "";
     }
 
     private String resolveSmsMessage(Sms sms, String templateKey, String templateId,
