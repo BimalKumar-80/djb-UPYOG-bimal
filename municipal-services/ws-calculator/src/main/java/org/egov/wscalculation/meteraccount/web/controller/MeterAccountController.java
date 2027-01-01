@@ -2,7 +2,7 @@ package org.egov.wscalculation.meteraccount.web.controller;
 
 import java.util.Collections;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import org.egov.wscalculation.meteraccount.model.MeterAccount;
 import org.egov.wscalculation.meteraccount.service.MeterAccountSearchResult;

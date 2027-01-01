@@ -2,7 +2,7 @@
 //
 //import java.util.List;
 //
-//import javax.validation.Valid;
+//import jakarta.validation.Valid;
 //
 //import org.egov.wscalculation.djbmonthlybilling.service.DJBShadowMeterBillingService;
 //import org.egov.wscalculation.util.ResponseInfoFactory;

@@ -1,6 +1,6 @@
 package org.egov.wscalculation.djbmonthlybilling.web.controller;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import org.egov.wscalculation.djbmonthlybilling.model.WaterBillingCycle;
 import org.egov.wscalculation.djbmonthlybilling.model.ZroVerification;

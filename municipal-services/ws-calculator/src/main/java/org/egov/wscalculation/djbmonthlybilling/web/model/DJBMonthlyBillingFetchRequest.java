@@ -1,6 +1,6 @@
 package org.egov.wscalculation.djbmonthlybilling.web.model;
 
-import javax.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotBlank;
 
 import org.egov.common.contract.request.RequestInfo;
 

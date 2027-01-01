@@ -231,6 +231,31 @@ public class DJBMonthlyBillingQueryBuilder {
 				+ "lastmodifiedby = ?, lastmodifiedtime = ? " + "WHERE tenantid = ? AND id = ? AND reservedamount >= ?";
 	}
 
+	/**
+	 * Cycles whose meter reading is saved but whose bill is missing. Cycles that
+	 * went to ZRO or to a manual review are left out, an officer completes them.
+	 *
+	 * An estimated cycle (any code except OK) is left out when a later OK reading
+	 * already has its demand: that demand runs from the previous OK reading and
+	 * contains the water of the estimated cycle. While the later demand is missing,
+	 * the estimated cycle goes first, and the later one corrects it as usual.
+	 */
+	public String findPendingBillCycleIds() {
+		return "SELECT c.id FROM eg_ws_billingcycle c WHERE c.tenantid = ? "
+				+ "AND (c.billid IS NULL OR c.billid = '') "
+				+ "AND c.status IN ('CREATED', 'CALCULATED', 'DEMAND_CREATED') "
+				+ "AND c.zrostatus IS NULL "
+				+ "AND (c.correctionstatus IS NULL OR c.correctionstatus <> 'MANUAL_REVIEW_REQUIRED') "
+				+ "AND c.lastmodifiedtime < ? "
+				+ "AND EXISTS (SELECT 1 FROM eg_ws_meterreading mr "
+				+ "WHERE mr.tenantid = c.tenantid AND mr.id = c.meterreadingid) "
+				+ "AND (c.readingqualitycode = 'OK' OR NOT EXISTS (SELECT 1 FROM eg_ws_billingcycle n "
+				+ "WHERE n.tenantid = c.tenantid AND n.connectionno = c.connectionno "
+				+ "AND n.readingqualitycode = 'OK' AND n.billingperiodto > c.billingperiodto "
+				+ "AND n.demandid IS NOT NULL AND n.demandid <> '')) "
+				+ "ORDER BY c.billingperiodto ASC, c.id ASC";
+	}
+
 	public String findPreviousOkByConnectionBefore() {
 		return "SELECT * FROM eg_ws_billingcycle " + "WHERE tenantid = ? AND connectionno = ? "
 				+ "AND readingqualitycode = 'OK' " + "AND billingperiodto < ? "

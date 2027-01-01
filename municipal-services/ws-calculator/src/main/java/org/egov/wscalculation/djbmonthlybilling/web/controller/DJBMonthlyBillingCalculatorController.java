@@ -1,6 +1,6 @@
 package org.egov.wscalculation.djbmonthlybilling.web.controller;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import org.egov.wscalculation.djbmonthlybilling.service.DJBMonthlyBillingCalculatorService;
 import org.egov.wscalculation.djbmonthlybilling.web.model.DJBMonthlyBillingCalculatorRequest;

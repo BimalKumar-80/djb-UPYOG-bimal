@@ -1,6 +1,18 @@
 # Change log
 All notable changes to this module will be documented in this file.
 
+## 1.6.0 - 2027-01-01
+
+- Night job that bills the DJB meter readings that were saved while their bill failed. Switched off by default, `scheduler.ws.pending.bill.enabled=true` switches it on. It runs at 1:00 AM India time, `scheduler.ws.pending.bill.cron`
+- The night job takes over a demand that billing-service made while its answer was lost, and makes only the bill
+- New table `shedlock`, so that only one running copy of the service does the job
+
+## 1.5.0 - 2027-01-01
+
+- Upgraded to Java 17 and Spring Boot 3.5.16, no change to any charge, bill or reading rule
+- A message that cannot be read no longer stops the service and fills the log, it is skipped
+- When one Kafka message fails, the messages after it are still processed
+
 ## 1.4.4 - 2023-08-10
 
 - Central Instance Library Integration

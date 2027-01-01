@@ -1,7 +1,7 @@
 package org.egov.wscalculation.meteraccount.model;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.Size;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 import org.egov.wscalculation.web.models.AuditDetails;
 
