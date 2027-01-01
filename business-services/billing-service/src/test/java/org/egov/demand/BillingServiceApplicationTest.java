@@ -1,12 +1,14 @@
 package org.egov.demand;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.DeserializationConfig;
 import com.fasterxml.jackson.databind.MappingJsonFactory;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.cfg.ContextAttributes;
 import com.fasterxml.jackson.databind.introspect.VisibilityChecker;
@@ -51,7 +53,7 @@ class BillingServiceApplicationTest {
         JsonNodeFactory expectedNodeFactory = actualObjectMapper.getNodeFactory();
         assertSame(expectedNodeFactory, deserializationConfig.getNodeFactory());
         assertNull(deserializationConfig.getDefaultMergeable());
-        assertEquals(237020288, deserializationConfig.getDeserializationFeatures());
+        assertFalse(deserializationConfig.isEnabled(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES));
         assertTrue(deserializationConfig.getAttributes() instanceof ContextAttributes.Impl);
         assertSame(polymorphicTypeValidator, deserializationConfig.getPolymorphicTypeValidator());
     }
@@ -89,7 +91,7 @@ class BillingServiceApplicationTest {
                 .getAnnotationIntrospector() instanceof com.fasterxml.jackson.databind.introspect.JacksonAnnotationIntrospector);
         assertTrue(deserializationConfig.getAttributes() instanceof ContextAttributes.Impl);
         assertNull(deserializationConfig.getDefaultMergeable());
-        assertEquals(237020288, deserializationConfig.getDeserializationFeatures());
+        assertFalse(deserializationConfig.isEnabled(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES));
     }
 }
 

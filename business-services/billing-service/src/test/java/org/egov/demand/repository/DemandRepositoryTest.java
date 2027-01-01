@@ -56,7 +56,7 @@ class DemandRepositoryTest {
 
     @Test
     void testGetDemands() throws DataAccessException {
-        when(this.jdbcTemplate.query((String) any(), (Object[]) any(),
+        when(this.jdbcTemplate.query((String) any(), any(Object[].class),
                 (org.springframework.jdbc.core.ResultSetExtractor<Object>) any())).thenReturn("Query");
         when(this.demandQueryBuilder.getDemandQuery((DemandCriteria) any(), (List<Object>) any()))
                 .thenThrow(new EmptyResultDataAccessException(3));
@@ -67,21 +67,21 @@ class DemandRepositoryTest {
     @Test
     void testGetDemands2() throws DataAccessException {
         ArrayList<Object> objectList = new ArrayList<>();
-        when(this.jdbcTemplate.query((String) any(), (Object[]) any(),
+        when(this.jdbcTemplate.query((String) any(), any(Object[].class),
                 (org.springframework.jdbc.core.ResultSetExtractor<Object>) any())).thenReturn(objectList);
         when(this.demandQueryBuilder.getDemandQuery((DemandCriteria) any(), (List<Object>) any()))
                 .thenReturn("Demand Query");
         List<Demand> actualDemands = this.demandRepository.getDemands(new DemandCriteria());
         assertSame(objectList, actualDemands);
         assertTrue(actualDemands.isEmpty());
-        verify(this.jdbcTemplate).query((String) any(), (Object[]) any(),
+        verify(this.jdbcTemplate).query((String) any(), any(Object[].class),
                 (org.springframework.jdbc.core.ResultSetExtractor<Object>) any());
         verify(this.demandQueryBuilder).getDemandQuery((DemandCriteria) any(), (List<Object>) any());
     }
 
     @Test
     void testGetDemandsForConsumerCodes() throws DataAccessException {
-        when(this.jdbcTemplate.query((String) any(), (Object[]) any(),
+        when(this.jdbcTemplate.query((String) any(), any(Object[].class),
                 (org.springframework.jdbc.core.ResultSetExtractor<Object>) any())).thenReturn("Query");
         when(this.demandQueryBuilder.getDemandQueryForConsumerCodes((java.util.Map<String, Set<String>>) any(),
                 (List<Object>) any(), (String) any())).thenThrow(new EmptyResultDataAccessException(3));
@@ -95,7 +95,7 @@ class DemandRepositoryTest {
     @Test
     void testGetDemandsForConsumerCodes2() throws DataAccessException {
         ArrayList<Object> objectList = new ArrayList<>();
-        when(this.jdbcTemplate.query((String) any(), (Object[]) any(),
+        when(this.jdbcTemplate.query((String) any(), any(Object[].class),
                 (org.springframework.jdbc.core.ResultSetExtractor<Object>) any())).thenReturn(objectList);
         when(this.demandQueryBuilder.getDemandQueryForConsumerCodes((java.util.Map<String, Set<String>>) any(),
                 (List<Object>) any(), (String) any())).thenReturn("Demand Query For Consumer Codes");
@@ -103,7 +103,7 @@ class DemandRepositoryTest {
                 "42");
         assertSame(objectList, actualDemandsForConsumerCodes);
         assertTrue(actualDemandsForConsumerCodes.isEmpty());
-        verify(this.jdbcTemplate).query((String) any(), (Object[]) any(),
+        verify(this.jdbcTemplate).query((String) any(), any(Object[].class),
                 (org.springframework.jdbc.core.ResultSetExtractor<Object>) any());
         verify(this.demandQueryBuilder).getDemandQueryForConsumerCodes((java.util.Map<String, Set<String>>) any(),
                 (List<Object>) any(), (String) any());
@@ -136,7 +136,7 @@ class DemandRepositoryTest {
 
     @Test
     void testUpdate4() throws DataAccessException {
-        when(this.jdbcTemplate.query((String) any(), (Object[]) any(),
+        when(this.jdbcTemplate.query((String) any(), any(Object[].class),
                 (org.springframework.jdbc.core.ResultSetExtractor<Object>) any())).thenReturn("Query");
         when(this.demandQueryBuilder.getDemandQuery((DemandCriteria) any(), (List<Object>) any()))
                 .thenThrow(new EmptyResultDataAccessException(3));
@@ -158,7 +158,7 @@ class DemandRepositoryTest {
                 .thenReturn(1);
         when(this.jdbcTemplate.batchUpdate((String) any(),
                 (org.springframework.jdbc.core.BatchPreparedStatementSetter) any())).thenReturn(new int[]{1, 1, 1, 1});
-        when(this.jdbcTemplate.query((String) any(), (Object[]) any(),
+        when(this.jdbcTemplate.query((String) any(), any(Object[].class),
                 (org.springframework.jdbc.core.ResultSetExtractor<Object>) any())).thenReturn(new ArrayList<>());
         when(this.demandQueryBuilder.getDemandQuery((DemandCriteria) any(), (List<Object>) any()))
                 .thenReturn("Demand Query");
@@ -171,7 +171,7 @@ class DemandRepositoryTest {
         verify(this.jdbcTemplate).update((String) any(), (org.springframework.jdbc.core.PreparedStatementSetter) any());
         verify(this.jdbcTemplate, atLeast(1)).batchUpdate((String) any(),
                 (org.springframework.jdbc.core.BatchPreparedStatementSetter) any());
-        verify(this.jdbcTemplate).query((String) any(), (Object[]) any(),
+        verify(this.jdbcTemplate).query((String) any(), any(Object[].class),
                 (org.springframework.jdbc.core.ResultSetExtractor<Object>) any());
         verify(this.demandQueryBuilder).getDemandQuery((DemandCriteria) any(), (List<Object>) any());
         verify(demandRequest).getDemands();
@@ -185,7 +185,7 @@ class DemandRepositoryTest {
                 .thenReturn(1);
         when(this.jdbcTemplate.batchUpdate((String) any(),
                 (org.springframework.jdbc.core.BatchPreparedStatementSetter) any())).thenReturn(new int[]{1, 1, 1, 1});
-        when(this.jdbcTemplate.query((String) any(), (Object[]) any(),
+        when(this.jdbcTemplate.query((String) any(), any(Object[].class),
                 (org.springframework.jdbc.core.ResultSetExtractor<Object>) any())).thenReturn(new ArrayList<>());
         when(this.demandQueryBuilder.getDemandQuery((DemandCriteria) any(), (List<Object>) any()))
                 .thenReturn("Demand Query");
@@ -201,7 +201,7 @@ class DemandRepositoryTest {
         verify(this.jdbcTemplate).update((String) any(), (org.springframework.jdbc.core.PreparedStatementSetter) any());
         verify(this.jdbcTemplate, atLeast(1)).batchUpdate((String) any(),
                 (org.springframework.jdbc.core.BatchPreparedStatementSetter) any());
-        verify(this.jdbcTemplate).query((String) any(), (Object[]) any(),
+        verify(this.jdbcTemplate).query((String) any(), any(Object[].class),
                 (org.springframework.jdbc.core.ResultSetExtractor<Object>) any());
         verify(this.demandQueryBuilder).getDemandQuery((DemandCriteria) any(), (List<Object>) any());
         verify(demandRequest).getDemands();
@@ -214,7 +214,7 @@ class DemandRepositoryTest {
                 .thenReturn(1);
         when(this.jdbcTemplate.batchUpdate((String) any(),
                 (org.springframework.jdbc.core.BatchPreparedStatementSetter) any())).thenReturn(new int[]{1, 1, 1, 1});
-        when(this.jdbcTemplate.query((String) any(), (Object[]) any(),
+        when(this.jdbcTemplate.query((String) any(), any(Object[].class),
                 (org.springframework.jdbc.core.ResultSetExtractor<Object>) any())).thenReturn(new ArrayList<>());
         when(this.demandQueryBuilder.getDemandQuery((DemandCriteria) any(), (List<Object>) any()))
                 .thenReturn("Demand Query");
@@ -226,7 +226,7 @@ class DemandRepositoryTest {
         this.demandRepository.update(demandRequest, null);
         verify(this.jdbcTemplate, atLeast(1)).batchUpdate((String) any(),
                 (org.springframework.jdbc.core.BatchPreparedStatementSetter) any());
-        verify(this.jdbcTemplate).query((String) any(), (Object[]) any(),
+        verify(this.jdbcTemplate).query((String) any(), any(Object[].class),
                 (org.springframework.jdbc.core.ResultSetExtractor<Object>) any());
         verify(this.demandQueryBuilder).getDemandQuery((DemandCriteria) any(), (List<Object>) any());
         verify(demandRequest).getDemands();
@@ -324,10 +324,10 @@ class DemandRepositoryTest {
 
     @Test
     void testSearchPaymentBackUpdateAudit() throws DataAccessException {
-        when(this.jdbcTemplate.queryForObject((String) any(), (Object[]) any(), (Class<String>) any()))
+        when(this.jdbcTemplate.queryForObject((String) any(), any(Object[].class), (Class<String>) any()))
                 .thenReturn("Query For Object");
         assertEquals("Query For Object", this.demandRepository.searchPaymentBackUpdateAudit(new PaymentBackUpdateAudit()));
-        verify(this.jdbcTemplate).queryForObject((String) any(), (Object[]) any(), (Class<String>) any());
+        verify(this.jdbcTemplate).queryForObject((String) any(), any(Object[].class), (Class<String>) any());
     }
 
 

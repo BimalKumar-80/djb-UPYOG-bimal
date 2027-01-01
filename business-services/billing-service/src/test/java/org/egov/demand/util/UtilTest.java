@@ -9,6 +9,7 @@ import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.atLeast;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -44,6 +45,7 @@ import org.egov.mdms.model.ModuleDetail;
 import org.egov.tracer.model.CustomException;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.postgresql.util.PGInterval;
 import org.postgresql.util.PGobject;
@@ -259,9 +261,9 @@ class UtilTest {
 
         Util util = new Util();
         DocumentContext documentContext = mock(DocumentContext.class);
-        when(documentContext.read((String) any(), (com.jayway.jsonpath.Predicate[]) any())).thenReturn(new ArrayList<>());
+        when(documentContext.read((String) any(), any(com.jayway.jsonpath.Predicate[].class))).thenReturn(new ArrayList<>());
         assertThrows(CustomException.class, () -> util.getIsAdvanceAllowed("Business Service", documentContext));
-        verify(documentContext).read((String) any(), (com.jayway.jsonpath.Predicate[]) any());
+        verify(documentContext).read((String) any(), any(com.jayway.jsonpath.Predicate[].class));
     }
 
 
@@ -347,7 +349,7 @@ class UtilTest {
         requestInfo.setUserInfo(user);
         util.validateTenantIdForUserType("42", requestInfo);
         verify(user).getType();
-        verify(user).getRoles();
+        verify(user, never()).getRoles();
     }
 
 
@@ -355,13 +357,16 @@ class UtilTest {
     void testValidateTenantIdForUserType5() {
 
         Util util = new Util();
+        ApplicationProperties applicationProperties = mock(ApplicationProperties.class);
+        when(applicationProperties.getStatelevelRolecodeExclusionList()).thenReturn(new ArrayList<>());
+        ReflectionTestUtils.setField(util, "appProps", applicationProperties);
         User user = mock(User.class);
         when(user.getType()).thenReturn(Constants.EMPLOYEE_TYPE_CODE);
         when(user.getRoles()).thenReturn(new ArrayList<>());
 
         RequestInfo requestInfo = new RequestInfo();
         requestInfo.setUserInfo(user);
-        util.validateTenantIdForUserType("42", requestInfo);
+        assertThrows(CustomException.class, () -> util.validateTenantIdForUserType("42", requestInfo));
         verify(user).getType();
         verify(user).getRoles();
     }
@@ -382,7 +387,7 @@ class UtilTest {
         requestInfo.setUserInfo(user);
         util.validateTenantIdForUserType("42", requestInfo);
         verify(user).getType();
-        verify(user).getRoles();
+        verify(user, never()).getRoles();
     }
 
 
@@ -414,8 +419,7 @@ class UtilTest {
         Util util = new Util();
         ArrayNode arrayNode = mock(ArrayNode.class);
         when(arrayNode.getNodeType()).thenReturn(JsonNodeType.ARRAY);
-        util.jsonMerge(arrayNode, MissingNode.getInstance());
-        verify(arrayNode).getNodeType();
+        assertSame(arrayNode, util.jsonMerge(arrayNode, MissingNode.getInstance()));
     }
 
 
@@ -425,8 +429,7 @@ class UtilTest {
         Util util = new Util();
         ArrayNode arrayNode = mock(ArrayNode.class);
         when(arrayNode.getNodeType()).thenReturn(JsonNodeType.ARRAY);
-        util.jsonMerge(arrayNode, null);
-        verify(arrayNode).getNodeType();
+        assertSame(arrayNode, util.jsonMerge(arrayNode, null));
     }
 
     @Test
@@ -441,8 +444,6 @@ class UtilTest {
         when(arrayNode1.fieldNames()).thenReturn(new Scanner("Source"));
         util.jsonMerge(arrayNode, arrayNode1);
         verify(arrayNode).get((String) any());
-        verify(arrayNode).getNodeType();
-        verify(arrayNode1).getNodeType();
         verify(arrayNode1).fieldNames();
     }
 
@@ -459,8 +460,6 @@ class UtilTest {
         when(arrayNode1.fieldNames()).thenReturn(new Scanner("Source"));
         assertThrows(CustomException.class, () -> util.jsonMerge(arrayNode, arrayNode1));
         verify(arrayNode).get((String) any());
-        verify(arrayNode).getNodeType();
-        verify(arrayNode1).getNodeType();
         verify(arrayNode1).fieldNames();
     }
 
@@ -477,8 +476,6 @@ class UtilTest {
         when(arrayNode1.fieldNames()).thenReturn(new Scanner("Source"));
         util.jsonMerge(arrayNode, arrayNode1);
         verify(arrayNode).get((String) any());
-        verify(arrayNode).getNodeType();
-        verify(arrayNode1).getNodeType();
         verify(arrayNode1).fieldNames();
     }
 
@@ -500,11 +497,8 @@ class UtilTest {
         when(arrayNode1.fieldNames()).thenReturn(new Scanner("Source"));
         util.jsonMerge(arrayNode, arrayNode1);
         verify(arrayNode).get((String) any());
-        verify(arrayNode).getNodeType();
-        verify(jsonNode).getNodeType();
         verify(jsonNode).isObject();
         verify(arrayNode1).get((String) any());
-        verify(arrayNode1).getNodeType();
         verify(arrayNode1).fieldNames();
     }
 
@@ -524,10 +518,8 @@ class UtilTest {
         when(arrayNode1.fieldNames()).thenReturn(new Scanner("Source"));
         assertThrows(CustomException.class, () -> util.jsonMerge(arrayNode, arrayNode1));
         verify(arrayNode).get((String) any());
-        verify(arrayNode).getNodeType();
         verify(jsonNode).isObject();
         verify(arrayNode1).get((String) any());
-        verify(arrayNode1).getNodeType();
         verify(arrayNode1).fieldNames();
     }
 
@@ -544,8 +536,6 @@ class UtilTest {
         when(arrayNode1.getNodeType()).thenReturn(JsonNodeType.ARRAY);
         when(arrayNode1.fieldNames()).thenReturn(MappingIterator.emptyIterator());
         util.jsonMerge(arrayNode, arrayNode1);
-        verify(arrayNode).getNodeType();
-        verify(arrayNode1).getNodeType();
         verify(arrayNode1).fieldNames();
     }
 

@@ -1,5 +1,13 @@
 
 All notable changes to this module will be documented in this file.
+## 1.4.0 - 2027-01-01
+
+- Upgraded to Java 17 and Spring Boot 3.5.16, with the same library versions as the other upgraded services
+- `@SafeHtml` is now a check of this service, because Hibernate Validator removed it
+- A Kafka message that is not valid JSON is logged and skipped
+- One failed Kafka message no longer drops the messages read after it
+- The tests were switched off; they are corrected and run with every build
+
 ## 1.3.5 - 2023-02-01
 
 - Transition from 1.3.5-beta version to 1.3.5 version
