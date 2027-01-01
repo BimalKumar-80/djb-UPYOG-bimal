@@ -17,8 +17,6 @@
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     <java.version>17</java.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <lombok.version>1.18.32</lombok.version>
-    <commons-lang-version>2.6</commons-lang-version>
     <Export-Package>org.egov.dx.web.models.*,!org.egov.dx.web.models.PullURIRequestPOJO</Export-Package>
   </properties>
   <dependencies>
@@ -65,6 +63,16 @@
       <scope>test</scope>
     </dependency>
   </dependencies>
+  <dependencyManagement>
+    <dependencies>
+      <!-- Comes in through the tracer, which asks for the old 4.4.1 -->
+      <dependency>
+        <groupId>org.apache.httpcomponents</groupId>
+        <artifactId>httpclient</artifactId>
+        <version>4.5.14</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
   <repositories>
     <repository>
       <id>repo.egovernments.org</id>
