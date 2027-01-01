@@ -1,6 +1,7 @@
 package org.egov.wscalculation.djbmonthlybilling;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -10,11 +11,13 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Map;
 
 import org.egov.common.contract.request.RequestInfo;
 import org.egov.common.contract.request.User;
@@ -27,7 +30,9 @@ import org.egov.wscalculation.djbmonthlybilling.repository.WaterBillingCycleDao;
 import org.egov.wscalculation.djbmonthlybilling.service.DJBPendingBillSchedulerService;
 import org.egov.wscalculation.djbmonthlybilling.service.DJBShadowMeterBillingService;
 import org.egov.wscalculation.repository.WSCalculationDao;
+import org.egov.wscalculation.service.DemandService;
 import org.egov.wscalculation.util.NotificationUtil;
+import org.egov.wscalculation.web.models.Demand;
 import org.egov.wscalculation.web.models.MeterReading;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -50,6 +55,8 @@ class DJBPendingBillSchedulerServiceTest {
 	private WSCalculationDao wsCalculationDao;
 	@Mock
 	private DJBShadowMeterBillingService meterBillingService;
+	@Mock
+	private DemandService demandService;
 	@Mock
 	private NotificationUtil notificationUtil;
 	@InjectMocks
@@ -145,6 +152,56 @@ class DJBPendingBillSchedulerServiceTest {
 		verify(meterBillingService).processCalculatedCycleAfterDecision(any(), eq(last));
 	}
 
+	@Test
+	void takesOverADemandWhoseAnswerWasLost() {
+		WaterBillingCycle lost = cycle("C-1", BillingCycleStatus.CALCULATED);
+		pending(lost);
+		demands(demand("D-other", Map.of("djbBillingCycleId", "C-9")), demand("D-old", null),
+				demand("D-1", Map.of("djbBillingCycleId", "C-1")));
+
+		scheduler.billPendingReadings();
+
+		assertEquals("D-1", lost.getDemandid());
+		verify(billingCycleDao).update(lost);
+		verify(meterBillingService).processCalculatedCycleAfterDecision(any(), eq(lost));
+	}
+
+	@Test
+	void doesNotTakeOverACancelledDemand() {
+		WaterBillingCycle lost = cycle("C-1", BillingCycleStatus.CALCULATED);
+		pending(lost);
+		Demand cancelled = demand("D-1", Map.of("djbBillingCycleId", "C-1"));
+		cancelled.setStatus(Demand.StatusEnum.CANCELLED);
+		demands(cancelled);
+
+		scheduler.billPendingReadings();
+
+		assertNull(lost.getDemandid());
+		verify(meterBillingService).processCalculatedCycleAfterDecision(any(), eq(lost));
+	}
+
+	@Test
+	void leavesALostDemandWithACreditToTheOfficer() {
+		WaterBillingCycle lost = cycle("C-1", BillingCycleStatus.CALCULATED);
+		pending(lost);
+		demands(demand("D-1", Map.of("djbBillingCycleId", "C-1", "carriedForwardResidualCredit", 100)));
+
+		scheduler.billPendingReadings();
+
+		assertNull(lost.getDemandid());
+		verify(billingCycleDao, never()).update(any());
+		verifyNoInteractions(meterBillingService);
+	}
+
+	private void demands(Demand... demands) {
+		when(demandService.searchDemand(eq(TENANT), any(), eq(1L), eq(2L), any(), any(), any(), any()))
+				.thenReturn(Arrays.asList(demands));
+	}
+
+	private Demand demand(String id, Map<String, Object> details) {
+		return Demand.builder().id(id).status(Demand.StatusEnum.ACTIVE).additionalDetails(details).build();
+	}
+
 	private void pending(WaterBillingCycle... cycles) {
 		when(billingCycleDao.findPendingBillCycleIds(eq(TENANT), anyLong()))
 				.thenReturn(Arrays.stream(cycles).map(WaterBillingCycle::getId).toList());
@@ -160,6 +217,8 @@ class DJBPendingBillSchedulerServiceTest {
 		cycle.setConnectionno("K-" + id);
 		cycle.setMeterreadingid("R-" + id);
 		cycle.setStatus(status);
+		cycle.setBillingperiodfrom(1L);
+		cycle.setBillingperiodto(2L);
 		return cycle;
 	}
 }
