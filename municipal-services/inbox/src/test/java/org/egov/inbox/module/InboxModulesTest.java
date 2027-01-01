@@ -78,7 +78,11 @@ class InboxModulesTest {
 			{ "cnd-service", "cnd" },
 			{ "pgr-ai-services", "PGRAI" },
 			{ "bsWs-service", "WS.AMENDMENT" },
-			{ "bsSw-service", "SW.AMENDMENT" } };
+			{ "bsSw-service", "SW.AMENDMENT" },
+			{ "NDC", "ndc-services" },
+			{ "Challan_Generation", "Challan_Generation" },
+			{ "garbage-service", "garbage-service" },
+			{ "fireNoc", "FIRENOC" } };
 
 	/** Every number field a module screen can search by */
 	private static final String[] NUMBER_FIELDS = { "applicationNumber", "applicationNo", "applicationNumbers",
@@ -332,6 +336,18 @@ class InboxModulesTest {
 		Map<String, Object> mixed = inbox("PT", "EMPLOYEE", sorted(), null, null);
 		process(mixed).put("businessService", new String[] { "PT.CREATE", "NewTL" });
 		record(answers, "two modules in one request", "/inbox/v1/_search", mixed);
+		for (String field : new String[] { "challanNumber", "id", "accountId", "referenceId", "receiptNumber",
+				"offenceTypeName", "offenceCategoryName", "offenceSubcategoryName", "challanStatus" })
+			record(answers, "challans by " + field, "/inbox/v1/_search",
+					inbox("Challan_Generation", "EMPLOYEE", sorted(field, "X-1"), null, null));
+		for (String status : new String[] { "PENDING", "S-Challan_Generation-PENDING" })
+			record(answers, "challans in the state " + status, "/inbox/v1/_search",
+					inbox("Challan_Generation", "EMPLOYEE", sorted(), status, null));
+		record(answers, "garbage by applicationNumber", "/inbox/v1/_search",
+				inbox("garbage-service", "EMPLOYEE", sorted("applicationNumber", "A-1"), null, null));
+		for (String field : new String[] { "uuid", "wfStatus" })
+			record(answers, "no dues certificates by " + field, "/inbox/v1/_search",
+					inbox("NDC", "EMPLOYEE", sorted(field, "X-1"), null, null));
 		SERVICES.situation("nothing counted");
 		record(answers, "building plans, nothing in the locality", "/inbox/v1/_search",
 				inbox("bpa-services", "EMPLOYEE", sorted("locality", "L"), null, null));
