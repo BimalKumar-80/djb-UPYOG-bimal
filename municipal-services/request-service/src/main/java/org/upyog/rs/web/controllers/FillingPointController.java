@@ -13,7 +13,7 @@ import org.upyog.rs.web.models.fillingpoint.vendor.FillingPointVendorMap;
 import org.upyog.rs.web.models.fillingpoint.vendor.FillingPointVendorMapRequest;
 import org.upyog.rs.web.models.fillingpoint.vendor.FillingPointVendorMapResponse;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.List;
 @Slf4j
 @RestController

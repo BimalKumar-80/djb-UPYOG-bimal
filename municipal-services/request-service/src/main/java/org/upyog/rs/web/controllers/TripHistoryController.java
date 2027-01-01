@@ -11,7 +11,7 @@ import org.upyog.rs.service.impl.TripHistoryServiceImpl;
 import org.upyog.rs.util.ResponseInfoFactory;
 import org.upyog.rs.web.models.*;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.List;
 @RestController
 @RequestMapping("/v1/trip/history")

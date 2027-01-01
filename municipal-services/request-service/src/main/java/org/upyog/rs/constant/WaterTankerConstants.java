@@ -1,6 +1,6 @@
 package org.upyog.rs.constant;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 
 public class WaterTankerConstants {
 

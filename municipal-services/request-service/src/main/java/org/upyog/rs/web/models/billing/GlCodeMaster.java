@@ -2,7 +2,7 @@ package org.upyog.rs.web.models.billing;
 
 
 import digit.models.coremodels.AuditDetails;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
