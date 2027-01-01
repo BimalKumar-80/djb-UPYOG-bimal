@@ -77,6 +77,9 @@ import { initKeycloak } from "@djb25/digit-ui-module-core";
 import "@djb25/upyog-css/src/index.scss";
 
 import App from "./App";
+import { startTelemetry } from "./telemetry";
+
+startTelemetry();
 
 // Restore the existing UPYOG session
 const restoreUserSession = () => {
