@@ -3,8 +3,8 @@ package org.egov.waterconnection.web.models;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 
 import org.egov.common.contract.request.Role;
 import org.egov.waterconnection.web.models.users.User;
@@ -17,7 +17,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
-import org.hibernate.validator.constraints.SafeHtml;
+import org.egov.waterconnection.validator.SafeHtml;
 
 @Getter
 @Setter

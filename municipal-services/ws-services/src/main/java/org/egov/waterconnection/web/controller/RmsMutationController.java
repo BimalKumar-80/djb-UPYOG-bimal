@@ -1,6 +1,6 @@
 package org.egov.waterconnection.web.controller;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import org.egov.waterconnection.service.RmsKnoValidationService;
 import org.egov.waterconnection.util.ResponseInfoFactory;
