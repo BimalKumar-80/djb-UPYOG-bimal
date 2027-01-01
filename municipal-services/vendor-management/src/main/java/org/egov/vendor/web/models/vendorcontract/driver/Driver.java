@@ -8,8 +8,8 @@ import org.egov.vendor.web.models.AuditDetails;
 import org.egov.vendor.web.models.vendorcontract.user.User;
 import org.springframework.validation.annotation.Validated;
 import jakarta.annotation.Generated;
-import javax.validation.Valid;
-import javax.validation.constraints.Size;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
 
 
 /**

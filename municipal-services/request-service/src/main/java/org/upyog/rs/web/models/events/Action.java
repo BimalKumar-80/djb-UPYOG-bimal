@@ -1,6 +1,6 @@
 package org.upyog.rs.web.models.events;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import org.springframework.validation.annotation.Validated;
 

@@ -1,7 +1,7 @@
 package org.upyog.rs.web.models.waterTanker;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import lombok.*;
 import org.springframework.validation.annotation.Validated;
 import org.upyog.rs.web.models.ResponseInfo;

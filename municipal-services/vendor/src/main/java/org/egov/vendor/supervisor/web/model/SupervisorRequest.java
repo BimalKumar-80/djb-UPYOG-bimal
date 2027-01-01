@@ -1,7 +1,7 @@
 package org.egov.vendor.supervisor.web.model;
 
-import javax.validation.Valid;
-import javax.validation.constraints.Size;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
 
 import org.egov.common.contract.request.RequestInfo;
 import org.egov.vendor.service.RequestType;

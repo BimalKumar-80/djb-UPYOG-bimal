@@ -2,7 +2,7 @@ package org.egov.vendor.supervisor.web.controller;
 
 import java.util.Collections;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import org.egov.vendor.supervisor.service.SupervisorService;
 import org.egov.vendor.supervisor.web.model.Supervisor;

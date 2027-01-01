@@ -183,7 +183,7 @@ public class NotificationDispatcherService {
 
         List<NotificationResponse> results = futures.stream()
                 .map(CompletableFuture::join)
-                .collect(Collectors.toList());
+                .toList();
 
         int sent = 0;
         int partial = 0;

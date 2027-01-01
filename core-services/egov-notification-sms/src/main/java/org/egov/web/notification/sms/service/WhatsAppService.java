@@ -23,10 +23,12 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.BufferingClientHttpRequestFactory;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import jakarta.annotation.PostConstruct;
+import java.time.Duration;
 import java.util.Map;
 
 @Service
@@ -97,9 +99,9 @@ public class WhatsAppService {
             if (this.restTemplate != null) {
                 this.secureRestTemplate = this.restTemplate;
             } else {
-                HttpComponentsClientHttpRequestFactory fallbackFactory = new HttpComponentsClientHttpRequestFactory();
-                fallbackFactory.setConnectTimeout(connectTimeout);
-                fallbackFactory.setReadTimeout(socketTimeout);
+                SimpleClientHttpRequestFactory fallbackFactory = new SimpleClientHttpRequestFactory();
+                fallbackFactory.setConnectTimeout(Duration.ofMillis(connectTimeout));
+                fallbackFactory.setReadTimeout(Duration.ofMillis(socketTimeout));
                 this.secureRestTemplate = new RestTemplate(fallbackFactory);
             }
         }

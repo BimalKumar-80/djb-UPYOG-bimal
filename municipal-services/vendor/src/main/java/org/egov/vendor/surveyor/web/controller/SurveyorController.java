@@ -3,7 +3,7 @@ package org.egov.vendor.surveyor.web.controller;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import org.egov.vendor.surveyor.service.SurveyorService;
 import org.egov.vendor.surveyor.web.model.Surveyor;
