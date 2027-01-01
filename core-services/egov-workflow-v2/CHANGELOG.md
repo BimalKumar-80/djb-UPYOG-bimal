@@ -3,6 +3,12 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 1.3.0 - 2027-01-01
+
+- Moved to Java 17 and Spring Boot 3.5.16
+- An address that starts with two slashes still works, because the host settings end with a slash
+- An unknown address, or one ending with a slash, gives 400; error replies have the extra fields `id` and `parentId`
+
 ## 1.2.2 - 2023-02-06
 
 - Transition from 1.2.2-beta version to 1.2.2 version
