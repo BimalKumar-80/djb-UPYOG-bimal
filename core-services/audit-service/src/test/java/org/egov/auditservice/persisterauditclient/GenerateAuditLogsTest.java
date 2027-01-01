@@ -14,6 +14,7 @@ import org.egov.auditservice.persisterauditclient.models.contract.TopicMap;
 import org.egov.auditservice.persisterauditclient.utils.AuditUtil;
 import org.egov.auditservice.service.ChooseSignerAndVerifier;
 import org.egov.auditservice.web.models.AuditLog;
+import org.egov.auditservice.web.models.enums.OperationType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -73,8 +74,41 @@ class GenerateAuditLogsTest {
         assertEquals(Collections.emptyList(), generate("save-payment", AUDIT));
     }
 
+    @Test
+    void givesAllEntriesOfAChangeTheSameCorrelationId() throws Exception {
+        List<AuditLog> auditLogs = generate("save-bill", AUDIT + "\"queryMaps\":[" + query("update bill set id = ?;") + ","
+                + query("INSERT INTO\\n bill_audit(id) VALUES (?);") + "],", false);
+
+        assertEquals(2, auditLogs.size());
+        assertNotNull(auditLogs.get(0).getAuditCorrelationId());
+        assertEquals(auditLogs.get(0).getAuditCorrelationId(), auditLogs.get(1).getAuditCorrelationId());
+        assertEquals(OperationType.UPDATE, auditLogs.get(0).getOperationType());
+        assertEquals("bill", auditLogs.get(0).getEntityName());
+        assertEquals("bill_audit", auditLogs.get(1).getEntityName());
+    }
+
+    @Test
+    void recordsDeletes() throws Exception {
+        for (String delete : new String[] { "DELETE FROM bill;", "delete  from bill where id = ?" }) {
+            AuditLog auditLog = generate("save-bill", AUDIT + "\"queryMaps\":[" + query(delete) + "],", false).get(0);
+
+            assertEquals(OperationType.DELETE, auditLog.getOperationType());
+            assertEquals("bill", auditLog.getEntityName());
+            assertEquals(Map.of("id", "bill-1"), auditLog.getKeyValueMap());
+        }
+    }
+
+    private String query(String query) {
+        return "{\"query\":\"" + query + "\",\"basePath\":\"$.bill\",\"jsonMaps\":[{\"jsonPath\":\"$.bill.id\"}]}";
+    }
+
     private List<AuditLog> generate(String topic, String audit) throws Exception {
-        Mapping rule = mapper.readValue(String.format(RULE, audit), Mapping.class);
+        return generate(topic, audit, true);
+    }
+
+    private List<AuditLog> generate(String topic, String audit, boolean withQuery) throws Exception {
+        Mapping rule = mapper.readValue(withQuery ? String.format(RULE, audit)
+                : "{\"version\":\"1.0\",\"fromTopic\":\"save-bill\"," + audit.substring(0, audit.length() - 1) + "}", Mapping.class);
         topicMap.setTopicMap(Map.of("save-bill", Collections.singletonList(rule)));
         return service.generateAuditLogs(PersisterClientInput.builder().topic(topic).json(RECORD).build());
     }

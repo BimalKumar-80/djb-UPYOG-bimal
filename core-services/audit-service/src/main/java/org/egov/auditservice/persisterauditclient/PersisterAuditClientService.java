@@ -81,7 +81,7 @@ public class PersisterAuditClientService {
                  */
                 try {
                     List<AuditLog> currentBatchOfAuditRecords = auditUtil.getAuditRecord(rowDataList, query);
-                    auditLogs.forEach(auditLog -> {
+                    currentBatchOfAuditRecords.forEach(auditLog -> {
                         auditLog.setAuditCorrelationId(objectIdVsAuditCorrelationIdMap.get(auditLog.getObjectId()));
                     });
                     auditLogs.addAll(currentBatchOfAuditRecords);

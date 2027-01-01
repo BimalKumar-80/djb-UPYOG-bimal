@@ -45,7 +45,7 @@ import com.jayway.jsonpath.JsonPath;
 public class DataUploadUtils {
 	
 	private static final Logger logger = LoggerFactory.getLogger(DataUploadUtils.class);
-	private DateFormat format = new SimpleDateFormat("dd/MM/YYYY");
+	private DateFormat format = new SimpleDateFormat("dd/MM/yyyy");
 	private DataFormatter dataFormatter = new DataFormatter();
 	
 	@Value("${internal.file.folder.path}")

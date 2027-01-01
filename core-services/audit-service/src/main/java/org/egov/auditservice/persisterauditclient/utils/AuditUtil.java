@@ -82,29 +82,13 @@ public class AuditUtil {
      */
 
     private String getTableName(String query){
-        String tableName = null;
-
-        String[] queryWords = query.split(" ");
-        LinkedList<String> words = new LinkedList<>();
-        for(String str : queryWords){
-            if(!str.equals(""))
-                words.add(str);
-        }
-
-        if (query.startsWith(INSERT_SQL_KEYWORD)){
-            tableName = words.get(2);
-        }
-        else if(query.startsWith(UPDATE_SQL_KEYWORD)){
-            tableName = words.get(1);
-        }
-        else {
+        String[] words = query.trim().split("\\s+");
+        // INSERT INTO table, DELETE FROM table, UPDATE table
+        int tableIndex = UPDATE_SQL_KEYWORD.equalsIgnoreCase(words[0]) ? 1 : 2;
+        if(words.length <= tableIndex)
             throw new CustomException("PARSING_ERROR","Failed to fetch table name from the query: "+query);
-        }
 
-        if(tableName.contains("(")) {
-            tableName = tableName.substring(0, tableName.indexOf("("));
-        }
-        return tableName;
+        return words[tableIndex].split("[(;]")[0];
     }
     /**
      * Returns the type of operation the query is performing
@@ -112,20 +96,14 @@ public class AuditUtil {
      * @return
      */
     private OperationType getOperationType(String query){
-        String operationType = null;
-        if (query.startsWith(INSERT_SQL_KEYWORD)){
-            operationType = "CREATE";
-        }
-        else if(query.startsWith(UPDATE_SQL_KEYWORD)){
-            operationType = "UPDATE";
-        }
-        else if(query.startsWith(DELETE_SQL_KEYWORD)){
-            operationType = "DELETE";
-        }
-        else {
-            throw new CustomException("PARSING_ERROR","Failed to fetch table name from the query: "+query);
-        }
-        return OperationType.fromValue(operationType);
+        String keyword = query.trim().split("\\s+")[0];
+        if (INSERT_SQL_KEYWORD.equalsIgnoreCase(keyword))
+            return OperationType.CREATE;
+        if (UPDATE_SQL_KEYWORD.equalsIgnoreCase(keyword))
+            return OperationType.UPDATE;
+        if (DELETE_SQL_KEYWORD.equalsIgnoreCase(keyword))
+            return OperationType.DELETE;
+        throw new CustomException("PARSING_ERROR","Failed to fetch the operation from the query: "+query);
     }
     private Boolean isAuditAttributeValid(AuditAttributes auditAttributes){
         if(auditAttributes.getModule() != null && auditAttributes.getObjectId() != null
