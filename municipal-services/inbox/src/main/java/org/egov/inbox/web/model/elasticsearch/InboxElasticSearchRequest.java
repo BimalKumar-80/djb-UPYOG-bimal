@@ -16,7 +16,7 @@ import jakarta.validation.Valid;
 @Setter
 public class InboxElasticSearchRequest {
   @JsonProperty("RequestInfo")
-  private RequestInfo RequestInfo;
+  private RequestInfo requestInfo;
 
   @Valid
   @JsonProperty("InboxElasticSearchCriteria")
