@@ -10,6 +10,9 @@ import org.egov.tracer.model.CustomException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -28,27 +31,50 @@ public class TelemetryReceiverService {
     @Autowired
     private SecretRemover secretRemover;
 
+    @Autowired
+    private ReportFields reportFields;
+
     public void receive(ObjectNode message, String clientAddress) {
         if (!(message.get("events") instanceof ArrayNode))
             throw new CustomException("INVALID_TELEMETRY", "The list of events is missing");
         ArrayNode events = (ArrayNode) message.get("events");
-        if (events.size() > appProperties.getMaxEvents() || message.toString().length() > appProperties.getMaxMessageSize())
+        if (events.size() > appProperties.getMaxEvents() || getSize(message) > appProperties.getMaxMessageSize())
             throw new CustomException("TELEMETRY_TOO_LARGE", "Too many events in one message");
 
         // The script sends a refused message again and again, so an unusable event is left out instead of refused
         ArrayNode usable = message.putArray("events");
+        List<ObjectNode> fieldEvents = new ArrayList<>();
         for (JsonNode event : events)
-            if (isUsable(event))
+            if (isUsable(event)) {
                 usable.add(complete((ObjectNode) event, clientAddress));
+                fieldEvents.addAll(reportFields.complete((ObjectNode) event));
+            }
         if (usable.size() < events.size())
             log.warn("Left out {} of {} events without id or time", events.size() - usable.size(), events.size());
         if (usable.isEmpty())
             return;
+        addFieldEvents(message, usable, fieldEvents);
 
         if (!message.path("mid").isTextual())
             message.put("mid", UUID.randomUUID().toString());
         message.put("syncts", System.currentTimeMillis());
         kafkaTemplate.send(appProperties.getTelemetryRawInput(), message.get("mid").asText(), message);
+    }
+
+    private void addFieldEvents(ObjectNode message, ArrayNode usable, List<ObjectNode> fieldEvents) {
+        int size = getSize(message);
+        for (ObjectNode fieldEvent : fieldEvents) {
+            size += getSize(fieldEvent) + 1;
+            if (size > appProperties.getMaxMessageSize()) {
+                log.warn("The message would be too large with all of its {} field events", fieldEvents.size());
+                return;
+            }
+            usable.add(fieldEvent);
+        }
+    }
+
+    private int getSize(JsonNode node) {
+        return node.toString().getBytes(StandardCharsets.UTF_8).length;
     }
 
     private boolean isUsable(JsonNode event) {

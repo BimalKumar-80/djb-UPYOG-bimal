@@ -10,6 +10,14 @@ Receives the events of the browser script (`telemetry-client`), checks them and 
 4. egov-indexer writes each event to the index `telemetryindex-v1` (rule file `egov-telemetry-indexer.yml`).
 5. Every night events older than `telemetry.retention.days` are deleted from that index.
 
+### For reports
+
+| Question | Events | Field |
+|---|---|---|
+| Most used pages | `eid` START, `edata.type` page | `edata.path`, numbers in the address are written as `:id` |
+| Time on a form | `eid` SUMMARY, `edata.type` form | `edata.formName`, `edata.timeSpent` (milliseconds). A form without id has the path of its page as name |
+| Slowest field | `eid` FIELD | `edata.formName`, `edata.fieldKey`, `edata.timeSpent` |
+
 ### Settings
 
 | Setting | Meaning |

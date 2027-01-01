@@ -35,5 +35,5 @@ This will generate a transpiled ES5 JavaScript file "egov-telemetry.js" in the d
 ### Sending
 
 The script posts to `/telemetry/v1/telemetry?tenantId=<state tenant>`. The tenant comes from `STATE_LEVEL_TENANT_ID` of `globalConfigs`.
-It sends the id of the user, the full page address, a device id made from the browser, the browser type, the time on each page and form, and the length (not the text) of what is typed. The login token is not sent.
+It sends the id of the user, the full page address, a device id made from the browser, the browser type, the time on each page and form, and the length (not the text) of what is typed. The length is left out for passwords and OTPs. The login token is not sent.
 An error in the script never stops the page or the navigation.

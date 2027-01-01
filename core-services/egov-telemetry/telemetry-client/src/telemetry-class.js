@@ -444,7 +444,9 @@ class Field {
   }
 
   addFieldDataLength(data) {
-    data["fieldDataLength"] = this.fieldDataLength;
+    if (this.fieldDataLength >= 0) {
+      data["fieldDataLength"] = this.fieldDataLength;
+    }
   }
 
   resume() {

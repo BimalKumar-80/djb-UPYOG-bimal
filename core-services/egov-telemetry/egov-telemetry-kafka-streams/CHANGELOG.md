@@ -6,6 +6,9 @@ All notable changes to this module will be documented in this file.
 - New address `/telemetry/v1/telemetry` for the browser script, in place of the separate telemetry service of Sunbird
 - The address of the caller is saved in `context.ip`
 - The value of login codes, tokens and passwords is removed from page addresses
+- Each event carries the page without its numbers in `edata.path` and a name for every form in `edata.formName`
+- Each field of a form is also saved as an event of its own (`eid` FIELD)
+- The length of passwords and OTPs is not kept
 - Events older than 180 days are deleted from the search data every night
 - A broken event is left out, before it stopped the stream
 - Built with the common `build/maven/Dockerfile`

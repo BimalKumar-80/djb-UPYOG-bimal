@@ -63,7 +63,7 @@ public class AppProperties {
     private Integer maxEvents;
 
     @Value("${telemetry.max.message.size}")
-    private Integer maxMessageSize; //In characters
+    private Integer maxMessageSize; //In bytes
 
     @Value("${telemetry.retention.days}")
     private Integer retentionDays;

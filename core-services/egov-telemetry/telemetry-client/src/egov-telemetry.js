@@ -36,6 +36,16 @@ function getFieldKey(inputElement) {
   return fieldKey;
 }
 
+// The length of a password or OTP helps an attacker
+function isSecret(inputElement) {
+  return (
+    inputElement.type === "password" ||
+    inputElement.autocomplete === "one-time-code" ||
+    inputElement.maxLength === 1 ||
+    /passw|passcode|otp|mpin|cvv/i.test(inputElement.id + " " + inputElement.name)
+  );
+}
+
 function getFormKey(inputElement) {
   let formElement = findParent(inputElement, "FORM");
   if (formElement) {
@@ -86,7 +96,7 @@ window.document.addEventListener(
         if (formTelemetryObject) {
           formTelemetryObject.fieldInteractionEnded(
             fieldKey,
-            inputElement.value.length
+            isSecret(inputElement) ? -1 : inputElement.value.length
           );
         }
       }
