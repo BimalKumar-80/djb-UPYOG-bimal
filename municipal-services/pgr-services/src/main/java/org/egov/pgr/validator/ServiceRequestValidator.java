@@ -242,7 +242,7 @@ public class ServiceRequestValidator {
         else throw new CustomException("INVALID SEARCH","The userType: "+requestInfo.getUserInfo().getType()+
                     " does not have any search config");
 
-        List<String> allowedParams = Arrays.asList(allowedParamStr.split(","));
+        List<String> allowedParams = List.of(allowedParamStr.split(","));
 
         if(criteria.getServiceCode()!=null && !allowedParams.contains("serviceCode"))
             throw new CustomException("INVALID SEARCH","Search on serviceCode is not allowed");
@@ -267,7 +267,7 @@ public class ServiceRequestValidator {
      */
     private void validateSource(String source){
 
-        List<String> allowedSourceStr = Arrays.asList(config.getAllowedSource().split(","));
+        List<String> allowedSourceStr = List.of(config.getAllowedSource().split(","));
 
         if(!allowedSourceStr.contains(source))
             throw new CustomException("INVALID_SOURCE","The source: "+source+" is not valid");

@@ -12,10 +12,11 @@ import org.egov.tracer.model.CustomException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.Collections;
-import java.util.Date;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
 import java.util.List;
 
@@ -94,15 +95,22 @@ public class UserUtils {
      * @param format Format of the date
      * @return Long value of date
      */
-    private Long dateTolong(String date,String format){
-        SimpleDateFormat f = new SimpleDateFormat(format);
-        Date d = null;
+    private Long dateTolong(String date, String format) {
         try {
-            d = f.parse(date);
-        } catch (ParseException e) {
-            throw new CustomException("INVALID_DATE_FORMAT","Failed to parse date format in user");
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern(format);
+            if (format.contains("HH") || format.contains("hh")) {
+                return LocalDateTime.parse(date, formatter)
+                        .atZone(ZoneId.systemDefault())
+                        .toInstant()
+                        .toEpochMilli();
+            }
+            return LocalDate.parse(date, formatter)
+                    .atStartOfDay(ZoneId.systemDefault())
+                    .toInstant()
+                    .toEpochMilli();
+        } catch (DateTimeParseException e) {
+            throw new CustomException("INVALID_DATE_FORMAT", "Failed to parse date format in user");
         }
-        return  d.getTime();
     }
 
     /**
@@ -113,7 +121,7 @@ public class UserUtils {
      */
     public void addUserDefaultFields(String mobileNumber,String tenantId, User userInfo){
         Role role = getCitizenRole(tenantId);
-        userInfo.setRoles(Collections.singletonList(role));
+        userInfo.setRoles(List.of(role));
         userInfo.setType("CITIZEN");
         userInfo.setUserName(mobileNumber);
         userInfo.setTenantId(getStateLevelTenant(tenantId));

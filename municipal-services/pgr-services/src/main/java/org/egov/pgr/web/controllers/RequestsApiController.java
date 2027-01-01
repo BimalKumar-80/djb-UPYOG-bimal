@@ -17,13 +17,14 @@ import org.springframework.web.bind.annotation.*;
 import java.io.IOException;
 import java.util.*;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
-@javax.annotation.Generated(value = "org.egov.codegen.SpringBootCodegen", date = "2020-07-15T11:35:33.568+05:30")
+@jakarta.annotation.Generated(value = "org.egov.codegen.SpringBootCodegen", date = "2020-07-15T11:35:33.568+05:30")
 
 @Controller
 @RequestMapping("/v2")
 @Slf4j
+@CrossOrigin("*")
 public class RequestsApiController{
 
     private final ObjectMapper objectMapper;
@@ -46,7 +47,7 @@ public class RequestsApiController{
         ServiceRequest enrichedReq = pgrService.create(request);
         ResponseInfo responseInfo = responseInfoFactory.createResponseInfoFromRequestInfo(request.getRequestInfo(), true);
         ServiceWrapper serviceWrapper = ServiceWrapper.builder().service(enrichedReq.getService()).workflow(enrichedReq.getWorkflow()).build();
-        ServiceResponse response = ServiceResponse.builder().responseInfo(responseInfo).serviceWrappers(Collections.singletonList(serviceWrapper)).build();
+        ServiceResponse response = ServiceResponse.builder().responseInfo(responseInfo).serviceWrappers(List.of(serviceWrapper)).build();
         return new ResponseEntity<>(response, HttpStatus.OK);
 
     }
@@ -84,7 +85,7 @@ public class RequestsApiController{
         ServiceRequest enrichedReq = pgrService.update(request);
         ServiceWrapper serviceWrapper = ServiceWrapper.builder().service(enrichedReq.getService()).workflow(enrichedReq.getWorkflow()).build();
         ResponseInfo responseInfo = responseInfoFactory.createResponseInfoFromRequestInfo(request.getRequestInfo(), true);
-        ServiceResponse response = ServiceResponse.builder().responseInfo(responseInfo).serviceWrappers(Collections.singletonList(serviceWrapper)).build();
+        ServiceResponse response = ServiceResponse.builder().responseInfo(responseInfo).serviceWrappers(List.of(serviceWrapper)).build();
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
