@@ -1,6 +1,9 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 2.9.14 - 2027-01-01
+- Route and open address `/telemetry/v1/telemetry` for egov-telemetry
+
 ## 2.9.13 - 2027-01-01
 - A file upload carries the id of the user with the login in the header `x-user-info`, so that egov-filestore can save who uploaded the file. The addresses are in `egov.service-headers.user-paths`
 
