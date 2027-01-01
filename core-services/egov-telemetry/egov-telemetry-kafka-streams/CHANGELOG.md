@@ -11,4 +11,5 @@ All notable changes to this module will be documented in this file.
 - The length of passwords and OTPs is not kept
 - Events older than 180 days are deleted from the search data every night
 - A broken event is left out, before it stopped the stream
+- Logs at INFO like the other services, before at DEBUG with all details
 - Built with the common `build/maven/Dockerfile`
