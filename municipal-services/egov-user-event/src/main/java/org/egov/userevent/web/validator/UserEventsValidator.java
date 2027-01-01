@@ -23,6 +23,7 @@ import org.egov.userevent.web.contract.Event;
 import org.egov.userevent.web.contract.EventRequest;
 import org.egov.userevent.web.contract.EventSearchCriteria;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
@@ -36,6 +37,7 @@ public class UserEventsValidator {
 	private MDMSService mdmsService;
 
 	@Autowired
+	@Lazy
 	private UserEventsService service;
 
 	/**
