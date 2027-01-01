@@ -53,7 +53,7 @@ serviceMaps:
 
       - jsonPath: $.Assessment[?({id} in @.unitUsageList[*].id)].id
 
-      - jsonPath: $.Assessment.unitUsageList.*.unitid
+      - jsonPath: $.Assessment.unitUsageList.*.unitId
 
       - jsonPath: $.Assessment.unitUsageList.*.usageCategory
 
@@ -73,7 +73,7 @@ serviceMaps:
 
 
 
-    - query: INSERT INTO eg_pt_asmt_document (id, tenantid, entityid, documenttype, filestoreid, documentuid, status, createdby, lastmodifiedby, createdtime, lastmodifiedtime) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+    - query: INSERT INTO eg_pt_asmt_document (id, tenantid, entityid, documenttype, filestoreid, documentuid, status, createdby, lastmodifiedby, createdtime, lastmodifiedtime) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
       basePath: $.Assessment.documents.*
       jsonMaps:
 
@@ -189,7 +189,7 @@ serviceMaps:
 
 
 
-    - query: INSERT INTO eg_pt_asmt_document (id, tenantid, entityid, documenttype, filestoreid, documentuid, status, createdby, lastmodifiedby, createdtime, lastmodifiedtime) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO UPDATE documenttype = ?, documentuid = ?, status = ?, lastmodifiedby = ?, lastmodifiedtime = ?;
+    - query: INSERT INTO eg_pt_asmt_document (id, tenantid, entityid, documenttype, filestoreid, documentuid, status, createdby, lastmodifiedby, createdtime, lastmodifiedtime) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET documenttype = ?, documentuid = ?, status = ?, lastmodifiedby = ?, lastmodifiedtime = ?;
       basePath: $.Assessment.documents.*
       jsonMaps:
 
