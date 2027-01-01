@@ -2,6 +2,11 @@
 
 All notable changes to this module will be documented in this file.
 
+## 1.7.6 - 2027-01-01
+
+- The sewerage search works for users with many applications: workflow details are asked for in groups of 100
+- The workflow service is no longer asked again for every application found
+
 ## 1.7.5 - 2023-08-10
 
 - Central Instance Library Integration
