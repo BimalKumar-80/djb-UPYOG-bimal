@@ -27,7 +27,7 @@ import lombok.Setter;
 @Setter
 public class FSMRequest   {
   @JsonProperty("RequestInfo")
-  private RequestInfo RequestInfo;
+  private RequestInfo requestInfo;
 
   @Valid
   @JsonProperty("fsm")
