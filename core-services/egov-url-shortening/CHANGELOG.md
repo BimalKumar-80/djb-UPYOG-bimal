@@ -3,6 +3,10 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 1.2.2 - 2027-01-01
+
+- The Redis address set as `SPRING_REDIS_HOST` and `SPRING_REDIS_PORT` is used again, so the health check passes
+
 ## 1.2.1 - 2027-01-01
 
 - A link for SMS or WhatsApp without a `tag`, or with a parameter without a value, opens
