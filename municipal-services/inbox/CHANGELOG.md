@@ -2,6 +2,10 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 1.4.1 - 2027-01-02
+
+- The mobile number of a citizen and the search results are no longer written to the log by the inbox
+
 ## 1.4.0 - 2027-01-02
 
 - Each module has its own class in `service/handler/impl`, as in UPYOG. `InboxService` holds only the steps that are the same for all modules

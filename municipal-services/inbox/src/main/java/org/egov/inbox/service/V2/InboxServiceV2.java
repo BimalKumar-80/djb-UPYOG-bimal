@@ -192,7 +192,7 @@ public class InboxServiceV2 {
 //        
         Object result = serviceRequestRepository.fetchResult(uri, requestEntity);
         List<Inbox> inboxItemsList = parseInboxItemsFromSearchResponse(result, businessServices);
-        log.info(result.toString());
+        log.info("Inbox items found: {}", inboxItemsList.size());
         return inboxItemsList;
     }
 
