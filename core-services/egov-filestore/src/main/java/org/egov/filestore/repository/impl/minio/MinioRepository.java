@@ -240,10 +240,13 @@ public class MinioRepository implements CloudFilesManager {
 	}
 
 	/**
-	 * Deletes the copies of downloaded files that nobody asked for during the keep time
+	 * Deletes the copies of downloaded files that nobody asked for during the keep time.
+	 * With a keep time of 0 nothing is deleted
 	 */
 	@Scheduled(fixedDelayString = "${download.cleanup.interval.in.mins}", timeUnit = TimeUnit.MINUTES)
 	public void deleteOldDownloads() {
+		if (fileStoreConfig.getDownloadKeepTimeInMins() <= 0)
+			return;
 		File[] files = new File(fileStoreConfig.getDownloadFolder()).listFiles(File::isFile);
 		if (files == null)
 			return;

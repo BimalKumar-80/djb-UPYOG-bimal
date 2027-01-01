@@ -68,7 +68,7 @@ class MinioRepositoryTest {
 
     @Test
     void testRead() {
-        MinioRepository minioRepository = repositoryWithDownloadFolder();
+        MinioRepository minioRepository = repositoryWithDownloadFolder(60L);
         FileLocation fileLocation = mock(FileLocation.class);
         when(fileLocation.getFileName()).thenThrow(new CustomException("Code", "An error occurred"));
         when(fileLocation.getFileSource()).thenThrow(new CustomException("Code", "An error occurred"));
@@ -80,7 +80,7 @@ class MinioRepositoryTest {
 
     @Test
     void copyIsKeptInTheDownloadFolder() throws Exception {
-        MinioRepository minioRepository = repositoryWithDownloadFolder();
+        MinioRepository minioRepository = repositoryWithDownloadFolder(60L);
         MinioClient minioClient = mock(MinioClient.class);
         doAnswer(call -> Files.write(new File((String) call.getArgument(2)).toPath(), "bill".getBytes()))
                 .when(minioClient).getObject("bucket", "dl/bill.pdf", downloadFolder.resolve("42").toString());
@@ -99,15 +99,25 @@ class MinioRepositoryTest {
         assertTrue(oldCopy.setLastModified(System.currentTimeMillis() - TimeUnit.MINUTES.toMillis(61)));
         assertTrue(newCopy.setLastModified(System.currentTimeMillis() - TimeUnit.MINUTES.toMillis(59)));
 
-        repositoryWithDownloadFolder().deleteOldDownloads();
+        repositoryWithDownloadFolder(60L).deleteOldDownloads();
 
         assertFalse(oldCopy.exists());
         assertTrue(newCopy.exists());
     }
 
     @Test
+    void nothingIsDeletedWithAKeepTimeOfZero() throws Exception {
+        File oldCopy = Files.createFile(downloadFolder.resolve("old")).toFile();
+        assertTrue(oldCopy.setLastModified(System.currentTimeMillis() - TimeUnit.DAYS.toMillis(400)));
+
+        repositoryWithDownloadFolder(0L).deleteOldDownloads();
+
+        assertTrue(oldCopy.exists());
+    }
+
+    @Test
     void sameFileIsFetchedByOneRequestAtATime() throws Exception {
-        MinioRepository minioRepository = repositoryWithDownloadFolder();
+        MinioRepository minioRepository = repositoryWithDownloadFolder(60L);
         MinioClient minioClient = mock(MinioClient.class);
         AtomicInteger running = new AtomicInteger();
         AtomicInteger mostAtOnce = new AtomicInteger();
@@ -126,10 +136,10 @@ class MinioRepositoryTest {
         assertEquals(1, mostAtOnce.get());
     }
 
-    private MinioRepository repositoryWithDownloadFolder() {
+    private MinioRepository repositoryWithDownloadFolder(long keepTimeInMins) {
         FileStoreConfig fileStoreConfig = new FileStoreConfig();
         ReflectionTestUtils.setField(fileStoreConfig, "downloadFolder", downloadFolder.toString());
-        ReflectionTestUtils.setField(fileStoreConfig, "downloadKeepTimeInMins", 60L);
+        ReflectionTestUtils.setField(fileStoreConfig, "downloadKeepTimeInMins", keepTimeInMins);
         MinioConfig minioConfig = new MinioConfig();
         ReflectionTestUtils.setField(minioConfig, "bucketName", "bucket");
         ReflectionTestUtils.setField(minioConfig, "source", "minio");

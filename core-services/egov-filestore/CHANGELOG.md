@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.3 - 2027-01-01
+
+- Copies of downloaded files are kept for 24 hours without use. With `download.keep.time.in.mins=0` they are never deleted and stay until the pod is replaced
+
 ## 1.3.2 - 2027-01-01
 
 - The user and the time of an upload are saved in `createdby`, `createdtime`, `lastmodifiedby` and `lastmodifiedtime`. The user comes from the header `x-user-info` of the gateway. It stays empty for files of other services and uploads without a login
