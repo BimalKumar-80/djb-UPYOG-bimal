@@ -22,10 +22,10 @@ import org.springframework.kafka.core.ConsumerFactory;
 import org.springframework.kafka.core.DefaultKafkaConsumerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.listener.*;
-import org.springframework.kafka.support.serializer.ErrorHandlingDeserializer2;
+import org.springframework.kafka.support.serializer.ErrorHandlingDeserializer;
 import org.springframework.kafka.support.serializer.JsonDeserializer;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -45,6 +45,9 @@ public class PersisterBatchConsumerConfig {
 
     @Autowired
     private BatchMessageListener indexerMessageListener;
+
+    @Autowired
+    private PersisterErrorHandler persisterErrorHandler;
 
     @Autowired
     private TopicMap topicMap;
@@ -81,8 +84,8 @@ public class PersisterBatchConsumerConfig {
 
         JsonDeserializer jsonDeserializer = new JsonDeserializer<>(Object.class,false);
 
-        ErrorHandlingDeserializer2<String> errorHandlingDeserializer
-                = new ErrorHandlingDeserializer2<>(jsonDeserializer);
+        ErrorHandlingDeserializer<String> errorHandlingDeserializer
+                = new ErrorHandlingDeserializer<>(jsonDeserializer);
 
         return new DefaultKafkaConsumerFactory<>(props, new StringDeserializer(), errorHandlingDeserializer);
 
@@ -95,7 +98,7 @@ public class PersisterBatchConsumerConfig {
         factory.setConcurrency(3);
         factory.getContainerProperties().setPollTimeout(30000);
         factory.getContainerProperties().setAckMode(ContainerProperties.AckMode.BATCH);
-        factory.setBatchErrorHandler(new SeekToCurrentBatchErrorHandler());
+        factory.setCommonErrorHandler(new DefaultErrorHandler());
 
 
         // BATCH PROPERTY
@@ -117,7 +120,10 @@ public class PersisterBatchConsumerConfig {
 
         log.info("Custom KafkaListenerContainer built...");
 
-        return new KafkaMessageListenerContainer<>(consumerFactory(), properties);
+        KafkaMessageListenerContainer<String, String> container = new KafkaMessageListenerContainer<>(consumerFactory(), properties);
+        container.setCommonErrorHandler(persisterErrorHandler);
+
+        return container;
     }
 
     @Bean("startBatchContainer")
