@@ -6,6 +6,8 @@ All notable changes to this module will be documented in this file.
 
 - The sewerage search works for users with many applications: workflow details are asked for in groups of 100
 - The workflow service is no longer asked again for every application found
+- A message that cannot be read no longer stops the service and fills the log, it is skipped
+- When one Kafka message fails, the messages after it are still processed
 
 ## 1.7.5 - 2023-08-10
 
