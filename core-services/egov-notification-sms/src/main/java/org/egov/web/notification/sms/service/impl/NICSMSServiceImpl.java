@@ -1,5 +1,6 @@
 package org.egov.web.notification.sms.service.impl;
 
+import org.egov.web.notification.sms.utils.LogMask;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -24,7 +25,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManager;
@@ -135,6 +136,11 @@ public class NICSMSServiceImpl extends BaseSMSService {
 			}
 
 			String templateId = resolveTemplateId(sms);
+			if (!StringUtils.hasText(templateId)) {
+				log.info("No DLT templateId resolved for SMS (category={}, mobile={}). Skipping SMS.",
+						sms.getCategory(), LogMask.mask(mobileNumber));
+				return;
+			}
 			String messageText = formatMessageForTemplate(sms, templateId);
 
 			String messageType = resolveMessageType(messageText, templateId);
@@ -163,7 +169,7 @@ public class NICSMSServiceImpl extends BaseSMSService {
 
 			if (smsProperties.isPinnacleDebug()) {
 				log.info("Pinnacle SMS Request URL: {}", smsProperties.getPinnacleUrl());
-				log.info("Pinnacle SMS Request Body: {}", rootPayload);
+				log.info("Pinnacle SMS Request: template {}, type {}, mobile {}", templateId, messageType, LogMask.mask(mobileNumber));
 			}
 
 			ResponseEntity<String> response = restTemplate.postForEntity(
@@ -172,10 +178,12 @@ public class NICSMSServiceImpl extends BaseSMSService {
 					String.class
 			);
 
-			log.info("Pinnacle SMS response code: {}, body: {}", response.getStatusCode(), response.getBody());
+			log.info("Pinnacle SMS response code: {}, body: {}", response.getStatusCode(), LogMask.maskNumbers(response.getBody()));
+			checkPinnacleResponse(response);
 
 		} catch (Exception e) {
-			log.error("Error occurred while sending SMS via Pinnacle to {}: {}", sms != null ? sms.getMobileNumber() : null, e.getMessage(), e);
+			log.error("Error occurred while sending SMS via Pinnacle to {}: {}", sms != null ? LogMask.mask(sms.getMobileNumber()) : null, LogMask.maskNumbers(e.toString()));
+			throw new RuntimeException("SMS dispatch failed: " + e.getMessage(), e);
 		}
 	}
 
@@ -240,15 +248,7 @@ public class NICSMSServiceImpl extends BaseSMSService {
 			}
 		}
 
-		String defaultTemplate = env.getProperty("pinnacle.sms.template.default");
-		if (!StringUtils.hasText(defaultTemplate)) {
-			defaultTemplate = env.getProperty("sms.template.default");
-		}
-		if (!StringUtils.hasText(defaultTemplate)) {
-			defaultTemplate = smsProperties.getPinnacleDefaultTemplateId();
-		}
-
-		return StringUtils.hasText(defaultTemplate) ? defaultTemplate.trim() : "";
+		return "";
 	}
 
 	private String formatMessageForTemplate(Sms sms, String templateId) {
@@ -257,10 +257,10 @@ public class NICSMSServiceImpl extends BaseSMSService {
 			return originalMsg;
 		}
 
-		String loginTemplateId = env.getProperty("pinnacle.sms.template.loginOtp", "1777179257652604066");
 		String ekycOtpTemplateId = env.getProperty("pinnacle.sms.template.mapping.eKycOtpSend", "1777179257521369635");
+		boolean isOtpCategory = sms.getCategory() != null && "OTP".equalsIgnoreCase(sms.getCategory().name());
 
-		if (templateId.equals(loginTemplateId) || (sms.getCategory() != null && "OTP".equalsIgnoreCase(sms.getCategory().name()) && !templateId.equals(ekycOtpTemplateId))) {
+		if (isOtpCategory && !templateId.equals(ekycOtpTemplateId)) {
 			Matcher matcher = OTP_PATTERN.matcher(originalMsg);
 			if (matcher.find()) {
 				String otp = matcher.group(1);

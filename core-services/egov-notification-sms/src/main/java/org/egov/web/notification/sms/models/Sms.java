@@ -12,7 +12,7 @@ import static org.apache.commons.lang3.StringUtils.isNotEmpty;
 @NoArgsConstructor
 @Builder
 @EqualsAndHashCode
-@ToString
+@ToString(exclude = {"mobileNumber", "message", "users", "parameters", "namedParameters"})
 public class Sms {
     private String mobileNumber;
     private String message;

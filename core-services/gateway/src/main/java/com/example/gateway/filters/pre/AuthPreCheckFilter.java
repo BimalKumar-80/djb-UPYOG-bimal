@@ -46,7 +46,7 @@ public class AuthPreCheckFilter implements GlobalFilter, Ordered {
             log.info(OPEN_ENDPOINT_MESSAGE, endPointPath);
             return chain.filter(exchange);
         }
-        if (!CommonUtils.isRequestBodyCompatible(exchange.getRequest())) {
+        if (!CommonUtils.hasJsonBody(exchange.getRequest())) {
             return authPreCheckFilterHelper.processWithoutBody(exchange, chain);
         }
 

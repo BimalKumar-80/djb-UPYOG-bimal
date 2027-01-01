@@ -50,7 +50,6 @@ public class User   {
         @JsonProperty("salutation")
         private String salutation;
 
-        @NotNull
         @Size(max=100)
        // @Pattern(regexp = "^[^\\$\"'<>?\\\\~`!@#$%^()+={}\\[\\]*,:;“”‘’]*$", message = "Invalid name. Only alphabets and special characters -, ',`, .")
         @JsonProperty("name")
@@ -76,7 +75,8 @@ public class User   {
         @JsonProperty("pan")
         private String pan;
 
-        @Pattern(regexp = "^[0-9]{12}$", message = "AdharNumber should be 12 digit number")
+        // Empty and masked numbers come back from the search and are accepted
+        @Pattern(regexp = "^([0-9]{12}|.*\\*.*)?$", message = "AdharNumber should be 12 digit number")
         @JsonProperty("aadhaarNumber")
         private String aadhaarNumber;
 
@@ -156,7 +156,6 @@ public class User   {
         private String identificationMark;
 
         @Size(max=36)
-        
         @JsonProperty("photo")
         private String photo;
 

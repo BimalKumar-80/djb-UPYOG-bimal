@@ -482,7 +482,7 @@ class WorKflowRepositoryTest {
         when(this.workflowQueryBuilder.getInboxCount((ProcessInstanceSearchCriteria) any(), (List<Object>) any(),
                 (Boolean) any())).thenReturn("3");
         ArrayList<Map<String, Object>> mapList = new ArrayList<>();
-        when(this.jdbcTemplate.queryForList((String) any(), (Object[]) any())).thenReturn(mapList);
+        when(this.jdbcTemplate.queryForList((String) any(), any(Object[].class))).thenReturn(mapList);
 
         ProcessInstanceSearchCriteria processInstanceSearchCriteria = new ProcessInstanceSearchCriteria();
         processInstanceSearchCriteria.setAssignee("Assignee");
@@ -508,7 +508,7 @@ class WorKflowRepositoryTest {
         assertTrue(actualInboxStatusCount.isEmpty());
         verify(this.workflowQueryBuilder).getInboxCount((ProcessInstanceSearchCriteria) any(), (List<Object>) any(),
                 (Boolean) any());
-        verify(this.jdbcTemplate).queryForList((String) any(), (Object[]) any());
+        verify(this.jdbcTemplate).queryForList((String) any(), any(Object[].class));
     }
 
 
@@ -517,7 +517,7 @@ class WorKflowRepositoryTest {
         when(this.workflowQueryBuilder.getProcessInstanceCount((ProcessInstanceSearchCriteria) any(), (List<Object>) any(),
                 anyBoolean())).thenReturn("3");
         ArrayList<Map<String, Object>> mapList = new ArrayList<>();
-        when(this.jdbcTemplate.queryForList((String) any(), (Object[]) any())).thenReturn(mapList);
+        when(this.jdbcTemplate.queryForList((String) any(), any(Object[].class))).thenReturn(mapList);
 
         ProcessInstanceSearchCriteria processInstanceSearchCriteria = new ProcessInstanceSearchCriteria();
         processInstanceSearchCriteria.setAssignee("Assignee");
@@ -544,7 +544,7 @@ class WorKflowRepositoryTest {
         assertTrue(actualProcessInstancesStatusCount.isEmpty());
         verify(this.workflowQueryBuilder).getProcessInstanceCount((ProcessInstanceSearchCriteria) any(),
                 (List<Object>) any(), anyBoolean());
-        verify(this.jdbcTemplate).queryForList((String) any(), (Object[]) any());
+        verify(this.jdbcTemplate).queryForList((String) any(), any(Object[].class));
     }
 
     @Test

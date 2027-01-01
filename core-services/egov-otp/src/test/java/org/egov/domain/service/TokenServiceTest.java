@@ -2,7 +2,8 @@ package org.egov.domain.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.Assert.assertEquals;
-import static org.mockito.Matchers.any;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -29,7 +30,7 @@ import org.junit.*;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.beans.factory.annotation.*;
 import org.springframework.boot.test.context.*;
 import org.springframework.security.crypto.bcrypt.*;
@@ -73,6 +74,28 @@ public class TokenServiceTest {
         final Token actualToken = tokenService.create(tokenRequest);
 
         assertEquals(savedToken, actualToken);
+    }
+
+    @Test
+    public void test_should_cancel_older_tokens_before_saving_a_new_one() {
+        when(tokenRepository.save(any(Token.class))).thenReturn(Token.builder().build());
+
+        tokenService.create(new TokenRequest("identity", "tenant"));
+
+        final org.mockito.InOrder order = inOrder(tokenRepository);
+        order.verify(tokenRepository).invalidateTokens("tenant", "identity");
+        order.verify(tokenRepository).save(any(Token.class));
+    }
+
+    /** Two requests with the same code at the same moment: both find it unused, the database accepts one. */
+    @Test(expected = TokenAlreadyUsedException.class)
+    public void test_should_refuse_a_code_that_another_request_used_first() {
+        final ValidateRequest request = new ValidateRequest("tenant", "123456", "identity");
+        final Token token = Token.builder().uuid("id").number(new BCryptPasswordEncoder().encode("123456")).build();
+        when(tokenRepository.findByIdentityAndTenantId(request)).thenReturn(new Tokens(Collections.singletonList(token)));
+        when(tokenRepository.markAsValidated(token)).thenThrow(new org.egov.domain.exception.TokenUpdateException(token));
+
+        tokenService.validate(request);
     }
 
     @Test
@@ -163,7 +186,7 @@ public class TokenServiceTest {
     public void test_should_enforce_rate_limit_on_rapid_token_creations() {
         TokenRequest request = new TokenRequest("identity_rapid", "tenant");
         Token token = Token.builder().uuid("uuid").identity("identity_rapid").tenantId("tenant").build();
-        when(tokenRepository.save(org.mockito.Matchers.any(Token.class))).thenReturn(token);
+        when(tokenRepository.save(org.mockito.ArgumentMatchers.any(Token.class))).thenReturn(token);
 
         // First creation succeeds
         tokenService.create(request);

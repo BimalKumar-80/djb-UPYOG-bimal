@@ -10,23 +10,20 @@ import org.egov.pg.service.TransactionService;
 import org.egov.pg.web.models.TransactionCriteria;
 import org.egov.pg.web.models.TransactionRequest;
 import org.egov.pg.web.models.User;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.Map;
 
-import static org.mockito.Matchers.any;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -34,7 +31,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * API tests for PaymentsApiController
  */
-@RunWith(SpringRunner.class)
 @WebMvcTest
 @Import(TestConfiguration.class)
 public class TransactionsApiControllerTest {
@@ -45,15 +41,15 @@ public class TransactionsApiControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private TransactionService transactionService;
 
-    @MockBean
+    @MockitoBean
     private GatewayService gatewayService;
 
     private ObjectMapper mapper = new ObjectMapper();
 
-    @Before
+    @BeforeEach
     public void setUp() {
         user = User.builder().userName("USER001").mobileNumber("9XXXXXXXXX").name("XYZ").tenantId("pb").emailId("").build();
         requestInfo = new RequestInfo();
@@ -118,8 +114,8 @@ public class TransactionsApiControllerTest {
 
     @Test
     public void transactionsV1SearchPostSuccess() throws Exception {
-        when(transactionService.getTransactions(any(TransactionCriteria.class))).thenReturn(Collections.singletonList
-                (new Transaction()));
+        when(transactionService.getTransactions(any(TransactionCriteria.class), any())).thenReturn(
+                Collections.singletonList(new Transaction()));
 
         mockMvc.perform(post("/transaction/v1/_search").param("txnId", "PT_001").contentType
                 (MediaType
@@ -135,6 +131,22 @@ public class TransactionsApiControllerTest {
         mockMvc.perform(post("/transaction/v1/_search").contentType(MediaType
                 .APPLICATION_JSON_UTF8))
                 .andExpect(status().isBadRequest());
+    }
+
+    /** The payment screens treat every status except FAILURE as paid. */
+    @Test
+    public void aPendingPaymentIsNeverShownAsPaid() throws Exception {
+        when(transactionService.updateTransaction(any(), any())).thenReturn(Collections.singletonList(
+                Transaction.builder().txnStatus(Transaction.TxnStatusEnum.PENDING)
+                        .txnStatusMsg(org.egov.pg.constants.PgConstants.TXN_PENDING_GATEWAY).build()));
+
+        mockMvc.perform(post("/transaction/v1/_update").contentType(MediaType.APPLICATION_JSON_UTF8).content("{}"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .jsonPath("$.Transaction[0].txnStatus").value("FAILURE"))
+                // With this text the screen shows "being confirmed" and not "failed"
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .jsonPath("$.Transaction[0].txnStatusMsg").value("Transaction pending at gateway"));
     }
 
     @Test

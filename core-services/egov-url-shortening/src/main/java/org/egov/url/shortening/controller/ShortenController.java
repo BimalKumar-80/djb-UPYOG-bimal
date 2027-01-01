@@ -3,9 +3,9 @@ package org.egov.url.shortening.controller;
 import java.io.IOException;
 import java.net.URISyntaxException;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 
 import org.egov.tracer.model.CustomException;
 import org.egov.url.shortening.model.ShortenRequest;
@@ -45,6 +45,8 @@ public class ShortenController {
         String redirectUrlString = urlConverterService.getLongURLFromID(id);
         RedirectView redirectView = new RedirectView();
         redirectView.setUrl(redirectUrlString);
+        // The saved link is opened as it is, also when it contains curly brackets
+        redirectView.setExpandUriTemplateVariables(false);
         return redirectView;
     }
 }

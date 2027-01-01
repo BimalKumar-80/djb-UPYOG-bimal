@@ -1,7 +1,8 @@
 package org.egov.web.notification.mail.service;
 
-import javax.mail.MessagingException;
-import javax.mail.internet.MimeMessage;
+import org.egov.web.notification.mail.config.EmailProperties;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
 
 import org.egov.web.notification.mail.consumer.contract.Attachments;
 import org.egov.web.notification.mail.consumer.contract.Email;
@@ -21,9 +22,11 @@ public class ExternalEmailService implements EmailService {
 
 	public static final String EXCEPTION_MESSAGE = "Exception creating HTML email";
 	private JavaMailSenderImpl mailSender;
+	private EmailProperties emailProperties;
 
-    public ExternalEmailService(JavaMailSenderImpl mailSender) {
+    public ExternalEmailService(JavaMailSenderImpl mailSender, EmailProperties emailProperties) {
         this.mailSender = mailSender;
+        this.emailProperties = emailProperties;
     }
     
     @Override
@@ -37,6 +40,9 @@ public class ExternalEmailService implements EmailService {
 
 	private void sendTextEmail(Email email) {
 		final SimpleMailMessage mailMessage = new SimpleMailMessage();
+		if (hasSenderAddress()) {
+			mailMessage.setFrom(emailProperties.getMailSenderFrom());
+		}
 		mailMessage.setTo(email.getEmailTo().toArray(new String[0]));
 		mailMessage.setSubject(email.getSubject());
 		mailMessage.setText(email.getBody());
@@ -47,13 +53,18 @@ public class ExternalEmailService implements EmailService {
 		MimeMessage message = mailSender.createMimeMessage();
 		MimeMessageHelper helper;
 		Attachments attachment = email.getAttachments();
-		ByteArrayResource bar = new ByteArrayResource(attachment.getContent());
 		try {
 			helper = new MimeMessageHelper(message, true);
+			if (hasSenderAddress()) {
+				helper.setFrom(emailProperties.getMailSenderFrom());
+			}
 			helper.setTo(email.getEmailTo().toArray(new String[0]));
 			helper.setSubject(email.getSubject());
 			helper.setText(email.getBody(), true);
-			helper.addAttachment(attachment.getFileName(), bar, attachment.getContentType());
+			// Most HTML mails come without a file
+			if (attachment != null && attachment.getContent() != null) {
+				helper.addAttachment(attachment.getFileName(), new ByteArrayResource(attachment.getContent()), attachment.getContentType());
+			}
 	        //log.info("Printing Records for Email");
 	        //log.info("Recors is ================================"+message);
 		} catch (MessagingException e) {
@@ -61,5 +72,10 @@ public class ExternalEmailService implements EmailService {
 			throw new RuntimeException(e);
 		}
 		mailSender.send(message);
+	}
+
+	/** The user name of the mail account is not always a mail address. */
+	private boolean hasSenderAddress() {
+		return emailProperties.getMailSenderFrom() != null && emailProperties.getMailSenderFrom().contains("@");
 	}
 }

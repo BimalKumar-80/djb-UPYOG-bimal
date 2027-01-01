@@ -4,6 +4,7 @@ All notable changes to this module will be documented in this file.
 ## 1.7.5 - 2023-08-10
 
 - Central Instance Library Integration
+- Notifications go to the real mobile number of the logged-in user, not to the encrypted one
 
 ## 1.7.4 - 2023-01-31
 

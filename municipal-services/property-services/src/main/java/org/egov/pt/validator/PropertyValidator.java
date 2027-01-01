@@ -18,6 +18,7 @@ import org.egov.pt.config.PropertyConfiguration;
 import org.egov.pt.models.ConstructionDetail;
 import org.egov.pt.models.GeoLocation;
 import org.egov.pt.models.Institution;
+import org.egov.pt.models.Locality;
 import org.egov.pt.models.OwnerInfo;
 import org.egov.pt.models.Property;
 import org.egov.pt.models.PropertyCriteria;
@@ -28,6 +29,7 @@ import org.egov.pt.repository.ServiceRequestRepository;
 import org.egov.pt.models.workflow.BusinessService;
 import org.egov.pt.models.workflow.ProcessInstance;
 import org.egov.pt.models.workflow.State;
+import org.egov.pt.service.BoundaryService;
 import org.egov.pt.service.DiffService;
 import org.egov.pt.service.PropertyService;
 import org.egov.pt.service.WorkflowService;
@@ -44,6 +46,7 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.util.ObjectUtils;
 import org.springframework.util.StringUtils;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Sets;
 import com.jayway.jsonpath.PathNotFoundException;
@@ -113,6 +116,7 @@ public class PropertyValidator {
 		validateMobileNumber(request, errorMap);
 		validateFields(request, errorMap);
 		validateColonyMcdCategory(request, errorMap);
+		validateUnauthorisedColony(request, errorMap);
 		if (!CollectionUtils.isEmpty(units))
 			validateUnits(request, errorMap);
 		
@@ -265,6 +269,7 @@ public class PropertyValidator {
 		property.getAddress().setId(propertyFromSearch.getAddress().getId());
         validateMasterData(request, errorMap);
         validateColonyMcdCategory(request, errorMap);
+        validateUnauthorisedColony(request, errorMap);
 
 		if (propertyFromSearch.getStatus().equals(Status.INWORKFLOW) && (property.getAcknowldgementNumber() == null
 				|| (property.getAcknowldgementNumber() != null && !propertyFromSearch.getAcknowldgementNumber()
@@ -393,6 +398,97 @@ public class PropertyValidator {
 					"Unable to verify existing water connection status for property " + property.getPropertyId());
 		} catch (Exception e) {
 			log.error("Error checking water connection for property {}: {}", property.getPropertyId(), e.getMessage());
+		}
+	}
+
+	/**
+	 * Validates unauthorised colony selection against MDMS {@code PropertyTax.UnauthorisedColonies},
+	 * ensures {@code colonyMcdCategory} (A-H) is provided, and syncs {@code address.locality}
+	 * so DB NOT NULL and plot address hash constraints are satisfied.
+	 *
+	 * @param request PropertyRequest
+	 * @param errorMap Error map to populate
+	 */
+	public void validateUnauthorisedColony(PropertyRequest request, Map<String, String> errorMap) {
+		Property property = request.getProperty();
+		if (!BoundaryService.isUnauthorisedColony(property)) {
+			return;
+		}
+
+		// Colony category (A-H) is mandatory for unauthorised colonies
+		String colonyCategory = (property.getAddress() != null) ? property.getAddress().getColonyMcdCategory() : null;
+		if (!StringUtils.hasText(colonyCategory)) {
+			errorMap.put("EG_PT_COLONY_CATEGORY_REQUIRED",
+					"Colony category (A-H) is mandatory for unauthorised colonies");
+		}
+
+		JsonNode additionalDetails = property.getAdditionalDetails();
+		JsonNode ucNode = (additionalDetails != null && additionalDetails.isObject())
+				? additionalDetails.get("unauthorisedColony")
+				: null;
+
+		String ucCodeFromDetails = (ucNode != null && ucNode.isObject() && ucNode.hasNonNull("code"))
+				? ucNode.get("code").asText().trim()
+				: null;
+		String ucNameFromDetails = (ucNode != null && ucNode.isObject() && ucNode.hasNonNull("name"))
+				? ucNode.get("name").asText().trim()
+				: null;
+		String localityCode = (property.getAddress() != null
+				&& property.getAddress().getLocality() != null
+				&& StringUtils.hasText(property.getAddress().getLocality().getCode()))
+						? property.getAddress().getLocality().getCode().trim()
+						: null;
+
+		if (StringUtils.hasText(ucCodeFromDetails) && StringUtils.hasText(localityCode)
+				&& !ucCodeFromDetails.equals(localityCode)) {
+			errorMap.put("EG_PT_UNAUTHORISED_COLONY_MISMATCH",
+					"address.locality.code '" + localityCode + "' does not match additionalDetails.unauthorisedColony.code '"
+							+ ucCodeFromDetails + "'");
+			return;
+		}
+
+		String targetCode = StringUtils.hasText(ucCodeFromDetails) ? ucCodeFromDetails : localityCode;
+		if (!StringUtils.hasText(targetCode)) {
+			errorMap.put("EG_PT_UNAUTHORISED_COLONY_REQUIRED",
+					"Unauthorised colony code is mandatory when colony type is UNAUTHORISED");
+			return;
+		}
+
+		List<String> masterNames = Collections.singletonList(PTConstants.MDMS_PT_UNAUTHORISED_COLONIES);
+		Map<String, List<String>> codes = propertyUtil.getAttributeValues(
+				property.getTenantId(),
+				PTConstants.MDMS_PT_MOD_NAME,
+				masterNames,
+				"$.*.code",
+				PTConstants.JSONPATH_CODES,
+				request.getRequestInfo());
+
+		if (codes == null || CollectionUtils.isEmpty(codes.get(PTConstants.MDMS_PT_UNAUTHORISED_COLONIES))) {
+			errorMap.put("MDMS DATA ERROR",
+					"Unable to fetch " + PTConstants.MDMS_PT_UNAUTHORISED_COLONIES + " codes from MDMS");
+			return;
+		}
+
+		List<String> validCodes = codes.get(PTConstants.MDMS_PT_UNAUTHORISED_COLONIES);
+		if (!validCodes.contains(targetCode)) {
+			errorMap.put("EG_PT_INVALID_UNAUTHORISED_COLONY",
+					"The Unauthorised Colony code '" + targetCode + "' does not exist in MDMS");
+			return;
+		}
+
+		if (property.getAddress() != null) {
+			Locality locality = property.getAddress().getLocality();
+			if (locality == null) {
+				property.getAddress().setLocality(Locality.builder()
+						.code(targetCode)
+						.name(StringUtils.hasText(ucNameFromDetails) ? ucNameFromDetails : targetCode)
+						.build());
+			} else {
+				locality.setCode(targetCode);
+				if (!StringUtils.hasText(locality.getName())) {
+					locality.setName(StringUtils.hasText(ucNameFromDetails) ? ucNameFromDetails : targetCode);
+				}
+			}
 		}
 	}
 

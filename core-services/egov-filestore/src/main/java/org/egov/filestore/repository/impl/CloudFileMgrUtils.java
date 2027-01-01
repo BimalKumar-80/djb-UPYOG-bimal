@@ -79,13 +79,14 @@ public class CloudFileMgrUtils {
 			mapOfImagesAndPaths.put(fileName.replace(replaceString, fileStoreConfig.get_medium() + replaceString), mediumImg);
 			mapOfImagesAndPaths.put(fileName.replace(replaceString, fileStoreConfig.get_small() + replaceString), smallImg);
 
-			log.info("Different versions of the image created!");
-		} catch (Exception e) {
-			log.error("Error while creating different versions of the image: ", e);
-		} finally {
 			largeImage.flush();
 			mediumImg.flush();
 			smallImg.flush();
+			log.info("Different versions of the image created!");
+		} catch (Exception e) {
+			log.error("Error while creating different versions of the image: ", e);
+			throw new CustomException("EG_FILESTORE_INVALID_INPUT",
+					"The picture is damaged or its type is not supported. Please upload another picture");
 		}
 
 		return mapOfImagesAndPaths;

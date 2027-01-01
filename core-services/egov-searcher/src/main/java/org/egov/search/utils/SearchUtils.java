@@ -206,13 +206,28 @@ public class SearchUtils {
 			}
 		}
 		paginationClause.append(" LIMIT ")
-				.append((!StringUtils.isEmpty((null != limit) ? limit.toString() : null) ? limit.toString()
-						: defaultPageSize))
+				.append(getWholeNumber(limit, defaultPageSize))
 				.append(" OFFSET ")
-				.append((!StringUtils.isEmpty((null != offset) ? offset.toString() : null) ? offset.toString()
-						: defaultOffset));
+				.append(getWholeNumber(offset, defaultOffset));
 
 		return paginationClause.toString();
+	}
+
+	/**
+	 * Returns the given value only if it is a whole number, because it becomes part of the query text
+	 * 
+	 * @param value
+	 * @param defaultValue
+	 * @return
+	 */
+	private String getWholeNumber(Object value, String defaultValue) {
+		if (null == value || StringUtils.isEmpty(value.toString()))
+			return defaultValue;
+		try {
+			return String.valueOf(Long.parseLong(value.toString().trim()));
+		} catch (NumberFormatException e) {
+			throw new CustomException("INVALID_PAGINATION", "Number of records and offset must be whole numbers");
+		}
 	}
 
 	/**

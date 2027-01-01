@@ -17,6 +17,7 @@ import org.egov.user.domain.model.enums.UserType;
 @ToString
 @Setter
 public class Otp {
+    @ToString.Exclude
     private String otp;
     @JsonProperty("UUID")
 

@@ -23,8 +23,6 @@ public class Document {
   private String id ;
 
   @JsonProperty("documentType")
-  
-  @NotNull
   private String documentType ;
 
   @JsonProperty("fileStoreId")

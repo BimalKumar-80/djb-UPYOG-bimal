@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import org.egov.pg.models.Transaction;
 import org.egov.pg.service.GatewayService;
@@ -80,7 +80,8 @@ public class TransactionsApiController {
                                                                         @ModelAttribute TransactionCriteria transactionCriteria) {
         transactionCriteria.setOffset(0);
         transactionCriteria.setLimit(5);
-        List<Transaction> transactions = transactionService.getTransactions(transactionCriteria);
+        List<Transaction> transactions = transactionService.getTransactions(transactionCriteria,
+                requestInfoWrapper.getRequestInfo());
         ResponseInfo responseInfo = ResponseInfoFactory.createResponseInfoFromRequestInfo(requestInfoWrapper
                 .getRequestInfo(), true);
         TransactionResponse response = new TransactionResponse(responseInfo, transactions);
@@ -102,6 +103,9 @@ public class TransactionsApiController {
                                                                                 Map<String,
                                                                                         String> params) {
         List<Transaction> transactions = transactionService.updateTransaction(requestInfoWrapper.getRequestInfo(), params);
+        // The payment screens treat every status except FAILURE as paid, so a pending payment is not shown as such.
+        transactions.stream().filter(transaction -> transaction.getTxnStatus() == Transaction.TxnStatusEnum.PENDING)
+                .forEach(transaction -> transaction.setTxnStatus(Transaction.TxnStatusEnum.FAILURE));
         ResponseInfo responseInfo = ResponseInfoFactory.createResponseInfoFromRequestInfo(requestInfoWrapper
                 .getRequestInfo(), true);
         TransactionResponse response = new TransactionResponse(responseInfo, transactions);

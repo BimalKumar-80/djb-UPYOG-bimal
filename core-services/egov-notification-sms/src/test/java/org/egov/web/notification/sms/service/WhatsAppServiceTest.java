@@ -8,7 +8,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
@@ -21,8 +21,8 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.Assert.*;
-import static org.mockito.Matchers.any;
-import static org.mockito.Matchers.eq;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @RunWith(MockitoJUnitRunner.class)
@@ -45,7 +45,7 @@ public class WhatsAppServiceTest {
         ReflectionTestUtils.setField(whatsAppService, "secureRestTemplate", secureRestTemplate);
         ReflectionTestUtils.setField(whatsAppService, "env", env);
         ReflectionTestUtils.setField(whatsAppService, "smsProperties", smsProperties);
-        ReflectionTestUtils.setField(whatsAppService, "whatsappUrl", "https://partnersv221.pinbot.ai/v3/1232341649968357/messages");
+        ReflectionTestUtils.setField(whatsAppService, "whatsappUrl", "https://partnersv11.pinbot.ai/v3/1232341649968357/messages");
         ReflectionTestUtils.setField(whatsAppService, "whatsappApikey", "TEST_KEY");
         ReflectionTestUtils.setField(whatsAppService, "defaultWhatsAppTemplate", "djb_portal_otp_verification");
 
@@ -68,7 +68,7 @@ public class WhatsAppServiceTest {
                 Category.OTP,
                 null,
                 null,
-                new String[]{"eKycOtpSend", "Devendra"}
+                new String[]{"eKycOtpSend", "Dev"}
         );
 
         whatsAppService.sendWhatsApp(sms);
@@ -126,7 +126,7 @@ public class WhatsAppServiceTest {
 
     @Test
     public void testBlacklistedNumber_NotSent() {
-        when(smsProperties.isNumberBlacklisted("9857346587")).thenReturn(true);
+        when(smsProperties.isNumberBlacklisted("9999999999")).thenReturn(true);
 
         Sms sms = new Sms("9999999999", "OTP is 123456", Category.OTP, null, null, null);
 

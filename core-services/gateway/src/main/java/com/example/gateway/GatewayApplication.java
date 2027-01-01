@@ -7,8 +7,8 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.gateway.filter.ratelimit.RedisRateLimiter;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.PropertySource;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.Collections;
@@ -16,7 +16,6 @@ import java.util.List;
 
 @SpringBootApplication
 @RestController
-@PropertySource({"${spring.routes.filepath}"})
 public class GatewayApplication {
 
 	@Autowired
@@ -57,8 +56,12 @@ public class GatewayApplication {
 	private String authorizationUrl;
 
 	@Bean
-	public RestTemplate restTemplate() {
-		return new RestTemplate();
+	public RestTemplate restTemplate(@Value("${egov.internal-call.connect-timeout-ms:3000}") int connectTimeout,
+									 @Value("${egov.internal-call.read-timeout-ms:20000}") int readTimeout) {
+		SimpleClientHttpRequestFactory requests = new SimpleClientHttpRequestFactory();
+		requests.setConnectTimeout(connectTimeout);
+		requests.setReadTimeout(readTimeout);
+		return new RestTemplate(requests);
 	}
 
 	@Bean

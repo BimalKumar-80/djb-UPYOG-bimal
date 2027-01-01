@@ -7,22 +7,33 @@ import org.egov.tracer.model.CustomException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cloud.gateway.support.NotFoundException;
+import org.springframework.cloud.gateway.support.TimeoutException;
+import org.springframework.core.codec.DecodingException;
+import org.springframework.core.io.buffer.DataBufferLimitException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
 import java.io.IOException;
+import java.net.ConnectException;
+import java.net.UnknownHostException;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static com.example.gateway.constants.GatewayConstants.REQUEST_INFO_FIELD_NAME_PASCAL_CASE;
 
 public class ExceptionUtils {
 
     private static final Logger logger = LoggerFactory.getLogger(ExceptionUtils.class);
+
+    /** A login does not help here: something is missing in the request itself. */
+    private static final Set<String> INCOMPLETE_REQUEST = Set.of("INVALID_REQUEST", "INVALID_TENANT_ID", "TENANT_ID_MANDATORY");
 
     public static Mono<Void> raiseErrorFilterException(ServerWebExchange exchange , Throwable e) {
 
@@ -64,10 +75,23 @@ public class ExceptionUtils {
                 return _setExceptionBody(exchange,HttpStatus.TOO_MANY_REQUESTS, getErrorInfoObject(exceptionName, "Rate limit exceeded", null));
             } else if (exceptionName.equalsIgnoreCase("JsonParseException")) {
                 return _setExceptionBody(exchange,HttpStatus.BAD_REQUEST, getErrorInfoObject(exceptionName, "Bad request", null));
+            } else if (e instanceof DataBufferLimitException) {
+                return _setExceptionBody(exchange, HttpStatus.PAYLOAD_TOO_LARGE, getErrorInfoObject("REQUEST_TOO_LARGE",
+                        "The request is too large", null));
+            } else if (e instanceof DecodingException) {
+                return _setExceptionBody(exchange, HttpStatus.BAD_REQUEST, getErrorInfoObject("INVALID_JSON",
+                        "The request is not valid JSON", null));
+            } else if (e instanceof TimeoutException) {
+                logger.error("No answer in time: {}", exchange.getRequest().getPath());
+                return _setExceptionBody(exchange, HttpStatus.GATEWAY_TIMEOUT, getErrorInfoObject("SERVICE_TIMEOUT",
+                        "The service did not answer in time. Please try again.", null));
+            } else if (e instanceof ServiceUnavailableException || e instanceof ConnectException || e instanceof UnknownHostException) {
+                logger.error("Not reachable: {} - {}", exchange.getRequest().getPath(), exceptionName);
+                return _setExceptionBody(exchange, HttpStatus.SERVICE_UNAVAILABLE, getErrorInfoObject("SERVICE_UNAVAILABLE",
+                        "The service is not available at the moment. Please try again.", null));
             } else if (exceptionName.equalsIgnoreCase("CustomException")) {
                 CustomException ce = (CustomException) e;
-//                HttpStatus.valueOf(ce.getCode());
-                return _setExceptionBody(exchange,HttpStatus.valueOf(401), getErrorInfoObject(exceptionName, exceptionMessage, exceptionMessage));
+                return _setExceptionBody(exchange, statusOf(ce.getCode()), getErrorInfoObject(exceptionName, exceptionMessage, exceptionMessage));
             } else {
                 logger.error("Unhandled exception in gateway: {}", exceptionName, e);
                 return _setExceptionBody(exchange,HttpStatus.INTERNAL_SERVER_ERROR, getErrorInfoObject(exceptionName, "An unexpected internal error occurred", null));
@@ -80,9 +104,19 @@ public class ExceptionUtils {
 
     private static Mono<Void> _setExceptionBody(ServerWebExchange exchange , HttpStatus status, Object body) throws JsonProcessingException {
         exchange.getResponse().setStatusCode(status);
+        if (!exchange.getResponse().isCommitted()) {
+            exchange.getResponse().getHeaders().setContentType(MediaType.APPLICATION_JSON);
+        }
         return exchange.getResponse().writeWith(Mono.just(exchange.getResponse()
-                .bufferFactory().wrap(getObjectJSONString(body).getBytes())));
+                .bufferFactory().wrap(getObjectJSONString(body).getBytes(StandardCharsets.UTF_8))));
 
+    }
+
+    private static HttpStatus statusOf(String code) {
+        if (HttpStatus.FORBIDDEN.toString().equals(code)) {
+            return HttpStatus.FORBIDDEN;
+        }
+        return INCOMPLETE_REQUEST.contains(code) ? HttpStatus.BAD_REQUEST : HttpStatus.UNAUTHORIZED;
     }
 
     private static String getObjectJSONString(Object obj) throws JsonProcessingException {

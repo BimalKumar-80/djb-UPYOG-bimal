@@ -7,6 +7,7 @@ import org.egov.pg.service.Gateway;
 import org.egov.pg.utils.Utils;
 import org.egov.tracer.model.CustomException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -43,7 +44,7 @@ public class PaytmGateway implements Gateway {
     private RestTemplate restTemplate;
 
     @Autowired
-    public PaytmGateway(RestTemplate restTemplate, Environment environment) {
+    public PaytmGateway(@Qualifier("bankRestTemplate") RestTemplate restTemplate, Environment environment) {
         this.restTemplate = restTemplate;
 
         ACTIVE = Boolean.valueOf(environment.getRequiredProperty("paytm.active"));

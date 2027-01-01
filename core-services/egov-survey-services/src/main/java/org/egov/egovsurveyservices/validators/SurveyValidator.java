@@ -9,6 +9,7 @@ import org.egov.egovsurveyservices.web.models.SurveyEntity;
 import org.egov.egovsurveyservices.web.models.SurveySearchCriteria;
 import org.egov.egovsurveyservices.web.models.enums.Type;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 import org.egov.tracer.model.CustomException;
 import org.springframework.util.CollectionUtils;
@@ -24,6 +25,7 @@ import static org.egov.egovsurveyservices.utils.SurveyServiceConstants.EMPLOYEE;
 public class SurveyValidator {
 
     @Autowired
+    @Lazy
     SurveyService surveyService;
 
     /**

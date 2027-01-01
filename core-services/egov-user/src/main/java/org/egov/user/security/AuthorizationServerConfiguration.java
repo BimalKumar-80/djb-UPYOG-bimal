@@ -108,18 +108,6 @@ public class AuthorizationServerConfiguration {
     }
 
     @Bean
-    @Order(3)
-    public SecurityFilterChain authServerSecurityFilterChain(HttpSecurity http) throws Exception {
-        return http
-            .authorizeHttpRequests((authorize) -> authorize
-                .requestMatchers("/login", "/error").permitAll()
-                .anyRequest().authenticated()
-            )
-            .formLogin(Customizer.withDefaults())
-            .build();
-    }
-
-    @Bean
     public OAuth2AuthorizationService authorizationService(RedisTemplate<String, Object> redisTemplate) {
         return new RedisOAuth2AuthorizationService(redisTemplate);
     }

@@ -6,7 +6,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.egov.common.contract.request.RequestInfo;
 import org.egov.common.contract.request.User;
-import org.egov.common.utils.MultiStateInstanceUtil;
 import org.egov.tracer.model.CustomException;
 import org.reactivestreams.Publisher;
 import org.slf4j.Logger;
@@ -31,8 +30,6 @@ import static org.springframework.messaging.simp.SimpMessageHeaderAccessor.getUs
 @Component
 public class RequestEnrichmentFilterHelper implements RewriteFunction<Map,Map> {
 
-    private MultiStateInstanceUtil centralInstanceUtil;
-
     private CommonUtils commonUtils;
     private static final String FAILED_TO_ENRICH_REQUEST_BODY_MESSAGE = "Failed to enrich request body";
     private static final String USER_SERIALIZATION_MESSAGE = "Failed to serialize user";
@@ -44,12 +41,9 @@ public class RequestEnrichmentFilterHelper implements RewriteFunction<Map,Map> {
     private static final String JSON_TYPE = "json";
     private ObjectMapper objectMapper;
     private static final String USER_INFO_HEADER_NAME = "x-user-info";
-    private static final String PASS_THROUGH_GATEWAY_HEADER_NAME = "x-pass-through-gateway";
-    private static final String PASS_THROUGH_GATEWAY_HEADER_VALUE = "true";
     private Logger logger = LoggerFactory.getLogger(this.getClass());
 
-    public RequestEnrichmentFilterHelper(MultiStateInstanceUtil centralInstanceUtil, CommonUtils commonUtils, ObjectMapper objectMapper) {
-        this.centralInstanceUtil = centralInstanceUtil;
+    public RequestEnrichmentFilterHelper(CommonUtils commonUtils, ObjectMapper objectMapper) {
         this.commonUtils = commonUtils;
         this.objectMapper = objectMapper;
     }
@@ -60,33 +54,13 @@ public class RequestEnrichmentFilterHelper implements RewriteFunction<Map,Map> {
         // Enrich User Info and Correlation Id in the request
         modifyRequestBody(exchange , body);
 
-        // Add User_Info and Correlation Id in the header
-        addRequestHeaders(exchange , body);
+        // The other headers for the services are set by ServiceHeadersFilter
+        addUserInfoHeader(exchange , body);
         if(Objects.isNull(body)){
             return Mono.empty();
         }
         else
             return Mono.just(body);
-    }
-
-    private void addRequestHeaders(ServerWebExchange exchange , Map body) {
-        addCorrelationIdHeader(exchange);
-        addUserInfoHeader(exchange,body);
-        addPassThroughGatewayHeader(exchange);
-    }
-
-    private void addCorrelationIdHeader(ServerWebExchange exchange) {
-
-        String correlationId = (String) exchange.getAttributes().get(CORRELATION_ID_KEY);
-        String TenantId = (String) exchange.getAttributes().get(TENANTID_MDC);
-
-        exchange.getRequest().mutate()
-                .headers(httpHeaders -> {
-                    httpHeaders.add(CORRELATION_ID_HEADER_NAME, correlationId);
-                    if (centralInstanceUtil.getIsEnvironmentCentralInstance()) {
-                        httpHeaders.add(REQUEST_TENANT_ID_KEY, TenantId);
-                    }
-                });
     }
 
     private void addUserInfoHeader(ServerWebExchange exchange , Map body) {
@@ -106,11 +80,6 @@ public class RequestEnrichmentFilterHelper implements RewriteFunction<Map,Map> {
     private User getUser(Map body) {
         RequestInfo requestInfo = objectMapper.convertValue(body.get(REQUEST_INFO_FIELD_NAME_PASCAL_CASE), RequestInfo.class);
         return requestInfo.getUserInfo();
-    }
-    private void addPassThroughGatewayHeader(ServerWebExchange exchange) {
-        exchange.getRequest().mutate().headers(httpHeaders -> {
-            httpHeaders.add(PASS_THROUGH_GATEWAY_HEADER_NAME, PASS_THROUGH_GATEWAY_HEADER_VALUE);
-        });
     }
 
     private boolean isUserInfoPresent(Map body) {

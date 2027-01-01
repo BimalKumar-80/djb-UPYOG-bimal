@@ -140,9 +140,10 @@ public class EditNotificationService {
 		}
 
 		//Send the notification to applicant
-		if (!StringUtils.isEmpty(sewerageConnectionRequest.getRequestInfo().getUserInfo().getMobileNumber())) {
-			mobileNumbersAndNames.put(sewerageConnectionRequest.getRequestInfo().getUserInfo().getMobileNumber(), sewerageConnectionRequest.getRequestInfo().getUserInfo().getName());
-			mapOfPhoneNoAndUUIDs.put(sewerageConnectionRequest.getRequestInfo().getUserInfo().getMobileNumber(), sewerageConnectionRequest.getRequestInfo().getUserInfo().getUuid());
+		User applicant = workflowNotificationService.getApplicant(sewerageConnectionRequest.getRequestInfo(), sewerageConnectionRequest.getSewerageConnection().getTenantId());
+		if (!StringUtils.isEmpty(applicant.getMobileNumber())) {
+			mobileNumbersAndNames.put(applicant.getMobileNumber(), applicant.getName());
+			mapOfPhoneNoAndUUIDs.put(applicant.getMobileNumber(), applicant.getUuid());
 		}
 
 		Map<String, String> mobileNumberAndMesssage = workflowNotificationService
@@ -222,9 +223,10 @@ public class EditNotificationService {
 				mobileNumbersAndNames.put(user.getMobileNumber(),user.getName());
 			}
 			//Send the notification to applicant
-			if(!org.apache.commons.lang.StringUtils.isEmpty(sewerageConnectionRequest.getRequestInfo().getUserInfo().getMobileNumber()))
+			User applicant = workflowNotificationService.getApplicant(sewerageConnectionRequest.getRequestInfo(), sewerageConnectionRequest.getSewerageConnection().getTenantId());
+			if(!org.apache.commons.lang.StringUtils.isEmpty(applicant.getMobileNumber()))
 			{
-				mobileNumbersAndNames.put(sewerageConnectionRequest.getRequestInfo().getUserInfo().getMobileNumber(), sewerageConnectionRequest.getRequestInfo().getUserInfo().getName());
+				mobileNumbersAndNames.put(applicant.getMobileNumber(), applicant.getName());
 			}
 
 		Map<String, String> mobileNumberAndMessage = workflowNotificationService

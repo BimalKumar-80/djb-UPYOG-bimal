@@ -1,6 +1,15 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 1.3.0 - 2027-01-01
+
+- Moved to Java 17 and Spring Boot 3.5.16
+- The check for unsafe HTML is now part of this service, because the library removed it
+- A message on `egov-hrms-update` that is not valid JSON is skipped; before, it stopped all messages after it
+- When one request creates or reactivates several employees, each one gets the SMS with their own details
+- Passwords and OTPs are no longer written to the log
+- An unknown address, or one ending with a slash, gives 400; error replies have the extra fields `id` and `parentId`
+
 ## 1.2.5 - 2023-02-02
 
 - Transition from 1.2.5-beta version to 1.2.5 version

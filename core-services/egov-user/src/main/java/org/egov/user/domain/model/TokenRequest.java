@@ -10,6 +10,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @Data
 @Builder
@@ -20,10 +21,12 @@ public class TokenRequest {
 
     @JsonProperty("RequestInfo")
     @NotNull
+    @ToString.Exclude
     private RequestInfo requestInfo;
 
     @JsonProperty("TokenReq")
     @Valid
+    @ToString.Exclude
     private  TokenReq tokenReq;
 
 }

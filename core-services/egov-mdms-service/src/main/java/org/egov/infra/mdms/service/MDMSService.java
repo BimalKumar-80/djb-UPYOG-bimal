@@ -47,20 +47,8 @@ public class MDMSService {
         for (ModuleDetail moduleDetail : moduleDetails) {
             List<MasterDetail> masterDetails = moduleDetail.getMasterDetails();
 
-            if (stateLevel != null || ulbLevel != null) {
-                if (stateLevel != null && ulbLevel == null) {
-                    if (stateLevel.get(moduleDetail.getModuleName()) == null)
-                        continue;
-                } else if (ulbLevel != null && stateLevel == null) {
-                    if (ulbLevel.get(moduleDetail.getModuleName()) == null)
-                        continue;
-                }
-                if (stateLevel != null || ulbLevel != null) {
-                    if (stateLevel.get(moduleDetail.getModuleName()) == null
-                            && ulbLevel.get(moduleDetail.getModuleName()) == null)
-                        continue;
-                }
-            }
+            if (!hasModule(stateLevel, moduleDetail.getModuleName()) && !hasModule(ulbLevel, moduleDetail.getModuleName()))
+                continue;
 
             Map<String, JSONArray> finalMasterMap = new HashMap<>();
 
@@ -110,17 +98,17 @@ public class MDMSService {
             }
         }
         log.info("MasterName... " + masterName + "isStateLevelConfiguration.." + isStateLevel);
-        if (ulbLevel == null || isStateLevel) {
-            if (stateLevel.get(moduleName) != null) {
-                return stateLevel.get(moduleName).get(masterName);
-            } else {
-                return null;
-            }
-        } else if (ulbLevel != null && ulbLevel.get(moduleName) != null) {
-            return ulbLevel.get(moduleName).get(masterName);
-        } else {
-            return null;
-        }
+        // A master the city does not have is taken from the state, as in mdms-v2
+        JSONArray ulbMaster = isStateLevel ? null : getMaster(ulbLevel, moduleName, masterName);
+        return ulbMaster != null ? ulbMaster : getMaster(stateLevel, moduleName, masterName);
+    }
+
+    private boolean hasModule(Map<String, Map<String, JSONArray>> tenantData, String moduleName) {
+        return tenantData != null && tenantData.get(moduleName) != null;
+    }
+
+    private JSONArray getMaster(Map<String, Map<String, JSONArray>> tenantData, String moduleName, String masterName) {
+        return hasModule(tenantData, moduleName) ? tenantData.get(moduleName).get(masterName) : null;
     }
 
     public JSONArray filterMaster(JSONArray masters, String filterExp) {

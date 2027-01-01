@@ -4,13 +4,15 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.egov.common.contract.request.RequestInfo;
 import org.springframework.cloud.gateway.filter.factory.rewrite.ModifyRequestBodyGatewayFilterFactory;
 import org.springframework.cloud.gateway.filter.ratelimit.KeyResolver;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.gateway.support.ipresolver.RemoteAddressResolver;
+import org.springframework.cloud.gateway.support.ipresolver.XForwardedRemoteAddressResolver;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import reactor.core.publisher.Mono;
 
 import java.util.Map;
-import java.util.Objects;
 
 import static com.example.gateway.constants.GatewayConstants.REQUEST_INFO_FIELD_NAME_PASCAL_CASE;
 
@@ -28,13 +30,16 @@ public class RateLimiterConfiguration {
     }
 
     /**
-     * IP limit
-     * @return
+     * Limit per caller address. Behind a proxy the connection comes from the proxy, so all callers would share one limit.
+     * Each proxy adds the address it saw at the end of X-Forwarded-For; whatever stands before our own proxies' entries
+     * can be written by the caller and is not used.
      */
     @Bean
     @Primary
-    public KeyResolver ipKeyResolver() {
-        return exchange -> Mono.just(Objects.requireNonNull(exchange.getRequest().getRemoteAddress()).getAddress().getHostAddress());
+    public KeyResolver ipKeyResolver(@Value("${egov.rate-limit.trusted-proxies:1}") int trustedProxies) {
+        RemoteAddressResolver addresses = trustedProxies > 0
+                ? XForwardedRemoteAddressResolver.maxTrustedIndex(trustedProxies) : new RemoteAddressResolver() { };
+        return exchange -> Mono.just(addresses.resolve(exchange).getHostString());
     }
 
 

@@ -1,5 +1,16 @@
 All notable changes to this module will be documented in this file.
 
+## 1.2.0 - 2026-12-31
+- Upgraded to Java 17 and Spring Boot 3.5.16
+- A wrong message on the Kafka topic no longer affects the messages after it
+- The certificates of the SMS and WhatsApp providers are checked (`sms.verify.certificate`)
+- `GET /notification-sms/otp` is off unless `sms.test.endpoint.enabled=true`
+- The user name and password of the provider come from the settings, not from the code
+- An OTP is no longer kept on the error and expiry topics
+- An SMS that the provider refuses is reported as failed, not as sent
+- The log no longer has the text of a message, the OTP or the access key of the provider, also when `pinnacle.sms.debug` or detailed Kafka logs are switched on
+- The log shows only the last 4 digits of the mobile number
+
 ## 1.1.4 - 2023-02-06
 - Transition from 1.1.4-beta version to 1.1.4 version
 

@@ -9,6 +9,7 @@ import org.egov.pg.models.Transaction;
 import org.egov.pg.service.Gateway;
 import org.egov.tracer.model.CustomException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -34,6 +35,10 @@ public class NttdataGateway implements Gateway {
     private final String MERCHANT_PATH_ATOM;
     private final String MERCHANT_PATH_STATUS;
     private final String MERCHANT_ID;
+    private final String MERCHANT_PASSWORD;
+    private final String HASH_KEY;
+    private final String REQUEST_KEY;
+    private final String RESPONSE_KEY;
     private final boolean ACTIVE;
     private ObjectMapper objectMapper;
 
@@ -42,12 +47,16 @@ public class NttdataGateway implements Gateway {
     private RestTemplate restTemplate;
 
     @Autowired
-    public NttdataGateway(RestTemplate restTemplate, ObjectMapper objectMapper, Environment environment) {
+    public NttdataGateway(@Qualifier("bankRestTemplate") RestTemplate restTemplate, ObjectMapper objectMapper, Environment environment) {
         this.restTemplate = restTemplate;
         this.objectMapper = objectMapper;
 
         ACTIVE = Boolean.valueOf(environment.getRequiredProperty("nttdata.active"));
         MERCHANT_ID =  environment.getRequiredProperty("nttdata.merchant.id");
+        MERCHANT_PASSWORD = environment.getRequiredProperty("nttdata.merchant.password");
+        HASH_KEY = environment.getRequiredProperty("nttdata.merchant.hash.key");
+        REQUEST_KEY = environment.getRequiredProperty("nttdata.merchant.request.key");
+        RESPONSE_KEY = environment.getRequiredProperty("nttdata.merchant.response.key");
         MERCHANT_HOST = environment.getRequiredProperty("nttdata.merchant.checkout.host");
         MERCHANT_PATH_ATOM=environment.getRequiredProperty("nttdata.gateway.url.atom");
         MERCHANT_PATH_STATUS = environment.getRequiredProperty("nttdata.gateway.url.status");
@@ -58,7 +67,7 @@ public class NttdataGateway implements Gateway {
 
     public ResponseParser decryptData(String encData)
     {
-		String decData=AuthEncryption.getAuthDecrypted(encData, "75AEF0FA1B94B3C10D4F5B268F757F11");
+		String decData=AuthEncryption.getAuthDecrypted(encData, RESPONSE_KEY);
 
 		try {
 			ResponseParser resp = objectMapper.readValue(decData, ResponseParser.class);
@@ -76,23 +85,18 @@ public class NttdataGateway implements Gateway {
     	String encryptedData = "";
 		String decryptedData = "";
 
-		System.out.println("############################ NTT DATA AUTH Controller Post #########################");
 
 		String merchantId = MERCHANT_ID;
 
 		String merchantTxnId = transaction.getTxnId();
 
 
-		System.out.println("MerchantId------: " + merchantId);
-		System.out.println("Amount----------: " + transaction.getTxnAmount());
-		System.out.println("MerchantTxnId---: " + merchantTxnId);
-		//System.out.println("ReturnURL-------: " + returnURL);
 
 		MerchDetails merchDetails = new MerchDetails();
 		merchDetails.setMerchId(merchantId);
 		merchDetails.setMerchTxnId(merchantTxnId);
 		merchDetails.setUserId("");
-		merchDetails.setPassword("Test@123");
+		merchDetails.setPassword(MERCHANT_PASSWORD);
 		DateTimeFormatter myFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 		LocalDateTime date = LocalDateTime.now();
 		String dateFormat = myFormat.format(date);
@@ -132,42 +136,29 @@ public class NttdataGateway implements Gateway {
 
 		Gson gson = new Gson();
 		String json = gson.toJson(otsTxn);
-		System.out.println("Final JsonOutput----: " + json);
 
 		String serverResp = "";
 		String decryptResponse = "";
 		String atomTokenId="";
 		try {
-			//  58BE879B7DD635698764745511C704AB
-			
-			//  A4476C2062FFA58980DC8F79EB6A799E
-			encryptedData = AuthEncryption.getAuthEncrypted(json, "A4476C2062FFA58980DC8F79EB6A799E");
-			System.out.println("EncryptedData------: " + encryptedData);
+			encryptedData = AuthEncryption.getAuthEncrypted(json, REQUEST_KEY);
 			try {
 			serverResp = AipayService.getAtomTokenId(merchantId, encryptedData,MERCHANT_PATH_ATOM);
 			//serverResp="merchId";
-			System.out.println("serverResp Result------: " + serverResp);
-			System.out.println("serverResp Length------: " + serverResp.length());
-			System.out.println("serverResp Condition---: " + serverResp.startsWith("merchId"));
 
 			if ((serverResp != null) && (serverResp.startsWith("merchId"))) {
 				decryptResponse = serverResp.split("\\&encData=")[1];
-				System.out.println("serrResp---: " + decryptResponse);
 
-				decryptedData = AuthEncryption.getAuthDecrypted(decryptResponse, "75AEF0FA1B94B3C10D4F5B268F757F11");
-				System.out.println("DecryptedData------: " + decryptedData);
+				decryptedData = AuthEncryption.getAuthDecrypted(decryptResponse, RESPONSE_KEY);
 
 				ServerResponse serverResponse = new ServerResponse();
 				serverResponse = (ServerResponse) gson.fromJson(decryptedData, ServerResponse.class);
 
 				atomTokenId = serverResponse.getAtomTokenId();
 				//atomTokenId="GGGGGG";
-				System.out.println("serverResponse-----: " + serverResponse);
-				System.out.println("TokenId------------: " + atomTokenId);
 				
 			} else {
 				String errorDescription="Something Went Wrong!";
-				System.out.println("Something Went Wrong!");
 	            throw new CustomException(null, "Auth API response is not Valid!! ");
 
 				
@@ -202,14 +193,11 @@ public class NttdataGateway implements Gateway {
         
 		String merchantId = MERCHANT_ID;
 		String merchantTxnId = currentStatus.getTxnId();
-		System.out.println("MerchantId------: " + merchantId);
-		System.out.println("Amount----------: " + currentStatus.getTxnAmount());
-		System.out.println("MerchantTxnId---: " + merchantTxnId);
 
 		MerchDetails merchDetails = new MerchDetails();
 		merchDetails.setMerchId(merchantId);
 		merchDetails.setMerchTxnId(merchantTxnId);
-		merchDetails.setPassword("Test@123");
+		merchDetails.setPassword(MERCHANT_PASSWORD);
 		DateTimeFormatter myFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 		LocalDateTime date = LocalDateTime.now();
 		String dateFormat = myFormat.format(date);
@@ -217,8 +205,8 @@ public class NttdataGateway implements Gateway {
 		PayDetails payDetails = new PayDetails();
 		payDetails.setAmount(currentStatus.getTxnAmount());
 		payDetails.setTxnCurrency("INR");
-		String signature=merchantId + "Test@123" + merchantTxnId + currentStatus.getTxnAmount() + "INR" + "TXNVERIFICATION";
-		payDetails.setSignature(AtomSignature.generateSignature("KEY123657234",signature));
+		String signature=merchantId + MERCHANT_PASSWORD + merchantTxnId + currentStatus.getTxnAmount() + "INR" + "TXNVERIFICATION";
+		payDetails.setSignature(AtomSignature.generateSignature(HASH_KEY,signature));
 	
 		HeadDetails headDetails = new HeadDetails();
 		headDetails.setApi("TXNVERIFICATION");
@@ -235,38 +223,30 @@ public class NttdataGateway implements Gateway {
 
 		Gson gson = new Gson();
 		String json = gson.toJson(otsTxn);
-		System.out.println("Final JsonOutput----: " + json);
 
 		String encryptedData="",decryptedData="";
 		String serverResp = "";
 		String decryptResponsee = "";
 		try {
 		
-			encryptedData = AuthEncryption.getAuthEncrypted(json, "A4476C2062FFA58980DC8F79EB6A799E");
-			System.out.println("EncryptedData------: " + encryptedData);
+			encryptedData = AuthEncryption.getAuthEncrypted(json, REQUEST_KEY);
 			try {
 				serverResp = AipayService.getTransactionStatus(merchantId, encryptedData,MERCHANT_PATH_STATUS);
 				//serverResp="merchId";
-				System.out.println("serverResp Result------: " + serverResp);
-				System.out.println("serverResp Length------: " + serverResp.length());
-				System.out.println("serverResp Condition---: " + serverResp.startsWith("encData"));
 
 				if ((serverResp != null) && (serverResp.startsWith("encData"))) {
 					decryptResponsee = serverResp.split("\\&merchId=")[0];
 					String decryptResponse = decryptResponsee.split("encData=")[1];
 
-					System.out.println("serrResp---: " + decryptResponse);
 
-					decryptedData = AuthEncryption.getAuthDecrypted(decryptResponse, "75AEF0FA1B94B3C10D4F5B268F757F11");
-					System.out.println("DecryptedData------: " + decryptedData);
+					decryptedData = AuthEncryption.getAuthDecrypted(decryptResponse, RESPONSE_KEY);
 					if(!decryptedData.contains("OTS0000"))
-						throw new CustomException(null, "Response from Fetch API is "+decryptedData);
+						throw new CustomException(null, "The bank did not confirm the payment");
 					ResponseParser resp = objectMapper.readValue(decryptedData, ResponseParser.class);
 		           return transformRawResponse(resp, currentStatus);
 	
 				} else {
 					String errorDescription="Something Went Wrong!";
-					System.out.println("Something Went Wrong!");
 		            throw new CustomException(null, "Auth API response is not Valid!! ");
 
 					
