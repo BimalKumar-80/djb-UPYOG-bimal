@@ -2,6 +2,11 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 1.5.1 - 2027-01-02
+
+- Spring Boot 3.5.16
+- A message that cannot be read is logged and skipped, it no longer stops the service from reading the next ones
+
 ## 1.3.0 - 2023-03-15
 - Introduce two new workflow in the system .  
 - FSM_ADVANCE_PAY_SERVICE and FSM_ZERO_PAY_SERVICE .
