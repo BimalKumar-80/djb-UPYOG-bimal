@@ -1,0 +1,11 @@
+# Changelog
+All notable changes to this module will be documented in this file.
+
+## 1.0.0 - 2027-01-01
+- Java 17, Spring Boot 3.5.16 and Kafka 3.9. The topics, the stream names and the results are the same as before
+- New address `/telemetry/v1/telemetry` for the browser script, in place of the separate telemetry service of Sunbird
+- The address of the caller is saved in `context.ip`
+- The value of login codes, tokens and passwords is removed from page addresses
+- Events older than 180 days are deleted from the search data every night
+- A broken event is left out, before it stopped the stream
+- Built with the common `build/maven/Dockerfile`

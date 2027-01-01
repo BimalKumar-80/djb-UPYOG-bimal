@@ -1,4 +1,4 @@
-global.jQuery = require("jquery");
+window.jQuery = window.jQuery || require("jquery");
 import exec from "script-loader!../vendor/telemetryLibrary.js";
 import TelemetryManager from "./telemetry-class";
 import "./polyfill";
@@ -15,8 +15,17 @@ function findParent(element, elementType) {
 
 var telemetryManager = new TelemetryManager();
 
-function urlChanged(URL) {
-  telemetryManager.resetTelemetries(URL);
+function urlChanged(URL, end = false) {
+  safely(() => telemetryManager.resetTelemetries(URL, end));
+}
+
+// A problem in here must never stop the page or the navigation
+function safely(action) {
+  try {
+    return action();
+  } catch (err) {
+    console.warn("Telemetry: " + err.message);
+  }
 }
 
 function getFieldKey(inputElement) {
@@ -50,7 +59,7 @@ function getFormTelemetryObject(formKey) {
 // Field focus and blur events
 window.document.addEventListener(
   "focus",
-  event => {
+  event => safely(() => {
     telemetryManager.pauseBackgroundForms();
     let inputElement = findParent(event.target, "INPUT");
     if (inputElement) {
@@ -61,13 +70,13 @@ window.document.addEventListener(
         formTelemetryObject.fieldInteractionStart(fieldKey);
       }
     }
-  },
+  }),
   true
 );
 
 window.document.addEventListener(
   "blur",
-  event => {
+  event => safely(() => {
     let inputElement = findParent(event.target, "INPUT");
     if (inputElement) {
       let fieldKey = getFieldKey(inputElement);
@@ -82,33 +91,37 @@ window.document.addEventListener(
         }
       }
     }
-  },
+  }),
   true
 );
 
-window.addEventListener("submit", event => {
+window.addEventListener("submit", event => safely(() => {
   let formKey = getFormKey(event.target);
   let formTelemetryObject = telemetryManager.getTelemetryObject(formKey);
   if (formTelemetryObject) {
     formTelemetryObject.submit();
     telemetryManager.deleteTelemetry(formKey);
   }
-});
+}));
 
 // Page load and unload events
-window.addEventListener("load", event => {
+if (document.readyState === "complete") {
   urlChanged(window.location.href);
-});
+} else {
+  window.addEventListener("load", event => {
+    urlChanged(window.location.href);
+  });
+}
 window.addEventListener("beforeunload", event => {
-  urlChanged(); //end = true
+  urlChanged(undefined, true);
 });
 
 // Window background and foreground event
 window.addEventListener("focus", event => {
-  telemetryManager.resumeAll();
+  safely(() => telemetryManager.resumeAll());
 });
 window.addEventListener("blur", event => {
-  telemetryManager.pauseAll();
+  safely(() => telemetryManager.pauseAll());
 });
 
 //Updated url methods after removing '?.....' and 'hostname'
@@ -126,10 +139,11 @@ window.addEventListener("popstate", function(event) {
     if (typeof history.onpushstate === "function") {
       history.onpushstate({ state: state });
     }
-    var fullURL = arguments[2];
-
-    urlChanged(window.location.protocol + "//" + window.location.host + fullURL);
-
-    return pushState.apply(history, arguments);
+    const before = window.location.href;
+    const result = pushState.apply(history, arguments);
+    if (window.location.href !== before) {
+      urlChanged(window.location.href);
+    }
+    return result;
   };
 })(window.history);
