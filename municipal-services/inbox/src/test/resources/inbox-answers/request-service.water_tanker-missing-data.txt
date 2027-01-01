@@ -4,7 +4,6 @@
   calls POST /egov-workflow-v2/egov-wf/process/_statuscount {businessService=watertanker, history=false, moduleName=request-service.water_tanker, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/businessservice/_search {businessServices=watertanker, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-searcher/request-service.water_tanker/inboxWTSearch/_get {RequestInfo=<U-9>, searchCriteria={bookingNo= , businessservice=[watertanker], mobileNumber= , noOfRecords=10, offset=0, status=[S-watertanker-APPROVAL, S-watertanker-PENDING], tenantId=dl.djb}}
-  calls POST /egov-workflow-v2/egov-wf/process/_search {history=false, moduleName=request-service.water_tanker, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /request-service/water-tanker/v1/_search {applicationType=watertanker, limit=1, tenantId=dl.djb} {RequestInfo=<U-9>}
   gives {items=[], nearingSlaCount=1, responseInfo={apiId=test, msgId=1|en_IN, resMsgId=uief87324, status=successful, ts=null, ver=null}, statusCounts={APPROVAL=1, PENDING=2}, statusMap=[{applicationstatus=PENDING, businessservice=watertanker, count=2, statusid=PENDING}, {applicationstatus=APPROVAL, businessservice=watertanker, count=1, statusid=APPROVAL}], totalCount=3}
 # no workflow records: status 200

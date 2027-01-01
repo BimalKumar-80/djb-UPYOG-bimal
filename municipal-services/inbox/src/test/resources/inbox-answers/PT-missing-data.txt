@@ -10,7 +10,6 @@
   calls POST /egov-workflow-v2/egov-wf/businessservice/_search {businessServices=PT.UPDATE, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-searcher/property-services/inboxpropertysearchcount/_get {RequestInfo=<U-9>, searchCriteria={status=[S-PT.CREATE-APPROVAL, S-PT.CREATE-PENDING, S-PT.MUTATION-APPROVAL, S-PT.MUTATION-PENDING, S-PT.UPDATE-APPROVAL, S-PT.UPDATE-PENDING], tenantId=dl.djb}}
   calls POST /egov-searcher/property-services/inboxpropertysearch/_get {RequestInfo=<U-9>, searchCriteria={businessservice=[PT.CREATE, PT.MUTATION, PT.UPDATE], noOfRecords=10, offset=0, status=[S-PT.CREATE-APPROVAL, S-PT.CREATE-PENDING, S-PT.MUTATION-APPROVAL, S-PT.MUTATION-PENDING, S-PT.UPDATE-APPROVAL, S-PT.UPDATE-PENDING], tenantId=dl.djb}}
-  calls POST /egov-workflow-v2/egov-wf/process/_search {history=false, moduleName=PT, tenantId=dl.djb} {RequestInfo=<U-9>}
   gives {items=[], nearingSlaCount=0, responseInfo={apiId=test, msgId=1|en_IN, resMsgId=uief87324, status=successful, ts=null, ver=null}, statusCounts=null, statusMap=[{applicationstatus=PENDING, businessservice=PT.CREATE, count=3, statusid=S-PT.CREATE-PENDING}, {applicationstatus=APPROVAL, businessservice=PT.CREATE, count=3, statusid=S-PT.CREATE-APPROVAL}, {applicationstatus=PENDING, businessservice=PT.MUTATION, count=3, statusid=S-PT.MUTATION-PENDING}, {applicationstatus=APPROVAL, businessservice=PT.MUTATION, count=3, statusid=S-PT.MUTATION-APPROVAL}, {applicationstatus=PENDING, businessservice=PT.UPDATE, count=3, statusid=S-PT.UPDATE-PENDING}, {applicationstatus=APPROVAL, businessservice=PT.UPDATE, count=3, statusid=S-PT.UPDATE-APPROVAL}], totalCount=0}
 # no workflow records: status 200
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=PT.CREATE, history=false, moduleName=PT, tenantId=dl.djb} {RequestInfo=<U-9>}
@@ -127,7 +126,6 @@
   calls POST /egov-workflow-v2/egov-wf/businessservice/_search {businessServices=PT.MUTATION, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/businessservice/_search {businessServices=PT.UPDATE, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /user/_search {RequestInfo=<U-9>, mobileNumber=9999999999, tenantId=dl.djb, userType=CITIZEN}
-  calls POST /egov-workflow-v2/egov-wf/process/_search {history=false, moduleName=PT, tenantId=dl.djb} {RequestInfo=<U-9>}
   gives {items=[], nearingSlaCount=0, responseInfo={apiId=test, msgId=1|en_IN, resMsgId=uief87324, status=successful, ts=null, ver=null}, statusCounts=null, statusMap=[{applicationstatus=PENDING, businessservice=PT.CREATE, count=3, statusid=S-PT.CREATE-PENDING}, {applicationstatus=APPROVAL, businessservice=PT.CREATE, count=3, statusid=S-PT.CREATE-APPROVAL}, {applicationstatus=PENDING, businessservice=PT.MUTATION, count=3, statusid=S-PT.MUTATION-PENDING}, {applicationstatus=APPROVAL, businessservice=PT.MUTATION, count=3, statusid=S-PT.MUTATION-APPROVAL}, {applicationstatus=PENDING, businessservice=PT.UPDATE, count=3, statusid=S-PT.UPDATE-PENDING}, {applicationstatus=APPROVAL, businessservice=PT.UPDATE, count=3, statusid=S-PT.UPDATE-APPROVAL}], totalCount=0}
 # /user/ refuses: status 200
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=PT.CREATE, history=false, moduleName=PT, tenantId=dl.djb} {RequestInfo=<U-9>}
@@ -141,7 +139,6 @@
   calls POST /egov-workflow-v2/egov-wf/businessservice/_search {businessServices=PT.UPDATE, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /user/_search {RequestInfo=<U-9>, mobileNumber=9999999999, tenantId=dl.djb, userType=CITIZEN}
   calls POST /user/_search {RequestInfo=<U-9>, mobileNumber=9999999999, tenantId=dl.djb, userType=CITIZEN}
-  calls POST /egov-workflow-v2/egov-wf/process/_search {history=false, moduleName=PT, tenantId=dl.djb} {RequestInfo=<U-9>}
   gives {items=[], nearingSlaCount=0, responseInfo={apiId=test, msgId=1|en_IN, resMsgId=uief87324, status=successful, ts=null, ver=null}, statusCounts=null, statusMap=[{applicationstatus=PENDING, businessservice=PT.CREATE, count=3, statusid=S-PT.CREATE-PENDING}, {applicationstatus=APPROVAL, businessservice=PT.CREATE, count=3, statusid=S-PT.CREATE-APPROVAL}, {applicationstatus=PENDING, businessservice=PT.MUTATION, count=3, statusid=S-PT.MUTATION-PENDING}, {applicationstatus=APPROVAL, businessservice=PT.MUTATION, count=3, statusid=S-PT.MUTATION-APPROVAL}, {applicationstatus=PENDING, businessservice=PT.UPDATE, count=3, statusid=S-PT.UPDATE-PENDING}, {applicationstatus=APPROVAL, businessservice=PT.UPDATE, count=3, statusid=S-PT.UPDATE-APPROVAL}], totalCount=0}
 # every remaining search field: status 200
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=PT.CREATE, history=false, moduleName=PT, tenantId=dl.djb} {RequestInfo=<U-9>}

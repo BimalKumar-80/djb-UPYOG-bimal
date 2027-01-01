@@ -5,7 +5,6 @@
   calls POST /egov-workflow-v2/egov-wf/businessservice/_search {businessServices=WS.AMENDMENT, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-searcher/bsWs-service/inboxbswssearchcount/_get {RequestInfo=<U-9>, searchCriteria={status=[S-WS.AMENDMENT-APPROVAL, S-WS.AMENDMENT-PENDING], tenantId=dl.djb}}
   calls POST /egov-searcher/bsWs-service/inboxbswssearch/_get {RequestInfo=<U-9>, searchCriteria={businessService=[WS.AMENDMENT], noOfRecords=10, offset=0, status=[S-WS.AMENDMENT-APPROVAL, S-WS.AMENDMENT-PENDING], tenantId=dl.djb}}
-  calls POST /egov-workflow-v2/egov-wf/process/_search {history=false, moduleName=WS, tenantId=dl.djb} {RequestInfo=<U-9>}
   gives {items=[], nearingSlaCount=1, responseInfo={apiId=test, msgId=1|en_IN, resMsgId=uief87324, status=successful, ts=null, ver=null}, statusCounts=null, statusMap=[{applicationstatus=PENDING, businessservice=WS.AMENDMENT, count=3, statusid=S-WS.AMENDMENT-PENDING}, {applicationstatus=APPROVAL, businessservice=WS.AMENDMENT, count=3, statusid=S-WS.AMENDMENT-APPROVAL}], totalCount=0}
 # no workflow records: status 200
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=WS.AMENDMENT, history=false, moduleName=WS, tenantId=dl.djb} {RequestInfo=<U-9>}
@@ -85,7 +84,6 @@
   calls POST /egov-workflow-v2/egov-wf/process/_statuscount {businessService=WS.AMENDMENT, history=false, moduleName=WS, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/businessservice/_search {businessServices=WS.AMENDMENT, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /user/_search {RequestInfo=<U-9>, mobileNumber=9999999999, tenantId=dl.djb, userType=CITIZEN}
-  calls POST /egov-workflow-v2/egov-wf/process/_search {history=false, moduleName=WS, tenantId=dl.djb} {RequestInfo=<U-9>}
   gives {items=[], nearingSlaCount=1, responseInfo={apiId=test, msgId=1|en_IN, resMsgId=uief87324, status=successful, ts=null, ver=null}, statusCounts=null, statusMap=[{applicationstatus=PENDING, businessservice=WS.AMENDMENT, count=3, statusid=S-WS.AMENDMENT-PENDING}, {applicationstatus=APPROVAL, businessservice=WS.AMENDMENT, count=3, statusid=S-WS.AMENDMENT-APPROVAL}], totalCount=0}
 # /user/ refuses: status 200
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=WS.AMENDMENT, history=false, moduleName=WS, tenantId=dl.djb} {RequestInfo=<U-9>}
@@ -94,7 +92,6 @@
   calls POST /egov-workflow-v2/egov-wf/businessservice/_search {businessServices=WS.AMENDMENT, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /user/_search {RequestInfo=<U-9>, mobileNumber=9999999999, tenantId=dl.djb, userType=CITIZEN}
   calls POST /user/_search {RequestInfo=<U-9>, mobileNumber=9999999999, tenantId=dl.djb, userType=CITIZEN}
-  calls POST /egov-workflow-v2/egov-wf/process/_search {history=false, moduleName=WS, tenantId=dl.djb} {RequestInfo=<U-9>}
   gives {items=[], nearingSlaCount=1, responseInfo={apiId=test, msgId=1|en_IN, resMsgId=uief87324, status=successful, ts=null, ver=null}, statusCounts=null, statusMap=[{applicationstatus=PENDING, businessservice=WS.AMENDMENT, count=3, statusid=S-WS.AMENDMENT-PENDING}, {applicationstatus=APPROVAL, businessservice=WS.AMENDMENT, count=3, statusid=S-WS.AMENDMENT-APPROVAL}], totalCount=0}
 # every remaining search field: status 200
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=WS.AMENDMENT, history=false, moduleName=WS, tenantId=dl.djb} {RequestInfo=<U-9>}

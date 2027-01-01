@@ -13,7 +13,6 @@
   calls POST /egov-workflow-v2/egov-wf/businessservice/_search {businessServices=DIRECTRENEWAL, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-searcher/tl-services/inboxtlsearchcount/_get {RequestInfo=<U-9>, searchCriteria={status=[S-DIRECTRENEWAL-APPROVAL, S-DIRECTRENEWAL-PENDING, S-EDITRENEWAL-APPROVAL, S-EDITRENEWAL-PENDING, S-NewTL-APPROVAL, S-NewTL-PENDING], tenantId=dl.djb}}
   calls POST /egov-searcher/tl-services/inboxtlsearch/_get {RequestInfo=<U-9>, searchCriteria={businessservice=[DIRECTRENEWAL, EDITRENEWAL, NewTL], noOfRecords=10, offset=0, status=[S-DIRECTRENEWAL-APPROVAL, S-DIRECTRENEWAL-PENDING, S-EDITRENEWAL-APPROVAL, S-EDITRENEWAL-PENDING, S-NewTL-APPROVAL, S-NewTL-PENDING], tenantId=dl.djb}}
-  calls POST /egov-workflow-v2/egov-wf/process/_search {history=false, moduleName=tl-services, tenantId=dl.djb} {RequestInfo=<U-9>}
   gives {items=[], nearingSlaCount=3, responseInfo={apiId=test, msgId=1|en_IN, resMsgId=uief87324, status=successful, ts=null, ver=null}, statusCounts=null, statusMap=[{applicationstatus=PENDING, businessservice=NewTL, count=3, statusid=S-NewTL-PENDING}, {applicationstatus=APPROVAL, businessservice=NewTL, count=3, statusid=S-NewTL-APPROVAL}, {applicationstatus=PENDING, businessservice=EDITRENEWAL, count=3, statusid=S-EDITRENEWAL-PENDING}, {applicationstatus=APPROVAL, businessservice=EDITRENEWAL, count=3, statusid=S-EDITRENEWAL-APPROVAL}, {applicationstatus=PENDING, businessservice=DIRECTRENEWAL, count=3, statusid=S-DIRECTRENEWAL-PENDING}, {applicationstatus=APPROVAL, businessservice=DIRECTRENEWAL, count=3, statusid=S-DIRECTRENEWAL-APPROVAL}], totalCount=0}
 # no workflow records: status 200
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=NewTL, history=false, moduleName=tl-services, tenantId=dl.djb} {RequestInfo=<U-9>}
@@ -154,7 +153,6 @@
   calls POST /egov-workflow-v2/egov-wf/businessservice/_search {businessServices=EDITRENEWAL, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/businessservice/_search {businessServices=DIRECTRENEWAL, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /user/_search {RequestInfo=<U-9>, mobileNumber=9999999999, tenantId=dl.djb, userType=CITIZEN}
-  calls POST /egov-workflow-v2/egov-wf/process/_search {history=false, moduleName=tl-services, tenantId=dl.djb} {RequestInfo=<U-9>}
   gives {items=[], nearingSlaCount=3, responseInfo={apiId=test, msgId=1|en_IN, resMsgId=uief87324, status=successful, ts=null, ver=null}, statusCounts=null, statusMap=[{applicationstatus=PENDING, businessservice=NewTL, count=3, statusid=S-NewTL-PENDING}, {applicationstatus=APPROVAL, businessservice=NewTL, count=3, statusid=S-NewTL-APPROVAL}, {applicationstatus=PENDING, businessservice=EDITRENEWAL, count=3, statusid=S-EDITRENEWAL-PENDING}, {applicationstatus=APPROVAL, businessservice=EDITRENEWAL, count=3, statusid=S-EDITRENEWAL-APPROVAL}, {applicationstatus=PENDING, businessservice=DIRECTRENEWAL, count=3, statusid=S-DIRECTRENEWAL-PENDING}, {applicationstatus=APPROVAL, businessservice=DIRECTRENEWAL, count=3, statusid=S-DIRECTRENEWAL-APPROVAL}], totalCount=0}
 # /user/ refuses: status 200
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=NewTL, history=false, moduleName=tl-services, tenantId=dl.djb} {RequestInfo=<U-9>}
@@ -171,7 +169,6 @@
   calls POST /egov-workflow-v2/egov-wf/businessservice/_search {businessServices=DIRECTRENEWAL, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /user/_search {RequestInfo=<U-9>, mobileNumber=9999999999, tenantId=dl.djb, userType=CITIZEN}
   calls POST /user/_search {RequestInfo=<U-9>, mobileNumber=9999999999, tenantId=dl.djb, userType=CITIZEN}
-  calls POST /egov-workflow-v2/egov-wf/process/_search {history=false, moduleName=tl-services, tenantId=dl.djb} {RequestInfo=<U-9>}
   gives {items=[], nearingSlaCount=3, responseInfo={apiId=test, msgId=1|en_IN, resMsgId=uief87324, status=successful, ts=null, ver=null}, statusCounts=null, statusMap=[{applicationstatus=PENDING, businessservice=NewTL, count=3, statusid=S-NewTL-PENDING}, {applicationstatus=APPROVAL, businessservice=NewTL, count=3, statusid=S-NewTL-APPROVAL}, {applicationstatus=PENDING, businessservice=EDITRENEWAL, count=3, statusid=S-EDITRENEWAL-PENDING}, {applicationstatus=APPROVAL, businessservice=EDITRENEWAL, count=3, statusid=S-EDITRENEWAL-APPROVAL}, {applicationstatus=PENDING, businessservice=DIRECTRENEWAL, count=3, statusid=S-DIRECTRENEWAL-PENDING}, {applicationstatus=APPROVAL, businessservice=DIRECTRENEWAL, count=3, statusid=S-DIRECTRENEWAL-APPROVAL}], totalCount=0}
 # every remaining search field: status 200
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=NewTL, history=false, moduleName=tl-services, tenantId=dl.djb} {RequestInfo=<U-9>}
