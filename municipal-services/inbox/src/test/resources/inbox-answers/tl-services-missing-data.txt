@@ -83,7 +83,7 @@
   calls POST /egov-workflow-v2/egov-wf/businessservice/_search {businessServices=DIRECTRENEWAL, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /user/_search {RequestInfo=<U-9>, mobileNumber=9999999999, tenantId=dl.djb, userType=CITIZEN}
   calls POST /egov-searcher/tl-services/inboxtlsearchcount/_get {RequestInfo=<U-9>, searchCriteria={status=[S-DIRECTRENEWAL-APPROVAL, S-DIRECTRENEWAL-PENDING, S-EDITRENEWAL-APPROVAL, S-EDITRENEWAL-PENDING, S-NewTL-APPROVAL, S-NewTL-PENDING], tenantId=dl.djb, userid=[U-1]}}
-  gives errors [ResourceAccessError]
+  gives errors [MODULE_NOT_ANSWERING]
 # /egov-searcher/ refuses: status 400
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=NewTL, history=false, moduleName=tl-services, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=EDITRENEWAL, history=false, moduleName=tl-services, tenantId=dl.djb} {RequestInfo=<U-9>}
@@ -119,7 +119,7 @@
   calls POST /egov-searcher/tl-services/inboxtlsearch/_get {RequestInfo=<U-9>, searchCriteria={businessservice=[DIRECTRENEWAL, EDITRENEWAL, NewTL], noOfRecords=10, offset=0, status=[S-DIRECTRENEWAL-APPROVAL, S-DIRECTRENEWAL-PENDING, S-EDITRENEWAL-APPROVAL, S-EDITRENEWAL-PENDING, S-NewTL-APPROVAL, S-NewTL-PENDING], tenantId=dl.djb, userid=[U-1]}}
   calls POST /tl-services/v1/_search {applicationNumber=A-1,A-2, limit=10, mobileNumber=9999999999, sortBy=createdTime, sortOrder=ASC, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/process/_search {businessIds=A-1,A-2, history=false, moduleName=tl-services, tenantId=dl.djb} {RequestInfo=<U-9>}
-  gives errors [unexpected]
+  gives errors [MODULE_NOT_ANSWERING]
 # /egov-wf/process/_search refuses: status 400
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=NewTL, history=false, moduleName=tl-services, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=EDITRENEWAL, history=false, moduleName=tl-services, tenantId=dl.djb} {RequestInfo=<U-9>}

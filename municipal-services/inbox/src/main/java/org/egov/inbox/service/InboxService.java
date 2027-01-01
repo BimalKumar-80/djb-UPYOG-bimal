@@ -1329,26 +1329,26 @@ public class InboxService {
 	/**
 	 * @param businessServiceSlaMap
 	 * @param data                  -- application object
-	 * @return Description : Calculate ServiceSLA for each application for WS and SW
+	 * @return Description : Calculate ServiceSLA for each application for WS and SW, null when the record lacks the
+	 *         date, the history or a known business service
 	 */
 	private Long getApplicationServiceSla(Map<String, Long> businessServiceSlaMap, Object data) {
 
 		Long currentDate = System.currentTimeMillis(); // current time
 		ObjectMapper mapper = new ObjectMapper();
 		Map<String, Object> properties = mapper.convertValue(data, Map.class);
-		Map<String, Object> additionalDetails = (Map<String, Object>) properties.get("additionalDetails");
-		if (!ObjectUtils.isEmpty(additionalDetails.get("appCreatedDate"))
-				|| !Objects.isNull(additionalDetails.get("appCreatedDate"))) {
-			Long createdTime = ((Number) additionalDetails.get("appCreatedDate")).longValue();
-			Map<String, Object> history = (LinkedHashMap<String, Object>) ((ArrayList) properties.get("history"))
-					.get(0);
-			String businessService = (String) history.get("businessService");
-			Long businessServiceSLA = businessServiceSlaMap.get(businessService);
-
-			return Long.valueOf(
-					Math.round((businessServiceSLA - (currentDate - createdTime)) / ((double) (24 * 60 * 60 * 1000))));
+		if (properties == null || !(properties.get("additionalDetails") instanceof Map<?, ?> additionalDetails)
+				|| !(additionalDetails.get("appCreatedDate") instanceof Number createdTime)
+				|| !(properties.get("history") instanceof List<?> historyList) || historyList.isEmpty()
+				|| !(historyList.get(0) instanceof Map<?, ?> history)) {
+			return null;
 		}
-		return null;
+		Long businessServiceSLA = businessServiceSlaMap.get(history.get("businessService"));
+		if (businessServiceSLA == null) {
+			return null;
+		}
+		return Long.valueOf(Math.round(
+				(businessServiceSLA - (currentDate - createdTime.longValue())) / ((double) (24 * 60 * 60 * 1000))));
 	}
 
 	/**
@@ -1768,6 +1768,13 @@ public class InboxService {
 		}
 	}
 
+	/**
+	 * Zones of the officer, to show only the water applications of those zones. Empty means no zone filter: the
+	 * user is not an employee, is a superuser, or has no zone in HRMS while employee.zone.required is false.
+	 *
+	 * @throws CustomException when HRMS cannot tell the zones, so that the officer does not see all zones instead
+	 */
+	@SuppressWarnings("unchecked")
 	public List<String> getEmployeeZones(RequestInfo requestInfo, String tenantId) {
 		Set<String> zones = new HashSet<>();
 		if (requestInfo == null || requestInfo.getUserInfo() == null) {
@@ -1836,6 +1843,15 @@ public class InboxService {
 			}
 		} catch (Exception e) {
 			log.error("Error fetching employee zones from HRMS: ", e);
+			throw new CustomException("EMPLOYEE_ZONE_NOT_AVAILABLE",
+					"Your zone could not be checked because the employee service is not answering, please try again");
+		}
+		if (zones.isEmpty()) {
+			log.warn("Employee {} has no active zone in HRMS", userInfo.getUuid());
+			if (config.isEmployeeZoneRequired()) {
+				throw new CustomException("EMPLOYEE_ZONE_MISSING",
+						"No zone is set for you in the employee details, please contact your administrator");
+			}
 		}
 		return new ArrayList<>(zones);
 	}

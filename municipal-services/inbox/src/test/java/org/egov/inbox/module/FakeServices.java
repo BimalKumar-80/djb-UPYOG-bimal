@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.Executors;
+import java.util.concurrent.locks.LockSupport;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpExchange;
@@ -50,6 +51,7 @@ class FakeServices {
 	private final HttpServer server;
 	private volatile String stopped = "";
 	private volatile String refusing = "";
+	private volatile String hanging = "";
 	private volatile List<String> situation = Collections.emptyList();
 
 	FakeServices() {
@@ -82,6 +84,11 @@ class FakeServices {
 	/** Services whose path contains this text drop the connection; empty means all are running */
 	void stop(String pathPart) {
 		stopped = pathPart;
+	}
+
+	/** Services whose path contains this text take the request and do not answer, until this is called with "" */
+	void hang(String pathPart) {
+		hanging = pathPart;
 	}
 
 	/** Services whose path contains this text answer 400 with an error */
@@ -118,6 +125,8 @@ class FakeServices {
 				calls.add(call);
 			if (dropped)
 				return;
+			while (!hanging.isEmpty() && path.contains(hanging))
+				LockSupport.parkNanos(50_000_000L);
 			boolean refused = !refusing.isEmpty() && path.contains(refusing);
 			byte[] answer = mapper.writeValueAsBytes(refused
 					? map("Errors", Collections.singletonList(map("code", "REFUSED", "message", "not allowed")))

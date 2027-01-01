@@ -125,7 +125,6 @@ public class CommunityHallInboxFilterService {
 			} else {
 				uri.append(searcherHost).append(communityHallInboxSearcherEndpoint);
 			}
-			log.info("Checkig ----- ------" + searcherRequest);
 			result = restTemplate.postForObject(uri.toString(), searcherRequest, Map.class);
 //			applicationNumbers = JsonPath.read(result, "$.hallsBookingApplication.*.booking_no");
 			ObjectMapper mapper = new ObjectMapper();

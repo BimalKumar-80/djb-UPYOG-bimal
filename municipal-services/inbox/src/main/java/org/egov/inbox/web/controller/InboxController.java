@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import org.egov.inbox.service.DSSInboxFilterService;
 import org.egov.inbox.service.ElasticSearchService;
 import org.egov.inbox.service.InboxService;
+import org.egov.inbox.service.ModuleCallLimiter;
 import org.egov.inbox.web.model.InboxRequest;
 import org.egov.inbox.web.model.InboxResponse;
 import org.egov.inbox.util.ResponseInfoFactory;
@@ -42,12 +43,16 @@ public class InboxController {
 
 	@Autowired
 	private ElasticSearchService elasticSearchService;
+
+	@Autowired
+	private ModuleCallLimiter moduleCallLimiter;
 	
 	
 	@PostMapping(value = "/_search")
 	public ResponseEntity<InboxResponse> search(@Valid @RequestBody  InboxRequest inboxRequest) {
 		
-		InboxResponse response = inboxService.fetchInboxData(inboxRequest.getInbox(),inboxRequest.getRequestInfo());
+		InboxResponse response = moduleCallLimiter.call(moduleCallLimiter.moduleOf(inboxRequest.getInbox()),
+				() -> inboxService.fetchInboxData(inboxRequest.getInbox(), inboxRequest.getRequestInfo()));
 		
 		response.setResponseInfo(
 				responseInfoFactory.createResponseInfoFromRequestInfo(inboxRequest.getRequestInfo(), true));
@@ -56,13 +61,14 @@ public class InboxController {
 
 	@PostMapping(value = "/dss/_search")
 	public ResponseEntity<Map<String, BigDecimal>> getChartV2(@Valid @RequestBody InboxMetricCriteria request) {
-		Map<String, BigDecimal> response = dssInboxService.getAggregateData(request);
+		Map<String, BigDecimal> response = moduleCallLimiter.call("dss",
+				() -> dssInboxService.getAggregateData(request));
 		return new ResponseEntity<>(response, HttpStatus.OK);
 	}
 
 	@PostMapping(value = "/elastic/_search")
 	public ResponseEntity<Map<String, Object>>  elasticSearch(@Valid @RequestBody InboxElasticSearchRequest request) {
-		Map<String, Object> data = elasticSearchService.search(request);
+		Map<String, Object> data = moduleCallLimiter.call("elastic", () -> elasticSearchService.search(request));
 		return new ResponseEntity<>(data, HttpStatus.OK);
 	}
 	

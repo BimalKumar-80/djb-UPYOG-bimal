@@ -34,7 +34,7 @@
   calls POST /egov-workflow-v2/egov-wf/businessservice/_search {businessServices=asset-create, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /user/_search {RequestInfo=<U-9>, mobileNumber=9999999999, tenantId=dl.djb, userType=EMPLOYEE}
   calls POST /egov-searcher/asset-services/inboxassetsearch/_get {RequestInfo=<U-9>, searchCriteria={businessservice=[asset-create], noOfRecords=10, offset=0, status=[S-asset-create-APPROVAL, S-asset-create-PENDING], tenantId=dl.djb}}
-  gives errors [ResourceAccessError]
+  gives errors [MODULE_NOT_ANSWERING]
 # /egov-searcher/ refuses: status 400
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=asset-create, history=false, moduleName=asset-services, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/process/_statuscount {businessService=asset-create, history=false, moduleName=asset-services, tenantId=dl.djb} {RequestInfo=<U-9>}
@@ -50,7 +50,7 @@
   calls POST /egov-searcher/asset-services/inboxassetsearch/_get {RequestInfo=<U-9>, searchCriteria={businessservice=[asset-create], noOfRecords=10, offset=0, status=[S-asset-create-APPROVAL, S-asset-create-PENDING], tenantId=dl.djb}}
   calls POST /asset-services/v1/assets/_search {acknowledgementIds=A-1,A-2, limit=10, mobileNumber=9999999999, offset=0, sortBy=createdTime, sortOrder=ASC, status=PENDING,APPROVAL, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/process/_search {businessIds=A-1,A-2, history=false, moduleName=asset-services, tenantId=dl.djb} {RequestInfo=<U-9>}
-  gives errors [unexpected]
+  gives errors [MODULE_NOT_ANSWERING]
 # /egov-wf/process/_search refuses: status 400
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=asset-create, history=false, moduleName=asset-services, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/process/_statuscount {businessService=asset-create, history=false, moduleName=asset-services, tenantId=dl.djb} {RequestInfo=<U-9>}

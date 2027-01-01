@@ -2,6 +2,15 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 1.3.1 - 2027-01-02
+
+- A module that hangs no longer stops the other inboxes. Calls to other services have a time limit (`service.call.connect.timeout.ms`, `service.call.read.timeout.ms`) and one module may use at most a quarter of the request threads (`inbox.module.max.running`)
+- When HRMS cannot tell the zone of an officer, the water inbox shows a message and no longer the applications of all zones
+- `employee.zone.required=true` refuses officers without a zone in HRMS. Off by default, they see all zones as before
+- `egov.hrms.host` has the cluster address as default
+- A water or sewerage record without application date or history no longer breaks the whole list
+- The login token is no longer written to the log
+
 ## 1.3.0 - 2027-01-02
 
 - Upgraded to Java 17 and Spring Boot 3.5.16, no change to any address, request or answer

@@ -133,7 +133,6 @@ public class EwasteInboxFilterService {
 			} else {
 				uri.append(searcherHost).append(ewasteInboxSearcherEndpoint);
 			}
-			log.info("Checkig ----- ------"+ searcherRequest);
 			result = restTemplate.postForObject(uri.toString(), searcherRequest, Map.class);
 			applicationNumbers = JsonPath.read(result, "$.EwasteApplication.*.requestid");
 

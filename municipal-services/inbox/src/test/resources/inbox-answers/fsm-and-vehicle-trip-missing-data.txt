@@ -97,7 +97,7 @@
   calls POST /egov-workflow-v2/egov-wf/businessservice/_search {businessServices=FSM_VEHICLE_TRIP, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /fsm/v1/_search {applicationStatus=PENDING,PENDING,APPROVAL,APPROVAL, limit=10, mobileNumber=9999999999, offset=0, sortBy=createdTime, sortOrder=ASC, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/process/_search {businessIds=A-1,A-2, history=false, moduleName=FSM, tenantId=dl.djb} {RequestInfo=<U-9>}
-  gives errors [unexpected]
+  gives errors [MODULE_NOT_ANSWERING]
 # /egov-wf/process/_search refuses: status 400
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=FSM, history=false, moduleName=FSM, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=FSM_VEHICLE_TRIP, history=false, moduleName=FSM, tenantId=dl.djb} {RequestInfo=<U-9>}

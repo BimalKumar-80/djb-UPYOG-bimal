@@ -139,7 +139,6 @@ public class MTInboxFilterService {
 				} else {
 					uri.append(config.getSearcherHost()).append(config.getMtInboxSearcherEndpoint());
 				}
-				log.info("Checkig ----- ------" + searcherRequest);
 				result = restTemplate.postForObject(uri.toString(), searcherRequest, Map.class);
 //				bookingNo = JsonPath.read(result, "$.hallsBookingApplication.*.booking_no");
 //				ObjectMapper mapper = new ObjectMapper();
