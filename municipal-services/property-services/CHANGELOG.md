@@ -1,6 +1,10 @@
 
 All notable changes to this module will be documented in this file.
 
+## 1.3.2 - 2027-01-02
+
+- Field names follow the usual Java form, so a field is no longer written twice in the JSON; the JSON names are the same as before the upgrade
+
 ## 1.3.1 - 2027-01-01
 
 - An assessment with documents can be saved: the foreign key of `eg_pt_asmt_document` points to the assessment, before to the unit usage. Needs the corrected `assessment-persister.yml` of egov-persister
