@@ -12,7 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Map;
 
@@ -32,7 +32,7 @@ public class AuditServiceController {
 
     @RequestMapping(value="/v1/_create", method = RequestMethod.POST)
     public ResponseEntity<AuditLogResponse> create(@RequestBody @Valid AuditLogRequest auditLogRequest) {
-        log.info("Received request: " + auditLogRequest.toString());
+        log.info("Received request to create audit logs");
 //        List<Integer> responseHash = ingestService.ingestData(ingestRequest);
 //        //log.info("############ Completed before pushing data");
 //        ResponseInfo responseInfo = responseInfoFactory.createResponseInfoFromRequestInfo(ingestRequest.getRequestInfo(), true);
