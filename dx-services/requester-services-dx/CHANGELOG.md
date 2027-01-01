@@ -3,6 +3,9 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 1.1.7 - 2027-01-02
+- Spring Boot 3.5.16
+
 ## [Unreleased]
 ### Changed
 - **LTS Upgrade**: Upgraded the project to Java 17 LTS.

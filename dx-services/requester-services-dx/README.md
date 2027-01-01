@@ -15,7 +15,7 @@ The `requester-services-dx` is a Spring Boot application designed to act as an i
 ## Tech Stack
 
 - **Java**: 17
-- **Framework**: Spring Boot 3.2.2
+- **Framework**: Spring Boot 3.5.16
 - **Database**: PostgreSQL
 - **Migrations**: Flyway
 - **Messaging**: Apache Kafka (Spring Kafka)
