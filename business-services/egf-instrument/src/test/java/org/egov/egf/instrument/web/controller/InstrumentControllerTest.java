@@ -1,6 +1,6 @@
 package org.egov.egf.instrument.web.controller;
 
-import static org.mockito.Matchers.any;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -22,8 +22,8 @@ import org.egov.egf.instrument.domain.service.InstrumentService;
 import org.egov.egf.instrument.utils.RequestJsonReader;
 import org.egov.egf.instrument.web.requests.InstrumentRequest;
 import org.egov.egf.master.web.contract.FinancialStatusContract;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,11 +31,11 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.validation.BindingResult;
 
-@RunWith(SpringRunner.class)
+@ExtendWith(SpringExtension.class)
 @WebMvcTest(InstrumentController.class)
 @Import(TestConfiguration.class)
 public class InstrumentControllerTest {
@@ -59,8 +59,8 @@ public class InstrumentControllerTest {
 
         mockMvc.perform(post("/instruments/_create")
                 .content(resources.readRequest("instrument/instrument_create_valid_request.json"))
-                .contentType(MediaType.APPLICATION_JSON_UTF8)).andExpect(status().is(201))
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON_UTF8))
+                .contentType(MediaType.APPLICATION_JSON)).andExpect(status().is(201))
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(content().json(resources.readResponse("instrument/instrument_create_valid_response.json")));
 
     }
@@ -73,7 +73,7 @@ public class InstrumentControllerTest {
 
         mockMvc.perform(post("/instruments/_create")
                 .content(resources.readRequest("instrument/instrument_create_invalid_field_value.json"))
-                .contentType(MediaType.APPLICATION_JSON_UTF8)).andExpect(status().is5xxServerError());
+                .contentType(MediaType.APPLICATION_JSON)).andExpect(status().is5xxServerError());
 
     }
 
@@ -88,8 +88,8 @@ public class InstrumentControllerTest {
 
         mockMvc.perform(post("/instruments/_update")
                 .content(resources.readRequest("instrument/instrument_update_valid_request.json"))
-                .contentType(MediaType.APPLICATION_JSON_UTF8)).andExpect(status().is(201))
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON_UTF8))
+                .contentType(MediaType.APPLICATION_JSON)).andExpect(status().is(201))
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(content().json(resources.readResponse("instrument/instrument_update_valid_response.json")));
 
     }
@@ -105,8 +105,8 @@ public class InstrumentControllerTest {
 
         mockMvc.perform(post("/instruments/_delete")
                 .content(resources.readRequest("instrument/instrument_delete_valid_request.json"))
-                .contentType(MediaType.APPLICATION_JSON_UTF8)).andExpect(status().is(201))
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON_UTF8))
+                .contentType(MediaType.APPLICATION_JSON)).andExpect(status().is(201))
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(content().json(resources.readResponse("instrument/instrument_delete_valid_response.json")));
 
     }
@@ -119,7 +119,7 @@ public class InstrumentControllerTest {
 
         mockMvc.perform(post("/instruments/_update")
                 .content(resources.readRequest("instrument/instrument_create_invalid_field_value.json"))
-                .contentType(MediaType.APPLICATION_JSON_UTF8)).andExpect(status().is5xxServerError());
+                .contentType(MediaType.APPLICATION_JSON)).andExpect(status().is5xxServerError());
 
     }
 
@@ -131,7 +131,7 @@ public class InstrumentControllerTest {
 
         mockMvc.perform(post("/instruments/_delete")
                 .content(resources.readRequest("instrument/instrument_delete_invalid_field_value.json"))
-                .contentType(MediaType.APPLICATION_JSON_UTF8)).andExpect(status().is5xxServerError());
+                .contentType(MediaType.APPLICATION_JSON)).andExpect(status().is5xxServerError());
 
     }
 
@@ -148,8 +148,8 @@ public class InstrumentControllerTest {
         when(instrumentService.search(any(InstrumentSearch.class))).thenReturn(page);
 
         mockMvc.perform(post("/instruments/_search").content(resources.getRequestInfo())
-                .contentType(MediaType.APPLICATION_JSON_UTF8)).andExpect(status().is(200))
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON_UTF8))
+                .contentType(MediaType.APPLICATION_JSON)).andExpect(status().is(200))
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(content().json(resources.readResponse("instrument/instrument_search_valid_response.json")));
 
     }
@@ -163,8 +163,8 @@ public class InstrumentControllerTest {
 
         mockMvc.perform(post("/instruments/_deposit")
                 .content(resources.readRequest("instrument/instrument_deposit_valid_request.json"))
-                .contentType(MediaType.APPLICATION_JSON_UTF8)).andExpect(status().is(201))
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON_UTF8))
+                .contentType(MediaType.APPLICATION_JSON)).andExpect(status().is(201))
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(content().json(resources.readResponse("instrument/instrument_deposit_valid_response.json")));
     }
 
@@ -177,8 +177,8 @@ public class InstrumentControllerTest {
 
         mockMvc.perform(post("/instruments/_dishonor")
                 .content(resources.readRequest("instrument/instrument_dishonor_valid_request.json"))
-                .contentType(MediaType.APPLICATION_JSON_UTF8)).andExpect(status().is(201))
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON_UTF8))
+                .contentType(MediaType.APPLICATION_JSON)).andExpect(status().is(201))
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(content().json(resources.readResponse("instrument/instrument_dishonor_valid_response.json")));
     }
 
