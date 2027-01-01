@@ -108,8 +108,18 @@ function PropertyDocuments({
     (String(applicationStatus || "").toUpperCase().includes("METER_VERIFICATION") ||
       String(workflowDetails?.data?.actionState?.state || "").toUpperCase().includes("METER_VERIFICATION"));
 
+  const isMeterInstallationStage =
+    !isMutation &&
+    (String(applicationStatus || "").toUpperCase().includes("METER_INSTALLATION") ||
+      String(workflowDetails?.data?.actionState?.state || "").toUpperCase().includes("METER_INSTALLATION"));
+
   const isCheckboxDisabled =
-    window.location.href.includes("citizen") || isZROState || isMutationZROState || isConnectionActivationState || isMeterVerificationStage;
+    window.location.href.includes("citizen") ||
+    isZROState ||
+    isMutationZROState ||
+    isConnectionActivationState ||
+    isMeterVerificationStage ||
+    isMeterInstallationStage;
 
   useEffect(() => {
     if (parentHandlesVerification) return;
