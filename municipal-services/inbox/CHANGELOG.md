@@ -2,6 +2,15 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 1.4.0 - 2027-01-02
+
+- Each module has its own class in `service/handler/impl`, as in UPYOG. `InboxService` holds only the steps that are the same for all modules
+- A new module needs a new handler class, no change in `InboxService`
+- A request without `moduleSearchCriteria` is answered like one with an empty search, it failed before
+- Water and sewerage no longer ask the workflow for records they do not use
+- Citizens with building plans in several cities: each city is asked only for its own applications
+- Removed the filter services of water, sewerage and FSM, they were not used
+
 ## 1.3.1 - 2027-01-02
 
 - A module that hangs no longer stops the other inboxes. Calls to other services have a time limit (`service.call.connect.timeout.ms`, `service.call.read.timeout.ms`) and one module may use at most a quarter of the request threads (`inbox.module.max.running`)

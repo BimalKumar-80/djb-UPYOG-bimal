@@ -157,7 +157,7 @@ class FakeServices {
 		if (path.endsWith("/_statuscount"))
 			return statusCount(query.get("businessService"));
 		if (path.contains("/egov-wf/process/_search"))
-			return processInstances(query.get("businessIds"));
+			return processInstances(query.get("businessIds"), query.get("status"));
 		if (path.contains("/egov-searcher/"))
 			return searcherRows(body);
 		if (path.startsWith("/user/"))
@@ -187,7 +187,7 @@ class FakeServices {
 			return map("vehicleTripDetail", !is("vehicle trips") ? Collections.emptyList()
 					: Collections.singletonList(map("id", "T-1", "referenceNo", "A-1", "status", "ACTIVE")));
 		if (path.contains("fetchApplicationIds"))
-			return map("applicationIdList", IDS);
+			return map("applicationIds", IDS);
 		return records();
 	}
 
@@ -232,9 +232,10 @@ class FakeServices {
 		return counts;
 	}
 
-	private Object processInstances(String businessIds) {
+	private Object processInstances(String businessIds, String status) {
 		List<Object> instances = new ArrayList<>();
-		if (is("no workflow records"))
+		// An application is never in a state of a vehicle trip, so the first search by state finds nothing
+		if (is("no workflow records") || is("only trips") && status != null)
 			return map("ProcessInstances", instances);
 		for (String id : (businessIds == null ? "A-1,A-2" : businessIds).split(","))
 			instances.add(map("id", "PI-" + id, "tenantId", "dl.djb", "businessId", id, "businessService", "x",
@@ -259,7 +260,7 @@ class FakeServices {
 		Map<String, Object> reply = new LinkedHashMap<>();
 		for (String root : SEARCHER_ROOTS)
 			reply.put(root, rows);
-		reply.put("TotalCount", Collections.singletonList(map("count", (double) rows.size())));
+		reply.put("TotalCount", Collections.singletonList(map("count", is("nothing counted") ? 0.0 : (double) rows.size())));
 		reply.put("vendor", Collections.singletonList(map("id", "V-1")));
 		return reply;
 	}

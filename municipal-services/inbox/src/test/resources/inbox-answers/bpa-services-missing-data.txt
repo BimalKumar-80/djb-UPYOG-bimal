@@ -13,7 +13,6 @@
   calls POST /egov-workflow-v2/egov-wf/businessservice/_search {businessServices=BPA_OC, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-searcher/bpa-services/inboxbpacitizensearchcount/_get {RequestInfo=<U-9>, searchCriteria={businessservice=[BPA, BPA_LOW, BPA_OC], status=[S-BPA-APPROVAL, S-BPA-PENDING, S-BPA_LOW-APPROVAL, S-BPA_LOW-PENDING, S-BPA_OC-APPROVAL, S-BPA_OC-PENDING], tenantId=dl.djb}}
   calls POST /egov-searcher/bpa-services/inboxbpacitizensearch/_get {RequestInfo=<U-9>, searchCriteria={businessservice=[BPA, BPA_LOW, BPA_OC], noOfRecords=10, offset=0, status=[S-BPA-APPROVAL, S-BPA-PENDING, S-BPA_LOW-APPROVAL, S-BPA_LOW-PENDING, S-BPA_OC-APPROVAL, S-BPA_OC-PENDING], tenantId=dl.djb}}
-  calls POST /egov-workflow-v2/egov-wf/process/_search {history=false, moduleName=bpa-services, tenantId=dl.djb} {RequestInfo=<U-9>}
   gives {items=[], nearingSlaCount=3, responseInfo={apiId=test, msgId=1|en_IN, resMsgId=uief87324, status=successful, ts=null, ver=null}, statusCounts=null, statusMap=[{applicationstatus=PENDING, businessservice=BPA_LOW, count=3, statusid=S-BPA_LOW-PENDING}, {applicationstatus=APPROVAL, businessservice=BPA_LOW, count=3, statusid=S-BPA_LOW-APPROVAL}, {applicationstatus=PENDING, businessservice=BPA, count=3, statusid=S-BPA-PENDING}, {applicationstatus=APPROVAL, businessservice=BPA, count=3, statusid=S-BPA-APPROVAL}, {applicationstatus=PENDING, businessservice=BPA_OC, count=3, statusid=S-BPA_OC-PENDING}, {applicationstatus=APPROVAL, businessservice=BPA_OC, count=3, statusid=S-BPA_OC-APPROVAL}], totalCount=0}
 # no workflow records: status 200
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=BPA_LOW, history=false, moduleName=bpa-services, tenantId=dl.djb} {RequestInfo=<U-9>}
@@ -154,7 +153,6 @@
   calls POST /egov-workflow-v2/egov-wf/businessservice/_search {businessServices=BPA, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/businessservice/_search {businessServices=BPA_OC, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /user/_search {RequestInfo=<U-9>, mobileNumber=9999999999, tenantId=dl.djb, userType=CITIZEN}
-  calls POST /egov-workflow-v2/egov-wf/process/_search {history=false, moduleName=bpa-services, tenantId=dl.djb} {RequestInfo=<U-9>}
   gives {items=[], nearingSlaCount=3, responseInfo={apiId=test, msgId=1|en_IN, resMsgId=uief87324, status=successful, ts=null, ver=null}, statusCounts=null, statusMap=[{applicationstatus=PENDING, businessservice=BPA_LOW, count=3, statusid=S-BPA_LOW-PENDING}, {applicationstatus=APPROVAL, businessservice=BPA_LOW, count=3, statusid=S-BPA_LOW-APPROVAL}, {applicationstatus=PENDING, businessservice=BPA, count=3, statusid=S-BPA-PENDING}, {applicationstatus=APPROVAL, businessservice=BPA, count=3, statusid=S-BPA-APPROVAL}, {applicationstatus=PENDING, businessservice=BPA_OC, count=3, statusid=S-BPA_OC-PENDING}, {applicationstatus=APPROVAL, businessservice=BPA_OC, count=3, statusid=S-BPA_OC-APPROVAL}], totalCount=0}
 # /user/ refuses: status 200
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=BPA_LOW, history=false, moduleName=bpa-services, tenantId=dl.djb} {RequestInfo=<U-9>}
@@ -171,7 +169,6 @@
   calls POST /egov-workflow-v2/egov-wf/businessservice/_search {businessServices=BPA_OC, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /user/_search {RequestInfo=<U-9>, mobileNumber=9999999999, tenantId=dl.djb, userType=CITIZEN}
   calls POST /user/_search {RequestInfo=<U-9>, mobileNumber=9999999999, tenantId=dl.djb, userType=CITIZEN}
-  calls POST /egov-workflow-v2/egov-wf/process/_search {history=false, moduleName=bpa-services, tenantId=dl.djb} {RequestInfo=<U-9>}
   gives {items=[], nearingSlaCount=3, responseInfo={apiId=test, msgId=1|en_IN, resMsgId=uief87324, status=successful, ts=null, ver=null}, statusCounts=null, statusMap=[{applicationstatus=PENDING, businessservice=BPA_LOW, count=3, statusid=S-BPA_LOW-PENDING}, {applicationstatus=APPROVAL, businessservice=BPA_LOW, count=3, statusid=S-BPA_LOW-APPROVAL}, {applicationstatus=PENDING, businessservice=BPA, count=3, statusid=S-BPA-PENDING}, {applicationstatus=APPROVAL, businessservice=BPA, count=3, statusid=S-BPA-APPROVAL}, {applicationstatus=PENDING, businessservice=BPA_OC, count=3, statusid=S-BPA_OC-PENDING}, {applicationstatus=APPROVAL, businessservice=BPA_OC, count=3, statusid=S-BPA_OC-APPROVAL}], totalCount=0}
 # every remaining search field: status 200
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=BPA_LOW, history=false, moduleName=bpa-services, tenantId=dl.djb} {RequestInfo=<U-9>}

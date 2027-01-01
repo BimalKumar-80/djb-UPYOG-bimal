@@ -24,6 +24,7 @@ import java.util.stream.Stream;
 
 import org.egov.InboxApplication;
 import org.egov.inbox.config.InboxConfiguration;
+import org.egov.inbox.service.handler.ModuleInboxHandler;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -90,6 +91,8 @@ class InboxModulesTest {
 	private ConfigurableEnvironment environment;
 	@Autowired
 	private InboxConfiguration configuration;
+	@Autowired
+	private List<ModuleInboxHandler> handlers;
 
 	@DynamicPropertySource
 	static void useFakeServices(DynamicPropertyRegistry registry) throws IOException {
@@ -310,7 +313,7 @@ class InboxModulesTest {
 			}
 		for (String user : new String[] { "EMPLOYEE", "FSM_DSO" }) {
 			for (String[] names : new String[][] { { "vehicle trips" }, { "vehicle trips", "no workflow records" },
-					{ "no workflow records" } }) {
+					{ "no workflow records" }, { "only trips" } }) {
 				SERVICES.situation(names);
 				record(answers, "fsm for " + user + ", " + String.join(" and ", names), "/inbox/v1/_search",
 						inbox("FSM", user, sorted(), "S-FSM_VEHICLE_TRIP-WAITING_FOR_DISPOSAL", null));
@@ -326,7 +329,27 @@ class InboxModulesTest {
 						inbox(module, "EMPLOYEE", fields, null, null));
 			SERVICES.situation();
 		}
+		Map<String, Object> mixed = inbox("PT", "EMPLOYEE", sorted(), null, null);
+		process(mixed).put("businessService", new String[] { "PT.CREATE", "NewTL" });
+		record(answers, "two modules in one request", "/inbox/v1/_search", mixed);
+		SERVICES.situation("nothing counted");
+		record(answers, "building plans, nothing in the locality", "/inbox/v1/_search",
+				inbox("bpa-services", "EMPLOYEE", sorted("locality", "L"), null, null));
+		SERVICES.situation("no records");
+		for (String module : new String[] { "PT", "FSM" })
+			record(answers, module + ", no records and no search fields", "/inbox/v1/_search",
+					inbox(module, "EMPLOYEE", map(), null, null));
+		Map<String, Object> noModule = inbox("PT", "EMPLOYEE", sorted(), null, null);
+		process(noModule).remove("moduleName");
+		record(answers, "no module name", "/inbox/v1/_search", noModule);
 		compare("special-situations", answers);
+	}
+
+	@ParameterizedTest(name = "{0}")
+	@MethodSource("modules")
+	void moduleHasExactlyOneHandler(String module) {
+		// pt-services is the old name of property tax, it is searched without the searcher
+		assertEquals(module.equals("pt-services") ? 0 : 1, handlers.stream().filter(handler -> handler.supports(module)).count());
 	}
 
 	@Test

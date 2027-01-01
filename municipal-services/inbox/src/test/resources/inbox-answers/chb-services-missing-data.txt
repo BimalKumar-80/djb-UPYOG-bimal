@@ -4,7 +4,6 @@
   calls POST /egov-workflow-v2/egov-wf/process/_statuscount {businessService=booking-refund, history=false, moduleName=chb-services, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/businessservice/_search {businessServices=booking-refund, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-searcher/chb-services/inboxchbsearch/_get {RequestInfo=<U-9>, searchCriteria={businessservice=[booking-refund], noOfRecords=10, offset=0, status=[S-booking-refund-APPROVAL, S-booking-refund-PENDING], tenantId=dl.djb}}
-  calls POST /egov-workflow-v2/egov-wf/process/_search {history=false, moduleName=chb-services, tenantId=dl.djb} {RequestInfo=<U-9>}
   gives {items=[], nearingSlaCount=1, responseInfo={apiId=test, msgId=1|en_IN, resMsgId=uief87324, status=successful, ts=null, ver=null}, statusCounts=null, statusMap=[{applicationstatus=PENDING, businessservice=booking-refund, count=3, statusid=S-booking-refund-PENDING}, {applicationstatus=APPROVAL, businessservice=booking-refund, count=3, statusid=S-booking-refund-APPROVAL}], totalCount=7}
 # no workflow records: status 200
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=booking-refund, history=false, moduleName=chb-services, tenantId=dl.djb} {RequestInfo=<U-9>}
@@ -74,7 +73,6 @@
   calls POST /egov-workflow-v2/egov-wf/process/_statuscount {businessService=booking-refund, history=false, moduleName=chb-services, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/businessservice/_search {businessServices=booking-refund, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /user/_search {RequestInfo=<U-9>, mobileNumber=9999999999, tenantId=dl.djb, userType=CITIZEN}
-  calls POST /egov-workflow-v2/egov-wf/process/_search {history=false, moduleName=chb-services, tenantId=dl.djb} {RequestInfo=<U-9>}
   gives {items=[], nearingSlaCount=1, responseInfo={apiId=test, msgId=1|en_IN, resMsgId=uief87324, status=successful, ts=null, ver=null}, statusCounts=null, statusMap=[{applicationstatus=PENDING, businessservice=booking-refund, count=3, statusid=S-booking-refund-PENDING}, {applicationstatus=APPROVAL, businessservice=booking-refund, count=3, statusid=S-booking-refund-APPROVAL}], totalCount=7}
 # /user/ refuses: status 200
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=booking-refund, history=false, moduleName=chb-services, tenantId=dl.djb} {RequestInfo=<U-9>}
@@ -82,7 +80,6 @@
   calls POST /egov-workflow-v2/egov-wf/process/_statuscount {businessService=booking-refund, history=false, moduleName=chb-services, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/businessservice/_search {businessServices=booking-refund, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /user/_search {RequestInfo=<U-9>, mobileNumber=9999999999, tenantId=dl.djb, userType=CITIZEN}
-  calls POST /egov-workflow-v2/egov-wf/process/_search {history=false, moduleName=chb-services, tenantId=dl.djb} {RequestInfo=<U-9>}
   gives {items=[], nearingSlaCount=1, responseInfo={apiId=test, msgId=1|en_IN, resMsgId=uief87324, status=successful, ts=null, ver=null}, statusCounts=null, statusMap=[{applicationstatus=PENDING, businessservice=booking-refund, count=3, statusid=S-booking-refund-PENDING}, {applicationstatus=APPROVAL, businessservice=booking-refund, count=3, statusid=S-booking-refund-APPROVAL}], totalCount=7}
 # every remaining search field: status 200
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=booking-refund, history=false, moduleName=chb-services, tenantId=dl.djb} {RequestInfo=<U-9>}
