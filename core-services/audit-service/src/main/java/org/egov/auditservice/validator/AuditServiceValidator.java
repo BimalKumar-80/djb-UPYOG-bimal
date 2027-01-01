@@ -3,13 +3,14 @@ package org.egov.auditservice.validator;
 import org.egov.auditservice.web.models.AuditLog;
 import org.egov.auditservice.web.models.AuditLogSearchCriteria;
 import org.egov.auditservice.web.models.enums.OperationType;
+import org.egov.common.contract.request.RequestInfo;
 import org.egov.tracer.model.CustomException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.ObjectUtils;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -19,6 +20,9 @@ public class AuditServiceValidator {
 
     @Value("${audit.log.create.max.list.size}")
     private Integer auditLogCreateMaxListSize;
+
+    @Value("${audit.log.create.roles}")
+    private List<String> auditLogCreateRoles;
 
     private Set<String> setOfOperationTypes;
 
@@ -33,6 +37,12 @@ public class AuditServiceValidator {
     public void validateAuditLogSearch(AuditLogSearchCriteria criteria){
         if(ObjectUtils.isEmpty(criteria.getObjectId()) || ObjectUtils.isEmpty(criteria.getTenantId()))
             throw new CustomException("EG_AUDIT_LOGS_SEARCH_ERR", "Providing both objectId and tenantId is mandatory for audit logs search");
+    }
+
+    public void validateCreateRole(RequestInfo requestInfo){
+        if(requestInfo == null || requestInfo.getUserInfo() == null || CollectionUtils.isEmpty(requestInfo.getUserInfo().getRoles())
+                || requestInfo.getUserInfo().getRoles().stream().noneMatch(role -> auditLogCreateRoles.contains(role.getCode())))
+            throw new CustomException("EG_AUDIT_LOGS_CREATE_ERR", "User is not allowed to create audit logs");
     }
 
     public void validateOperationType(List<AuditLog> auditLogs){

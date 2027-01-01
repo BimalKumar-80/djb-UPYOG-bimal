@@ -17,6 +17,20 @@ public class AuditQueryBuilder {
 
     private static final String BASE_QUERY = "SELECT id, useruuid, module, tenantid, transactioncode, changedate, entityname, objectid, keyvaluemap, operationtype, integrityhash, auditcorrelationid FROM eg_audit_logs ";
 
+    // the entries of one change share the correlation id; an entry without one stands for itself
+    private static final String LATEST_ENTRIES_CLAUSE = " WHERE objectid = ? AND (entityname, COALESCE(auditcorrelationid, id)) IN "
+            + "(SELECT DISTINCT ON (entityname) entityname, COALESCE(auditcorrelationid, id) FROM eg_audit_logs "
+            + "WHERE objectid = ? ORDER BY entityname, changedate DESC) ";
+
+    /**
+     * Query for the entries of the latest change of the object in every table
+     */
+    public String getLatestAuditLogQuery(String objectId, List<Object> preparedStmtList) {
+        preparedStmtList.add(objectId);
+        preparedStmtList.add(objectId);
+        return BASE_QUERY + LATEST_ENTRIES_CLAUSE;
+    }
+
     public String getAuditLogQuery(AuditLogSearchCriteria criteria, List<Object> preparedStmtList) {
         StringBuilder query = new StringBuilder(BASE_QUERY);
         if(!ObjectUtils.isEmpty(criteria.getTenantId())){

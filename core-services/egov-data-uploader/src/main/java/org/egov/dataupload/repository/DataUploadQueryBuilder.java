@@ -1,5 +1,6 @@
 package org.egov.dataupload.repository;
 
+import java.util.Collections;
 import java.util.List;
 
 import org.egov.dataupload.model.JobSearchRequest;
@@ -32,19 +33,19 @@ public class DataUploadQueryBuilder {
 		preparedStatementValues.add(jobSearchRequest.getTenantId());
 
 		if (null != jobSearchRequest.getCodes() && !jobSearchRequest.getCodes().isEmpty()) {
-			selectQuery.append(" AND code IN (" + getListAppendQuery(jobSearchRequest.getCodes()) + ")");
+			selectQuery.append(" AND code IN (" + getListAppendQuery(jobSearchRequest.getCodes(), preparedStatementValues) + ")");
 		}
 		
 		if (null != jobSearchRequest.getStatuses() && !jobSearchRequest.getStatuses().isEmpty()) {
-			selectQuery.append(" AND status IN (" + getListAppendQuery(jobSearchRequest.getStatuses()) + ")");
+			selectQuery.append(" AND status IN (" + getListAppendQuery(jobSearchRequest.getStatuses(), preparedStatementValues) + ")");
 		}
 		
 		if (null != jobSearchRequest.getRequesterNames() && !jobSearchRequest.getRequesterNames().isEmpty()) {
-			selectQuery.append(" AND requester_name IN (" + getListAppendQuery(jobSearchRequest.getRequesterNames()) + ")");
+			selectQuery.append(" AND requester_name IN (" + getListAppendQuery(jobSearchRequest.getRequesterNames(), preparedStatementValues) + ")");
 		}
 
 		if (null != jobSearchRequest.getRequestFileNames() && !jobSearchRequest.getRequestFileNames().isEmpty()) {
-			selectQuery.append(" AND file_name IN (" + getListAppendQuery(jobSearchRequest.getRequestFileNames()) + ")");
+			selectQuery.append(" AND file_name IN (" + getListAppendQuery(jobSearchRequest.getRequestFileNames(), preparedStatementValues) + ")");
 		}
 		
 		if (jobSearchRequest.getStartDate() != null) {
@@ -59,14 +60,10 @@ public class DataUploadQueryBuilder {
 
 	}
 	
-	private String getListAppendQuery(final List<String> codes) {
-		StringBuilder query = new StringBuilder();
-		query.append("'").append(codes.get(0)).append("'");
-		for(int i = 1; i < codes.size(); i++){
-			query.append(",").append("'").append(codes.get(0)).append("'");
-		}
-		
-		return query.toString();
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	private String getListAppendQuery(final List<String> values, final List preparedStatementValues) {
+		preparedStatementValues.addAll(values);
+		return String.join(",", Collections.nCopies(values.size(), "?"));
 	}
 
 }

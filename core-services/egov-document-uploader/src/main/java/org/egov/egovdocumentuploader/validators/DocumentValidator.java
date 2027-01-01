@@ -2,6 +2,7 @@ package org.egov.egovdocumentuploader.validators;
 
 import lombok.extern.slf4j.Slf4j;
 import org.egov.common.contract.request.RequestInfo;
+import org.egov.common.contract.request.User;
 import org.egov.egovdocumentuploader.service.DocumentService;
 import org.egov.egovdocumentuploader.utils.DocumentUtil;
 import org.egov.egovdocumentuploader.web.models.DocumentEntity;
@@ -15,6 +16,7 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.util.ObjectUtils;
 
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -38,6 +40,23 @@ public class DocumentValidator {
         }
     }
 
+    /**
+     * An employee may change the documents of the tenants they belong to or have a role in, and of the tenants below these
+     */
+    public void validateUserTenant(RequestInfo requestInfo, String documentTenantId) {
+        User user = requestInfo.getUserInfo();
+        Set<String> userTenantIds = new HashSet<>();
+        userTenantIds.add(user.getTenantId());
+        if(!CollectionUtils.isEmpty(user.getRoles()))
+            user.getRoles().forEach(role -> userTenantIds.add(role.getTenantId()));
+
+        boolean isAllowed = userTenantIds.stream().filter(tenantId -> !ObjectUtils.isEmpty(tenantId))
+                .anyMatch(tenantId -> documentTenantId.equals(tenantId) || documentTenantId.startsWith(tenantId + "."));
+        if(!isAllowed){
+            throw new CustomException("EG_DOCUMENT_TENANT_ERR", "The user is not allowed to change documents of tenantid: " + documentTenantId);
+        }
+    }
+
     public void validateDocumentUniqueness(DocumentEntity documentEntity) {
 
         if(CollectionUtils.isEmpty(documentEntity.getTenantIds()))
@@ -56,6 +75,7 @@ public class DocumentValidator {
                 .tenantIds(documentEntity.getTenantIds())
                 .category(documentEntity.getCategory())
                 .name(documentEntity.getName())
+                .isExactName(true)
                 .isCountCall(false)
                 .build();
         if(!CollectionUtils.isEmpty(documentService.searchDocuments(new RequestInfo(), criteria))){
