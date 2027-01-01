@@ -83,7 +83,7 @@ public class InboxServiceWaterTankerTest {
             if (!isWaterTanker || (finalBusinessMap.containsKey(businessKey) && finalBusinessMap.get(businessKey) != null)) {
                 Inbox inbox = new Inbox();
                 inbox.setProcessInstance(processInstanceMap.get(businessKey));
-                inbox.setBusinessObject(InboxService.toMap((JSONObject) finalBusinessMap.get(businessKey)));
+                inbox.setBusinessObject(ModuleSearchService.toMap((JSONObject) finalBusinessMap.get(businessKey)));
                 if (inbox.getProcessInstance() != null)
                     inboxes.add(inbox);
             }
@@ -129,7 +129,7 @@ public class InboxServiceWaterTankerTest {
             if (!isWaterTanker || (finalBusinessMap.containsKey(businessKey) && finalBusinessMap.get(businessKey) != null)) {
                 Inbox inbox = new Inbox();
                 inbox.setProcessInstance(processInstanceMap.get(businessKey));
-                inbox.setBusinessObject(InboxService.toMap((JSONObject) finalBusinessMap.get(businessKey)));
+                inbox.setBusinessObject(ModuleSearchService.toMap((JSONObject) finalBusinessMap.get(businessKey)));
                 if (inbox.getProcessInstance() != null)
                     inboxes.add(inbox);
             }
@@ -167,7 +167,7 @@ public class InboxServiceWaterTankerTest {
             if (!isWaterTanker || (finalBusinessMap.containsKey(businessKey) && finalBusinessMap.get(businessKey) != null)) {
                 Inbox inbox = new Inbox();
                 inbox.setProcessInstance(processInstanceMap.get(businessKey));
-                inbox.setBusinessObject(InboxService.toMap((JSONObject) finalBusinessMap.get(businessKey)));
+                inbox.setBusinessObject(ModuleSearchService.toMap((JSONObject) finalBusinessMap.get(businessKey)));
                 if (inbox.getProcessInstance() != null)
                     inboxes.add(inbox);
             }
@@ -205,7 +205,7 @@ public class InboxServiceWaterTankerTest {
             if (!isWaterTanker || (finalBusinessMap.containsKey(businessKey) && finalBusinessMap.get(businessKey) != null)) {
                 Inbox inbox = new Inbox();
                 inbox.setProcessInstance(processInstanceMap.get(businessKey));
-                inbox.setBusinessObject(InboxService.toMap((JSONObject) finalBusinessMap.get(businessKey)));
+                inbox.setBusinessObject(ModuleSearchService.toMap((JSONObject) finalBusinessMap.get(businessKey)));
                 if (inbox.getProcessInstance() != null)
                     inboxes.add(inbox);
             }

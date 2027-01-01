@@ -133,7 +133,6 @@ public class EwasteInboxFilterService {
 			} else {
 				uri.append(searcherHost).append(ewasteInboxSearcherEndpoint);
 			}
-			log.info("Checkig ----- ------"+ searcherRequest);
 			result = restTemplate.postForObject(uri.toString(), searcherRequest, Map.class);
 			applicationNumbers = JsonPath.read(result, "$.EwasteApplication.*.requestid");
 
@@ -156,10 +155,10 @@ public class EwasteInboxFilterService {
 				// log.info(user.toString());
 				userUuids = JsonPath.read(user, "$.user.*.uuid");
 			} else {
-				log.error("Service returned null while fetching user for mobile number - " + mobileNumber);
+				log.error("Service returned null while fetching user by mobile number");
 			}
 		} catch (Exception e) {
-			log.error("Exception while fetching user for mobile number - " + mobileNumber);
+			log.error("Exception while fetching user by mobile number");
 			log.error("Exception trace: ", e);
 		}
 		return userUuids;

@@ -138,7 +138,6 @@ public class TPInboxFilterService {
             } else {
                 uri.append(config.getSearcherHost()).append(config.getTpInboxSearcherEndpoint());
             }
-            log.info("Checkig ----- ------" + searcherRequest);
             result = restTemplate.postForObject(uri.toString(), searcherRequest, Map.class);
 //				bookingNo = JsonPath.read(result, "$.hallsBookingApplication.*.booking_no");
 //				ObjectMapper mapper = new ObjectMapper();
@@ -186,10 +185,10 @@ public class TPInboxFilterService {
                 // log.info(user.toString());
                 userUuids = JsonPath.read(user, "$.user.*.uuid");
             } else {
-                log.error("Service returned null while fetching user for mobile number - " + mobileNumber);
+                log.error("Service returned null while fetching user by mobile number");
             }
         } catch (Exception e) {
-            log.error("Exception while fetching user for mobile number - " + mobileNumber);
+            log.error("Exception while fetching user by mobile number");
             log.error("Exception trace: ", e);
         }
         return userUuids;

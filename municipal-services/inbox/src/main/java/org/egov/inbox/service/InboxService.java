@@ -1,1843 +1,234 @@
 package org.egov.inbox.service;
 
-import static org.egov.inbox.util.BpaConstants.BPA;
-import static org.egov.inbox.util.BpaConstants.BPAREG;
-import static org.egov.inbox.util.BpaConstants.BPA_APPLICATION_NUMBER_PARAM;
-import static org.egov.inbox.util.BpaConstants.LOCALITY_PARAM;
-import static org.egov.inbox.util.BpaConstants.MOBILE_NUMBER_PARAM;
-import static org.egov.inbox.util.BpaConstants.OFFSET_PARAM;
-import static org.egov.inbox.util.BpaConstants.STATUS_ID;
-import static org.egov.inbox.util.BpaConstants.STATUS_PARAM;
-import static org.egov.inbox.util.BpaConstants.ASSIGNEE_PARAM;
-import static org.egov.inbox.util.DSSConstants.*;
-import static org.egov.inbox.util.FSMConstants.APPLICATIONSTATUS;
-import static org.egov.inbox.util.FSMConstants.CITIZEN_FEEDBACK_PENDING_STATE;
-import static org.egov.inbox.util.FSMConstants.COMPLETED_STATE;
-import static org.egov.inbox.util.FSMConstants.COUNT;
-import static org.egov.inbox.util.FSMConstants.DISPOSED_STATE;
-import static org.egov.inbox.util.FSMConstants.DSO_INPROGRESS_STATE;
-import static org.egov.inbox.util.FSMConstants.FSM_VEHICLE_TRIP_MODULE;
-import static org.egov.inbox.util.FSMConstants.STATUSID;
-import static org.egov.inbox.util.FSMConstants.VEHICLE_LOG;
-import static org.egov.inbox.util.FSMConstants.WAITING_FOR_DISPOSAL_STATE;
-import static org.egov.inbox.util.NocConstants.NOC;
-import static org.egov.inbox.util.NocConstants.NOC_APPLICATION_NUMBER_PARAM;
-import static org.egov.inbox.util.PTConstants.ACKNOWLEDGEMENT_IDS_PARAM;
-import static org.egov.inbox.util.PTConstants.PT;
-import static org.egov.inbox.util.RequestServiceConstants.*;
-import static org.egov.inbox.util.StreetVendingConstants.*;
-import static org.egov.inbox.util.TLConstants.APPLICATION_NUMBER_PARAM;
-import static org.egov.inbox.util.TLConstants.BUSINESS_SERVICE_PARAM;
 import static org.egov.inbox.util.TLConstants.REQUESTINFO_PARAM;
 import static org.egov.inbox.util.TLConstants.SEARCH_CRITERIA_PARAM;
 import static org.egov.inbox.util.TLConstants.TENANT_ID_PARAM;
-import static org.egov.inbox.util.TLConstants.TL;
-import static org.egov.inbox.util.SWConstants.SW;
-import static org.egov.inbox.util.BSConstants.*;
-import static org.egov.inbox.util.WSConstants.WS;
-import static org.egov.inbox.util.PTRConstants.PTR;
-import static org.egov.inbox.util.AssetConstants.ASSET;
-import static org.egov.inbox.util.EwasteConstants.EWASTE;
-import static org.egov.inbox.util.CommunityHallConstants.CHB;
-import static org.egov.inbox.util.CommunityHallConstants.CHB_BOOKING_NO_PARAM;
-import static org.egov.inbox.util.CNDServiceConstants.CND;
-import static org.egov.inbox.util.CNDServiceConstants.APPLICATION_NO_PARAM;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
-import static java.util.Objects.isNull;
-import com.fasterxml.jackson.databind.JsonNode;
-import org.apache.commons.collections4.MapUtils;
 import org.egov.common.contract.request.RequestInfo;
 import org.egov.common.contract.request.Role;
 import org.egov.inbox.config.InboxConfiguration;
-import org.egov.inbox.model.vehicle.VehicleSearchCriteria;
-import org.egov.inbox.model.vehicle.VehicleTripDetail;
-import org.egov.inbox.model.vehicle.VehicleTripDetailResponse;
-import org.egov.inbox.model.vehicle.VehicleTripSearchCriteria;
-import org.egov.inbox.repository.ElasticSearchRepository;
-import org.egov.inbox.repository.ServiceRequestRepository;
-import org.egov.inbox.util.*;
+import org.egov.inbox.service.handler.InboxAssembler;
+import org.egov.inbox.service.handler.InboxContext;
+import org.egov.inbox.service.handler.ModuleHandlerRegistry;
+import org.egov.inbox.service.handler.ModuleInboxHandler;
+import org.egov.inbox.service.handler.ModuleInboxHandler.PostAssembleResult;
+import org.egov.inbox.util.ErrorConstants;
+import org.egov.inbox.util.FSMConstants;
 import org.egov.inbox.web.model.Inbox;
 import org.egov.inbox.web.model.InboxResponse;
 import org.egov.inbox.web.model.InboxSearchCriteria;
-import org.egov.inbox.web.model.RequestInfoWrapper;
-import org.egov.inbox.web.model.VehicleCustomResponse;
 import org.egov.inbox.web.model.workflow.BusinessService;
 import org.egov.inbox.web.model.workflow.ProcessInstance;
-import org.egov.inbox.web.model.workflow.ProcessInstanceResponse;
 import org.egov.inbox.web.model.workflow.ProcessInstanceSearchCriteria;
 import org.egov.inbox.web.model.workflow.State;
 import org.egov.tracer.model.CustomException;
 import org.json.JSONArray;
-import org.json.JSONException;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.ObjectUtils;
 import org.springframework.util.StringUtils;
-import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
 import com.jayway.jsonpath.JsonPath;
 
 import lombok.extern.slf4j.Slf4j;
 
+/**
+ * The steps of an inbox search that are the same for all modules. What is special about a module is in its handler,
+ * see the package handler.impl.
+ */
 @Slf4j
 @Service
 public class InboxService {
 
+	@Autowired
 	private InboxConfiguration config;
 
-	private ServiceRequestRepository serviceRequestRepository;
-
-	private ObjectMapper mapper;
-
+	@Autowired
 	private WorkflowService workflowService;
 
 	@Autowired
-	private PtInboxFilterService ptInboxFilterService;
+	private ModuleSearchService moduleSearchService;
 
 	@Autowired
-	private PtrInboxFilterService ptrInboxFilterService;
+	private ModuleHandlerRegistry registry;
 
 	@Autowired
-	private TLInboxFilterService tlInboxFilterService;
+	private InboxAssembler inboxAssembler;
 
-	@Autowired
-	private BPAInboxFilterService bpaInboxFilterService;
-
-	@Autowired
-	private FSMInboxFilterService fsmInboxFilter;
-
-	@Autowired
-	private NOCInboxFilterService nocInboxFilterService;
-
-	@Autowired
-	private WSInboxFilterService wsInboxFilterService;
-
-	@Autowired
-	private SWInboxFilterService swInboxFilterService;
-
-	@Autowired
-	private BillingAmendmentInboxFilterService billInboxFilterService;
-
-	@Autowired
-	private AssetInboxFilterService assetInboxFilterService;
-
-	@Autowired
-	private EwasteInboxFilterService ewasteInboxFilterService;
-
-	@Autowired
-	private CommunityHallInboxFilterService communityHallInboxFilterService;
-	
-	@Autowired
-	private StreetVendingInboxFilterService StreetVendingInboxFilterService;
-
-	@Autowired
-	private WTInboxFilterService WTInboxFilterService;
-	
-	@Autowired
-	private CNDInboxFilterService cndServiceInboxFilterService;
-	
 	@Autowired
 	private RestTemplate restTemplate;
 
-	@Autowired
-	private MTInboxFilterService mtInboxFilterService;
-
-	@Autowired
-	private TPInboxFilterService tpInboxFilterService;
-
-	@Autowired
-	private PGRAiInboxFilterService pgrAiInboxFilterService;
-
-	@Autowired
-	ElasticSearchRepository elasticSearchRepository;
-
-	@Autowired
-	public InboxService(InboxConfiguration config, ServiceRequestRepository serviceRequestRepository,
-						ObjectMapper mapper, WorkflowService workflowService) {
-		this.config = config;
-		this.serviceRequestRepository = serviceRequestRepository;
-		this.mapper = mapper;
-		this.mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
-
-		this.workflowService = workflowService;
-	}
-
 	public InboxResponse fetchInboxData(InboxSearchCriteria criteria, RequestInfo requestInfo) {
-
-
 		ProcessInstanceSearchCriteria processCriteria = criteria.getProcessSearchCriteria();
-		HashMap moduleSearchCriteria = criteria.getModuleSearchCriteria();
+		if (ObjectUtils.isEmpty(processCriteria.getModuleName()))
+			throw new CustomException(ErrorConstants.MODULE_NAME_MISSING, "Module name is missing in the request");
+		if (criteria.getModuleSearchCriteria() == null)
+			criteria.setModuleSearchCriteria(new HashMap<>());
+
+		ModuleInboxHandler handler = registry.getHandler(processCriteria.getModuleName());
 		processCriteria.setTenantId(criteria.getTenantId());
-		Integer flag = 0;
-		if (processCriteria.getModuleName().equalsIgnoreCase(BS_WS)) {
-			flag = 1;
-			processCriteria.setModuleName(BS_WS_MODULENAME);
-		} else if (processCriteria.getModuleName().equalsIgnoreCase(BS_SW)) {
-			flag = 2;
-			processCriteria.setModuleName(BS_SW_MODULENAME);
-		}
+		processCriteria.setModuleName(handler.getInternalModuleName(processCriteria.getModuleName()));
+		log.info("Inbox of {}, handled by {}", processCriteria.getModuleName(), handler.getClass().getSimpleName());
 
-
-		Object mobile = moduleSearchCriteria.get(RequestServiceConstants.MOBILE_NUMBER_PARAM);
-		Object bookingNu= moduleSearchCriteria.get(BOOKING_NO_PARAM);
-
-		String mobileStr = (mobile != null && !mobile.toString().trim().isEmpty())
-				? mobile.toString()
-				: null;
-
-		String bookingStr = (bookingNu != null && !bookingNu.toString().trim().isEmpty())
-				? bookingNu.toString()
-				: null;
-
-		Integer totalCount = 0;
-
-		List<String> wtApplicationNumbers=null;
-		log.info(processCriteria.getModuleName().toString());
-		if (!(processCriteria.getModuleName().equals(SW) || processCriteria.getModuleName().equals(WS)
-		))
-			//	|| processCriteria.getModuleName().equals(REQUEST_SERVICE_WATER_TANKER)))
-			totalCount = workflowService.getProcessCount(criteria.getTenantId(), requestInfo, processCriteria);
-//        Integer nearingSlaProcessCount = workflowService.getNearingSlaProcessCount(criteria.getTenantId(), requestInfo, processCriteria);
-		Integer nearingSlaProcessCount = 0;
-		if (!(processCriteria.getModuleName().equals(PTR) || processCriteria.getModuleName().equals(PT)
-				|| processCriteria.getModuleName().equals(ASSET) || processCriteria.getModuleName().equals(EWASTE))) {
-			nearingSlaProcessCount = workflowService.getNearingSlaProcessCount(criteria.getTenantId(), requestInfo,
+		InboxContext ctx = InboxContext.builder().criteria(criteria).requestInfo(requestInfo)
+				.moduleSearchCriteria(criteria.getModuleSearchCriteria()).totalCount(0).build();
+		if (handler.isWorkflowTotalCountRequired())
+			ctx.setTotalCount(
+					workflowService.getProcessCount(criteria.getTenantId(), requestInfo, processCriteria));
+		Integer nearingSlaCount = 0;
+		if (handler.isWorkflowNearingSlaCountRequired())
+			nearingSlaCount = workflowService.getNearingSlaProcessCount(criteria.getTenantId(), requestInfo,
 					processCriteria);
-		}
-		List<String> inputStatuses = new ArrayList<>();
-		if (!CollectionUtils.isEmpty(processCriteria.getStatus()))
-			inputStatuses = new ArrayList<>(processCriteria.getStatus());
-		StringBuilder assigneeUuid = new StringBuilder();
-		String dsoId = null;
-		if (requestInfo.getUserInfo().getRoles().get(0).getCode().equals(FSMConstants.FSM_DSO)) {
-			Map<String, Object> searcherRequestForDSO = new HashMap<>();
-			Map<String, Object> searchCriteriaForDSO = new HashMap<>();
-			searchCriteriaForDSO.put(TENANT_ID_PARAM, criteria.getTenantId());
-			searchCriteriaForDSO.put(FSMConstants.OWNER_ID, requestInfo.getUserInfo().getUuid());
-			searcherRequestForDSO.put(REQUESTINFO_PARAM, requestInfo);
-			searcherRequestForDSO.put(SEARCH_CRITERIA_PARAM, searchCriteriaForDSO);
-			StringBuilder uri = new StringBuilder();
-			uri.append(config.getSearcherHost()).append(config.getFsmInboxDSoIDEndpoint());
 
-			Object resultForDsoId = restTemplate.postForObject(uri.toString(), searcherRequestForDSO, Map.class);
-
-			dsoId = JsonPath.read(resultForDsoId, "$.vendor[0].id");
-
-		}
-
-
-
-		//System.out.println("test 1        "+totalCount);
-		if (!ObjectUtils.isEmpty(processCriteria.getAssignee())) {
-			assigneeUuid = assigneeUuid.append(processCriteria.getAssignee());
-			processCriteria.setStatus(null);
-		}
-		// Since we want the whole status count map regardless of the status filter and
-		// assignee filter being passed
-		processCriteria.setAssignee(null);
-		processCriteria.setStatus(null);
-
-		List<HashMap<String, Object>> bpaCitizenStatusCountMap = new ArrayList<HashMap<String, Object>>();
-		List<String> roles = requestInfo.getUserInfo().getRoles().stream().map(Role::getCode)
-				.collect(Collectors.toList());
-
-		String moduleName = processCriteria.getModuleName();
-		/*
-		 * SAN-920: Commenting out this code as Module name will now be passed for FSM
-		 * if(ObjectUtils.isEmpty(processCriteria.getModuleName()) &&
-		 * !ObjectUtils.isEmpty(processCriteria.getBusinessService()) &&
-		 * (processCriteria.getBusinessService().contains("FSM") ||
-		 * processCriteria.getBusinessService().contains("FSM_VEHICLE_TRIP"))){
-		 * processCriteria.setModuleName(processCriteria.getBusinessService().get(0)); }
-		 */
-		List<HashMap<String, Object>> statusCountMap = workflowService.getProcessStatusCount(requestInfo,
-				processCriteria);
-		processCriteria.setModuleName(moduleName);
+		List<String> inputStatuses = CollectionUtils.isEmpty(processCriteria.getStatus()) ? new ArrayList<>()
+				: new ArrayList<>(processCriteria.getStatus());
+		checkVendorOfDso(criteria, requestInfo);
+		List<HashMap<String, Object>> statusCountMap = fetchAllStatusCounts(processCriteria, requestInfo);
 		processCriteria.setStatus(inputStatuses);
-		processCriteria.setAssignee(assigneeUuid.toString());
-		List<String> businessServiceName = processCriteria.getBusinessService();
-		List<Inbox> inboxes = new ArrayList<Inbox>();
-		InboxResponse response = new InboxResponse();
-		JSONArray businessObjects = null;
-		//System.out.println("test11      "+businessServiceName+"   "+moduleName);
-		// Map<String,String> srvMap = (Map<String, String>)
-		// config.getServiceSearchMapping().get(businessServiceName.get(0));
-		Map<String, String> srvMap = fetchAppropriateServiceMap(businessServiceName, moduleName);
-   	//System.out.println("test2222222      "+srvMap);
-		if (CollectionUtils.isEmpty(businessServiceName)) {
+
+		if (CollectionUtils.isEmpty(processCriteria.getBusinessService()))
 			throw new CustomException(ErrorConstants.MODULE_SEARCH_INVLAID,
 					"Bussiness Service is mandatory for module search");
-		}
-
-		Map<String, Long> businessServiceSlaMap = new HashMap<>();
-		Map<String, Map<String, Long>> stateSlaMap = new HashMap<>();
-
-		if (!CollectionUtils.isEmpty(moduleSearchCriteria)) {
-			moduleSearchCriteria.put("tenantId", criteria.getTenantId());
-			moduleSearchCriteria.put("offset", criteria.getOffset());
-			moduleSearchCriteria.put("limit", criteria.getLimit());
-			List<BusinessService> bussinessSrvs = new ArrayList<BusinessService>();
-			for (String businessSrv : businessServiceName) {
-				BusinessService businessService = workflowService.getBusinessService(criteria.getTenantId(),
-						requestInfo, businessSrv);
-				bussinessSrvs.add(businessService);
-				businessServiceSlaMap.put(businessService.getBusinessService(),
-						businessService.getBusinessServiceSla());
-				Map<String, Long> stateToSla = new HashMap<>();
-				if (!CollectionUtils.isEmpty(businessService.getStates())) {
-					for (State state : businessService.getStates()) {
-						if (state.getState() != null && state.getSla() != null) {
-							stateToSla.put(state.getState(), state.getSla());
-						}
-					}
-				}
-				stateSlaMap.put(businessService.getBusinessService(), stateToSla);
-			}
-			HashMap<String, String> StatusIdNameMap = workflowService.getActionableStatusesForRole(requestInfo,
-					bussinessSrvs, processCriteria);
-			String applicationStatusParam = srvMap.get("applsStatusParam");
-			String businessIdParam = srvMap.get("businessIdProperty");
-			if (StringUtils.isEmpty(applicationStatusParam)) {
-				applicationStatusParam = "applicationStatus";
-			}
-			List<String> crtieriaStatuses = new ArrayList<String>();
-			// if(!CollectionUtils.isEmpty((Collection<String>)
-			// moduleSearchCriteria.get(applicationStatusParam))) {
-			// //crtieriaStatuses = (List<String>)
-			// moduleSearchCriteria.get(applicationStatusParam);
-			// }else {
-			if (StatusIdNameMap.values().size() > 0) {
-				if (!CollectionUtils.isEmpty(processCriteria.getStatus())) {
-					List<String> statuses = new ArrayList<String>();
-					processCriteria.getStatus().forEach(status -> {
-						statuses.add(StatusIdNameMap.get(status));
-					});
-					moduleSearchCriteria.put(applicationStatusParam,
-							StringUtils.arrayToDelimitedString(statuses.toArray(), ","));
-				} else {
-					moduleSearchCriteria.put(applicationStatusParam,
-							StringUtils.arrayToDelimitedString(StatusIdNameMap.values().toArray(), ","));
-				}
-
-			}
-
-			Map<String, List<String>> tenantAndApplnNumbersMap = new HashMap<>();
-			if (processCriteria != null && !ObjectUtils.isEmpty(processCriteria.getModuleName())
-					&& processCriteria.getModuleName().equals(BPA) && roles.contains(BpaConstants.CITIZEN)) {
-				List<Map<String, String>> tenantWiseApplns = bpaInboxFilterService
-						.fetchTenantWiseApplicationNumbersForCitizenInboxFromSearcher(criteria, StatusIdNameMap,
-								requestInfo);
-				if (moduleSearchCriteria == null || moduleSearchCriteria.isEmpty()) {
-					moduleSearchCriteria = new HashMap<>();
-					moduleSearchCriteria.put(MOBILE_NUMBER_PARAM, requestInfo.getUserInfo().getMobileNumber());
-					criteria.setModuleSearchCriteria(moduleSearchCriteria);
-				}
-				for (Map<String, String> tenantAppln : tenantWiseApplns) {
-					String tenant = tenantAppln.get("tenantid");
-					String applnNo = tenantAppln.get("applicationno");
-					if (tenantAndApplnNumbersMap.containsKey(tenant)) {
-						List<String> applnNos = tenantAndApplnNumbersMap.get(tenant);
-						applnNos.add(applnNo);
-						tenantAndApplnNumbersMap.put(tenant, applnNos);
-					} else {
-						List<String> l = new ArrayList<>();
-						l.add(applnNo);
-						tenantAndApplnNumbersMap.put(tenant, l);
-					}
-				}
-				String inputTenantID = processCriteria.getTenantId();
-				List<String> inputBusinessIds = processCriteria.getBusinessIds();
-				List<String> inputStatus = processCriteria.getStatus();
-				if (!StatusIdNameMap.isEmpty())
-					processCriteria.setStatus(
-							StatusIdNameMap.entrySet().stream().map(Map.Entry::getKey).collect(Collectors.toList()));
-				for (Map.Entry<String, List<String>> t : tenantAndApplnNumbersMap.entrySet()) {
-					processCriteria.setTenantId(t.getKey());
-					processCriteria.setBusinessIds(t.getValue());
-					List<HashMap<String, Object>> tenantWiseStatusCount = workflowService
-							.getProcessStatusCount(requestInfo, processCriteria);
-					if (bpaCitizenStatusCountMap.isEmpty()) {
-						bpaCitizenStatusCountMap.addAll(tenantWiseStatusCount);
-					} else {
-						for (HashMap<String, Object> tenantStatusMap : tenantWiseStatusCount) {
-							for (HashMap<String, Object> bpaStatusMap : bpaCitizenStatusCountMap) {
-								if (bpaStatusMap.containsValue(tenantStatusMap.get(STATUS_ID))) {
-									bpaStatusMap.put(COUNT, Integer.parseInt(String.valueOf(bpaStatusMap.get(COUNT)))
-											+ Integer.parseInt(String.valueOf(tenantStatusMap.get(COUNT))));
-								}
-							}
-						}
-					}
-				}
-				statusCountMap = bpaCitizenStatusCountMap;
-				processCriteria.setTenantId(inputTenantID);
-				processCriteria.setBusinessIds(inputBusinessIds);
-				processCriteria.setStatus(inputStatus);
-			}
-
-			/*
-			 * In the WF statuscount API, locality based fileter is not supported. To
-			 * support status wise count based on locality, with status and locality API is
-			 * called and those count will be set in statuscount response.
-			 */
-			if (processCriteria != null && !ObjectUtils.isEmpty(processCriteria.getModuleName())
-					&& processCriteria.getModuleName().equals(BPA)) {
-				if (moduleSearchCriteria.get(LOCALITY_PARAM) != null) {
-					for (Map<String, Object> statusWiseCount : statusCountMap) {
-						List<String> statusList = new ArrayList<>();
-						statusList.add(String.valueOf(statusWiseCount.get(STATUS_ID)));
-						criteria.getProcessSearchCriteria().setStatus(statusList);
-						Integer count = bpaInboxFilterService.fetchApplicationCountFromSearcher(criteria,
-								StatusIdNameMap, requestInfo);
-						if (count == 0) {
-							statusWiseCount.clear();
-						} else {
-							statusWiseCount.put(COUNT, count);
-						}
-					}
-					criteria.getProcessSearchCriteria().setStatus(inputStatuses);
-				}
-				if (!statusCountMap.isEmpty()) {
-					List<HashMap<String, Object>> bpaInboxStatusCountMap = new ArrayList<>();
-					for (HashMap<String, Object> bpaLoclalityStatusCount : statusCountMap) {
-						if (!bpaLoclalityStatusCount.isEmpty())
-							bpaInboxStatusCountMap.add(bpaLoclalityStatusCount);
-					}
-					statusCountMap = bpaInboxStatusCountMap;
-				}
-			}
-
-			// }
-			// Redirect request to searcher in case of PT to fetch acknowledgement IDS
-			Boolean isSearchResultEmpty = false;
-			List<String> businessKeys = new ArrayList<>();
-			if (!ObjectUtils.isEmpty(processCriteria.getModuleName()) && processCriteria.getModuleName().equals(PT)) {
-				totalCount = ptInboxFilterService.fetchAcknowledgementIdsCountFromSearcher(criteria, StatusIdNameMap,
-						requestInfo);
-				List<String> acknowledgementNumbers = ptInboxFilterService.fetchAcknowledgementIdsFromSearcher(criteria,
-						StatusIdNameMap, requestInfo);
-				if (!CollectionUtils.isEmpty(acknowledgementNumbers)) {
-					moduleSearchCriteria.put(ACKNOWLEDGEMENT_IDS_PARAM, acknowledgementNumbers);
-					businessKeys.addAll(acknowledgementNumbers);
-					moduleSearchCriteria.remove(LOCALITY_PARAM);
-					moduleSearchCriteria.remove(OFFSET_PARAM);
-				} else {
-					isSearchResultEmpty = true;
-				}
-			}
-
-			if (!ObjectUtils.isEmpty(processCriteria.getModuleName()) && processCriteria.getModuleName().equals(PTR)) {
-
-				List<String> applicationNumbers = ptrInboxFilterService.fetchApplicationNumbersFromSearcher(criteria,
-						StatusIdNameMap, requestInfo);
-				if (!CollectionUtils.isEmpty(applicationNumbers)) {
-					moduleSearchCriteria.put(ACKNOWLEDGEMENT_IDS_PARAM, applicationNumbers);
-					businessKeys.addAll(applicationNumbers);
-					moduleSearchCriteria.remove(LOCALITY_PARAM);
-					moduleSearchCriteria.remove(OFFSET_PARAM);
-				} else {
-					isSearchResultEmpty = true;
-				}
-			} // for pet service
-
-			if (!ObjectUtils.isEmpty(processCriteria.getModuleName())
-					&& processCriteria.getModuleName().equals(ASSET)) {
-
-				List<String> applicationNumbers = assetInboxFilterService.fetchApplicationNumbersFromSearcher(criteria,
-						StatusIdNameMap, requestInfo);
-				if (!CollectionUtils.isEmpty(applicationNumbers)) {
-					moduleSearchCriteria.put(ACKNOWLEDGEMENT_IDS_PARAM, applicationNumbers);
-					businessKeys.addAll(applicationNumbers);
-					// moduleSearchCriteria.remove(LOCALITY_PARAM);
-					// moduleSearchCriteria.remove(OFFSET_PARAM);
-				} else {
-					isSearchResultEmpty = true;
-				}
-			} // for asset service
-
-			if (!ObjectUtils.isEmpty(processCriteria.getModuleName())
-					&& processCriteria.getModuleName().equals(EWASTE)) {
-
-				List<String> applicationNumbers = ewasteInboxFilterService.fetchApplicationNumbersFromSearcher(criteria,
-						StatusIdNameMap, requestInfo);
-				if (!CollectionUtils.isEmpty(applicationNumbers)) {
-					moduleSearchCriteria.put(ACKNOWLEDGEMENT_IDS_PARAM, applicationNumbers);
-					businessKeys.addAll(applicationNumbers);
-					moduleSearchCriteria.remove(STATUS_PARAM);
-					moduleSearchCriteria.remove(LOCALITY_PARAM);
-					moduleSearchCriteria.remove(OFFSET_PARAM);
-				} else {
-					isSearchResultEmpty = true;
-				}
-			} // for ewaste service
-
-			if (!ObjectUtils.isEmpty(processCriteria.getModuleName()) && processCriteria.getModuleName().equals(CHB)) {
-
-				List<String> applicationNumbers = communityHallInboxFilterService
-						.fetchApplicationNumbersFromSearcher(criteria, StatusIdNameMap, requestInfo);
-				if (!CollectionUtils.isEmpty(applicationNumbers)) {
-					moduleSearchCriteria.put(CHB_BOOKING_NO_PARAM, applicationNumbers);
-					businessKeys.addAll(applicationNumbers);
-					moduleSearchCriteria.remove(OFFSET_PARAM);
-					moduleSearchCriteria.remove(STATUS_PARAM);
-				} else {
-					isSearchResultEmpty = true;
-				}
-			}
-
-			/*
-			   This block checks if the module name in processCriteria matches
-			   the sv-service. If true, it fetches the list of
-			   application numbers using the StreetVendingInboxFilterService.
-
-			   - If application numbers exist:
-				 - They are added to moduleSearchCriteria and businessKeys.
-				 - LOCALITY_PARAM and OFFSET_PARAM are removed from moduleSearchCriteria.
-
-			   - If no application numbers are found, isSearchResultEmpty is set to true.
-			*/
-
-		//	System.out.println("test22222222222   ");
-			if (!ObjectUtils.isEmpty(processCriteria.getModuleName())
-					&& processCriteria.getModuleName().equals(SV_SERVICES)) {
-
-				List<String> applicationNumbers = StreetVendingInboxFilterService.fetchApplicationIdsFromSearcher(criteria,
-						StatusIdNameMap, requestInfo);
-				if (!CollectionUtils.isEmpty(applicationNumbers)) {
-					moduleSearchCriteria.put(SV_APPLICATION_NUMBER_PARAM, applicationNumbers);
-					businessKeys.addAll(applicationNumbers);
-					moduleSearchCriteria.remove(LOCALITY_PARAM);
-					moduleSearchCriteria.remove(OFFSET_PARAM);
-					moduleSearchCriteria.remove(STATUS_PARAM);
-					if(moduleSearchCriteria.containsKey(APPLICATION_STATUS)) {
-						moduleSearchCriteria.put(STATUS_PARAM, moduleSearchCriteria.get(APPLICATION_STATUS));
-					}
-				} else {
-					isSearchResultEmpty = true;
-				}
-			}
-
-
-
-	        /*
-			   This block checks if the module name in processCriteria matches
-			   the REQUEST_SERVICE_WATER_TANKER. If true, it fetches the list of
-			   application numbers using the WTInboxFilterService.
-
-			   - If application numbers exist:
-				 - They are added to moduleSearchCriteria and businessKeys.
-				 - LOCALITY_PARAM and OFFSET_PARAM are removed from moduleSearchCriteria.
-
-			   - If no application numbers are found, isSearchResultEmpty is set to true.
-			*/
-
-			if (!ObjectUtils.isEmpty(processCriteria.getModuleName())
-
-					&& (processCriteria.getModuleName().equals(REQUEST_SERVICE_WATER_TANKER)
-					|| processCriteria.getModuleName().equals("request-service.water_tanker_fixedpoint")
-					|| processCriteria.getModuleName().equals("request-service.watertanker_fixedpoint"))
-
-			) {
-
-				if (processCriteria.getBusinessService().contains("watertanker-fixedpoint")) {
-
-					wtApplicationNumbers = WTInboxFilterService
-							.fetchApplicationNumbersFromSearcher(criteria, StatusIdNameMap, requestInfo);
-					//System.out.println(wtApplicationNumbers);
-				} else {
-
-					wtApplicationNumbers = WTInboxFilterService
-							.fetchApplicationNumbersFromSearcher(criteria, StatusIdNameMap, requestInfo);
-				}
-
-
-				if (!CollectionUtils.isEmpty(wtApplicationNumbers)) {
-					moduleSearchCriteria.put(BOOKING_NO_PARAM, wtApplicationNumbers);
-					businessKeys.addAll(wtApplicationNumbers);
-					moduleSearchCriteria.remove(LOCALITY_PARAM);
-					moduleSearchCriteria.remove(OFFSET_PARAM);
-					moduleSearchCriteria.remove(STATUS_PARAM);
-				} else {
-					isSearchResultEmpty = true;
-				}
-			}
-
-
-			/*
-			   This block checks if the module name in processCriteria matches
-			   the REQUEST_SERVICE_MOBILE_TOILET. If true, it fetches the list of
-			   application numbers using the mtInboxFilterService.
-
-			   - If application numbers exist:
-				 - They are added to moduleSearchCriteria and businessKeys.
-				 - LOCALITY_PARAM and OFFSET_PARAM are removed from moduleSearchCriteria.
-
-			   - If no application numbers are found, isSearchResultEmpty is set to true.
-			*/
-			if (!ObjectUtils.isEmpty(processCriteria.getModuleName())
-					&& processCriteria.getModuleName().equals(REQUEST_SERVICE_MOBILE_TOILET)) {
-
-				List<String> applicationNumbers = mtInboxFilterService.fetchApplicationNumbersFromSearcher(criteria,
-						StatusIdNameMap, requestInfo);
-
-				if (!CollectionUtils.isEmpty(applicationNumbers)) {
-					moduleSearchCriteria.put(BOOKING_NO_PARAM, applicationNumbers);
-					businessKeys.addAll(applicationNumbers);
-					moduleSearchCriteria.remove(LOCALITY_PARAM);
-					moduleSearchCriteria.remove(OFFSET_PARAM);
-					moduleSearchCriteria.remove(STATUS_PARAM);
-				} else {
-					isSearchResultEmpty = true;
-				}
-			}
-
-			/*
-			   This block checks if the module name in processCriteria matches
-			   the REQUEST_SERVICE_TREE_PRUNING. If true, it fetches the list of
-			   application numbers using the tpInboxFilterService.
-
-			   - If application numbers exist:
-				 - They are added to moduleSearchCriteria and businessKeys.
-				 - LOCALITY_PARAM and OFFSET_PARAM are removed from moduleSearchCriteria.
-
-			   - If no application numbers are found, isSearchResultEmpty is set to true.
-			*/
-			if (!ObjectUtils.isEmpty(processCriteria.getModuleName())
-					&& processCriteria.getModuleName().equals(REQUEST_SERVICE_TREE_PRUNING)) {
-
-				List<String> applicationNumbers = tpInboxFilterService.fetchApplicationNumbersFromSearcher(criteria,
-						StatusIdNameMap, requestInfo);
-				if (!CollectionUtils.isEmpty(applicationNumbers)) {
-					moduleSearchCriteria.put(BOOKING_NO_PARAM, applicationNumbers);
-					businessKeys.addAll(applicationNumbers);
-					moduleSearchCriteria.remove(LOCALITY_PARAM);
-					moduleSearchCriteria.remove(OFFSET_PARAM);
-					moduleSearchCriteria.remove(STATUS_PARAM);
-				} else {
-					isSearchResultEmpty = true;
-				}
-			}
-
-			// for CND service
-			if (!ObjectUtils.isEmpty(processCriteria.getModuleName()) && processCriteria.getModuleName().equals(CND)) {
-
-				List<String> applicationNumbers = cndServiceInboxFilterService
-						.fetchApplicationNumbersFromSearcher(criteria, StatusIdNameMap, requestInfo);
-				if (!CollectionUtils.isEmpty(applicationNumbers)) {
-					moduleSearchCriteria.put(APPLICATION_NO_PARAM, applicationNumbers);
-					businessKeys.addAll(applicationNumbers);
-					moduleSearchCriteria.remove(OFFSET_PARAM);
-					moduleSearchCriteria.remove(STATUS_PARAM);
-					if(moduleSearchCriteria.containsKey(APPLICATION_STATUS)) {
-						moduleSearchCriteria.put(STATUS_PARAM, moduleSearchCriteria.get(APPLICATION_STATUS));
-					}
-					
-				} else {
-					isSearchResultEmpty = true;
-				}
-			}
-
-			// fetching total count and application numbers from searcher for pgr ai service
-			if (!ObjectUtils.isEmpty(processCriteria.getModuleName()) && processCriteria.getModuleName().equals(PGRAiConstants.PGR_MODULE)) {
-
-				totalCount = pgrAiInboxFilterService.fetchApplicationIdsCountFromSearcher(criteria, StatusIdNameMap,
-						requestInfo);
-				List<String> applicationNumbers = pgrAiInboxFilterService.fetchApplicationIdsFromSearcher(criteria,
-						StatusIdNameMap, requestInfo);
-				if (!CollectionUtils.isEmpty(applicationNumbers)) {
-					businessKeys.addAll(applicationNumbers);
-				}
-			}
-
-
-			if (!ObjectUtils.isEmpty(processCriteria.getModuleName())
-					&& (processCriteria.getModuleName().equals(TL) || processCriteria.getModuleName().equals(BPAREG))) {
-				totalCount = tlInboxFilterService.fetchApplicationCountFromSearcher(criteria, StatusIdNameMap,
-						requestInfo);
-				List<String> applicationNumbers = tlInboxFilterService.fetchApplicationNumbersFromSearcher(criteria,
-						StatusIdNameMap, requestInfo);
-				if (!CollectionUtils.isEmpty(applicationNumbers)) {
-					moduleSearchCriteria.put(APPLICATION_NUMBER_PARAM, applicationNumbers);
-					businessKeys.addAll(applicationNumbers);
-					moduleSearchCriteria.remove(TLConstants.STATUS_PARAM);
-					moduleSearchCriteria.remove(LOCALITY_PARAM);
-					moduleSearchCriteria.remove(OFFSET_PARAM);
-				} else {
-					isSearchResultEmpty = true;
-				}
-			}
-
-			// TODO as on now this does not seem to be required, hence commenting the code
-			/*
-			 * if (!ObjectUtils.isEmpty(processCriteria.getModuleName()) &&
-			 * processCriteria.getModuleName().equalsIgnoreCase(FSMConstants.FSM_MODULE)) {
-			 *
-			 * totalCount = fsmInboxFilter.fetchApplicationCountFromSearcher(criteria,
-			 * StatusIdNameMap, requestInfo, dsoId); }
-			 */
-			if (processCriteria != null && !ObjectUtils.isEmpty(processCriteria.getModuleName())
-					&& processCriteria.getModuleName().equals(BPA)) {
-				totalCount = bpaInboxFilterService.fetchApplicationCountFromSearcher(criteria, StatusIdNameMap,
-						requestInfo);
-				List<String> applicationNumbers = bpaInboxFilterService.fetchApplicationNumbersFromSearcher(criteria,
-						StatusIdNameMap, requestInfo);
-				if (!CollectionUtils.isEmpty(applicationNumbers)) {
-					moduleSearchCriteria.put(BPA_APPLICATION_NUMBER_PARAM, applicationNumbers);
-					businessKeys.addAll(applicationNumbers);
-					moduleSearchCriteria.remove(STATUS_PARAM);
-					moduleSearchCriteria.remove(MOBILE_NUMBER_PARAM);
-					moduleSearchCriteria.remove(LOCALITY_PARAM);
-					moduleSearchCriteria.remove(OFFSET_PARAM);
-				} else {
-					isSearchResultEmpty = true;
-				}
-			}
-
-
-
-			if (processCriteria != null && !ObjectUtils.isEmpty(processCriteria.getModuleName())
-					&& processCriteria.getModuleName().equals(NOC)) {
-				totalCount = nocInboxFilterService.fetchApplicationCountFromSearcher(criteria, StatusIdNameMap,
-						requestInfo);
-				List<String> applicationNumbers = nocInboxFilterService.fetchApplicationNumbersFromSearcher(criteria,
-						StatusIdNameMap, requestInfo);
-				if (!CollectionUtils.isEmpty(applicationNumbers)) {
-					moduleSearchCriteria.put(NOC_APPLICATION_NUMBER_PARAM, applicationNumbers);
-					businessKeys.addAll(applicationNumbers);
-					moduleSearchCriteria.remove(STATUS_PARAM);
-					moduleSearchCriteria.remove(MOBILE_NUMBER_PARAM);
-					moduleSearchCriteria.remove(LOCALITY_PARAM);
-					moduleSearchCriteria.remove(OFFSET_PARAM);
-				} else {
-					isSearchResultEmpty = true;
-				}
-			}
-
-			List<Map<String, Object>> result = new ArrayList<>();
-			Map<String, Object> businessMapWS = new LinkedHashMap<>();
-			// Redirect request to ElasticSearch in case of WS and SW to fetch data
-			if (!ObjectUtils.isEmpty(processCriteria.getModuleName())
-					&& (processCriteria.getModuleName().equals(WS) || processCriteria.getModuleName().equals(SW))) {
-
-				// Add employee zones to search criteria for WS
-				if (processCriteria.getModuleName().equals(WS)) {
-					List<String> employeeZones = getEmployeeZones(requestInfo, criteria.getTenantId());
-					if (!CollectionUtils.isEmpty(employeeZones)) {
-						moduleSearchCriteria.put("zone", employeeZones);
-					}
-				}
-
-				JsonNode responseNode = null;
-				Map<String, Object> finalResult = new HashMap<>();
-
-				try {
-					responseNode = new ObjectMapper().convertValue(
-							elasticSearchRepository.elasticSearchApplications(criteria, (List<String>) null),
-							JsonNode.class);
-					JsonNode output = responseNode.get(ELASTICSEARCH_HIT_KEY).get(ELASTICSEARCH_HIT_KEY);
-					// Throw exception for no returned result
-//                    if(output.size()==0){
-//                        throw new CustomException("NO_DATA", "No logs data for the given user with the provided search criteria");
-//                    }
-					//totalCount = responseNode.get(ELASTICSEARCH_HIT_KEY).get("total").intValue();
-
-
-
-					JsonNode totalNode = responseNode.get("hits").get("total");
-
-					if (totalNode.isObject()) {
-						totalCount = totalNode.get("value").asInt();
-					} else {
-						totalCount = totalNode.asInt();
-					}
-
-					//System.out.println("test 100 "+totalCount);
-
-					List<String> userIds = new ArrayList<>();
-					if (!isNull(output) && output.isArray()) {
-						for (JsonNode objectnode : output) {
-							Map<String, Object> data = new HashMap<>();
-							data.put("Data", objectnode.get("_source").get("Data"));
-
-							Long applicationServiceSla = getApplicationServiceSla(businessServiceSlaMap,
-									data.get("Data"));
-							data.put("serviceSLA", applicationServiceSla);
-							Long applicationStateSla = getApplicationStateSla(stateSlaMap,
-									data.get("Data"));
-							data.put("stateSLA", applicationStateSla);
-							result.add(data);
-						}
-					}
-				} catch (HttpClientErrorException e) {
-					log.error("client error while searching ES : " + e.getMessage());
-					throw new CustomException("ELASTICSEARCH_ERROR",
-							"client error while searching ES : \" + e.getMessage()");
-				}
-			}
-
-			// Redirect request to searcher in case of WS to fetch acknowledgement IDS
-			if (!ObjectUtils.isEmpty(processCriteria.getModuleName())
-					&& processCriteria.getModuleName().equals(BS_WS_MODULENAME) && flag == 1) {
-				processCriteria.setModuleName(BS_WS);
-				totalCount = billInboxFilterService.fetchApplicationCountFromSearcher(criteria, StatusIdNameMap,
-						requestInfo);
-				Map<String, List<String>> map = billInboxFilterService.fetchConsumerNumbersFromSearcher(criteria,
-						StatusIdNameMap, requestInfo);
-				List<String> consumerCodes = map.get("consumerCodes");
-				List<String> amendmentIds = map.get("amendmentIds");
-				if (!CollectionUtils.isEmpty(consumerCodes)) {
-					moduleSearchCriteria.put(BS_CONSUMER_NO_PARAM, consumerCodes);
-					businessKeys.addAll(amendmentIds);
-					moduleSearchCriteria.put(BS_BUSINESS_SERVICE_PARAM, "WS");
-					moduleSearchCriteria.remove(MOBILE_NUMBER_PARAM);
-					moduleSearchCriteria.remove(ASSIGNEE_PARAM);
-					moduleSearchCriteria.remove(LOCALITY_PARAM);
-					moduleSearchCriteria.remove(OFFSET_PARAM);
-				} else {
-					isSearchResultEmpty = true;
-				}
-				moduleSearchCriteria.put("isPropertyDetailsRequired", true);
-				processCriteria.setModuleName(BS_WS_MODULENAME);
-			}
-
-			// Redirect request to searcher in case of SW to fetch acknowledgement IDS
-			if (!ObjectUtils.isEmpty(processCriteria.getModuleName())
-					&& processCriteria.getModuleName().equals(BS_SW_MODULENAME) && flag == 2) {
-				processCriteria.setModuleName(BS_SW);
-				totalCount = billInboxFilterService.fetchApplicationCountFromSearcher(criteria, StatusIdNameMap,
-						requestInfo);
-				Map<String, List<String>> map = billInboxFilterService.fetchConsumerNumbersFromSearcher(criteria,
-						StatusIdNameMap, requestInfo);
-				List<String> consumerCodes = map.get("consumerCodes");
-				List<String> amendmentIds = map.get("amendmentIds");
-				if (!CollectionUtils.isEmpty(consumerCodes)) {
-					moduleSearchCriteria.put(BS_CONSUMER_NO_PARAM, consumerCodes);
-					businessKeys.addAll(amendmentIds);
-					moduleSearchCriteria.put(BS_BUSINESS_SERVICE_PARAM, "SW");
-					moduleSearchCriteria.remove(MOBILE_NUMBER_PARAM);
-					moduleSearchCriteria.remove(ASSIGNEE_PARAM);
-					moduleSearchCriteria.remove(LOCALITY_PARAM);
-					moduleSearchCriteria.remove(OFFSET_PARAM);
-				} else {
-					isSearchResultEmpty = true;
-				}
-				moduleSearchCriteria.put("isPropertyDetailsRequired", true);
-				processCriteria.setModuleName(BS_SW_MODULENAME);
-			}
-
-
-			/*
-			 * if(!ObjectUtils.isEmpty(processCriteria.getModuleName()) &&
-			 * processCriteria.getModuleName().equals(PT)){ Boolean isMobileNumberPresent =
-			 * false; if(moduleSearchCriteria.containsKey(MOBILE_NUMBER_PARAM)){
-			 * isMobileNumberPresent = true; } Boolean isUserPresentForGivenMobileNumber =
-			 * false; if(isMobileNumberPresent) { String tenantId = criteria.getTenantId();
-			 * String mobileNumber = (String) moduleSearchCriteria.get(MOBILE_NUMBER_PARAM);
-			 * String userUUID = fetchUserUUID(mobileNumber, requestInfo, tenantId);
-			 * isUserPresentForGivenMobileNumber = ObjectUtils.isEmpty(userUUID) ? true :
-			 * false; } if(isMobileNumberPresent && isUserPresentForGivenMobileNumber){
-			 * isSearchResultEmpty = true; } if(!isSearchResultEmpty){ Object result = null;
-			 * Map<String, Object> searcherRequest = new HashMap<>(); Map<String, Object>
-			 * searchCriteria = new HashMap<>();
-			 * searchCriteria.put(TENANT_ID_PARAM,criteria.getTenantId()); // Accomodating
-			 * module search criteria in searcher request
-			 * if(moduleSearchCriteria.containsKey(MOBILE_NUMBER_PARAM)){
-			 * searchCriteria.put(MOBILE_NUMBER_PARAM,
-			 * moduleSearchCriteria.get(MOBILE_NUMBER_PARAM)); }
-			 * if(moduleSearchCriteria.containsKey(LOCALITY_PARAM)){
-			 * searchCriteria.put(LOCALITY_PARAM, moduleSearchCriteria.get(LOCALITY_PARAM));
-			 * } if(moduleSearchCriteria.containsKey(PROPERTY_ID_PARAM)){
-			 * searchCriteria.put(PROPERTY_ID_PARAM,
-			 * moduleSearchCriteria.get(PROPERTY_ID_PARAM)); }
-			 * if(moduleSearchCriteria.containsKey(APPLICATION_NUMBER_PARAM)) {
-			 * searchCriteria.put(APPLICATION_NUMBER_PARAM,
-			 * moduleSearchCriteria.get(APPLICATION_NUMBER_PARAM)); } // Accomodating
-			 * process search criteria in searcher request
-			 * if(!ObjectUtils.isEmpty(processCriteria.getAssignee())){
-			 * searchCriteria.put(ASSIGNEE_PARAM, processCriteria.getAssignee()); }
-			 * if(!ObjectUtils.isEmpty(processCriteria.getStatus())){
-			 * searchCriteria.put(STATUS_PARAM, processCriteria.getStatus()); }else{
-			 * if(StatusIdNameMap.values().size() > 0) {
-			 * if(CollectionUtils.isEmpty(processCriteria.getStatus())) {
-			 * searchCriteria.put(STATUS_PARAM, StatusIdNameMap.keySet()); } } } //
-			 * Paginating searcher results searchCriteria.put(OFFSET_PARAM,
-			 * criteria.getOffset()); searchCriteria.put(NO_OF_RECORDS_PARAM,
-			 * criteria.getLimit()); searcherRequest.put(REQUESTINFO_PARAM, requestInfo);
-			 * searcherRequest.put(SEARCH_CRITERIA_PARAM, searchCriteria); result =
-			 * restTemplate.postForObject(PT_INBOX_SEARCHER_URL, searcherRequest,
-			 * Map.class); List<String> acknowledgementNumbers = JsonPath.read(result,
-			 * "$.Properties.*.acknowldgementnumber");
-			 * if(!CollectionUtils.isEmpty(acknowledgementNumbers)) {
-			 * moduleSearchCriteria.put(ACKNOWLEDGEMENT_IDS_PARAM, acknowledgementNumbers);
-			 * moduleSearchCriteria.remove(OFFSET_PARAM);
-			 * moduleSearchCriteria.remove(LIMIT_PARAM); }else{ isSearchResultEmpty = true;
-			 * } } }
-			 */
-			businessObjects = new JSONArray();
-			// Search module specific data from respective modules. Works for all modules
-			// except WS and SW
-			if (!isSearchResultEmpty
-					&& !(processCriteria.getModuleName().equals(SW) || processCriteria.getModuleName().equals(WS))) {
-				businessObjects = fetchModuleObjects(moduleSearchCriteria, businessServiceName, criteria.getTenantId(),
-						requestInfo, srvMap);
-
-			}
-
-			Map<String, Object> businessMap = new HashMap<>();
-// Added below if condition to handle PGR response business object as the structure of response is different from others
-
-			if (businessServiceName.contains(PGRAiConstants.PGR_SERVICE)){
-				businessMap = StreamSupport.stream(businessObjects.spliterator(), false)
-						.collect(Collectors.toMap(
-								s1 -> ((JSONObject) s1).getJSONObject("service").get(businessIdParam).toString(),
-								s1 -> s1,
-								(e1, e2) -> e1,
-								LinkedHashMap::new
-						));
-
-			}
-			else{
-					businessMap = StreamSupport.stream(businessObjects.spliterator(), false)
-							.collect(Collectors.toMap(
-									s1 -> ((JSONObject) s1).get(businessIdParam).toString().trim(),
-									s1 -> s1,
-									(e1, e2) -> e1,
-									LinkedHashMap::new
-							));
-				}
-
-			ArrayList businessIds = new ArrayList();
-			businessIds.addAll(businessMap.keySet());
-			processCriteria.setBusinessIds(businessIds);
-			// processCriteria.setOffset(criteria.getOffset());
-			// processCriteria.setLimit(criteria.getLimit());
-			processCriteria.setIsProcessCountCall(false);
-
-			String businessService;
-			Map<String, String> srvSearchMap;
-			JSONArray serviceSearchObject = new JSONArray();
-			Map<String, Object> serviceSearchMap;
-			String businessServiceForAmendment = businessServiceName.get(0);
-			Boolean isBusinessServiceWSOrSW = businessServiceForAmendment.equalsIgnoreCase(BS_WS_SERVICE)
-					|| businessServiceForAmendment.equalsIgnoreCase(BS_SW_SERVICE);
-			if (businessObjects != null && businessObjects.length() > 0 && isBusinessServiceWSOrSW) {
-				businessService = moduleSearchCriteria.get(BS_BUSINESS_SERVICE_PARAM).toString();
-				// businessObjects.getJSONObject(0).getString("businessService");
-				srvSearchMap = fetchAppropriateServiceSearchMap(businessService, moduleName);
-				if (!isSearchResultEmpty && (processCriteria.getModuleName().equalsIgnoreCase(BS_WS_MODULENAME)
-						|| processCriteria.getModuleName().equalsIgnoreCase(BS_SW_MODULENAME))) {
-					moduleSearchCriteria.put(srvSearchMap.get("consumerCodeParam"),
-							moduleSearchCriteria.get(BS_CONSUMER_NO_PARAM));
-					moduleSearchCriteria.remove(BS_CONSUMER_NO_PARAM);
-					moduleSearchCriteria.remove(BS_BUSINESS_SERVICE_PARAM);
-					moduleSearchCriteria.remove(BS_APPLICATION_NUMBER_PARAM);
-					moduleSearchCriteria.remove("status");
-					moduleSearchCriteria.put("searchType", "CONNECTION");
-					serviceSearchObject = fetchModuleSearchObjects(moduleSearchCriteria, businessServiceName,
-							criteria.getTenantId(), requestInfo, srvSearchMap);
-					moduleSearchCriteria.remove("searchType");
-					moduleSearchCriteria.put(BS_BUSINESS_SERVICE_PARAM, businessService);
-				}
-
-			}
-			serviceSearchMap = StreamSupport.stream(serviceSearchObject.spliterator(), false)
-					.collect(Collectors.toMap(s1 -> ((JSONObject) s1).get("connectionNo").toString(), s1 -> s1,
-							(e1, e2) -> e1, LinkedHashMap::new));
-
-			ProcessInstanceResponse processInstanceResponse;
-			/*
-			 * In BPA, the stakeholder can able to submit applications for multiple cities
-			 * and in the single inbox all cities submitted applications need to show
-			 */
-			if (processCriteria != null && !ObjectUtils.isEmpty(processCriteria.getModuleName())
-					&& processCriteria.getModuleName().equals(BPA) && roles.contains(BpaConstants.CITIZEN)) {
-				Map<String, List<String>> tenantAndApplnNoForProcessInstance = new HashMap<>();
-				for (Object businessId : businessIds) {
-					for (Map.Entry<String, List<String>> tenantAppln : tenantAndApplnNumbersMap.entrySet()) {
-						String tenantId = tenantAppln.getKey();
-						if (tenantAppln.getValue().contains(businessId)
-								&& tenantAndApplnNoForProcessInstance.containsKey(tenantId)) {
-							List<String> applnNos = tenantAndApplnNoForProcessInstance.get(tenantId);
-							applnNos.add(String.valueOf(businessId));
-							tenantAndApplnNoForProcessInstance.put(tenantId, applnNos);
-						} else {
-							List<String> businesIds = new ArrayList<>();
-							businesIds.add(String.valueOf(businessId));
-							tenantAndApplnNoForProcessInstance.put(tenantId, businesIds);
-						}
-					}
-				}
-				ProcessInstanceResponse processInstanceRes = new ProcessInstanceResponse();
-				for (Map.Entry<String, List<String>> appln : tenantAndApplnNoForProcessInstance.entrySet()) {
-					processCriteria.setTenantId(appln.getKey());
-					processCriteria.setBusinessIds(appln.getValue());
-					ProcessInstanceResponse processInstance = workflowService.getProcessInstance(processCriteria,
-							requestInfo);
-					processInstanceRes.setResponseInfo(processInstance.getResponseInfo());
-					if (processInstanceRes.getProcessInstances() == null)
-						processInstanceRes.setProcessInstances(processInstance.getProcessInstances());
-					else
-						processInstanceRes.getProcessInstances().addAll(processInstance.getProcessInstances());
-				}
-				processInstanceResponse = processInstanceRes;
-			} else {
-				processInstanceResponse = workflowService.getProcessInstance(processCriteria, requestInfo);
-			}
-
-			List<ProcessInstance> processInstances = processInstanceResponse.getProcessInstances();
-
-			Map<String, ProcessInstance> processInstanceMap = new HashMap<>();
-			if (!CollectionUtils.isEmpty(processInstances)) {
-				for (ProcessInstance processInstance : processInstances) {
-					processInstanceMap.put(processInstance.getBusinessId(), processInstance);
-				}
-			}
-
-			// Adding searched Items in Inbox result object for WS and SW
-			if (moduleName.equals(WS) || moduleName.equals(SW)) {
-				if (!CollectionUtils.isEmpty(result)) {
-					// Add items in Inbox response in Inbox object
-					result.forEach(res -> {
-						Inbox inbox = new Inbox();
-						JsonNode jsonNode = mapper.convertValue(res.get("Data"), JsonNode.class);
-						JSONObject jsonObject = new JSONObject();
-						jsonObject.put("Data", jsonNode);
-						jsonObject.put("serviceSLA", res.get("serviceSLA"));
-						jsonObject.put("stateSLA", res.get("stateSLA"));
-						inbox.setBusinessObject(toMap(jsonObject));
-						inboxes.add(inbox);
-					});
-				}
-			}
-			Map<String, Object> finalBusinessMap = businessMap; // Create a final reference
-			if (businessObjects.length() > 0 && processInstances.size() > 0) {
-				if (CollectionUtils.isEmpty(businessKeys)) {
-					businessMap.keySet().forEach(businessKey -> {
-						if (null != processInstanceMap.get(businessKey)) {
-							if (!isBusinessServiceWSOrSW) {
-								// For non- Bill Amendment Inbox search
-								Inbox inbox = new Inbox();
-								inbox.setProcessInstance(processInstanceMap.get(businessKey));
-								inbox.setBusinessObject(toMap((JSONObject) finalBusinessMap.get(businessKey)));
-								inboxes.add(inbox);
-							} else {
-								// When Bill Amendment objects are searched
-								Inbox inbox = new Inbox();
-								inbox.setProcessInstance(processInstanceMap.get(businessKey));
-								inbox.setBusinessObject(toMap((JSONObject) finalBusinessMap.get(businessKey)));
-								inbox.setServiceObject(toMap((JSONObject) serviceSearchMap
-										.get(inbox.getBusinessObject().get("consumerCode"))));
-								inboxes.add(inbox);
-							}
-						}
-					});
-					if (isBusinessServiceWSOrSW)
-						totalCount = processInstanceMap.size();
-				} else {
-					// For non- Bill Amendment Inbox search
-					if (!isBusinessServiceWSOrSW) {
-						boolean isWaterTanker = !ObjectUtils.isEmpty(processCriteria.getModuleName())
-								&& (processCriteria.getModuleName().equals(REQUEST_SERVICE_WATER_TANKER)
-								|| processCriteria.getModuleName().equals("request-service.water_tanker_fixedpoint")
-								|| processCriteria.getModuleName().equals("request-service.watertanker_fixedpoint"));
-						businessKeys.forEach(businessKey -> {
-							if (!isWaterTanker || (finalBusinessMap.containsKey(businessKey) && finalBusinessMap.get(businessKey) != null)) {
-								Inbox inbox = new Inbox();
-								inbox.setProcessInstance(processInstanceMap.get(businessKey));
-								inbox.setBusinessObject(toMap((JSONObject) finalBusinessMap.get(businessKey)));
-								if (inbox.getProcessInstance() != null)
-									inboxes.add(inbox);
-							}
-						});
-					} else {
-						// When Bill Amendment objects are searched
-						for (String businessKey : businessKeys) {
-							Inbox inbox = new Inbox();
-
-							inbox.setProcessInstance(processInstanceMap.get(businessKey));
-							inbox.setBusinessObject(toMap((JSONObject) finalBusinessMap.get(businessKey)));
-							inbox.setServiceObject(toMap(
-									(JSONObject) serviceSearchMap.get(inbox.getBusinessObject().get("consumerCode"))));
-							if (inbox.getProcessInstance() != null)
-								inboxes.add(inbox);
-						}
-					}
-				}
-			}
+		ctx.setSrvMap(moduleSearchService.fetchAppropriateServiceMap(processCriteria.getBusinessService(),
+				processCriteria.getModuleName()));
+
+		List<Inbox> inboxes;
+		if (ctx.getModuleSearchCriteria().isEmpty()) {
+			inboxes = fetchInboxesFromWorkflow(ctx);
 		} else {
-			processCriteria.setOffset(criteria.getOffset());
-			processCriteria.setLimit(criteria.getLimit());
-
-			ProcessInstanceResponse processInstanceResponse = workflowService.getProcessInstance(processCriteria,
-					requestInfo);
-			List<ProcessInstance> processInstances = processInstanceResponse.getProcessInstances();
-			HashMap<String, List<String>> businessSrvIdsMap = new HashMap<String, List<String>>();
-			Map<String, ProcessInstance> processInstanceMap = processInstances.stream()
-					.collect(Collectors.toMap(ProcessInstance::getBusinessId, Function.identity()));
-			moduleSearchCriteria = new HashMap<String, String>();
-			if (CollectionUtils.isEmpty(srvMap)) {
-				throw new CustomException(ErrorConstants.INVALID_MODULE,
-						"config not found for the businessService : " + businessServiceName);
-			}
-			String businessIdParam = srvMap.get("businessIdProperty");
-			moduleSearchCriteria.put(srvMap.get("applNosParam"),
-					StringUtils.arrayToDelimitedString(processInstanceMap.keySet().toArray(), ","));
-			moduleSearchCriteria.put("tenantId", criteria.getTenantId());
-			// moduleSearchCriteria.put("offset", criteria.getOffset());
-			moduleSearchCriteria.put("limit", -1);
-			businessObjects = fetchModuleObjects(moduleSearchCriteria, businessServiceName, criteria.getTenantId(),
-					requestInfo, srvMap);
-			Map<String, Object> businessMap = StreamSupport.stream(businessObjects.spliterator(), false)
-					.collect(Collectors.toMap(s1 -> ((JSONObject) s1).get(businessIdParam).toString(), s1 -> s1));
-
-			if (businessObjects.length() > 0 && processInstances.size() > 0) {
-				processInstanceMap.keySet().forEach(pinstance -> {
-					Inbox inbox = new Inbox();
-					inbox.setProcessInstance(processInstanceMap.get(pinstance));
-					inbox.setBusinessObject(toMap((JSONObject) businessMap.get(pinstance)));
-					inboxes.add(inbox);
-				});
-			}
-
+			List<String> roles = requestInfo.getUserInfo().getRoles().stream().map(Role::getCode).toList();
+			Map<String, List<String>> tenantAndApplnNumbersMap = new HashMap<>();
+			prepareModuleSearch(ctx);
+			statusCountMap = handler.enrichStatusCountPreFetch(ctx, statusCountMap, tenantAndApplnNumbersMap, roles,
+					inputStatuses);
+			int count = handler.fetchCount(ctx);
+			if (count >= 0)
+				ctx.setTotalCount(count);
+			handler.fetchApplicationIds(ctx);
+			if (!ctx.isSearchResultEmpty())
+				handler.paramsToRemove().forEach(ctx.getModuleSearchCriteria()::remove);
+			inboxes = inboxAssembler.assemble(ctx, handler, tenantAndApplnNumbersMap, roles);
 		}
 
-		// log.info("businessServiceName.contains(FSM_MODULE) ::: " +
-		// businessServiceName.contains(FSM_MODULE));
+		PostAssembleResult result = handler.enrichStatusCountPostAssemble(ctx, statusCountMap, inputStatuses, inboxes,
+				ctx.getTotalCount());
 
-		if (!ObjectUtils.isEmpty(processCriteria.getModuleName())
-				&& processCriteria.getModuleName().equalsIgnoreCase(FSMConstants.FSM_MODULE)) {
-
-			List<String> applicationStatus = new ArrayList<>();
-			applicationStatus.add(WAITING_FOR_DISPOSAL_STATE);
-			applicationStatus.add(DISPOSED_STATE);
-			List<Map<String, Object>> vehicleResponse = fetchVehicleTripResponse(criteria, requestInfo,
-					applicationStatus);
-			BusinessService businessService = workflowService.getBusinessService(criteria.getTenantId(), requestInfo,
-					FSM_VEHICLE_TRIP_MODULE);
-			// log.info("businessService :::: " + businessService);
-			populateStatusCountMap(statusCountMap, vehicleResponse, businessService);
-
-			for (HashMap<String, Object> vTripMap : statusCountMap) {
-				if ((WAITING_FOR_DISPOSAL_STATE.equals(vTripMap.get(APPLICATIONSTATUS))
-						|| DISPOSED_STATE.equals(vTripMap.get(APPLICATIONSTATUS)))
-						&& inputStatuses.contains(vTripMap.get(STATUSID))) {
-					totalCount += ((int) vTripMap.get(COUNT));
-				}
-			}
-			//System.out.println("test11  "+totalCount);
-			List<String> requiredApplications = new ArrayList<>();
-			inboxes.forEach(inbox -> {
-				ProcessInstance inboxProcessInstance = inbox.getProcessInstance();
-				if (null != inboxProcessInstance && null != inboxProcessInstance.getState()) {
-					String appStatus = inboxProcessInstance.getState().getApplicationStatus();
-					if (DSO_INPROGRESS_STATE.equals(appStatus) || CITIZEN_FEEDBACK_PENDING_STATE.equals(appStatus)
-							|| COMPLETED_STATE.equals(appStatus)) {
-						requiredApplications.add(inboxProcessInstance.getBusinessId());
-					}
-				}
-			});
-			// log.info("requiredApplications :::: " + requiredApplications);
-
-			List<VehicleTripDetail> vehicleTripDetail = fetchVehicleStatusForApplication(requiredApplications,
-					requestInfo, criteria.getTenantId());
-			// log.info("vehicleTripDetail :::: " + vehicleTripDetail);
-			inboxes.forEach(inbox -> {
-				if (null != inbox && null != inbox.getProcessInstance()
-						&& null != inbox.getProcessInstance().getBusinessId()) {
-					List<VehicleTripDetail> vehicleTripDetails = vehicleTripDetail.stream()
-							.filter(trip -> inbox.getProcessInstance().getBusinessId().equals(trip.getReferenceNo()))
-							.collect(Collectors.toList());
-					Map<String, Object> vehicleBusinessObject = inbox.getBusinessObject();
-					vehicleBusinessObject.put(VEHICLE_LOG, vehicleTripDetails);
-				}
-			});
-			// log.info("CollectionUtils.isEmpty(inboxes) :::: " +
-			// CollectionUtils.isEmpty(inboxes));
-			if (CollectionUtils.isEmpty(inboxes) && totalCount > 0
-					&& !moduleSearchCriteria.containsKey("applicationNos")) {
-				inputStatuses = inputStatuses.stream().filter(x -> x != null).collect(Collectors.toList());
-				List<String> fsmApplicationList = fetchVehicleStateMap(inputStatuses, requestInfo,
-						criteria.getTenantId(), criteria.getLimit(), criteria.getOffset());
-				moduleSearchCriteria.put("applicationNos", fsmApplicationList);
-				moduleSearchCriteria.put("applicationStatus", requiredApplications);
-//				moduleSearchCriteria.put("offset", criteria.getOffset());
-//	            moduleSearchCriteria.put("limit", criteria.getLimit());
-				processCriteria.setBusinessIds(fsmApplicationList);
-				processCriteria.setStatus(null);
-				ProcessInstanceResponse processInstanceResponse = workflowService.getProcessInstance(processCriteria,
-						requestInfo);
-				// log.info("processInstanceResponse :::: " + processInstanceResponse);
-				List<ProcessInstance> vehicleProcessInstances = processInstanceResponse.getProcessInstances();
-				Map<String, ProcessInstance> vehicleProcessInstanceMap = vehicleProcessInstances.stream()
-						.collect(Collectors.toMap(ProcessInstance::getBusinessId, Function.identity()));
-				JSONArray vehicleBusinessObjects = fetchModuleObjects(moduleSearchCriteria, businessServiceName,
-						criteria.getTenantId(), requestInfo, srvMap);
-				String businessIdParam = srvMap.get("businessIdProperty");
-				// log.info("businessIdParam :::: " + businessIdParam);
-				Map<String, Object> vehicleBusinessMap = StreamSupport
-						.stream(vehicleBusinessObjects.spliterator(), false)
-						.collect(Collectors.toMap(s1 -> ((JSONObject) s1).get(businessIdParam).toString(), s1 -> s1,
-								(e1, e2) -> e1, LinkedHashMap::new));
-				// log.info("businessIdParam :::: " + businessIdParam);
-				// log.info("vehicleBusinessObjects.length() :::: " +
-				// vehicleBusinessObjects.length());
-				// log.info("vehicleProcessInstances.size() :::: " +
-				// vehicleProcessInstances.size());
-
-				if (vehicleBusinessObjects.length() > 0 && vehicleProcessInstances.size() > 0) {
-					// log.info("vehicleBusinessObjects.length() :::: " +
-					// vehicleBusinessObjects.length());
-					// log.info("vehicleProcessInstances.size() :::: " +
-					// vehicleProcessInstances.size());
-					fsmApplicationList.forEach(busiessKey -> {
-//						if(null != vehicleProcessInstanceMap.get(busiessKey)) {
-						Inbox inbox = new Inbox();
-						inbox.setProcessInstance(vehicleProcessInstanceMap.get(busiessKey));
-						inbox.setBusinessObject(toMap((JSONObject) vehicleBusinessMap.get(busiessKey)));
-						inboxes.add(inbox);
-//						}
-					});
-				}
-			}
-
-			// SAN-920: Logic for aggregating the statuses of Pay now and post pay
-			// application
-			List<HashMap<String, Object>> aggregateStatusCountMap = new ArrayList<>();
-			for (HashMap<String, Object> statusCountEntry : statusCountMap) {
-				HashMap<String, Object> tempStatusMap = new HashMap<>();
-				boolean matchFound = false;
-				for (HashMap<String, Object> aggrMapInstance : aggregateStatusCountMap) {
-
-					String statusMapAppStatus = (String) statusCountEntry.get("applicationstatus");
-					String aggrMapAppStatus = (String) aggrMapInstance.get("applicationstatus");
-
-					if (aggrMapAppStatus.equalsIgnoreCase(statusMapAppStatus)) {
-						aggrMapInstance.put(COUNT,
-								((Integer) statusCountEntry.get(COUNT) + (Integer) aggrMapInstance.get(COUNT)));
-						aggrMapInstance.put(APPLICATIONSTATUS, (String) statusCountEntry.get(APPLICATIONSTATUS));
-						aggrMapInstance.put(BUSINESS_SERVICE_PARAM,
-								(String) statusCountEntry.get(BUSINESS_SERVICE_PARAM) + ","
-										+ (String) aggrMapInstance.get(BUSINESS_SERVICE_PARAM));
-						aggrMapInstance.put(STATUSID,
-								(String) statusCountEntry.get(STATUSID) + "," + (String) aggrMapInstance.get(STATUSID));
-						matchFound = true;
-						break;
-					} else {
-						tempStatusMap.put(COUNT, (Integer) statusCountEntry.get(COUNT));
-						tempStatusMap.put(APPLICATIONSTATUS, (String) statusCountEntry.get(APPLICATIONSTATUS));
-						tempStatusMap.put(BUSINESS_SERVICE_PARAM,
-								(String) statusCountEntry.get(BUSINESS_SERVICE_PARAM));
-						tempStatusMap.put(STATUSID, (String) statusCountEntry.get(STATUSID));
-
-					}
-				}
-				if (ObjectUtils.isEmpty(aggregateStatusCountMap)) {
-					aggregateStatusCountMap.add(statusCountEntry);
-				} else {
-					if (!matchFound) {
-						aggregateStatusCountMap.add(tempStatusMap);
-					}
-				}
-			}
-
-			statusCountMap = aggregateStatusCountMap;
-			// log.info("removeStatusCountMap:: "+ new Gson().toJson(statusCountMap));
-
-		}
-		log.info("statusCountMap size :::: " + statusCountMap.size());
-
-
-
-		if(wtApplicationNumbers!=null) {
-
-			if (processCriteria.getBusinessService().contains("watertanker-fixedpoint")) {
-				Object fromDateObj = moduleSearchCriteria.get("fromDate");
-				Object toDateObj = moduleSearchCriteria.get("toDate");
-
-				Long fromDate;
-				Long toDate;
-
-				if (fromDateObj != null && !fromDateObj.toString().isEmpty()) {
-					fromDate = Long.valueOf(fromDateObj.toString());
-				} else {
-
-					fromDate = null;
-				}
-
-				if (toDateObj != null && !toDateObj.toString().isEmpty()) {
-					toDate = Long.valueOf(toDateObj.toString());
-				} else {
-					toDate = null;
-				}
-
-
-				if (mobileStr == null && bookingStr == null && fromDate == null && toDate == null) {
-
-				} else
-					totalCount = wtApplicationNumbers.size();
-
-			} else {
-				if (mobileStr == null && bookingStr == null) {
-
-				} else
-					totalCount = wtApplicationNumbers.size();
-			}
-		}
-
-
-		if (processCriteria != null && !ObjectUtils.isEmpty(processCriteria.getModuleName())
-				&& (processCriteria.getModuleName().equals(REQUEST_SERVICE_WATER_TANKER)
-				|| processCriteria.getModuleName().equals("request-service.water_tanker_fixedpoint")
-				|| processCriteria.getModuleName().equals("request-service.watertanker_fixedpoint"))) {
-
-			Map<String, Integer> exactCounts = WTInboxFilterService.fetchStatusCounts(criteria, requestInfo);
-
-			if (exactCounts != null && !exactCounts.isEmpty()) {
-				List<HashMap<String, Object>> wtStatusCountMap = new ArrayList<>();
-				for (Map.Entry<String, Integer> entry : exactCounts.entrySet()) {
-					HashMap<String, Object> map = new HashMap<>();
-					map.put("applicationstatus", entry.getKey());
-					map.put("statusid", entry.getKey());
-					map.put("businessservice", processCriteria.getBusinessService().get(0));
-					map.put("count", entry.getValue());
-					wtStatusCountMap.add(map);
-				}
-
-				statusCountMap = wtStatusCountMap;
-				totalCount = exactCounts.values().stream().mapToInt(Integer::intValue).sum();
-			}
-
-			response.setStatusCounts(exactCounts);
-		}
-		response.setTotalCount(totalCount);
-		response.setNearingSlaCount(nearingSlaProcessCount);
-		response.setStatusMap(statusCountMap);
+		InboxResponse response = new InboxResponse();
+		response.setTotalCount(result.totalCount());
+		response.setNearingSlaCount(nearingSlaCount);
+		response.setStatusMap(result.statusCountMap());
+		response.setStatusCounts(ctx.getStatusCounts());
 		response.setItems(inboxes);
 		return response;
 	}
 
-	/**
-	 * @param businessServiceSlaMap
-	 * @param data                  -- application object
-	 * @return Description : Calculate ServiceSLA for each application for WS and SW
-	 */
-	private Long getApplicationServiceSla(Map<String, Long> businessServiceSlaMap, Object data) {
-
-		Long currentDate = System.currentTimeMillis(); // current time
-		ObjectMapper mapper = new ObjectMapper();
-		Map<String, Object> properties = mapper.convertValue(data, Map.class);
-		Map<String, Object> additionalDetails = (Map<String, Object>) properties.get("additionalDetails");
-		if (!ObjectUtils.isEmpty(additionalDetails.get("appCreatedDate"))
-				|| !Objects.isNull(additionalDetails.get("appCreatedDate"))) {
-			Long createdTime = ((Number) additionalDetails.get("appCreatedDate")).longValue();
-			Map<String, Object> history = (LinkedHashMap<String, Object>) ((ArrayList) properties.get("history"))
-					.get(0);
-			String businessService = (String) history.get("businessService");
-			Long businessServiceSLA = businessServiceSlaMap.get(businessService);
-
-			return Long.valueOf(
-					Math.round((businessServiceSLA - (currentDate - createdTime)) / ((double) (24 * 60 * 60 * 1000))));
-		}
-		return null;
+	/** An operator of cleaning vehicles must be registered as a vendor, the inbox is refused otherwise */
+	private void checkVendorOfDso(InboxSearchCriteria criteria, RequestInfo requestInfo) {
+		if (!FSMConstants.FSM_DSO.equals(requestInfo.getUserInfo().getRoles().get(0).getCode()))
+			return;
+		Map<String, Object> search = Map.of(TENANT_ID_PARAM, criteria.getTenantId(), FSMConstants.OWNER_ID,
+				requestInfo.getUserInfo().getUuid());
+		Object vendors = restTemplate.postForObject(config.getSearcherHost() + config.getFsmInboxDSoIDEndpoint(),
+				Map.of(REQUESTINFO_PARAM, requestInfo, SEARCH_CRITERIA_PARAM, search), Map.class);
+		JsonPath.read(vendors, "$.vendor[0].id");
 	}
 
-	/**
-	 * Calculate state-level remaining SLA in days for WS and SW inbox items.
-	 */
-	@SuppressWarnings("unchecked")
-	private Long getApplicationStateSla(Map<String, Map<String, Long>> stateSlaMap, Object data) {
-		try {
-			if (data == null) {
-				return null;
-			}
-			Long currentDate = System.currentTimeMillis();
-			Map<String, Object> properties = mapper.convertValue(data, Map.class);
-			if (properties == null || !(properties.get("history") instanceof List)) {
-				return null;
-			}
-			List<Object> historyList = (List<Object>) properties.get("history");
-			if (CollectionUtils.isEmpty(historyList) || !(historyList.get(0) instanceof Map)) {
-				return null;
-			}
-			Map<String, Object> history = (Map<String, Object>) historyList.get(0);
-			if (!(history.get("auditDetails") instanceof Map)) {
-				return null;
-			}
-			Map<String, Object> auditDetails = (Map<String, Object>) history.get("auditDetails");
-			if (!(auditDetails.get("lastModifiedTime") instanceof Number)) {
-				return null;
-			}
-			Long lastModifiedTime = ((Number) auditDetails.get("lastModifiedTime")).longValue();
-
-			Long stateSlaMs = null;
-			if (history.get("stateSla") instanceof Number) {
-				stateSlaMs = ((Number) history.get("stateSla")).longValue();
-			} else {
-				String businessService = history.get("businessService") instanceof String
-						? (String) history.get("businessService")
-						: null;
-				String currentState = null;
-				if (history.get("state") instanceof Map) {
-					Object stateNameObj = ((Map<String, Object>) history.get("state")).get("state");
-					if (stateNameObj instanceof String) {
-						currentState = (String) stateNameObj;
-					}
-				}
-				if (businessService != null && currentState != null && stateSlaMap != null) {
-					stateSlaMs = stateSlaMap.getOrDefault(businessService, Collections.emptyMap()).get(currentState);
-				}
-			}
-
-			if (stateSlaMs == null) {
-				return null;
-			}
-
-			long remainingMs = stateSlaMs - (currentDate - lastModifiedTime);
-			if (remainingMs > 0) {
-				return Long.valueOf((long) Math.ceil(remainingMs / ((double) (24 * 60 * 60 * 1000))));
-			}
-			return Long.valueOf((long) Math.floor(remainingMs / ((double) (24 * 60 * 60 * 1000))));
-		} catch (Exception e) {
-			log.warn("Failed to calculate stateSLA for inbox item: {}", e.getMessage());
-			return null;
-		}
+	/** Counts for all statuses and persons, whatever the user has chosen to see */
+	private List<HashMap<String, Object>> fetchAllStatusCounts(ProcessInstanceSearchCriteria processCriteria,
+			RequestInfo requestInfo) {
+		String moduleName = processCriteria.getModuleName();
+		String assignee = processCriteria.getAssignee();
+		processCriteria.setAssignee(null);
+		processCriteria.setStatus(null);
+		List<HashMap<String, Object>> statusCountMap = workflowService.getProcessStatusCount(requestInfo,
+				processCriteria);
+		processCriteria.setModuleName(moduleName);
+		processCriteria.setAssignee(assignee == null ? "" : assignee);
+		return statusCountMap;
 	}
 
-	public List<String> fetchVehicleStateMap(List<String> inputStatuses, RequestInfo requestInfo, String tenantId,
-											 Integer limit, Integer offSet) {
-		VehicleTripSearchCriteria vehicleTripSearchCriteria = new VehicleTripSearchCriteria();
-		vehicleTripSearchCriteria.setApplicationStatus(inputStatuses);
-		vehicleTripSearchCriteria.setTenantId(tenantId);
-		vehicleTripSearchCriteria.setLimit(limit);
-		vehicleTripSearchCriteria.setOffset(offSet);
-		StringBuilder url = new StringBuilder(config.getFsmHost());
-		url.append(config.getFetchApplicationIds());
+	/** Without any search field the workflow gives the applications of this page, and the module their records */
+	private List<Inbox> fetchInboxesFromWorkflow(InboxContext ctx) {
+		InboxSearchCriteria criteria = ctx.getCriteria();
+		ProcessInstanceSearchCriteria processCriteria = criteria.getProcessSearchCriteria();
+		processCriteria.setOffset(criteria.getOffset());
+		processCriteria.setLimit(criteria.getLimit());
+		Map<String, ProcessInstance> processMap = workflowService
+				.getProcessInstance(processCriteria, ctx.getRequestInfo()).getProcessInstances().stream()
+				.collect(Collectors.toMap(ProcessInstance::getBusinessId, Function.identity()));
 
-		Object result = serviceRequestRepository.fetchResult(url, vehicleTripSearchCriteria);
-		VehicleCustomResponse response = null;
-		try {
-			response = mapper.convertValue(result, VehicleCustomResponse.class);
-			if (null != response && null != response.getApplicationIdList()) {
-				System.out.println("size ::::  " + response.getApplicationIdList().size());
-				;
-				return response.getApplicationIdList();
-			}
-		} catch (IllegalArgumentException e) {
-			throw new CustomException(ErrorConstants.PARSING_ERROR, "Failed to parse response of ProcessInstance");
-		}
-		return new ArrayList<>();
-	}
+		HashMap<String, Object> search = new HashMap<>();
+		search.put(ctx.getSrvMap().get("applNosParam"), String.join(",", processMap.keySet()));
+		search.put("tenantId", criteria.getTenantId());
+		search.put("limit", -1);
+		ctx.setModuleSearchCriteria(search);
+		JSONArray records = moduleSearchService.fetchModuleObjects(search, processCriteria.getBusinessService(),
+				criteria.getTenantId(), ctx.getRequestInfo(), ctx.getSrvMap());
+		String businessIdParam = ctx.getSrvMap().get("businessIdProperty");
+		Map<String, Object> recordMap = StreamSupport.stream(records.spliterator(), false).collect(
+				Collectors.toMap(record -> ((JSONObject) record).get(businessIdParam).toString(), record -> record));
 
-	/**
-	 * @param requiredApplications
-	 * @return Description : Fetch the vehicle_trip_detail by list of reference no.
-	 */
-	private List<VehicleTripDetail> fetchVehicleStatusForApplication(List<String> requiredApplications,
-																	 RequestInfo requestInfo, String tenantId) {
-		VehicleTripSearchCriteria vehicleTripSearchCriteria = new VehicleTripSearchCriteria();
-		vehicleTripSearchCriteria.setApplicationNos(requiredApplications);
-		vehicleTripSearchCriteria.setTenantId(tenantId);
-		return fetchVehicleTripDetailsByReferenceNo(vehicleTripSearchCriteria, requestInfo);
-	}
-
-	public List<VehicleTripDetail> fetchVehicleTripDetailsByReferenceNo(
-			VehicleTripSearchCriteria vehicleTripSearchCriteria, RequestInfo requestInfo) {
-		StringBuilder url = new StringBuilder(config.getVehicleHost());
-		url.append(config.getVehicleSearchTripPath());
-		Object result = serviceRequestRepository.fetchResult(url, vehicleTripSearchCriteria);
-		VehicleTripDetailResponse response = null;
-		try {
-			response = mapper.convertValue(result, VehicleTripDetailResponse.class);
-			if (null != response && null != response.getVehicleTripDetail()) {
-				System.out.println("size ::::  " + response.getVehicleTripDetail().size());
-				;
-				return response.getVehicleTripDetail();
-			}
-		} catch (IllegalArgumentException e) {
-			throw new CustomException(ErrorConstants.PARSING_ERROR, "Failed to parse response of ProcessInstance");
-		}
-		return new ArrayList<>();
-	}
-
-	private void populateStatusCountMap(List<HashMap<String, Object>> statusCountMap,
-										List<Map<String, Object>> vehicleResponse, BusinessService businessService) {
-
-		if (!CollectionUtils.isEmpty(vehicleResponse) && businessService != null) {
-			List<State> appStates = businessService.getStates();
-
-			for (State appState : appStates) {
-
-				vehicleResponse.forEach(trip -> {
-
-					HashMap<String, Object> vehicleTripStatusMp = new HashMap<>();
-					if (trip.get(APPLICATIONSTATUS).equals(appState.getApplicationStatus())) {
-
-						vehicleTripStatusMp.put(COUNT, trip.get(COUNT));
-						vehicleTripStatusMp.put(APPLICATIONSTATUS, appState.getApplicationStatus());
-						vehicleTripStatusMp.put(STATUSID, appState.getUuid());
-						vehicleTripStatusMp.put(BUSINESS_SERVICE_PARAM, FSM_VEHICLE_TRIP_MODULE);
-					}
-
-					if (MapUtils.isNotEmpty(vehicleTripStatusMp))
-						statusCountMap.add(vehicleTripStatusMp);
-				});
-			}
-		}
-	}
-
-	private List<Map<String, Object>> fetchVehicleTripResponse(InboxSearchCriteria criteria, RequestInfo requestInfo,
-															   List<String> applicationStatus) {
-
-		VehicleSearchCriteria vehicleTripSearchCriteria = new VehicleSearchCriteria();
-
-		vehicleTripSearchCriteria.setApplicationStatus(applicationStatus);
-
-		vehicleTripSearchCriteria.setTenantId(criteria.getTenantId());
-
-		List<Map<String, Object>> vehicleResponse = null;
-		VehicleCustomResponse vehicleCustomResponse = fetchApplicationCount(vehicleTripSearchCriteria, requestInfo);
-		if (null != vehicleCustomResponse && null != vehicleCustomResponse.getApplicationStatusCount()) {
-			vehicleResponse = vehicleCustomResponse.getApplicationStatusCount();
-		} else {
-			vehicleResponse = new ArrayList<Map<String, Object>>();
-		}
-
-		return vehicleResponse;
-	}
-
-	public VehicleCustomResponse fetchApplicationCount(VehicleSearchCriteria criteria, RequestInfo requestInfo) {
-		StringBuilder url = new StringBuilder(config.getVehicleHost());
-		url.append(config.getVehicleApplicationStatusCountPath());
-		Object result = serviceRequestRepository.fetchResult(url, criteria);
-		VehicleCustomResponse resposne = null;
-		try {
-			resposne = mapper.convertValue(result, VehicleCustomResponse.class);
-		} catch (IllegalArgumentException e) {
-			throw new CustomException(ErrorConstants.PARSING_ERROR, "Failed to parse response of ProcessInstance");
-		}
-		return resposne;
-	}
-
-	/*
-	 * private String fetchUserUUID(String mobileNumber, RequestInfo requestInfo,
-	 * String tenantId) { StringBuilder uri = new StringBuilder();
-	 * uri.append(userHost).append(userSearchEndpoint); Map<String, Object>
-	 * userSearchRequest = new HashMap<>(); userSearchRequest.put("RequestInfo",
-	 * requestInfo); userSearchRequest.put("tenantId", tenantId);
-	 * userSearchRequest.put("userType", "CITIZEN");
-	 * userSearchRequest.put("userName", mobileNumber); String uuid = ""; try {
-	 * Object user = serviceRequestRepository.fetchResult(uri, userSearchRequest);
-	 * if(null != user) { uuid = JsonPath.read(user, "$.user[0].uuid"); }else {
-	 * log.error("Service returned null while fetching user for username - " +
-	 * mobileNumber); } }catch(Exception e) {
-	 * log.error("Exception while fetching user for username - " + mobileNumber);
-	 * log.error("Exception trace: ", e); } return uuid; }
-	 */
-
-	private Map<String, String> fetchAppropriateServiceMap(List<String> businessServiceName, String moduleName) {
-		StringBuilder appropriateKey = new StringBuilder();
-		for (String businessServiceKeys : config.getServiceSearchMapping().keySet()) {
-			if (businessServiceKeys.contains(businessServiceName.get(0))) {
-				appropriateKey.append(businessServiceKeys);
-				break;
-			}
-		}
-		if (ObjectUtils.isEmpty(appropriateKey)) {
-			throw new CustomException("EG_INBOX_SEARCH_ERROR",
-					"Inbox service is not configured for the provided business services");
-		}
-		// SAN-920: Added check for enabling multiple business services only for FSM
-		// module
-		for (String inputBusinessService : businessServiceName) {
-			if (!FSMConstants.FSM_MODULE.equalsIgnoreCase(moduleName)) {
-				if (!appropriateKey.toString().contains(inputBusinessService)) {
-					throw new CustomException("EG_INBOX_SEARCH_ERROR", "Cross module search is NOT allowed.");
-				}
-			}
-
-		}
-		return config.getServiceSearchMapping().get(appropriateKey.toString());
-	}
-
-	private JSONArray fetchModuleObjects(HashMap moduleSearchCriteria, List<String> businessServiceName,
-										 String tenantId, RequestInfo requestInfo, Map<String, String> srvMap) {
-		JSONArray resutls = null;
-		//System.out.println("1   ");
-		if (CollectionUtils.isEmpty(srvMap) || StringUtils.isEmpty(srvMap.get("searchPath"))) {
-			throw new CustomException(ErrorConstants.INVALID_MODULE_SEARCH_PATH,
-					"search path not configured for the businessService : " + businessServiceName);
-		}
-		StringBuilder url = new StringBuilder(srvMap.get("searchPath"));
-		url.append("?tenantId=").append(tenantId);
-
-		if (moduleSearchCriteria.containsKey("status")) { // for pet-service
-			if (businessServiceName.contains("ptr")) {
-				moduleSearchCriteria.remove("status");
-			}
-		} // for pet-service
-
-
-		if (businessServiceName.contains("asset-create")) {
-			if (moduleSearchCriteria.containsKey("offset")) {
-				moduleSearchCriteria.put("offset", 0);
-			}
-
-		}
-		//System.out.println("2     ");
-		Set<String> searchParams = moduleSearchCriteria.keySet();
-		searchParams.forEach((param) -> {
-
-			if (!param.equalsIgnoreCase("tenantId")) {
-
-				if (moduleSearchCriteria.get(param) instanceof Collection) {
-					url.append("&").append(param).append("=");
-					url.append(StringUtils
-							.arrayToDelimitedString(((Collection<?>) moduleSearchCriteria.get(param)).toArray(), ","));
-				} else if (param.equalsIgnoreCase("appStatus")) {
-					url.append("&").append("applicationStatus").append("=")
-							.append(moduleSearchCriteria.get(param).toString());
-				} else if (param.equalsIgnoreCase("consumerNo")) {
-					url.append("&").append("connectionNumber").append("=")
-							.append(moduleSearchCriteria.get(param).toString());
-				}else if (null != moduleSearchCriteria.get(param)) {
-					url.append("&").append(param).append("=").append(moduleSearchCriteria.get(param).toString());
-				}
-			}
+		List<Inbox> inboxes = new ArrayList<>();
+		if (recordMap.isEmpty())
+			return inboxes;
+		processMap.forEach((applicationNumber, process) -> {
+			Inbox inbox = new Inbox();
+			inbox.setProcessInstance(process);
+			inbox.setBusinessObject(ModuleSearchService.toMap((JSONObject) recordMap.get(applicationNumber)));
+			inboxes.add(inbox);
 		});
-
-		log.info("\nfetchModuleObjects URL :::: " + url.toString());
-       //System.out.println(url+" ");
-		//System.out.println(requestInfo+" ");
-		RequestInfoWrapper requestInfoWrapper = RequestInfoWrapper.builder().requestInfo(requestInfo).build();
-		Object result = serviceRequestRepository.fetchResult(url, requestInfoWrapper);
-
-
-		//System.out.println("yyy   "+result);
-		LinkedHashMap responseMap;
-		try {
-			responseMap = mapper.convertValue(result, LinkedHashMap.class);
-		} catch (IllegalArgumentException e) {
-			throw new CustomException(ErrorConstants.PARSING_ERROR,
-					"Failed to parse response of ProcessInstance Count");
-		}
-		//System.out.println("yyy   "+responseMap);
-		JSONObject jsonObject = new JSONObject(responseMap);
-
-		//System.out.println("test  "+srvMap);
-
-		try {
-			resutls = (JSONArray) jsonObject.getJSONArray(srvMap.get("dataRoot"));
-		} catch (Exception e) {
-			throw new CustomException(ErrorConstants.INVALID_MODULE_DATA,
-					" search api could not find data in dataroot " + srvMap.get("dataRoot"));
-		}
-
-		return resutls;
+		return inboxes;
 	}
 
-	public static Map<String, Object> toMap(JSONObject object) throws JSONException {
-		Map<String, Object> map = new HashMap<String, Object>();
+	/** Adds to the search of the module the page and the states the user may act on, and notes the time limits */
+	private void prepareModuleSearch(InboxContext ctx) {
+		InboxSearchCriteria criteria = ctx.getCriteria();
+		ProcessInstanceSearchCriteria processCriteria = criteria.getProcessSearchCriteria();
+		HashMap<String, Object> search = ctx.getModuleSearchCriteria();
+		search.put("tenantId", criteria.getTenantId());
+		search.put("offset", criteria.getOffset());
+		search.put("limit", criteria.getLimit());
 
-		if (object == null) {
-			return map;
+		List<BusinessService> businessServices = new ArrayList<>();
+		for (String name : processCriteria.getBusinessService()) {
+			BusinessService businessService = workflowService.getBusinessService(criteria.getTenantId(),
+					ctx.getRequestInfo(), name);
+			businessServices.add(businessService);
+			ctx.getBusinessServiceSlaMap().put(businessService.getBusinessService(),
+					businessService.getBusinessServiceSla());
+			ctx.getStateSlaMap().put(businessService.getBusinessService(), slaByState(businessService));
 		}
-		Iterator<String> keysItr = object.keys();
-		while (keysItr.hasNext()) {
-			String key = keysItr.next();
-			Object value = object.get(key);
 
-			if (value instanceof JSONArray) {
-				value = toList((JSONArray) value);
-			}
-
-			else if (value instanceof JSONObject) {
-				value = toMap((JSONObject) value);
-			}
-			map.put(key, value);
-		}
-		return map;
+		HashMap<String, String> statusIdNameMap = workflowService.getActionableStatusesForRole(ctx.getRequestInfo(),
+				businessServices, processCriteria);
+		ctx.setStatusIdNameMap(statusIdNameMap);
+		if (statusIdNameMap.isEmpty())
+			return;
+		String statusParam = ctx.getSrvMap().get("applsStatusParam");
+		List<String> statuses = CollectionUtils.isEmpty(processCriteria.getStatus())
+				? new ArrayList<>(statusIdNameMap.values())
+				: processCriteria.getStatus().stream().map(statusIdNameMap::get).collect(Collectors.toList());
+		search.put(ObjectUtils.isEmpty(statusParam) ? "applicationStatus" : statusParam,
+				StringUtils.collectionToCommaDelimitedString(statuses));
 	}
 
-	public static List<Object> toList(JSONArray array) throws JSONException {
-		List<Object> list = new ArrayList<Object>();
-		for (int i = 0; i < array.length(); i++) {
-			Object value = array.get(i);
-			if (value instanceof JSONArray) {
-				value = toList((JSONArray) value);
-			}
-
-			else if (value instanceof JSONObject) {
-				value = toMap((JSONObject) value);
-			}
-			list.add(value);
-		}
-		return list;
+	private static Map<String, Long> slaByState(BusinessService businessService) {
+		Map<String, Long> slaByState = new HashMap<>();
+		if (businessService.getStates() != null)
+			for (State state : businessService.getStates())
+				if (state.getState() != null && state.getSla() != null)
+					slaByState.put(state.getState(), state.getSla());
+		return slaByState;
 	}
-
-	private Map<String, String> fetchAppropriateServiceSearchMap(String businessServiceName, String moduleName) {
-		StringBuilder appropriateKey = new StringBuilder();
-		for (String businessServiceKeys : config.getBsServiceSearchMapping().keySet()) {
-			if (businessServiceKeys.contains(businessServiceName)) {
-				appropriateKey.append(businessServiceKeys);
-				break;
-			}
-		}
-		if (ObjectUtils.isEmpty(appropriateKey)) {
-			throw new CustomException("EG_INBOX_SEARCH_ERROR",
-					"Inbox service is not configured for the provided business services");
-		}
-		return config.getBsServiceSearchMapping().get(appropriateKey.toString());
-	}
-
-	private JSONArray fetchModuleSearchObjects(HashMap moduleSearchCriteria, List<String> businessServiceName,
-											   String tenantId, RequestInfo requestInfo, Map<String, String> srvMap) {
-		JSONArray results = null;
-
-		if (CollectionUtils.isEmpty(srvMap) || StringUtils.isEmpty(srvMap.get("searchPath"))) {
-			throw new CustomException(ErrorConstants.INVALID_MODULE_SEARCH_PATH,
-					"search path not configured for the businessService : " + businessServiceName);
-		}
-		StringBuilder url = new StringBuilder(srvMap.get("searchPath"));
-		url.append("?tenantId=").append(tenantId);
-
-		Set<String> searchParams = moduleSearchCriteria.keySet();
-
-		searchParams.forEach((param) -> {
-
-			if (!param.equalsIgnoreCase("tenantId")) {
-				if (param.equalsIgnoreCase("limit"))
-					return;
-
-				if (moduleSearchCriteria.get(param) instanceof Collection) {
-					url.append("&").append(param).append("=");
-					url.append(StringUtils
-							.arrayToDelimitedString(((Collection<?>) moduleSearchCriteria.get(param)).toArray(), ","));
-				} else if (null != moduleSearchCriteria.get(param)) {
-					url.append("&").append(param).append("=").append(moduleSearchCriteria.get(param).toString());
-				}
-			}
-		});
-
-		log.info("\nfetchModulSearcheObjects URL :::: " + url.toString());
-
-		RequestInfoWrapper requestInfoWrapper = RequestInfoWrapper.builder().requestInfo(requestInfo).build();
-		Object result = serviceRequestRepository.fetchResult(url, requestInfoWrapper);
-
-		LinkedHashMap responseMap;
-		try {
-			responseMap = mapper.convertValue(result, LinkedHashMap.class);
-		} catch (IllegalArgumentException e) {
-			throw new CustomException(ErrorConstants.PARSING_ERROR,
-					"Failed to parse response of ProcessInstance Count");
-		}
-
-		JSONObject jsonObject = new JSONObject(responseMap);
-
-		try {
-			results = (JSONArray) jsonObject.getJSONArray(srvMap.get("dataRoot"));
-		} catch (Exception e) {
-			throw new CustomException(ErrorConstants.INVALID_MODULE_DATA, " search api could not find data in serviceMap " + srvMap.get("dataRoot"));
-		}
-
-		return results;
-	}
-
-	public static String normalizeZone(String zone) {
-		if (zone == null) return null;
-		String normalized = zone.toUpperCase().replace("ZRO", "").replaceAll("[^A-Z0-9]", "").trim();
-		return normalized;
-	}
-
-	private boolean isEmployeesListEmpty(Object response) {
-		try {
-			Map<String, Object> respMap = mapper.convertValue(response, Map.class);
-			List<Map<String, Object>> employees = (List<Map<String, Object>>) respMap.get("Employees");
-			return CollectionUtils.isEmpty(employees);
-		} catch (Exception e) {
-			return true;
-		}
-	}
-
-	public List<String> getEmployeeZones(RequestInfo requestInfo, String tenantId) {
-		Set<String> zones = new HashSet<>();
-		if (requestInfo == null || requestInfo.getUserInfo() == null) {
-			return new ArrayList<>(zones);
-		}
-		org.egov.common.contract.request.User userInfo = requestInfo.getUserInfo();
-		if (!"EMPLOYEE".equalsIgnoreCase(userInfo.getType())) {
-			return new ArrayList<>(zones);
-		}
-		if (!CollectionUtils.isEmpty(userInfo.getRoles())) {
-			boolean isSuperUser = userInfo.getRoles().stream()
-					.anyMatch(role -> "SUPERUSER".equalsIgnoreCase(role.getCode()));
-			if (isSuperUser) {
-				return new ArrayList<>(zones);
-			}
-		}
-		try {
-			StringBuilder url = new StringBuilder(config.getHrmsHost())
-					.append(config.getHrmsSearchEndpoint())
-					.append("?uuids=").append(userInfo.getUuid());
-			if (!StringUtils.isEmpty(tenantId)) {
-				url.append("&tenantId=").append(tenantId);
-			} else if (!StringUtils.isEmpty(userInfo.getTenantId())) {
-				url.append("&tenantId=").append(userInfo.getTenantId());
-			}
-
-			Object response = serviceRequestRepository.fetchResult(url, RequestInfoWrapper.builder().requestInfo(requestInfo).build());
-			
-			if (response == null || isEmployeesListEmpty(response)) {
-				if (!StringUtils.isEmpty(userInfo.getUserName())) {
-					StringBuilder fallbackUrl = new StringBuilder(config.getHrmsHost())
-							.append(config.getHrmsSearchEndpoint())
-							.append("?codes=").append(userInfo.getUserName());
-					if (!StringUtils.isEmpty(tenantId)) {
-						fallbackUrl.append("&tenantId=").append(tenantId);
-					} else if (!StringUtils.isEmpty(userInfo.getTenantId())) {
-						fallbackUrl.append("&tenantId=").append(userInfo.getTenantId());
-					}
-					response = serviceRequestRepository.fetchResult(fallbackUrl, RequestInfoWrapper.builder().requestInfo(requestInfo).build());
-				}
-			}
-
-			if (response != null) {
-				Map<String, Object> respMap = mapper.convertValue(response, Map.class);
-				List<Map<String, Object>> employees = (List<Map<String, Object>>) respMap.get("Employees");
-				if (!CollectionUtils.isEmpty(employees)) {
-					for (Map<String, Object> emp : employees) {
-						List<Map<String, Object>> jurisdictions = (List<Map<String, Object>>) emp.get("jurisdictions");
-						if (!CollectionUtils.isEmpty(jurisdictions)) {
-							for (Map<String, Object> jur : jurisdictions) {
-								Object isActiveObj = jur.get("isActive");
-								boolean isActive = isActiveObj == null || Boolean.TRUE.equals(isActiveObj);
-								if (isActive) {
-									String rawZone = (String) jur.get("zone");
-									if (!StringUtils.isEmpty(rawZone)) {
-										String normalized = normalizeZone(rawZone);
-										if (!StringUtils.isEmpty(normalized)) {
-											zones.add(normalized);
-										}
-									}
-								}
-							}
-						}
-					}
-				}
-			}
-		} catch (Exception e) {
-			log.error("Error fetching employee zones from HRMS: ", e);
-		}
-		return new ArrayList<>(zones);
-	}
-
 }

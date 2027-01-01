@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TimeZone;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -30,6 +30,9 @@ public class InboxConfiguration {
 	public void initialize() {
 		TimeZone.setDefault(TimeZone.getTimeZone(timeZone));
 	}
+
+	@Value("${employee.zone.required}")
+	private boolean employeeZoneRequired;
 
 	@Value("${workflow.host}")
 	private String workflowHost;
@@ -163,4 +166,22 @@ public class InboxConfiguration {
 
 	@Value("${egov.searcher.tp.search.desc.path}")
 	private String tpInboxSearcherDescEndpoint;
+
+	@Value("${egov.searcher.gc.search.path}")
+	private String gcInboxSearcherEndpoint;
+
+	@Value("${egov.searcher.gc.search.desc.path}")
+	private String gcInboxSearcherDescEndpoint;
+
+	@Value("${egov.searcher.gc.count.path}")
+	private String gcInboxSearcherCountEndpoint;
+
+	@Value("${egov.searcher.fn.search.path}")
+	private String firenocInboxSearcherEndpoint;
+
+	@Value("${egov.searcher.fn.search.desc.path}")
+	private String firenocInboxSearcherDescEndpoint;
+
+	@Value("${egov.searcher.fn.count.path}")
+	private String firenocInboxSearcherCountEndpoint;
 }
