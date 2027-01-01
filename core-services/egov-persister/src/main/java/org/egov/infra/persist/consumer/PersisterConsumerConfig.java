@@ -16,7 +16,6 @@ import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
 import org.springframework.kafka.config.KafkaListenerContainerFactory;
 import org.springframework.kafka.core.ConsumerFactory;
 import org.springframework.kafka.core.DefaultKafkaConsumerFactory;
-import org.springframework.kafka.listener.CommonLoggingErrorHandler;
 import org.springframework.kafka.listener.ConcurrentMessageListenerContainer;
 import org.springframework.kafka.listener.ContainerProperties;
 import org.springframework.kafka.listener.KafkaMessageListenerContainer;
@@ -40,6 +39,9 @@ public class PersisterConsumerConfig {
 
     @Autowired
     private PersisterMessageListener indexerMessageListener;
+
+    @Autowired
+    private PersisterErrorHandler persisterErrorHandler;
 
     @Autowired
     private TopicMap topicMap;
@@ -103,8 +105,7 @@ public class PersisterConsumerConfig {
         log.info("Custom KafkaListenerContainer built...");
 
         KafkaMessageListenerContainer<String, String> container = new KafkaMessageListenerContainer<>(consumerFactory(), properties);
-        // A record that fails is logged and the next one is saved. The default would try it ten times
-        container.setCommonErrorHandler(new CommonLoggingErrorHandler());
+        container.setCommonErrorHandler(persisterErrorHandler);
 
         return container;
     }

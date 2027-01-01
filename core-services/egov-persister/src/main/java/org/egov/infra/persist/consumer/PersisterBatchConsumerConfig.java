@@ -47,6 +47,9 @@ public class PersisterBatchConsumerConfig {
     private BatchMessageListener indexerMessageListener;
 
     @Autowired
+    private PersisterErrorHandler persisterErrorHandler;
+
+    @Autowired
     private TopicMap topicMap;
 
     @Autowired
@@ -118,8 +121,7 @@ public class PersisterBatchConsumerConfig {
         log.info("Custom KafkaListenerContainer built...");
 
         KafkaMessageListenerContainer<String, String> container = new KafkaMessageListenerContainer<>(consumerFactory(), properties);
-        // A record that fails is logged and the next one is saved. The default would try it ten times
-        container.setCommonErrorHandler(new CommonLoggingErrorHandler());
+        container.setCommonErrorHandler(persisterErrorHandler);
 
         return container;
     }
