@@ -15,9 +15,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
-import org.hibernate.validator.constraints.SafeHtml;
+import org.egov.collection.validator.SafeHtml;
 
-import javax.validation.constraints.Size;
+import jakarta.validation.constraints.Size;
 
 @Setter
 @Getter

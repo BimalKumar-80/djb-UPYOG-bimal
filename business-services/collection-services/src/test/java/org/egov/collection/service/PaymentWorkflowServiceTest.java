@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -280,5 +281,64 @@ class PaymentWorkflowServiceTest {
         verify(paymentDetail, atLeast(1)).getAuditDetails();
         verify(paymentDetail, atLeast(1)).getBill();
     }
-}
 
+    @Test
+    void depositedPaymentIsNotSentAsCancelled() {
+        assertTrue(PaymentStatusEnum.DEPOSITED == performAndVerifyTopic(PaymentWorkflow.PaymentAction.REMIT, "payment-update", "payment-cancel"));
+    }
+
+    @Test
+    void cancelledPaymentIsSentAsCancelled() {
+        assertTrue(PaymentStatusEnum.CANCELLED == performAndVerifyTopic(PaymentWorkflow.PaymentAction.CANCEL, "payment-cancel", "payment-update"));
+    }
+
+    @Test
+    void dishonouredPaymentIsSentAsCancelled() {
+        assertTrue(PaymentStatusEnum.DISHONOURED == performAndVerifyTopic(PaymentWorkflow.PaymentAction.DISHONOUR, "payment-cancel", "payment-update"));
+    }
+
+    private PaymentStatusEnum performAndVerifyTopic(PaymentWorkflow.PaymentAction action, String expectedTopic, String otherTopic) {
+        Payment payment = new Payment();
+        payment.setId("42");
+        payment.setTenantId("dl.djb");
+        payment.setTransactionDate(1L);
+        payment.setInstrumentStatus(InstrumentStatusEnum.APPROVED);
+        payment.setPaymentMode(PaymentModeEnum.CHEQUE);
+        payment.setAuditDetails(new AuditDetails());
+        Bill bill = new Bill();
+        bill.setConsumerCode("WS1");
+        bill.setAuditDetails(new AuditDetails());
+        PaymentDetail paymentDetail = new PaymentDetail();
+        paymentDetail.setBill(bill);
+        paymentDetail.setAuditDetails(new AuditDetails());
+        payment.setPaymentDetails(new ArrayList<>(Collections.singletonList(paymentDetail)));
+
+        PaymentRepository paymentRepository = mock(PaymentRepository.class);
+        when(paymentRepository.fetchPayments(any())).thenAnswer(invocation -> new ArrayList<>(Collections.singletonList(payment)));
+        CollectionProducer collectionProducer = mock(CollectionProducer.class);
+        ApplicationProperties applicationProperties = new ApplicationProperties();
+        applicationProperties.setCancelPaymentTopicName("payment-cancel");
+        applicationProperties.setUpdatePaymentTopicName("payment-update");
+        PaymentWorkflowService paymentWorkflowService = new PaymentWorkflowService(paymentRepository,
+                new PaymentWorkflowValidator(), collectionProducer, applicationProperties);
+
+        PaymentWorkflow paymentWorkflow = new PaymentWorkflow();
+        paymentWorkflow.setAction(action);
+        paymentWorkflow.setPaymentId("42");
+        paymentWorkflow.setReason("Reason");
+        paymentWorkflow.setTenantId("dl.djb");
+        RequestInfo requestInfo = new RequestInfo();
+        User user = new User();
+        user.setId(5L);
+        requestInfo.setUserInfo(user);
+        PaymentWorkflowRequest request = new PaymentWorkflowRequest();
+        request.setRequestInfo(requestInfo);
+        request.setPaymentWorkflows(new ArrayList<>(Collections.singletonList(paymentWorkflow)));
+
+        paymentWorkflowService.performWorkflow(request);
+
+        verify(collectionProducer).producer(eq(expectedTopic), any());
+        verify(collectionProducer, never()).producer(eq(otherTopic), any());
+        return payment.getPaymentStatus();
+    }
+}

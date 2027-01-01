@@ -45,7 +45,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import org.egov.collection.model.Payment;
 import org.egov.collection.model.PaymentRequest;
@@ -105,8 +105,9 @@ public class PaymentController {
 						"both of tenantid and businessServices is mandatory for count search");
 			}
 
-			Long count = paymentService.getpaymentcountForBusiness(paymentSearchCriteria.getTenantId(),
-					paymentSearchCriteria.getBusinessServices().iterator().next());
+			String businessService = null != moduleName ? moduleName
+					: paymentSearchCriteria.getBusinessServices().iterator().next();
+			Long count = paymentService.getpaymentcountForBusiness(paymentSearchCriteria.getTenantId(), businessService);
 			ResponseInfo responseInfo = ResponseInfoFactory.createResponseInfoFromRequestInfo(requestInfo, true);
 			responseInfo.setStatus(HttpStatus.OK.toString());
 			
