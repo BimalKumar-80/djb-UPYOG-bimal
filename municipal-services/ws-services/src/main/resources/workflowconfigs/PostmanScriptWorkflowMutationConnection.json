@@ -76,7 +76,7 @@ curl --location --request POST 'https://dev.digit.org/egov-workflow-v2/egov-wf/b
                     ]
                 },
                 {
-                    "sla": 43200000,
+                    "sla": 172800000,
                     "state": "PENDING_FOR_DEALING_ASSISTENCE_VERIFICATION",
                     "applicationStatus": "PENDING_FOR_DEALING_ASSISTENCE_VERIFICATION",
                     "docUploadRequired": false,
@@ -94,7 +94,7 @@ curl --location --request POST 'https://dev.digit.org/egov-workflow-v2/egov-wf/b
                     ]
                 },
                 {
-                    "sla": 43200000,
+                    "sla": 172800000,
                     "state": "PENDING_APPROVAL_FOR_MUTATION",
                     "applicationStatus": "PENDING_APPROVAL_FOR_MUTATION",
                     "docUploadRequired": false,
