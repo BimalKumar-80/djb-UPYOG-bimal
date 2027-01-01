@@ -45,7 +45,8 @@ public class DataUploadApplication
 		ObjectMapper mapper = new ObjectMapper();
 		mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 		mapper.configure(MapperFeature.ACCEPT_CASE_INSENSITIVE_PROPERTIES, true);
-		mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
+		// fields without a value inside a map are kept: the request of the template has to reach the service as it is
+		mapper.setDefaultPropertyInclusion(JsonInclude.Value.construct(JsonInclude.Include.NON_NULL, JsonInclude.Include.ALWAYS));
 		return mapper;
     }
 	

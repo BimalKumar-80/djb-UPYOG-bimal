@@ -38,6 +38,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestClientException;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -489,7 +490,7 @@ public class DataUploadService {
             for (String jsonPath : jsonPathList) {
                 StringBuilder expression = new StringBuilder();
                 String key = dataUploadUtils.getJsonPathKey(jsonPath, expression);
-                documentContext.put(expression.toString(), key, row.get(i));
+                putValue(documentContext, expression.toString(), key, row.get(i));
             }
         }
 
@@ -497,7 +498,7 @@ public class DataUploadService {
         for (String path : request.getTenantIdPaths()) {
             StringBuilder expression = new StringBuilder();
             String key = dataUploadUtils.getJsonPathKey(path, expression);
-            documentContext.put(expression.toString(), key, uploaderRequest.getUploadJobs().get(0).getTenantId());
+            putValue(documentContext, expression.toString(), key, uploaderRequest.getUploadJobs().get(0).getTenantId());
         }
 
         if (request.getPrevResponseToRequestMap() != null && !request.getPrevResponseToRequestMap().isEmpty()) {
@@ -509,7 +510,7 @@ public class DataUploadService {
                         for (String path : value) {
                             StringBuilder expression = new StringBuilder();
                             String targetJsonPath = dataUploadUtils.getJsonPathKey(path, expression);
-                            documentContext.put(expression.toString(), targetJsonPath, val);
+                            putValue(documentContext, expression.toString(), targetJsonPath, val);
                         }
 
                     });
@@ -525,6 +526,26 @@ public class DataUploadService {
         return documentContext.jsonString();
     }
 
+
+    /**
+     * Writes a value into the request. A path which is not in the template of the
+     * request is skipped: json-path did that itself up to 2.2.0, now it throws an
+     * exception without a message, and one such path would stop the whole upload.
+     *
+     * @param documentContext
+     * @param path
+     * @param key
+     * @param value
+     */
+    private void putValue(DocumentContext documentContext, String path, String key, Object value) {
+        try {
+            documentContext.put(path, key, value);
+        } catch (PathNotFoundException e) {
+            if (null != e.getMessage())
+                throw e;
+            logger.info("Not in the template of the request: " + path + "." + key);
+        }
+    }
 
     private void writeResultToExcel(String failureMessage, List<Object> row, List<Object> responseFields, String
             excelFilepath) throws IOException {
@@ -594,6 +615,10 @@ public class DataUploadService {
             }
             logger.error(failureMessage.toString());
             return failureMessage.toString();
+        }catch (HttpServerErrorException e) {
+            logger.error("Exception while hitting url: " + url + " with Exception: ", e);
+            // goes into the result excel, so without the address which the exception carries in its message
+            return "HttpServerErrorException--" + e.getStatusCode().value() + " " + e.getStatusText();
         }catch (Exception e) {
             logger.error("Error occurred while hitting API: " + e.getMessage());
         	return e.getClass().getSimpleName().concat("--").concat(e.getMessage());
@@ -673,14 +698,14 @@ public class DataUploadService {
                     logger.debug("key: " + key);
                     logger.debug("value: " + filteredList.get(k));
 
-                    documentContext.put(expression.toString(), key, filteredList.get(k).get(j));
+                    putValue(documentContext, expression.toString(), key, filteredList.get(k).get(j));
                 }
             }
             logger.info("Adding tenantId...");
             for (String path : request.getTenantIdPaths()) {
                 StringBuilder expression = new StringBuilder();
                 String key = dataUploadUtils.getJsonPathKey(path, expression);
-                documentContext.put(expression.toString(), key, uploadJob.getTenantId());
+                putValue(documentContext, expression.toString(), key, uploadJob.getTenantId());
             }
 
             if (request.getPrevResponseToRequestMap() != null && !request.getPrevResponseToRequestMap().isEmpty()) {
@@ -692,7 +717,7 @@ public class DataUploadService {
                             for (String path : value) {
                                 StringBuilder expression = new StringBuilder();
                                 String targetJsonPath = dataUploadUtils.getJsonPathKey(path, expression);
-                                documentContext.put(expression.toString(), targetJsonPath, val);
+                                putValue(documentContext, expression.toString(), targetJsonPath, val);
                             }
 
                         });
