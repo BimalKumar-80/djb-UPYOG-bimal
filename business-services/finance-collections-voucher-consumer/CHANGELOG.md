@@ -1,6 +1,10 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 1.2.0 - 2027-01-02
+
+- Moved to Java 17 and Spring Boot 3.5.16
+
 ## 1.1.6 - 2023-02-02
 
 - Transition from 1.1.6-beta version to 1.1.6 version
