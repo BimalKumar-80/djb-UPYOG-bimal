@@ -221,4 +221,9 @@ public class WSCalculationConfiguration {
 	@Value("${egov.bill.details.sms.link}")
 	private String billDetailsLink;
 
+	@Value("${scheduler.ws.pending.bill.enabled}")
+	private boolean pendingBillSchedulerEnabled;
+
+	@Value("${scheduler.ws.pending.bill.wait.minutes}")
+	private long pendingBillWaitMinutes;
 }
