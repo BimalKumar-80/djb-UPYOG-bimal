@@ -15,7 +15,6 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.util.ObjectUtils;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 
@@ -88,13 +87,10 @@ public class ServiceRequestRepository {
 		log.info("URI: "+ uri);
 		
 		try {
-			log.info("Request: "+mapper.writeValueAsString(request));
 			response = restTemplate.postForObject(uri, request, Map.class);
 		}catch(HttpClientErrorException e) {
 			log.error("External Service threw an Exception: ",e.getResponseBodyAsString());
 			throw new ServiceCallException(e.getResponseBodyAsString());
-		}catch(JsonProcessingException e) {
-			log.error("Exception while searching user data : ",e);
 		}
 
 		return response;
