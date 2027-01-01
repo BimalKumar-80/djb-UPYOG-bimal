@@ -2,6 +2,10 @@
 
 # Changelog
 All notable changes to this module will be documented in this file.
+## 1.1.8 - 2027-01-01
+
+- A payment deposited in the bank (`REMIT`) goes to the topic `egov.collection.payment-update` and no longer to the cancel topic, so its bill stays paid
+
 ## 1.1.7 - 2023-02-02
 
 - Transition from 1.1.7-beta version to 1.1.7 version

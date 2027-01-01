@@ -264,7 +264,8 @@ public class PaymentWorkflowService {
         paymentRepository.updateStatus(validatedPayments);
 
         validatedPayments.forEach(payment -> {
-            collectionProducer.producer(applicationProperties.getCancelPaymentTopicName(), new PaymentRequest(requestInfo, payment));
+            // Not the cancel topic: billing makes the bill due again for every payment on it
+            collectionProducer.producer(applicationProperties.getUpdatePaymentTopicName(), new PaymentRequest(requestInfo, payment));
         });
         return validatedPayments;
     }
