@@ -292,7 +292,7 @@ public class NotificationUtil {
 
 			String subject = "";
 			String body = customizedMsg;
-			Email emailobj = Email.builder().emailTo(Collections.singleton(entryset.getValue())).isHTML(false)
+			Email emailobj = Email.builder().emailTo(Collections.singleton(entryset.getValue())).html(false)
 					.body(body).subject(subject).build();
 			EmailRequest email = new EmailRequest(requestInfo, emailobj);
 			emailRequest.add(email);

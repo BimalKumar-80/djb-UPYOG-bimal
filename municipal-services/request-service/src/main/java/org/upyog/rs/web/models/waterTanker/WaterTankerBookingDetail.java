@@ -123,7 +123,7 @@ public class WaterTankerBookingDetail {
 	private String longitude;
 
 	@JsonProperty("WTfileStoreId")
-	private String WTfileStoreId;
+	private String wtFileStoreId;
 
 	@Valid
 	@NotNull
