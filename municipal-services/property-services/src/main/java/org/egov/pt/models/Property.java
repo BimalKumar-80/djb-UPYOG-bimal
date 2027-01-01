@@ -119,14 +119,14 @@ public class Property extends PropertyInfo {
 	private Plot plot;
 	
 	@JsonProperty("AlternateUpdated")
-	private boolean AlternateUpdated;
+	private boolean alternateUpdated;
 
 	@JsonProperty("waterConnectionDetails")
 	private WaterConnectionDetails waterConnectionDetails;
 
 	@Builder.Default
 	@JsonProperty("isOldDataEncryptionRequest")
-	private boolean isOldDataEncryptionRequest = false;
+	private boolean oldDataEncryptionRequest = false;
 
 	public Property(String id, String propertyId, String plotId, String surveyId, List<String> linkedProperties, String tenantId,
 			String accountId, String oldPropertyId, Status status, Address address, String acknowldgementNumber,
