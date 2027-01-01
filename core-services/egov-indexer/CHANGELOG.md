@@ -3,6 +3,9 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 1.2.2 - 2027-01-01
+- A field that is missing in a record no longer gets the value of the record before
+
 ## 1.2.1 - 2027-01-01
 - When Elasticsearch is down the listeners wait and send the same record again every `elasticsearch.poll.interval.seconds`. Before, only the re-index listener stopped, the records of the others were lost, and the check for its return was made without login
 

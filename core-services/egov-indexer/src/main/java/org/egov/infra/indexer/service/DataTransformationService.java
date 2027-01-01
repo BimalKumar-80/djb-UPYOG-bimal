@@ -162,7 +162,8 @@ public class DataTransformationService {
             throw new CustomException("EGOV_INDEXER_MISSING_CUSTOM_MAPPING",
                     "Custom mapping for the given request is missing!");
         }
-        DocumentContext documentContext = JsonPath.parse(indexMap);
+        // every record gets its own copy of the template, or the values of this record stay for the next one
+        DocumentContext documentContext = JsonPath.parse(mapper.convertValue(indexMap, Object.class));
         if (!CollectionUtils.isEmpty(customJsonMappings.getFieldMapping())) {
             for (FieldMapping fieldMapping : customJsonMappings.getFieldMapping()) {
                 String[] expressionArray = (fieldMapping.getOutJsonPath()).split("[.]");
