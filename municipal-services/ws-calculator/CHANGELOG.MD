@@ -1,6 +1,12 @@
 # Change log
 All notable changes to this module will be documented in this file.
 
+## 1.5.0 - 2027-01-01
+
+- Upgraded to Java 17 and Spring Boot 3.5.16, no change to any charge, bill or reading rule
+- A message that cannot be read no longer stops the service and fills the log, it is skipped
+- When one Kafka message fails, the messages after it are still processed
+
 ## 1.4.4 - 2023-08-10
 
 - Central Instance Library Integration
