@@ -56,6 +56,8 @@ class FakeServices {
 	private volatile List<String> situation = Collections.emptyList();
 
 	FakeServices() {
+		// Without this every answer waits a moment on Linux, and the image build takes ten minutes longer
+		System.setProperty("sun.net.httpserver.nodelay", "true");
 		try {
 			server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 50);
 		} catch (IOException e) {
