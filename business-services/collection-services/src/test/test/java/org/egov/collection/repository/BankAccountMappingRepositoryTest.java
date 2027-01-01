@@ -82,14 +82,14 @@ class BankAccountMappingRepositoryTest {
     @Test
     void testSearchBankAccountBranches() throws DataAccessException {
         ArrayList<Long> resultLongList = new ArrayList<>();
-        when(this.jdbcTemplate.queryForList((String) any(), (Class<Long>) any(), (Object[]) any()))
+        when(this.jdbcTemplate.queryForList((String) any(), (Class<Long>) any(), any(Object[].class)))
                 .thenReturn(resultLongList);
         when(this.bankAccountServiceQueryBuilder.getAllBankAccountsForServiceQuery()).thenReturn("3");
         List<Long> actualSearchBankAccountBranchesResult = this.bankAccountMappingRepository
                 .searchBankAccountBranches("42");
         assertSame(resultLongList, actualSearchBankAccountBranchesResult);
         assertTrue(actualSearchBankAccountBranchesResult.isEmpty());
-        verify(this.jdbcTemplate).queryForList((String) any(), (Class<Long>) any(), (Object[]) any());
+        verify(this.jdbcTemplate).queryForList((String) any(), (Class<Long>) any(), any(Object[].class));
         verify(this.bankAccountServiceQueryBuilder).getAllBankAccountsForServiceQuery();
     }
 }

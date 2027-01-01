@@ -39,34 +39,34 @@ class BusinessDetailsRepositoryTest {
         businessDetailsResponse.setBusinessDetails(new ArrayList<>());
         businessDetailsResponse.setResponseInfo(new ResponseInfo());
         when(this.restTemplate.postForObject((String) any(), (Object) any(), (Class<BusinessDetailsResponse>) any(),
-                (Object[]) any())).thenReturn(businessDetailsResponse);
+                any(Object[].class))).thenReturn(businessDetailsResponse);
         ArrayList<String> businessCodes = new ArrayList<>();
         assertSame(businessDetailsResponse,
                 this.businessDetailsRepository.getBusinessDetails(businessCodes, "42", new RequestInfo()));
         verify(this.restTemplate).postForObject((String) any(), (Object) any(), (Class<BusinessDetailsResponse>) any(),
-                (Object[]) any());
+                any(Object[].class));
     }
 
     @Test
     void testGetBusinessDetails2() throws RestClientException {
         when(this.restTemplate.postForObject((String) any(), (Object) any(), (Class<BusinessDetailsResponse>) any(),
-                (Object[]) any())).thenThrow(new HttpClientErrorException(HttpStatus.CONTINUE));
+                any(Object[].class))).thenThrow(new HttpClientErrorException(HttpStatus.CONTINUE));
         ArrayList<String> businessCodes = new ArrayList<>();
         assertThrows(ServiceCallException.class,
                 () -> this.businessDetailsRepository.getBusinessDetails(businessCodes, "42", new RequestInfo()));
         verify(this.restTemplate).postForObject((String) any(), (Object) any(), (Class<BusinessDetailsResponse>) any(),
-                (Object[]) any());
+                any(Object[].class));
     }
 
     @Test
     void testGetBusinessDetails3() throws RestClientException {
         when(this.restTemplate.postForObject((String) any(), (Object) any(), (Class<BusinessDetailsResponse>) any(),
-                (Object[]) any())).thenThrow(new ServiceCallException("An error occurred"));
+                any(Object[].class))).thenThrow(new ServiceCallException("An error occurred"));
         ArrayList<String> businessCodes = new ArrayList<>();
         assertThrows(CustomException.class,
                 () -> this.businessDetailsRepository.getBusinessDetails(businessCodes, "42", new RequestInfo()));
         verify(this.restTemplate).postForObject((String) any(), (Object) any(), (Class<BusinessDetailsResponse>) any(),
-                (Object[]) any());
+                any(Object[].class));
     }
 }
 
