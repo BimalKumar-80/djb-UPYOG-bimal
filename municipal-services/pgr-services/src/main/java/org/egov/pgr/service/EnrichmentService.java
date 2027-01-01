@@ -148,7 +148,7 @@ public class EnrichmentService {
             throw new CustomException("IDGEN ERROR", "No ids returned from idgen Service");
 
         return idResponses.stream()
-                .map(IdResponse::getId).collect(Collectors.toList());
+                .map(IdResponse::getId).toList();
     }
 
 

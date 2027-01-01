@@ -21,7 +21,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.ObjectUtils;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.util.*;
 
 import static org.egov.pgr.util.PGRConstants.IMAGE_DOCUMENT_TYPE;
@@ -399,7 +399,7 @@ public class MigrationService {
         if (!StringUtils.isEmpty(assignee)) {
             User user = new User();
             user.setUuid(idToUuidMap.get(Long.parseLong(assignee)));
-            workflow.setAssignes(Collections.singletonList(user));
+            workflow.setAssignes(List.of(user));
         }
 
         User assigner = new User();

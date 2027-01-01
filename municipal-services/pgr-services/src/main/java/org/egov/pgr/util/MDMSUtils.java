@@ -84,7 +84,7 @@ public class MDMSUtils {
                 .moduleName(MDMS_MODULE_NAME).build();
 
 
-        return Collections.singletonList(pgrModuleDtls);
+        return List.of(pgrModuleDtls);
 
     }
 
