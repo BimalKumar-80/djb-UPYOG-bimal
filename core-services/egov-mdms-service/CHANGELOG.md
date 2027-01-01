@@ -3,6 +3,9 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 1.4.1 - 2027-01-01
+- The login token and the details of the user are no longer written to the log
+
 ## 1.4.0 - 2027-01-01
 - Moved to Java 17 and Spring Boot 3.5.16
 - A master the city (`dl.djb`) does not have is now taken from the state (`dl`), as in mdms-v2; before, the answer was empty
