@@ -13,7 +13,6 @@ import org.egov.auditservice.repository.AuditServiceRepository;
 import org.egov.auditservice.service.ConfigurableSignAndVerify;
 import org.egov.auditservice.web.models.AuditLog;
 import org.egov.auditservice.web.models.AuditLogRequest;
-import org.egov.auditservice.web.models.AuditLogSearchCriteria;
 import org.egov.auditservice.web.models.ObjectIdWrapper;
 import org.egov.tracer.model.CustomException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,7 +50,10 @@ public class HmacImplementation implements ConfigurableSignAndVerify {
         });
     }
 
-    public String hashData(String data) {
+    /**
+     * One record at a time: the HMac object keeps the data of the running signature
+     */
+    public synchronized String hashData(String data) {
         byte[] inputDataBytesArray = data.getBytes();
         hMac.update(inputDataBytesArray, 0, inputDataBytesArray.length);
         byte[] hmacOut = new byte[hMac.getMacSize()];
@@ -65,14 +67,15 @@ public class HmacImplementation implements ConfigurableSignAndVerify {
 
         Boolean isUntampered = false;
 
-        List<AuditLog> auditLogs = repository.getAuditLogsFromDb(AuditLogSearchCriteria.builder().objectId(objectIdWrapper.getObjectId()).build());
+        List<AuditLog> auditLogs = repository.getLatestAuditLogs(objectIdWrapper.getObjectId());
 
         if(CollectionUtils.isEmpty(auditLogs))
             throw new CustomException("EG_AUDIT_LOG_VERIFICATION_ERR", "No audit log entry found with object id - " + objectIdWrapper.getObjectId());
 
         try {
             String dataToBeHashed = objectMapper.writeValueAsString(objectIdWrapper.getKeyValuePairs());
-            if(hashData(dataToBeHashed).equals(auditLogs.get(0).getIntegrityHash())){
+            String integrityHash = hashData(dataToBeHashed);
+            if(auditLogs.stream().anyMatch(auditLog -> integrityHash.equals(auditLog.getIntegrityHash()))){
                 log.info("Verification of the object with objectId - " + objectIdWrapper.getObjectId() +  " is successful. This record has not been tampered.");
                 isUntampered = true;
             }else

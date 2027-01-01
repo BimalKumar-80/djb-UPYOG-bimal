@@ -10,8 +10,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.egov.auditservice.persisterauditclient.PersisterAuditClientService;
-import org.egov.auditservice.persisterauditclient.models.contract.PersisterClientInput;
 import org.egov.auditservice.service.AuditLogProcessingService;
 import org.egov.auditservice.web.models.AuditLogRequest;
 import org.egov.auditservice.web.models.AuditLogSearchCriteria;
@@ -41,9 +39,6 @@ class AuditServiceControllerTest {
 
     @MockBean
     private ObjectMapper objectMapper;
-
-    @MockBean
-    private PersisterAuditClientService persisterAuditClientService;
 
 
     ////@Test
@@ -83,26 +78,6 @@ class AuditServiceControllerTest {
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
                 .andExpect(MockMvcResultMatchers.content().string("{\"responseInfo\":null,\"AuditLogs\":[]}"));
-    }
-
-
-    ////@Test
-    void testTestNewAuditFlow() throws Exception {
-        when(persisterAuditClientService.generateAuditLogs((PersisterClientInput) any())).thenReturn(new ArrayList<>());
-
-        PersisterClientInput persisterClientInput = new PersisterClientInput();
-        persisterClientInput.setJson("Json");
-        persisterClientInput.setTopic("Topic");
-        String content = (new ObjectMapper()).writeValueAsString(persisterClientInput);
-        MockHttpServletRequestBuilder requestBuilder = MockMvcRequestBuilders.post("/log/v1/_test")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(content);
-        MockMvcBuilders.standaloneSetup(auditServiceController)
-                .build()
-                .perform(requestBuilder)
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-                .andExpect(MockMvcResultMatchers.content().string("[]"));
     }
 
 

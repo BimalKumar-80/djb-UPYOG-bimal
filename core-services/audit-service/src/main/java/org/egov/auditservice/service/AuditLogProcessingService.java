@@ -40,6 +40,9 @@ public class AuditLogProcessingService {
 
     public List<AuditLog> process(AuditLogRequest request) {
 
+        // Validate that the user may create audit logs
+        validator.validateCreateRole(request.getRequestInfo());
+
         // Validate audit logs size
         validator.validateAuditRequestSize(request.getAuditLogs());
 

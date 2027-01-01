@@ -38,4 +38,10 @@ public class AuditServiceRepository {
         return jdbcTemplate.query(query, preparedStmtList.toArray(), rowMapper);
     }
 
+    public List<AuditLog> getLatestAuditLogs(String objectId){
+        List<Object> preparedStmtList = new ArrayList<>();
+        String query = queryBuilder.getLatestAuditLogQuery(objectId, preparedStmtList);
+        return jdbcTemplate.query(query, rowMapper, preparedStmtList.toArray());
+    }
+
 }
