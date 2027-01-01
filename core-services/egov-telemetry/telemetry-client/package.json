@@ -1,6 +1,6 @@
 {
   "name": "@egovernments/telemetry",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "",
   "main": "webpack.config.js",
   "author": "Jagankumar <jagan.kumar@egovernments.org>",
@@ -14,12 +14,11 @@
     "@babel/core": "^7.26.0",
     "@babel/preset-env": "^7.26.0",
     "babel-loader": "^9.2.1",
-    "script-loader": "^0.7.2",
     "webpack": "^5.97.1",
     "webpack-cli": "^5.1.4"
   },
   "dependencies": {
-    "jquery": "3.7.1",
+    "@project-sunbird/telemetry-sdk": "2.0.1",
     "ua-parser-js": "^1.0.39"
   }
 }

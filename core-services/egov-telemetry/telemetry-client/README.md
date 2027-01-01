@@ -20,7 +20,7 @@ Form Telemetry:
 
 ### Dependencies
 
-We have used Sunbird’s Telemetry JS Library to send the telemetry signals to the server. http://docs.sunbird.org/latest/developer-docs/telemetry/overview/
+We use Sunbird's library `@project-sunbird/telemetry-sdk` 2.0.1 from npm to make and send the events. The server of Sunbird is not used.
 
 
 ### Build

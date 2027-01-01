@@ -3,11 +3,10 @@
 * @author Rushang Dhanesha
 */
 
-if(navigator){
-  var ua_parser = require("ua-parser-js");
-  var parser = new ua_parser(navigator.userAgent);
-  var ua_result = parser.getResult();
-}
+import UAParser from "ua-parser-js";
+import * as sender from "./sender";
+
+const ua_result = new UAParser(navigator.userAgent).getResult();
 
 //Default Config Data
 class ConfigData {
@@ -18,7 +17,6 @@ class ConfigData {
         ver: "",
         pid: ""
       },
-      apislug: "/telemetry",
       env: "Rainmaker",
       channel: "org.egov",
       did: "",
@@ -29,7 +27,7 @@ class ConfigData {
       batchsize: 10,
       mode: "",
       host: "",
-      endpoint: "/v1/telemetry?tenantId=" + getStateTenant(),
+      endpoint: "/telemetry/v1/telemetry?tenantId=" + getStateTenant(),
       tags: [],
       cdata: []
     };
@@ -309,7 +307,7 @@ class BaseTelemetry {
     var options = this.addDefaultStartOptions(inputOptions);
     this.addBaseInfo(data);
     this.timeTracker.resume();
-    EkTelemetry.start(
+    sender.start(
       this.configData.config,
       this.configData.content_id,
       this.configData.content_ver,
@@ -324,14 +322,14 @@ class BaseTelemetry {
     this.addBaseInfo(data);
     this.timeTracker.pause();
     this.timeTracker.addSummary(data);
-    EkTelemetry.summary(data, options);
+    sender.summary(data, options);
   }
 
   end(inputData, inputOptions) {
     var data = this.addDefaultData(inputData);
     var options = this.addDefaultOptions(inputOptions);
     this.addBaseInfo(data);
-    EkTelemetry.end(data, options);
+    sender.end(data, options);
   }
 }
 

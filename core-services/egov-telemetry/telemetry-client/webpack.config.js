@@ -8,11 +8,14 @@ module.exports = {
     path: path.resolve(__dirname, "dist")
   },
   performance: { hints: false },
+  resolve: {
+    alias: { ajv$: path.resolve(__dirname, "src/no-validation.js") }
+  },
   module: {
     rules: [
       {
         test: /\.m?js$/,
-        exclude: /(node_modules|bower_components|vendor)/,
+        exclude: /node_modules/,
         use: {
           loader: "babel-loader",
           options: {
