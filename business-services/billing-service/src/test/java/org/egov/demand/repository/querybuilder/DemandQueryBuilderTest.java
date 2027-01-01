@@ -1,8 +1,14 @@
 package org.egov.demand.repository.querybuilder;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.math.BigDecimal;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -88,21 +94,9 @@ class DemandQueryBuilderTest {
                         + ",dmdl.lastModifiedby AS dllastModifiedby,dmdl.createdtime AS dlcreatedtime,dmdl.lastModifiedtime AS"
                         + " dllastModifiedtime,dmdl.tenantid AS dltenantid,dmdl.additionaldetails as detailadditionaldetails FROM"
                         + " egbs_demand_v1 dmd INNER JOIN egbs_demanddetail_v1 dmdl ON dmd.id=dmdl.demandid AND dmd.tenantid=dmdl"
-                        + ".tenantid WHERE dmd.tenantid=? AND dmd.status='ACTIVE' AND dmd.businessservice='SELECT dmd.id AS"
-                        + " did,dmd.consumercode AS dconsumercode,dmd.consumertype AS dconsumertype,dmd.businessservice AS"
-                        + " dbusinessservice,dmd.payer,dmd.billexpirytime AS dbillexpirytime, dmd.fixedBillExpiryDate as"
-                        + " dfixedBillExpiryDate, dmd.taxperiodfrom AS dtaxperiodfrom,dmd.taxperiodto AS dtaxperiodto,dmd"
-                        + ".minimumamountpayable AS dminimumamountpayable,dmd.createdby AS dcreatedby,dmd.lastmodifiedby AS"
-                        + " dlastmodifiedby,dmd.createdtime AS dcreatedtime,dmd.lastmodifiedtime AS dlastmodifiedtime,dmd.tenantid"
-                        + " AS dtenantid,dmd.status,dmd.additionaldetails as demandadditionaldetails,dmd.ispaymentcompleted as"
-                        + " ispaymentcompleted,dmdl.id AS dlid,dmdl.demandid AS dldemandid,dmdl.taxheadcode AS dltaxheadcode,dmdl"
-                        + ".taxamount AS dltaxamount,dmdl.collectionamount AS dlcollectionamount,dmdl.createdby AS dlcreatedby"
-                        + ",dmdl.lastModifiedby AS dllastModifiedby,dmdl.createdtime AS dlcreatedtime,dmdl.lastModifiedtime AS"
-                        + " dllastModifiedtime,dmdl.tenantid AS dltenantid,dmdl.additionaldetails as detailadditionaldetails FROM"
-                        + " egbs_demand_v1 dmd INNER JOIN egbs_demanddetail_v1 dmdl ON dmd.id=dmdl.demandid AND dmd.tenantid=dmdl"
-                        + ".tenantid WHERE ' AND dmd.consumercode IN ( ? )",
+                        + ".tenantid WHERE dmd.tenantid=? AND dmd.status='ACTIVE' AND dmd.businessservice=? AND dmd.consumercode IN ( ? )",
                 actualDemandQueryBuilder.getDemandQueryForConsumerCodes(stringSetMap, objectList, "42"));
-        assertEquals(2, objectList.size());
+        assertEquals(3, objectList.size());
     }
 
 
@@ -128,25 +122,27 @@ class DemandQueryBuilderTest {
                         + ",dmdl.lastModifiedby AS dllastModifiedby,dmdl.createdtime AS dlcreatedtime,dmdl.lastModifiedtime AS"
                         + " dllastModifiedtime,dmdl.tenantid AS dltenantid,dmdl.additionaldetails as detailadditionaldetails FROM"
                         + " egbs_demand_v1 dmd INNER JOIN egbs_demanddetail_v1 dmdl ON dmd.id=dmdl.demandid AND dmd.tenantid=dmdl"
-                        + ".tenantid WHERE dmd.tenantid=? AND dmd.status='ACTIVE' AND dmd.businessservice='SELECT dmd.id AS"
-                        + " did,dmd.consumercode AS dconsumercode,dmd.consumertype AS dconsumertype,dmd.businessservice AS"
-                        + " dbusinessservice,dmd.payer,dmd.billexpirytime AS dbillexpirytime, dmd.fixedBillExpiryDate as"
-                        + " dfixedBillExpiryDate, dmd.taxperiodfrom AS dtaxperiodfrom,dmd.taxperiodto AS dtaxperiodto,dmd"
-                        + ".minimumamountpayable AS dminimumamountpayable,dmd.createdby AS dcreatedby,dmd.lastmodifiedby AS"
-                        + " dlastmodifiedby,dmd.createdtime AS dcreatedtime,dmd.lastmodifiedtime AS dlastmodifiedtime,dmd.tenantid"
-                        + " AS dtenantid,dmd.status,dmd.additionaldetails as demandadditionaldetails,dmd.ispaymentcompleted as"
-                        + " ispaymentcompleted,dmdl.id AS dlid,dmdl.demandid AS dldemandid,dmdl.taxheadcode AS dltaxheadcode,dmdl"
-                        + ".taxamount AS dltaxamount,dmdl.collectionamount AS dlcollectionamount,dmdl.createdby AS dlcreatedby"
-                        + ",dmdl.lastModifiedby AS dllastModifiedby,dmdl.createdtime AS dlcreatedtime,dmdl.lastModifiedtime AS"
-                        + " dllastModifiedtime,dmdl.tenantid AS dltenantid,dmdl.additionaldetails as detailadditionaldetails FROM"
-                        + " egbs_demand_v1 dmd INNER JOIN egbs_demanddetail_v1 dmdl ON dmd.id=dmdl.demandid AND dmd.tenantid=dmdl"
-                        + ".tenantid WHERE ' AND dmd.consumercode IN ( ? , ? )",
+                        + ".tenantid WHERE dmd.tenantid=? AND dmd.status='ACTIVE' AND dmd.businessservice=? AND dmd.consumercode IN ( ? , ? )",
                 actualDemandQueryBuilder.getDemandQueryForConsumerCodes(stringSetMap, objectList, "42"));
-        assertEquals(3, objectList.size());
+        assertEquals(4, objectList.size());
     }
 
 
 
+
+    @Test
+    void businessServiceIsNeverPartOfTheSqlText() {
+        String businessService = "WS' OR '1'='1";
+        Map<String, Set<String>> consumerCodes = new LinkedHashMap<>();
+        consumerCodes.put(businessService, Collections.singleton("C-1"));
+        consumerCodes.put("SW", Collections.singleton("C-2"));
+        List<Object> parameters = new ArrayList<>();
+
+        String query = new DemandQueryBuilder().getDemandQueryForConsumerCodes(consumerCodes, parameters, "dl.djb");
+
+        assertFalse(query.contains(businessService));
+        assertEquals(Arrays.asList("dl.djb", businessService, "C-1", "SW", "C-2"), parameters);
+    }
 
     @Test
     void testGetDemandQuery2() {
