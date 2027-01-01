@@ -524,7 +524,7 @@ public class PaymentUpdateService {
 			String customizedMsg = mobileNumberAndMessage.get(entryset.getKey());
 			String subject = customizedMsg.substring(customizedMsg.indexOf("<h2>")+4,customizedMsg.indexOf("</h2>"));
 			String body = customizedMsg.substring(customizedMsg.indexOf("</h2>")+5);
-			Email emailobj = Email.builder().emailTo(Collections.singleton(entryset.getValue())).isHTML(true).body(body).subject(subject).build();
+			Email emailobj = Email.builder().emailTo(Collections.singleton(entryset.getValue())).html(true).body(body).subject(subject).build();
 			EmailRequest email = new EmailRequest(sewerageConnectionRequest.getRequestInfo(),emailobj);
 			emailRequest.add(email);
 		}

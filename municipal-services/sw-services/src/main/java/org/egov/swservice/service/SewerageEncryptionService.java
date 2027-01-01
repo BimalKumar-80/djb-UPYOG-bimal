@@ -147,7 +147,7 @@ public class SewerageEncryptionService {
                     SewerageConnectionRequest sewerageConnectionRequest = SewerageConnectionRequest.builder()
                             .requestInfo(requestInfo)
                             .sewerageConnection(sewerageConnection)
-                            .isOldDataEncryptionRequest(Boolean.TRUE)
+                            .oldDataEncryptionRequest(Boolean.TRUE)
                             .build();
 
                     sewerageConnectionRequest.getSewerageConnection().setAuditDetails(sewerageServicesUtil.
