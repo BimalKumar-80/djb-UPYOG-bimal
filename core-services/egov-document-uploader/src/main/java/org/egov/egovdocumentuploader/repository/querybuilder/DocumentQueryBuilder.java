@@ -35,8 +35,13 @@ public class DocumentQueryBuilder {
         }
         if(!ObjectUtils.isEmpty(criteria.getName())){
             addClauseIfRequired(query, preparedStmtList);
-            query.append(" name ILIKE ? ");
-            preparedStmtList.add("%" + criteria.getName() + "%");
+            if(Boolean.TRUE.equals(criteria.getIsExactName())){
+                query.append(" LOWER(name) = LOWER(?) ");
+                preparedStmtList.add(criteria.getName());
+            }else{
+                query.append(" name ILIKE ? ");
+                preparedStmtList.add("%" + criteria.getName() + "%");
+            }
         }
         if(!ObjectUtils.isEmpty(criteria.getCategory())){
             addClauseIfRequired(query, preparedStmtList);

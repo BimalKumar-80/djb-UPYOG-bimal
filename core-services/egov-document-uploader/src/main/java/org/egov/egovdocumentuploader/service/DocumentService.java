@@ -14,6 +14,7 @@ import org.egov.tracer.model.CustomException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
+import org.springframework.util.ObjectUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -82,7 +83,11 @@ public class DocumentService {
         documentValidator.validateUserType(documentRequest.getRequestInfo());
         documentValidator.validateCategoryFromMdms(documentRequest);
         DocumentEntity existingEntity = documentValidator.validateDocumentExistence(documentRequest.getDocumentEntity());
+        documentValidator.validateUserTenant(documentRequest.getRequestInfo(), existingEntity.getTenantId());
         DocumentEntity documentEntity = documentRequest.getDocumentEntity();
+        // The document must not be moved to a tenant the user does not belong to
+        if(!ObjectUtils.isEmpty(documentEntity.getTenantId()))
+            documentValidator.validateUserTenant(documentRequest.getRequestInfo(), documentEntity.getTenantId());
         documentEntity.setAuditDetails(existingEntity.getAuditDetails());
         documentEntity.getAuditDetails().setLastModifiedBy(documentRequest.getRequestInfo().getUserInfo().getUuid());
         documentEntity.getAuditDetails().setLastModifiedTime(System.currentTimeMillis());
@@ -94,7 +99,8 @@ public class DocumentService {
 
     public void deleteDocument(DocumentRequest documentRequest) {
         documentValidator.validateUserType(documentRequest.getRequestInfo());
-        documentValidator.validateDocumentExistence(documentRequest.getDocumentEntity());
+        DocumentEntity existingEntity = documentValidator.validateDocumentExistence(documentRequest.getDocumentEntity());
+        documentValidator.validateUserTenant(documentRequest.getRequestInfo(), existingEntity.getTenantId());
         DocumentEntity documentEntity = documentRequest.getDocumentEntity();
         documentEntity.setActive(Boolean.FALSE);
         log.info(documentEntity.toString());
