@@ -1,6 +1,11 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 1.2.1 - 2027-01-01
+
+- A new document is refused as a duplicate only when the whole name is the same; before, a part of another name was enough
+- Update and delete are allowed only for the documents of the employee's own tenants
+
 ## 1.2.0 - 2027-01-01
 
 - Moved to Java 17 and Spring Boot 3.5.16

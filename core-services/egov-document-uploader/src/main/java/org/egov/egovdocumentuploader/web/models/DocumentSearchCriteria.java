@@ -46,6 +46,9 @@ public class DocumentSearchCriteria {
     private String uuid;
 
     @JsonIgnore
+    private Boolean isExactName = false;
+
+    @JsonIgnore
     private Boolean isCountCall = false;
 
 }
