@@ -65,7 +65,7 @@ public class Vehicle {
 	private Long pollutionCertiValidTill;
 
 	@JsonProperty("InsuranceCertValidTill")
-	private Long InsuranceCertValidTill;
+	private Long insuranceCertValidTill;
 
 	@JsonProperty("fitnessValidTill")
 	private Long fitnessValidTill;
