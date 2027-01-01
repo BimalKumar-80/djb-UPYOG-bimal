@@ -104,7 +104,7 @@ public class ModuleSearchService {
 				url.append("&").append(param).append("=").append(value instanceof Collection<?> values
 						? StringUtils.collectionToCommaDelimitedString(values) : value);
 		});
-		log.info("Module search URL: {}", url);
+		log.info("Searching {} by {}", srvMap.get("searchPath"), search.keySet());
 
 		Object result = serviceRequestRepository.fetchResult(url,
 				RequestInfoWrapper.builder().requestInfo(requestInfo).build());

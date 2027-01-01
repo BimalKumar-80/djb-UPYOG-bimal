@@ -27,10 +27,13 @@ import org.egov.inbox.config.InboxConfiguration;
 import org.egov.inbox.service.handler.ModuleInboxHandler;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.EnumerablePropertySource;
@@ -47,6 +50,7 @@ import org.springframework.test.context.DynamicPropertySource;
  * To record again after an intended change: run with -Dinbox.answers.record=true and read the
  * difference before committing it.
  */
+@ExtendWith(OutputCaptureExtension.class)
 @SpringBootTest(classes = InboxApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class InboxModulesTest {
 
@@ -366,6 +370,18 @@ class InboxModulesTest {
 	void moduleHasExactlyOneHandler(String module) {
 		// pt-services is the old name of property tax, it is searched without the searcher
 		assertEquals(module.equals("pt-services") ? 0 : 1, handlers.stream().filter(handler -> handler.supports(module)).count());
+	}
+
+	/** The tracer library writes the address of every call itself, its lines are not checked here */
+	@ParameterizedTest(name = "{0}")
+	@MethodSource("modules")
+	void mobileNumberIsNotWrittenToTheLog(String module, CapturedOutput log) {
+		Map<String, Object> request = inbox(module, "EMPLOYEE", sorted("mobileNumber", "9999999999"), null, null);
+		send("/inbox/v1/_search", request);
+		SERVICES.refuse("/user/");
+		send("/inbox/v1/_search", request);
+		assertEquals(List.of(), log.getOut().lines()
+				.filter(line -> line.contains("9999999999") && !line.contains("RestTemplateLoggingInterceptor")).toList());
 	}
 
 	@Test

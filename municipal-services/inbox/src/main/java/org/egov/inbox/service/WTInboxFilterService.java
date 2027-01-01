@@ -196,8 +196,6 @@ public class WTInboxFilterService {
 
 			Map result = restTemplate.postForObject(uri.toString(), searcherRequest, Map.class);
 
-			log.info("Searcher Response: " + result);
-
 			ObjectMapper mapper = new ObjectMapper();
 			try {
 				String jsonString = mapper.writeValueAsString(result);
@@ -238,10 +236,10 @@ public class WTInboxFilterService {
 					// log.info(user.toString());
 					userUuids = JsonPath.read(user, "$.user.*.uuid");
 				} else {
-					log.error("Service returned null while fetching user for mobile number - " + mobileNumber);
+					log.error("Service returned null while fetching user by mobile number");
 				}
 			} catch (Exception e) {
-				log.error("Exception while fetching user for mobile number - " + mobileNumber);
+				log.error("Exception while fetching user by mobile number");
 				log.error("Exception trace: ", e);
 			}
 			return userUuids;
@@ -281,7 +279,7 @@ public class WTInboxFilterService {
 			headers.setContentType(MediaType.APPLICATION_JSON);
 			HttpEntity<Map<String, Object>> entity = new HttpEntity<>(request, headers);
 
-			log.info("Fetching status counts from Request Service: {}", url.toString());
+			log.info("Fetching status counts from Request Service");
 
 			Map<String, Object> response = restTemplate.postForObject(url.toString(), entity, Map.class);
 
