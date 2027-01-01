@@ -145,7 +145,7 @@ public class WaterEncryptionService {
                     WaterConnectionRequest waterConnectionRequest = WaterConnectionRequest.builder()
                             .requestInfo(requestInfo)
                             .waterConnection(waterConnection)
-                            .isOldDataEncryptionRequest(Boolean.TRUE)
+                            .oldDataEncryptionRequest(Boolean.TRUE)
                             .build();
 
                     waterConnectionRequest.getWaterConnection().setAuditDetails(waterServicesUtil
