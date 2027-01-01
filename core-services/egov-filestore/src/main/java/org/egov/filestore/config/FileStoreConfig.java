@@ -43,6 +43,12 @@ public class FileStoreConfig {
 	
 	@Value("${presigned.url.expiry.time.in.secs}")
 	private Integer preSignedUrlTimeOut;
+
+	@Value("${download.folder}")
+	private String downloadFolder;
+
+	@Value("${download.keep.time.in.mins}")
+	private Long downloadKeepTimeInMins;
 	
 	@Value("#{'${image.formats}'.split(',')}") 
 	private List<String> imageFormats;

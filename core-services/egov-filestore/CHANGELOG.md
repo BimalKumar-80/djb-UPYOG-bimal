@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1 - 2027-01-01
+
+- Downloaded files are kept in their own folder and deleted when nobody asked for them for `download.keep.time.in.mins`
+- Requests for the same file at the same moment no longer get an error or a damaged file
+
 ## 1.3.0 - 2027-01-01
 
 - Moved to Java 17 and Spring Boot 3.5.16
