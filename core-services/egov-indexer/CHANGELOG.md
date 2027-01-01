@@ -3,6 +3,9 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 1.1.9 - 2027-01-01
+- The Elasticsearch login is no longer written to the log
+
 ## 1.1.8 - 2023-02-06
 - Transition from 1.1.8-beta version to 1.1.8 version
 
