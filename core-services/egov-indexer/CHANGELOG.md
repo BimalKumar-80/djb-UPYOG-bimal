@@ -3,6 +3,9 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 1.2.1 - 2027-01-01
+- When Elasticsearch is down the listeners wait and send the same record again every `elasticsearch.poll.interval.seconds`. Before, only the re-index listener stopped, the records of the others were lost, and the check for its return was made without login
+
 ## 1.2.0 - 2027-01-01
 - Moved to Java 17 and Spring Boot 3.5.16
 - The ids in the rule files may have a space after the comma (`$.id, $.tenantId`), as before; the new JSON path library refuses it

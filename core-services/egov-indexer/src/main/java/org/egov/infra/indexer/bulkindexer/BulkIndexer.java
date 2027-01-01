@@ -1,14 +1,18 @@
 package org.egov.infra.indexer.bulkindexer;
 
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 import org.egov.infra.indexer.util.IndexerUtils;
 import org.egov.infra.indexer.web.contract.Index;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
@@ -28,9 +32,14 @@ public class BulkIndexer {
 	@Autowired
 	private IndexerUtils indexerUtils;
 
+	@Value("${elasticsearch.poll.interval.seconds}")
+	private Long pollInterval;
+
 	/**
-	 * Methods that makes a REST API call to /_bulk API of the ES. This method
-	 * triggers the listener orchestration method in case the ES cluster is down.
+	 * Method that makes a REST API call to /_bulk API of the ES. In case the ES
+	 * cluster is down, the record is sent again until ES is back up. The listener
+	 * waits meanwhile, so the stacked up records stay in the queue and are
+	 * processed afterwards.
 	 * 
 	 * @param url
 	 * @param indexJson
@@ -38,6 +47,19 @@ public class BulkIndexer {
 	 * @throws Exception
 	 */
 	public void indexJsonOntoES(String url, String indexJson, Index index) throws Exception {
+		while (!postToES(url, indexJson)) {
+			TimeUnit.SECONDS.sleep(pollInterval);
+		}
+	}
+
+	/**
+	 * Sends the record to ES once.
+	 * 
+	 * @param url
+	 * @param indexJson
+	 * @return false if ES is down and the record has to be sent again
+	 */
+	private boolean postToES(String url, String indexJson) {
 		ObjectMapper mapper = new ObjectMapper();
 		try {
 			log.debug("Record being indexed: " + indexJson);
@@ -45,42 +67,21 @@ public class BulkIndexer {
 			headers.setContentType(MediaType.APPLICATION_JSON_UTF8);
 			headers.add("Authorization", indexerUtils.getESEncodedCredentials());
 			final HttpEntity<String> entity = new HttpEntity<>(indexJson, headers);
-			Object response = restTemplate.postForObject(url.toString(), entity, Map.class);
+			Object response = restTemplate.postForObject(url, entity, Map.class);
 			if (url.contains("_bulk")) {
 				if (JsonPath.read(mapper.writeValueAsString(response), "$.errors").equals(true)) {
 					log.info("Indexing FAILED!!!!");
 					log.info("Response from ES: " + response);
 				}
 			}
-		} catch (final ResourceAccessException e) {
-			log.error("ES is DOWN, Pausing kafka listener.......");
-			indexerUtils.orchestrateListenerOnESHealth();
+		} catch (final ResourceAccessException | HttpServerErrorException.ServiceUnavailable
+				| HttpClientErrorException.TooManyRequests e) {
+			log.error("ES is DOWN, the kafka listener waits: " + e.getMessage());
+			return false;
 		} catch (Exception e) {
 			log.error("Exception while trying to index to ES. Note: ES is not Down.", e);
 		}
-	}
-
-	/**
-	 * Fetches mapping from es for a given index and type.
-	 * 
-	 * @param url
-	 * @return
-	 */
-	public Object getIndexMappingfromES(String url) {
-		Object response = null;
-		try {
-			log.debug("URI: " + url.toString());
-			response = restTemplate.getForObject(url.toString(), Map.class);
-		} catch (final ResourceAccessException e) {
-			log.error("ES is DOWN, Pausing kafka listener.......");
-			indexerUtils.orchestrateListenerOnESHealth();
-		} catch (Exception e) {
-			log.error("Exception while trying to fetch index mapping from ES. Note: ES is not Down.", e);
-			return response;
-		}
-		log.debug("Mapping from ES: " + response);
-		return response;
-
+		return true;
 	}
 
 	/**
