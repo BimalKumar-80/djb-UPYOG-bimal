@@ -1,7 +1,7 @@
 package org.egov.wscalculation.meteraccount.web.model;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 
 import org.egov.common.contract.request.RequestInfo;
 import org.egov.wscalculation.meteraccount.model.MeterAccount;
