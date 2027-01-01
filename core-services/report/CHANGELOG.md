@@ -1,6 +1,16 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 1.4.0 - 2027-01-01
+
+- Moved to Java 17 and Spring Boot 3.5.16
+- Only the filters written in the report definition are used; other names in `searchParams` are ignored, so a request can change neither the query nor its tenant
+- With the report name in the address, the same report must be named in the body (`INVALID_REPORT_NAME`)
+- A query with `$_name` no longer changes the report definition for the next request
+- An error no longer shows the query to the user; queries, report definitions and the login token are not logged
+- Reports with a filter that has no `searchClause` of its own work again
+- An unknown report gives `REPORT_CONFIG_ERROR`
+
 ## 1.3.6 - 2023-08-10
 
 - Central Instance Library Integration

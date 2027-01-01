@@ -50,11 +50,8 @@ public class IntegrationService {
         for (SearchColumn searchColumn : searchColumns) {
 
             if (searchColumn.getType().equals(TypeEnum.SINGLEVALUELIST) || searchColumn.getType().equals(TypeEnum.SINGLEVALUELISTAC) || searchColumn.getType().equals(TypeEnum.MULTIVALUELIST) || searchColumn.getType().equals(TypeEnum.MULTIVALUELISTAC)) {
-                log.info("if searchColumn:" + searchColumn);
-                log.info("Pattern is:" + searchColumn.getColName());
 
                 String[] patterns = searchColumn.getPattern().split("\\|");
-                log.info("patterns:" + patterns.toString());
                 String url = patterns[0];
                 //url = url.replaceAll("\\$tenantid",metadataResponse.getTenantId());
                 log.info("url:" + url);

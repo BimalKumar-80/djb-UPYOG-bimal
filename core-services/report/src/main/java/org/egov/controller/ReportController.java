@@ -17,7 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.List;
 
 @Slf4j
@@ -45,7 +45,6 @@ public class ReportController {
     public ResponseEntity<?> create(@PathVariable("moduleName") String moduleName, @RequestBody @Valid final MetaDataRequest metaDataRequest,
                                     final BindingResult errors) {
         try {
-            System.out.println("The Module Name from the URI is :" + moduleName);
             MetadataResponse mdr = reportService.getMetaData(metaDataRequest, moduleName);
             return reportService.getSuccessResponse(mdr, metaDataRequest.getRequestInfo(), metaDataRequest.getTenantId());
         } catch (CustomException ex) {
@@ -109,12 +108,15 @@ public class ReportController {
 
     @PostMapping("/{moduleName}/{version}/metadata/_get")
     @ResponseBody
-    public ResponseEntity<?> createv1(@PathVariable("moduleName") String moduleName, @RequestBody @Valid final MetaDataRequest metaDataRequest,
+    public ResponseEntity<?> createv1(@PathVariable("moduleName") String moduleName, @PathVariable("version") String version, @RequestBody @Valid final MetaDataRequest metaDataRequest,
                                       final BindingResult errors) {
         try {
-            System.out.println("The Module Name from the URI is :" + moduleName);
+            reportService.validateReportName(moduleName, version, metaDataRequest.getReportName());
             MetadataResponse mdr = reportService.getMetaData(metaDataRequest, moduleName);
             return reportService.getSuccessResponse(mdr, metaDataRequest.getRequestInfo(), metaDataRequest.getTenantId());
+        } catch (CustomException e) {
+            log.error("Error in getting report data", e);
+            throw e;
         } catch (Exception e) {
             log.error("Error in getting report data", e);
             throw new CustomException("ERROR_IN_RETRIEVING_REPORT_DATA", e.getMessage());
@@ -123,11 +125,15 @@ public class ReportController {
 
     @PostMapping("/{moduleName}/{version}/_get")
     @ResponseBody
-    public ResponseEntity<?> getReportDatav1(@PathVariable("moduleName") String moduleName, @RequestBody @Valid final ReportRequest reportRequest,
+    public ResponseEntity<?> getReportDatav1(@PathVariable("moduleName") String moduleName, @PathVariable("version") String version, @RequestBody @Valid final ReportRequest reportRequest,
                                              final BindingResult errors) {
         try {
+            reportService.validateReportName(moduleName, version, reportRequest.getReportName());
             List<ReportResponse> reportResponse = reportService.getAllReportData(reportRequest, moduleName, reportRequest.getRequestInfo().getAuthToken());
             return reportService.getReportDataSuccessResponse(reportResponse, reportRequest.getRequestInfo(), reportRequest.getTenantId());
+        } catch (CustomException e) {
+            log.error("Error in getting Report data ver1", e);
+            throw e;
         } catch (Exception e) {
             log.error("Error in getting Report data ver1", e);
             throw new CustomException("ERROR_IN_RETRIEVING_REPORT_DATA", e.getMessage());
