@@ -1,8 +1,8 @@
 package org.egov.egf.instrument.domain.service;
 
-import static org.junit.Assert.assertEquals;
-import static org.mockito.Matchers.any;
-import static org.mockito.Matchers.anyObject;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
@@ -30,19 +30,21 @@ import org.egov.egf.master.web.contract.FinancialStatusContract;
 import org.egov.egf.master.web.repository.BankAccountContractRepository;
 import org.egov.egf.master.web.repository.BankContractRepository;
 import org.egov.egf.master.web.repository.FinancialStatusContractRepository;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.mockito.Matchers;
+import org.junit.jupiter.api.BeforeEach;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentMatchers;
 import org.mockito.Mock;
 import org.springframework.context.annotation.Import;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.SmartValidator;
 
 @Import(TestConfiguration.class)
-@RunWith(SpringRunner.class)
+@ExtendWith(SpringExtension.class)
 public class InstrumentServiceTest {
 
     private InstrumentService instrumentService;
@@ -72,7 +74,7 @@ public class InstrumentServiceTest {
 
     private RequestInfo requestInfo = new RequestInfo();
 
-    @Before
+    @BeforeEach
     public void setup() {
         instrumentService = new InstrumentService(validator, instrumentRepository,
                 bankContractRepository, financialStatusContractRepository, bankAccountContractRepository,
@@ -89,10 +91,10 @@ public class InstrumentServiceTest {
         pit.getPagedData().get(0).setName("dd");
 
         when(instrumentTypeRepository.search(any(InstrumentTypeSearch.class))).thenReturn(pit);
-        when(bankContractRepository.findById(any(BankContract.class), anyObject())).thenReturn(getBankContract());
-        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), anyObject()))
+        when(bankContractRepository.findById(any(BankContract.class), any())).thenReturn(getBankContract());
+        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), any()))
                 .thenReturn(getBankAccountContract());
-        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), Matchers.anyObject()))
+        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), ArgumentMatchers.any()))
                 .thenReturn(getFinancialStatusContract());
         when(surrenderReasonRepository.findById(any(SurrenderReason.class))).thenReturn(getSurrenderReason());
         when(instrumentRepository.uniqueCheck(any(String.class), any(Instrument.class))).thenReturn(true);
@@ -105,8 +107,9 @@ public class InstrumentServiceTest {
 
     }
 
-    @Test(expected = InvalidDataException.class)
+    @Test
     public final void test_create_dd_null_transnumber() {
+        assertThrows(InvalidDataException.class, () -> {
 
         List<Instrument> expextedResult = getInstruments();
         expextedResult.get(0).getInstrumentType().setName("dd");
@@ -117,10 +120,10 @@ public class InstrumentServiceTest {
         pit.getPagedData().get(0).setName("dd");
 
         when(instrumentTypeRepository.search(any(InstrumentTypeSearch.class))).thenReturn(pit);
-        when(bankContractRepository.findById(any(BankContract.class), anyObject())).thenReturn(getBankContract());
-        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), anyObject()))
+        when(bankContractRepository.findById(any(BankContract.class), any())).thenReturn(getBankContract());
+        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), any()))
                 .thenReturn(getBankAccountContract());
-        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), Matchers.anyObject()))
+        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), ArgumentMatchers.any()))
                 .thenReturn(getFinancialStatusContract());
         when(surrenderReasonRepository.findById(any(SurrenderReason.class))).thenReturn(getSurrenderReason());
         when(instrumentRepository.uniqueCheck(any(String.class), any(Instrument.class))).thenReturn(false);
@@ -130,11 +133,12 @@ public class InstrumentServiceTest {
         List<Instrument> actualResult = instrumentService.create(expextedResult, errors, requestInfo);
 
         assertEquals(expextedResult, actualResult);
-
+        });
     }
 
-    @Test(expected = InvalidDataException.class)
+    @Test
     public final void test_create_dd_null_bankdetails() {
+        assertThrows(InvalidDataException.class, () -> {
 
         List<Instrument> expextedResult = getInstruments();
         expextedResult.get(0).getInstrumentType().setName("dd");
@@ -144,10 +148,10 @@ public class InstrumentServiceTest {
         pit.getPagedData().get(0).setName("dd");
 
         when(instrumentTypeRepository.search(any(InstrumentTypeSearch.class))).thenReturn(pit);
-        when(bankContractRepository.findById(any(BankContract.class), anyObject())).thenReturn(getBankContract());
-        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), anyObject()))
+        when(bankContractRepository.findById(any(BankContract.class), any())).thenReturn(getBankContract());
+        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), any()))
                 .thenReturn(getBankAccountContract());
-        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), Matchers.anyObject()))
+        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), ArgumentMatchers.any()))
                 .thenReturn(getFinancialStatusContract());
         when(surrenderReasonRepository.findById(any(SurrenderReason.class))).thenReturn(getSurrenderReason());
         when(instrumentRepository.uniqueCheck(any(String.class), any(Instrument.class))).thenReturn(false);
@@ -157,7 +161,7 @@ public class InstrumentServiceTest {
         List<Instrument> actualResult = instrumentService.create(expextedResult, errors, requestInfo);
 
         assertEquals(expextedResult, actualResult);
-
+        });
     }
 
     @Test
@@ -170,64 +174,10 @@ public class InstrumentServiceTest {
         pit.getPagedData().get(0).setName("cheque");
 
         when(instrumentTypeRepository.search(any(InstrumentTypeSearch.class))).thenReturn(pit);
-        when(bankContractRepository.findById(any(BankContract.class), Matchers.anyObject())).thenReturn(getBankContract());
-        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), anyObject()))
+        when(bankContractRepository.findById(any(BankContract.class), ArgumentMatchers.any())).thenReturn(getBankContract());
+        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), any()))
                 .thenReturn(getBankAccountContract());
-        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), Matchers.anyObject()))
-                .thenReturn(getFinancialStatusContract());
-        when(surrenderReasonRepository.findById(any(SurrenderReason.class))).thenReturn(getSurrenderReason());
-        when(instrumentRepository.uniqueCheck(any(String.class), any(Instrument.class))).thenReturn(true);
-
-        when(instrumentRepository.save(any(List.class), any(RequestInfo.class))).thenReturn(expextedResult);
-
-        List<Instrument> actualResult = instrumentService.create(expextedResult, errors, requestInfo);
-
-        assertEquals(expextedResult, actualResult);
-
-    }
-
-    @Test(expected = InvalidDataException.class)
-    public final void test_create_cheque_null_transnumber() {
-
-        List<Instrument> expextedResult = getInstruments();
-        expextedResult.get(0).getInstrumentType().setName("cheque");
-        expextedResult.get(0).setTransactionNumber(null);
-
-        Pagination<InstrumentType> pit = getInstrumentType();
-        pit.getPagedData().get(0).setName("cheque");
-
-        when(instrumentTypeRepository.search(any(InstrumentTypeSearch.class))).thenReturn(pit);
-        when(bankContractRepository.findById(any(BankContract.class), Matchers.anyObject())).thenReturn(getBankContract());
-        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), anyObject()))
-                .thenReturn(getBankAccountContract());
-        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), Matchers.anyObject()))
-                .thenReturn(getFinancialStatusContract());
-        when(surrenderReasonRepository.findById(any(SurrenderReason.class))).thenReturn(getSurrenderReason());
-        when(instrumentRepository.uniqueCheck(any(String.class), any(Instrument.class))).thenReturn(true);
-
-        when(instrumentRepository.save(any(List.class), any(RequestInfo.class))).thenReturn(expextedResult);
-
-        List<Instrument> actualResult = instrumentService.create(expextedResult, errors, requestInfo);
-
-        assertEquals(expextedResult, actualResult);
-
-    }
-
-    @Test(expected = InvalidDataException.class)
-    public final void test_create_cheque_null_bankdetails() {
-
-        List<Instrument> expextedResult = getInstruments();
-        expextedResult.get(0).getInstrumentType().setName("cheque");
-        expextedResult.get(0).setBank(null);
-
-        Pagination<InstrumentType> pit = getInstrumentType();
-        pit.getPagedData().get(0).setName("cheque");
-
-        when(instrumentTypeRepository.search(any(InstrumentTypeSearch.class))).thenReturn(pit);
-        when(bankContractRepository.findById(any(BankContract.class), Matchers.anyObject())).thenReturn(getBankContract());
-        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), anyObject()))
-                .thenReturn(getBankAccountContract());
-        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), Matchers.anyObject()))
+        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), ArgumentMatchers.any()))
                 .thenReturn(getFinancialStatusContract());
         when(surrenderReasonRepository.findById(any(SurrenderReason.class))).thenReturn(getSurrenderReason());
         when(instrumentRepository.uniqueCheck(any(String.class), any(Instrument.class))).thenReturn(true);
@@ -241,6 +191,62 @@ public class InstrumentServiceTest {
     }
 
     @Test
+    public final void test_create_cheque_null_transnumber() {
+        assertThrows(InvalidDataException.class, () -> {
+
+        List<Instrument> expextedResult = getInstruments();
+        expextedResult.get(0).getInstrumentType().setName("cheque");
+        expextedResult.get(0).setTransactionNumber(null);
+
+        Pagination<InstrumentType> pit = getInstrumentType();
+        pit.getPagedData().get(0).setName("cheque");
+
+        when(instrumentTypeRepository.search(any(InstrumentTypeSearch.class))).thenReturn(pit);
+        when(bankContractRepository.findById(any(BankContract.class), ArgumentMatchers.any())).thenReturn(getBankContract());
+        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), any()))
+                .thenReturn(getBankAccountContract());
+        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), ArgumentMatchers.any()))
+                .thenReturn(getFinancialStatusContract());
+        when(surrenderReasonRepository.findById(any(SurrenderReason.class))).thenReturn(getSurrenderReason());
+        when(instrumentRepository.uniqueCheck(any(String.class), any(Instrument.class))).thenReturn(true);
+
+        when(instrumentRepository.save(any(List.class), any(RequestInfo.class))).thenReturn(expextedResult);
+
+        List<Instrument> actualResult = instrumentService.create(expextedResult, errors, requestInfo);
+
+        assertEquals(expextedResult, actualResult);
+        });
+    }
+
+    @Test
+    public final void test_create_cheque_null_bankdetails() {
+        assertThrows(InvalidDataException.class, () -> {
+
+        List<Instrument> expextedResult = getInstruments();
+        expextedResult.get(0).getInstrumentType().setName("cheque");
+        expextedResult.get(0).setBank(null);
+
+        Pagination<InstrumentType> pit = getInstrumentType();
+        pit.getPagedData().get(0).setName("cheque");
+
+        when(instrumentTypeRepository.search(any(InstrumentTypeSearch.class))).thenReturn(pit);
+        when(bankContractRepository.findById(any(BankContract.class), ArgumentMatchers.any())).thenReturn(getBankContract());
+        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), any()))
+                .thenReturn(getBankAccountContract());
+        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), ArgumentMatchers.any()))
+                .thenReturn(getFinancialStatusContract());
+        when(surrenderReasonRepository.findById(any(SurrenderReason.class))).thenReturn(getSurrenderReason());
+        when(instrumentRepository.uniqueCheck(any(String.class), any(Instrument.class))).thenReturn(true);
+
+        when(instrumentRepository.save(any(List.class), any(RequestInfo.class))).thenReturn(expextedResult);
+
+        List<Instrument> actualResult = instrumentService.create(expextedResult, errors, requestInfo);
+
+        assertEquals(expextedResult, actualResult);
+        });
+    }
+
+    @Test
     public final void test_create_cash() {
 
         List<Instrument> expextedResult = getInstruments();
@@ -250,10 +256,10 @@ public class InstrumentServiceTest {
         pit.getPagedData().get(0).setName("cash");
 
         when(instrumentTypeRepository.search(any(InstrumentTypeSearch.class))).thenReturn(pit);
-        when(bankContractRepository.findById(any(BankContract.class), anyObject())).thenReturn(getBankContract());
-        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), anyObject()))
+        when(bankContractRepository.findById(any(BankContract.class), any())).thenReturn(getBankContract());
+        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), any()))
                 .thenReturn(getBankAccountContract());
-        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), Matchers.anyObject()))
+        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), ArgumentMatchers.any()))
                 .thenReturn(getFinancialStatusContract());
         when(surrenderReasonRepository.findById(any(SurrenderReason.class))).thenReturn(getSurrenderReason());
         when(instrumentRepository.uniqueCheck(any(String.class), any(Instrument.class))).thenReturn(true);
@@ -277,10 +283,10 @@ public class InstrumentServiceTest {
         pit.getPagedData().get(0).setName("cash");
 
         when(instrumentTypeRepository.search(any(InstrumentTypeSearch.class))).thenReturn(pit);
-        when(bankContractRepository.findById(any(BankContract.class), anyObject())).thenReturn(getBankContract());
-        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), anyObject()))
+        when(bankContractRepository.findById(any(BankContract.class), any())).thenReturn(getBankContract());
+        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), any()))
                 .thenReturn(getBankAccountContract());
-        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), Matchers.anyObject()))
+        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), ArgumentMatchers.any()))
                 .thenReturn(getFinancialStatusContract());
         when(surrenderReasonRepository.findById(any(SurrenderReason.class))).thenReturn(getSurrenderReason());
         when(instrumentRepository.uniqueCheck(any(String.class), any(Instrument.class))).thenReturn(true);
@@ -295,8 +301,9 @@ public class InstrumentServiceTest {
     
     
 
-    @Test(expected = InvalidDataException.class)
+    @Test
     public final void test_create_cash_null_transnumber() {
+        assertThrows(InvalidDataException.class, () -> {
 
         List<Instrument> expextedResult = getInstruments();
         expextedResult.get(0).getInstrumentType().setName("cash");
@@ -306,10 +313,10 @@ public class InstrumentServiceTest {
         pit.getPagedData().get(0).setName("cash");
 
         when(instrumentTypeRepository.search(any(InstrumentTypeSearch.class))).thenReturn(pit);
-        when(bankContractRepository.findById(any(BankContract.class), Matchers.anyObject())).thenReturn(getBankContract());
-        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), anyObject()))
+        when(bankContractRepository.findById(any(BankContract.class), ArgumentMatchers.any())).thenReturn(getBankContract());
+        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), any()))
                 .thenReturn(getBankAccountContract());
-        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), Matchers.anyObject()))
+        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), ArgumentMatchers.any()))
                 .thenReturn(getFinancialStatusContract());
         when(surrenderReasonRepository.findById(any(SurrenderReason.class))).thenReturn(getSurrenderReason());
         when(instrumentRepository.uniqueCheck(any(String.class), any(Instrument.class))).thenReturn(true);
@@ -319,7 +326,7 @@ public class InstrumentServiceTest {
         List<Instrument> actualResult = instrumentService.create(expextedResult, errors, requestInfo);
 
         assertEquals(expextedResult, actualResult);
-
+        });
     }
 
     @Test
@@ -332,37 +339,10 @@ public class InstrumentServiceTest {
         pit.getPagedData().get(0).setName("online");
 
         when(instrumentTypeRepository.search(any(InstrumentTypeSearch.class))).thenReturn(pit);
-        when(bankContractRepository.findById(any(BankContract.class), anyObject())).thenReturn(getBankContract());
-        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), anyObject()))
+        when(bankContractRepository.findById(any(BankContract.class), any())).thenReturn(getBankContract());
+        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), any()))
                 .thenReturn(getBankAccountContract());
-        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), Matchers.anyObject()))
-                .thenReturn(getFinancialStatusContract());
-        when(surrenderReasonRepository.findById(any(SurrenderReason.class))).thenReturn(getSurrenderReason());
-        when(instrumentRepository.uniqueCheck(any(String.class), any(Instrument.class))).thenReturn(true);
-
-        when(instrumentRepository.save(any(List.class), any(RequestInfo.class))).thenReturn(expextedResult);
-
-        List<Instrument> actualResult = instrumentService.create(expextedResult, errors, requestInfo);
-
-        assertEquals(expextedResult, actualResult);
-
-    }
-
-    @Test(expected = InvalidDataException.class)
-    public final void test_create_online_null_transnumber() {
-
-        List<Instrument> expextedResult = getInstruments();
-        expextedResult.get(0).getInstrumentType().setName("online");
-        expextedResult.get(0).setTransactionNumber(null);
-
-        Pagination<InstrumentType> pit = getInstrumentType();
-        pit.getPagedData().get(0).setName("online");
-
-        when(instrumentTypeRepository.search(any(InstrumentTypeSearch.class))).thenReturn(pit);
-        when(bankContractRepository.findById(any(BankContract.class), anyObject())).thenReturn(getBankContract());
-        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), anyObject()))
-                .thenReturn(getBankAccountContract());
-        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), Matchers.anyObject()))
+        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), ArgumentMatchers.any()))
                 .thenReturn(getFinancialStatusContract());
         when(surrenderReasonRepository.findById(any(SurrenderReason.class))).thenReturn(getSurrenderReason());
         when(instrumentRepository.uniqueCheck(any(String.class), any(Instrument.class))).thenReturn(true);
@@ -376,6 +356,34 @@ public class InstrumentServiceTest {
     }
 
     @Test
+    public final void test_create_online_null_transnumber() {
+        assertThrows(InvalidDataException.class, () -> {
+
+        List<Instrument> expextedResult = getInstruments();
+        expextedResult.get(0).getInstrumentType().setName("online");
+        expextedResult.get(0).setTransactionNumber(null);
+
+        Pagination<InstrumentType> pit = getInstrumentType();
+        pit.getPagedData().get(0).setName("online");
+
+        when(instrumentTypeRepository.search(any(InstrumentTypeSearch.class))).thenReturn(pit);
+        when(bankContractRepository.findById(any(BankContract.class), any())).thenReturn(getBankContract());
+        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), any()))
+                .thenReturn(getBankAccountContract());
+        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), ArgumentMatchers.any()))
+                .thenReturn(getFinancialStatusContract());
+        when(surrenderReasonRepository.findById(any(SurrenderReason.class))).thenReturn(getSurrenderReason());
+        when(instrumentRepository.uniqueCheck(any(String.class), any(Instrument.class))).thenReturn(true);
+
+        when(instrumentRepository.save(any(List.class), any(RequestInfo.class))).thenReturn(expextedResult);
+
+        List<Instrument> actualResult = instrumentService.create(expextedResult, errors, requestInfo);
+
+        assertEquals(expextedResult, actualResult);
+        });
+    }
+
+    @Test
     public final void test_create_bankchallan() {
 
         List<Instrument> expextedResult = getInstruments();
@@ -385,10 +393,10 @@ public class InstrumentServiceTest {
         pit.getPagedData().get(0).setName("bankchallan");
 
         when(instrumentTypeRepository.search(any(InstrumentTypeSearch.class))).thenReturn(pit);
-        when(bankContractRepository.findById(any(BankContract.class), Matchers.anyObject())).thenReturn(getBankContract());
-        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), anyObject()))
+        when(bankContractRepository.findById(any(BankContract.class), ArgumentMatchers.any())).thenReturn(getBankContract());
+        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), any()))
                 .thenReturn(getBankAccountContract());
-        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), Matchers.anyObject()))
+        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), ArgumentMatchers.any()))
                 .thenReturn(getFinancialStatusContract());
         when(surrenderReasonRepository.findById(any(SurrenderReason.class))).thenReturn(getSurrenderReason());
         when(instrumentRepository.uniqueCheck(any(String.class), any(Instrument.class))).thenReturn(true);
@@ -401,8 +409,9 @@ public class InstrumentServiceTest {
 
     }
 
-    @Test(expected = InvalidDataException.class)
+    @Test
     public final void test_create_bankchallan_null_transnumber() {
+        assertThrows(InvalidDataException.class, () -> {
 
         List<Instrument> expextedResult = getInstruments();
         expextedResult.get(0).getInstrumentType().setName("bankchallan");
@@ -412,10 +421,10 @@ public class InstrumentServiceTest {
         pit.getPagedData().get(0).setName("bankchallan");
 
         when(instrumentTypeRepository.search(any(InstrumentTypeSearch.class))).thenReturn(pit);
-        when(bankContractRepository.findById(any(BankContract.class), anyObject())).thenReturn(getBankContract());
-        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), anyObject()))
+        when(bankContractRepository.findById(any(BankContract.class), any())).thenReturn(getBankContract());
+        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), any()))
                 .thenReturn(getBankAccountContract());
-        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), Matchers.anyObject()))
+        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), ArgumentMatchers.any()))
                 .thenReturn(getFinancialStatusContract());
         when(surrenderReasonRepository.findById(any(SurrenderReason.class))).thenReturn(getSurrenderReason());
         when(instrumentRepository.uniqueCheck(any(String.class), any(Instrument.class))).thenReturn(true);
@@ -425,11 +434,12 @@ public class InstrumentServiceTest {
         List<Instrument> actualResult = instrumentService.create(expextedResult, errors, requestInfo);
 
         assertEquals(expextedResult, actualResult);
-
+        });
     }
 
-    @Test(expected = InvalidDataException.class)
+    @Test
     public final void test_create_bankchallan_null_bankdetails() {
+        assertThrows(InvalidDataException.class, () -> {
 
         List<Instrument> expextedResult = getInstruments();
         expextedResult.get(0).getInstrumentType().setName("bankchallan");
@@ -439,10 +449,10 @@ public class InstrumentServiceTest {
         pit.getPagedData().get(0).setName("bankchallan");
 
         when(instrumentTypeRepository.search(any(InstrumentTypeSearch.class))).thenReturn(pit);
-        when(bankContractRepository.findById(any(BankContract.class), anyObject())).thenReturn(getBankContract());
-        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), anyObject()))
+        when(bankContractRepository.findById(any(BankContract.class), any())).thenReturn(getBankContract());
+        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), any()))
                 .thenReturn(getBankAccountContract());
-        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), Matchers.anyObject()))
+        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), ArgumentMatchers.any()))
                 .thenReturn(getFinancialStatusContract());
         when(surrenderReasonRepository.findById(any(SurrenderReason.class))).thenReturn(getSurrenderReason());
         when(instrumentRepository.uniqueCheck(any(String.class), any(Instrument.class))).thenReturn(true);
@@ -452,11 +462,12 @@ public class InstrumentServiceTest {
         List<Instrument> actualResult = instrumentService.create(expextedResult, errors, requestInfo);
 
         assertEquals(expextedResult, actualResult);
-
+        });
     }
 
-    @Test(expected = InvalidDataException.class)
+    @Test
     public final void test_create_bankchallan_null_bankaccountdetails() {
+        assertThrows(InvalidDataException.class, () -> {
 
         List<Instrument> expextedResult = getInstruments();
         expextedResult.get(0).getInstrumentType().setName("bankchallan");
@@ -466,11 +477,11 @@ public class InstrumentServiceTest {
         pit.getPagedData().get(0).setName("bankchallan");
 
         when(instrumentTypeRepository.search(any(InstrumentTypeSearch.class))).thenReturn(pit);
-        when(bankContractRepository.findById(any(BankContract.class), anyObject())).thenReturn(getBankContract());
-        when(bankContractRepository.findById(any(BankContract.class), anyObject())).thenReturn(getBankContract());
-        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), anyObject()))
+        when(bankContractRepository.findById(any(BankContract.class), any())).thenReturn(getBankContract());
+        when(bankContractRepository.findById(any(BankContract.class), any())).thenReturn(getBankContract());
+        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), any()))
                 .thenReturn(getBankAccountContract());
-        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), Matchers.anyObject()))
+        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), ArgumentMatchers.any()))
                 .thenReturn(getFinancialStatusContract());
         when(surrenderReasonRepository.findById(any(SurrenderReason.class))).thenReturn(getSurrenderReason());
         when(instrumentRepository.uniqueCheck(any(String.class), any(Instrument.class))).thenReturn(true);
@@ -480,7 +491,7 @@ public class InstrumentServiceTest {
         List<Instrument> actualResult = instrumentService.create(expextedResult, errors, requestInfo);
 
         assertEquals(expextedResult, actualResult);
-
+        });
     }
 
     private SurrenderReason getSurrenderReason() {
@@ -504,8 +515,9 @@ public class InstrumentServiceTest {
         return page;
     }
 
-    @Test(expected = InvalidDataException.class)
+    @Test
     public final void test_save_with_null_req() {
+        assertThrows(InvalidDataException.class, () -> {
 
         List<Instrument> expextedResult = getInstruments();
 
@@ -515,7 +527,7 @@ public class InstrumentServiceTest {
         List<Instrument> actualResult = instrumentService.create(null, errors, requestInfo);
 
         assertEquals(expextedResult, actualResult);
-
+        });
     }
 
     @Test
@@ -532,8 +544,9 @@ public class InstrumentServiceTest {
 
     }
 
-    @Test(expected = InvalidDataException.class)
+    @Test
     public final void test_update_null_id() {
+        assertThrows(InvalidDataException.class, () -> {
 
         List<Instrument> expextedResult = getInstruments();
         expextedResult.get(0).setId(null);
@@ -544,7 +557,7 @@ public class InstrumentServiceTest {
         List<Instrument> actualResult = instrumentService.update(expextedResult, errors, requestInfo);
 
         assertEquals(expextedResult, actualResult);
-
+        });
     }
 
     @Test
@@ -563,8 +576,9 @@ public class InstrumentServiceTest {
 
     }
 
-    @Test(expected = InvalidDataException.class)
+    @Test
     public final void test_delete_null_id() {
+        assertThrows(InvalidDataException.class, () -> {
 
         List<Instrument> expextedResult = getInstruments();
         expextedResult.get(0).setId(null);
@@ -575,11 +589,12 @@ public class InstrumentServiceTest {
         List<Instrument> actualResult = instrumentService.delete(expextedResult, errors, requestInfo);
 
         assertEquals(expextedResult, actualResult);
-
+        });
     }
 
-    @Test(expected = InvalidDataException.class)
+    @Test
     public final void test_update_with_null_req() {
+        assertThrows(InvalidDataException.class, () -> {
 
         List<Instrument> expextedResult = getInstruments();
 
@@ -589,11 +604,12 @@ public class InstrumentServiceTest {
         List<Instrument> actualResult = instrumentService.update(null, errors, requestInfo);
 
         assertEquals(expextedResult, actualResult);
-
+        });
     }
 
-    @Test(expected = InvalidDataException.class)
+    @Test
     public final void test_update_without_id() {
+        assertThrows(InvalidDataException.class, () -> {
 
         List<Instrument> expextedResult = getInstruments();
         expextedResult.get(0).setId(null);
@@ -603,11 +619,12 @@ public class InstrumentServiceTest {
         List<Instrument> actualResult = instrumentService.update(expextedResult, errors, requestInfo);
 
         assertEquals(expextedResult, actualResult);
-
+        });
     }
 
-    @Test(expected = InvalidDataException.class)
+    @Test
     public final void test_delete_with_null_req() {
+        assertThrows(InvalidDataException.class, () -> {
 
         List<Instrument> expextedResult = getInstruments();
 
@@ -617,7 +634,7 @@ public class InstrumentServiceTest {
         List<Instrument> actualResult = instrumentService.delete(null, errors, requestInfo);
 
         assertEquals(expextedResult, actualResult);
-
+        });
     }
 
     @Test
@@ -700,7 +717,7 @@ public class InstrumentServiceTest {
 
         instruments.get(0).setBank(expextedResult);
 
-        when(bankContractRepository.findById(any(BankContract.class), anyObject())).thenReturn(expextedResult);
+        when(bankContractRepository.findById(any(BankContract.class), any())).thenReturn(expextedResult);
 
         List<Instrument> actualResult = instrumentService.fetchRelated(instruments, new RequestInfo());
 
@@ -717,7 +734,7 @@ public class InstrumentServiceTest {
 
         instruments.get(0).setBankAccount(expextedResult);
 
-        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), anyObject()))
+        when(bankAccountContractRepository.findByAccountNumber(any(BankAccountContract.class), any()))
                 .thenReturn(expextedResult);
 
         List<Instrument> actualResult = instrumentService.fetchRelated(instruments, new RequestInfo());
@@ -735,7 +752,7 @@ public class InstrumentServiceTest {
 
         instruments.get(0).setFinancialStatus(expextedResult);
 
-        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), Matchers.anyObject()))
+        when(financialStatusContractRepository.findById(any(FinancialStatusContract.class), ArgumentMatchers.any()))
                 .thenReturn(expextedResult);
 
         List<Instrument> actualResult = instrumentService.fetchRelated(instruments, new RequestInfo());
@@ -760,8 +777,9 @@ public class InstrumentServiceTest {
         assertEquals(expextedResult, actualResult.get(0).getSurrenderReason());
     }
 
-    @Test(expected = InvalidDataException.class)
+    @Test
     public final void test_fetch_instrumenttype_null() {
+        assertThrows(InvalidDataException.class, () -> {
 
         List<Instrument> instruments = getInstrumentss();
         Pagination<InstrumentType> expextedResult = new Pagination<>();
@@ -776,11 +794,12 @@ public class InstrumentServiceTest {
         List<Instrument> actualResult = instrumentService.fetchRelated(instruments, new RequestInfo());
 
         assertEquals(expextedResult.getPagedData().get(0), actualResult.get(0).getInstrumentType());
-
+        });
     }
 
-   /* @Test(expected = InvalidDataException.class)
+   /* @Test
     public final void test_fetch_bank_null() {
+  assertThrows(InvalidDataException.class, () -> {
 
         List<Instrument> instruments = getInstrumentss();
 
@@ -793,10 +812,12 @@ public class InstrumentServiceTest {
         List<Instrument> actualResult = instrumentService.fetchRelated(instruments, new RequestInfo());
 
         assertEquals(expextedResult, actualResult.get(0).getBank());
-    }*/
+  });
+ }*/
 
-   /* @Test(expected = InvalidDataException.class)
+   /* @Test
     public final void test_fetch_bankaccount_null() {
+  assertThrows(InvalidDataException.class, () -> {
 
         List<Instrument> instruments = getInstrumentss();
 
@@ -810,7 +831,8 @@ public class InstrumentServiceTest {
         List<Instrument> actualResult = instrumentService.fetchRelated(instruments, new RequestInfo());
 
         assertEquals(expextedResult, actualResult.get(0).getBankAccount());
-    }*/
+  });
+ }*/
     @Test
     public final void test_fetch_financialstatus_null() {
 

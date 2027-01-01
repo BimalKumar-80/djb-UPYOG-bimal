@@ -1,8 +1,8 @@
 package org.egov.egf.instrument.persistence.repository;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -16,10 +16,12 @@ import org.egov.common.domain.model.Pagination;
 import org.egov.egf.instrument.domain.model.SurrenderReason;
 import org.egov.egf.instrument.domain.model.SurrenderReasonSearch;
 import org.egov.egf.instrument.persistence.entity.SurrenderReasonEntity;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataAccessException;
@@ -27,11 +29,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.ResultSetExtractor;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-@RunWith(SpringRunner.class)
+@ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
-@Ignore
+@Disabled
 public class SurrenderReasonJdbcRepositoryTest {
 
     private SurrenderReasonJdbcRepository surrenderReasonJdbcRepository;
@@ -42,7 +44,7 @@ public class SurrenderReasonJdbcRepositoryTest {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         surrenderReasonJdbcRepository = new SurrenderReasonJdbcRepository(namedParameterJdbcTemplate, jdbcTemplate);
     }
@@ -94,7 +96,7 @@ public class SurrenderReasonJdbcRepositoryTest {
 
         List<Map<String, Object>> result = namedParameterJdbcTemplate.query("SELECT * FROM egf_surrenderReason",
                 new SurrenderReasonResultExtractor());
-        assertTrue("Result set length is zero", result.size() == 0);
+        assertTrue(result.size() == 0, "Result set length is zero");
     }
 
     @Test
@@ -145,15 +147,16 @@ public class SurrenderReasonJdbcRepositoryTest {
 
     }
 
-    @Test(expected = InvalidDataException.class)
+    @Test
     @Sql(scripts = { "/sql/surrenderreason/clearSurrenderReason.sql",
             "/sql/surrenderreason/insertSurrenderReasonData.sql" })
     public void test_search_invalid_sort_option() {
+        assertThrows(InvalidDataException.class, () -> {
 
         SurrenderReasonSearch search = getSurrenderReasonSearch();
         search.setSortBy("desc");
         surrenderReasonJdbcRepository.search(search);
-
+        });
     }
 
     @Test

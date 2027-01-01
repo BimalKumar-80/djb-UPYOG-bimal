@@ -1,7 +1,7 @@
 package org.egov.egf.instrument.domain.service;
 
-import static org.junit.Assert.assertEquals;
-import static org.mockito.Matchers.any;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
@@ -19,19 +19,21 @@ import org.egov.egf.instrument.domain.repository.InstrumentAccountCodeRepository
 import org.egov.egf.instrument.domain.repository.InstrumentTypeRepository;
 import org.egov.egf.master.web.contract.ChartOfAccountContract;
 import org.egov.egf.master.web.repository.ChartOfAccountContractRepository;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.mockito.Matchers;
+import org.junit.jupiter.api.BeforeEach;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentMatchers;
 import org.mockito.Mock;
 import org.springframework.context.annotation.Import;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.SmartValidator;
 
 @Import(TestConfiguration.class)
-@RunWith(SpringRunner.class)
+@ExtendWith(SpringExtension.class)
 public class InstrumentAccountCodeServiceTest {
 
     private InstrumentAccountCodeService instrumentAccountCodeService;
@@ -52,7 +54,7 @@ public class InstrumentAccountCodeServiceTest {
 
     private RequestInfo requestInfo = new RequestInfo();
 
-    @Before
+    @BeforeEach
     public void setup() {
         instrumentAccountCodeService = new InstrumentAccountCodeService(validator, instrumentAccountCodeRepository,
                 chartOfAccountContractRepository, instrumentTypeRepository);
@@ -72,8 +74,9 @@ public class InstrumentAccountCodeServiceTest {
 
     }
 
-    @Test(expected = CustomBindException.class)
+    @Test
     public final void test_create_unique_false() {
+        assertThrows(CustomBindException.class, () -> {
 
         List<InstrumentAccountCode> expextedResult = getInstrumentAccountCodes();
 
@@ -83,11 +86,12 @@ public class InstrumentAccountCodeServiceTest {
                 requestInfo);
 
         assertEquals(expextedResult, actualResult);
-
+        });
     }
 
-    @Test(expected = InvalidDataException.class)
+    @Test
     public final void test_create_and_with_null_req() {
+        assertThrows(InvalidDataException.class, () -> {
 
         List<InstrumentAccountCode> expextedResult = getInstrumentAccountCodes();
 
@@ -96,7 +100,7 @@ public class InstrumentAccountCodeServiceTest {
         List<InstrumentAccountCode> actualResult = instrumentAccountCodeService.create(null, errors, requestInfo);
 
         assertEquals(expextedResult, actualResult);
-
+        });
     }
 
     @Test
@@ -114,8 +118,9 @@ public class InstrumentAccountCodeServiceTest {
 
     }
 
-    @Test(expected = InvalidDataException.class)
+    @Test
     public final void test_update_null_id() {
+        assertThrows(InvalidDataException.class, () -> {
 
         List<InstrumentAccountCode> expextedResult = getInstrumentAccountCodes();
         expextedResult.get(0).setId(null);
@@ -127,11 +132,12 @@ public class InstrumentAccountCodeServiceTest {
                 requestInfo);
 
         assertEquals(expextedResult, actualResult);
-
+        });
     }
 
-    @Test(expected = CustomBindException.class)
+    @Test
     public final void test_update_unique_false() {
+        assertThrows(CustomBindException.class, () -> {
 
         List<InstrumentAccountCode> expextedResult = getInstrumentAccountCodes();
 
@@ -142,7 +148,7 @@ public class InstrumentAccountCodeServiceTest {
                 requestInfo);
 
         assertEquals(expextedResult, actualResult);
-
+        });
     }
 
     @Test
@@ -160,8 +166,9 @@ public class InstrumentAccountCodeServiceTest {
 
     }
 
-    @Test(expected = InvalidDataException.class)
+    @Test
     public final void test_delete_null_req() {
+        assertThrows(InvalidDataException.class, () -> {
 
         List<InstrumentAccountCode> expextedResult = getInstrumentAccountCodes();
 
@@ -172,11 +179,12 @@ public class InstrumentAccountCodeServiceTest {
                 requestInfo);
 
         assertEquals(expextedResult, actualResult);
-
+        });
     }
 
-    @Test(expected = InvalidDataException.class)
+    @Test
     public final void test_delete_null_id() {
+        assertThrows(InvalidDataException.class, () -> {
 
         List<InstrumentAccountCode> expextedResult = getInstrumentAccountCodes();
         expextedResult.get(0).setId(null);
@@ -188,11 +196,12 @@ public class InstrumentAccountCodeServiceTest {
                 requestInfo);
 
         assertEquals(expextedResult, actualResult);
-
+        });
     }
 
-    @Test(expected = InvalidDataException.class)
+    @Test
     public final void test_update_with_null_req() {
+        assertThrows(InvalidDataException.class, () -> {
 
         List<InstrumentAccountCode> expextedResult = getInstrumentAccountCodes();
 
@@ -202,7 +211,7 @@ public class InstrumentAccountCodeServiceTest {
         List<InstrumentAccountCode> actualResult = instrumentAccountCodeService.update(null, errors, requestInfo);
 
         assertEquals(expextedResult, actualResult);
-
+        });
     }
 
     @Test
@@ -258,8 +267,9 @@ public class InstrumentAccountCodeServiceTest {
         assertEquals(expextedResult, actualResult);
     }
 
-    @Test(expected = InvalidDataException.class)
+    @Test
     public final void test_fetch_instrumenttype() {
+        assertThrows(InvalidDataException.class, () -> {
 
         List<InstrumentAccountCode> instrumentAccountCodes = getInstrumentAccountCodes();
 
@@ -274,6 +284,7 @@ public class InstrumentAccountCodeServiceTest {
                 new RequestInfo());
 
         assertEquals(expextedResult, actualResult.get(0).getInstrumentType());
+        });
     }
 
     @Test
@@ -285,7 +296,7 @@ public class InstrumentAccountCodeServiceTest {
 
         instrumentAccountCodes.get(0).setAccountCode(expextedResult);
 
-        when(chartOfAccountContractRepository.findByGlcode(any(ChartOfAccountContract.class), Matchers.anyObject()))
+        when(chartOfAccountContractRepository.findByGlcode(any(ChartOfAccountContract.class), ArgumentMatchers.any()))
                 .thenReturn(expextedResult);
 
         List<InstrumentAccountCode> actualResult = instrumentAccountCodeService.fetchRelated(instrumentAccountCodes,
@@ -294,8 +305,9 @@ public class InstrumentAccountCodeServiceTest {
         assertEquals(expextedResult, actualResult.get(0).getAccountCode());
     }
 
-    @Test(expected = InvalidDataException.class)
+    @Test
     public final void test_fetch_instrumenttype_null() {
+        assertThrows(InvalidDataException.class, () -> {
 
         List<InstrumentAccountCode> instrumentAccountCodes = getInstrumentAccountCodes();
 
@@ -310,10 +322,12 @@ public class InstrumentAccountCodeServiceTest {
                 new RequestInfo());
 
         assertEquals(expextedResult, actualResult.get(0).getInstrumentType());
+        });
     }
 
-    @Test(expected = InvalidDataException.class)
+    @Test
     public final void test_fetch_accountcode_null() {
+        assertThrows(InvalidDataException.class, () -> {
 
         List<InstrumentAccountCode> instrumentAccountCodes = getInstrumentAccountCodes();
 
@@ -327,6 +341,7 @@ public class InstrumentAccountCodeServiceTest {
                 new RequestInfo());
 
         assertEquals(expextedResult, actualResult.get(0).getAccountCode());
+        });
     }
 
     private List<InstrumentAccountCode> getInstrumentAccountCodes() {

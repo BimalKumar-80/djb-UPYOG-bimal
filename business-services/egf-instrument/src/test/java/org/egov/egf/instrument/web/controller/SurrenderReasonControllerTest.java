@@ -1,6 +1,6 @@
 package org.egov.egf.instrument.web.controller;
 
-import static org.mockito.Matchers.any;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -18,8 +18,8 @@ import org.egov.egf.instrument.domain.model.SurrenderReasonSearch;
 import org.egov.egf.instrument.domain.service.SurrenderReasonService;
 import org.egov.egf.instrument.utils.RequestJsonReader;
 import org.egov.egf.instrument.web.requests.SurrenderReasonRequest;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,11 +27,11 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.validation.BindingResult;
 
-@RunWith(SpringRunner.class)
+@ExtendWith(SpringExtension.class)
 @WebMvcTest(SurrenderReasonController.class)
 @Import(TestConfiguration.class)
 public class SurrenderReasonControllerTest {
@@ -55,8 +55,8 @@ public class SurrenderReasonControllerTest {
 
         mockMvc.perform(post("/surrenderreasons/_create")
                 .content(resources.readRequest("surrenderreason/surrenderreason_create_valid_request.json"))
-                .contentType(MediaType.APPLICATION_JSON_UTF8)).andExpect(status().is(201))
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON_UTF8)).andExpect(content()
+                .contentType(MediaType.APPLICATION_JSON)).andExpect(status().is(201))
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON)).andExpect(content()
                         .json(resources.readResponse("surrenderreason/surrenderreason_create_valid_response.json")));
 
     }
@@ -69,7 +69,7 @@ public class SurrenderReasonControllerTest {
 
         mockMvc.perform(post("/surrenderreasons/_create")
                 .content(resources.readRequest("surrenderreason/surrenderreason_create_invalid_field_value.json"))
-                .contentType(MediaType.APPLICATION_JSON_UTF8)).andExpect(status().is5xxServerError());
+                .contentType(MediaType.APPLICATION_JSON)).andExpect(status().is5xxServerError());
 
     }
 
@@ -84,8 +84,8 @@ public class SurrenderReasonControllerTest {
 
         mockMvc.perform(post("/surrenderreasons/_update")
                 .content(resources.readRequest("surrenderreason/surrenderreason_update_valid_request.json"))
-                .contentType(MediaType.APPLICATION_JSON_UTF8)).andExpect(status().is(201))
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON_UTF8)).andExpect(content()
+                .contentType(MediaType.APPLICATION_JSON)).andExpect(status().is(201))
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON)).andExpect(content()
                         .json(resources.readResponse("surrenderreason/surrenderreason_update_valid_response.json")));
 
     }
@@ -101,8 +101,8 @@ public class SurrenderReasonControllerTest {
 
         mockMvc.perform(post("/surrenderreasons/_delete")
                 .content(resources.readRequest("surrenderreason/surrenderreason_delete_valid_request.json"))
-                .contentType(MediaType.APPLICATION_JSON_UTF8)).andExpect(status().is(201))
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON_UTF8)).andExpect(content()
+                .contentType(MediaType.APPLICATION_JSON)).andExpect(status().is(201))
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON)).andExpect(content()
                         .json(resources.readResponse("surrenderreason/surrenderreason_delete_valid_response.json")));
 
     }
@@ -115,7 +115,7 @@ public class SurrenderReasonControllerTest {
 
         mockMvc.perform(post("/surrenderreasons/_update")
                 .content(resources.readRequest("surrenderreason/surrenderreason_delete_invalid_field_value.json"))
-                .contentType(MediaType.APPLICATION_JSON_UTF8)).andExpect(status().is5xxServerError());
+                .contentType(MediaType.APPLICATION_JSON)).andExpect(status().is5xxServerError());
 
     }
 
@@ -127,7 +127,7 @@ public class SurrenderReasonControllerTest {
 
         mockMvc.perform(post("/surrenderreasons/_delete")
                 .content(resources.readRequest("surrenderreason/surrenderreason_create_invalid_field_value.json"))
-                .contentType(MediaType.APPLICATION_JSON_UTF8)).andExpect(status().is5xxServerError());
+                .contentType(MediaType.APPLICATION_JSON)).andExpect(status().is5xxServerError());
 
     }
 
@@ -144,8 +144,8 @@ public class SurrenderReasonControllerTest {
         when(surrenderReasonService.search(any(SurrenderReasonSearch.class))).thenReturn(page);
 
         mockMvc.perform(post("/surrenderreasons/_search").content(resources.getRequestInfo())
-                .contentType(MediaType.APPLICATION_JSON_UTF8)).andExpect(status().is(200))
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON_UTF8)).andExpect(content()
+                .contentType(MediaType.APPLICATION_JSON)).andExpect(status().is(200))
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON)).andExpect(content()
                         .json(resources.readResponse("surrenderreason/surrenderreason_search_valid_response.json")));
 
     }
