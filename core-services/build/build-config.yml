@@ -124,12 +124,6 @@ config:
         image-name: "egov-searcher"
         dockerfile: "build/maven/Dockerfile"
 
-  - name: "builds/core-services/egov-telemetry"
-    build:
-      - work-dir: "egov-telemetry"
-        image-name: "egov-telemetry"
-        dockerfile: "build/maven/Dockerfile"
-
   - name: "builds/core-services/egov-user"
     build:
       - work-dir: "egov-user"
@@ -204,13 +198,8 @@ config:
     build:
       - work-dir: "egov-telemetry/egov-telemetry-kafka-streams"
         image-name: "egov-telemetry-kafka-streams"
-
-  - name: "builds/core-services/telemetry/egov-telemetry-batch-process"
-    build:
-      - work-dir: "egov-telemetry/egov-telemetry-batch-process"
-        image-name: "egov-telemetry-batch-process"
         dockerfile: "build/maven/Dockerfile"
-  
+
   - name: "builds/core-services/egov-url-shortening"
     build:
       - work-dir: "egov-url-shortening"

@@ -17,6 +17,10 @@ import java.util.Map;
 @RestController
 public class TelemetryController {
 
+    /** Device, channel and app can also come as headers, as in other clients of this kind of telemetry */
+    private static final Map<String, String> HEADERS =
+            Map.of("x-device-id", "did", "x-channel-id", "channel", "x-app-id", "pid");
+
     @Autowired
     private TelemetryReceiverService receiverService;
 
@@ -25,13 +29,20 @@ public class TelemetryController {
 
     @PostMapping("/v1/telemetry")
     public ResponseEntity<Map<String, Object>> receive(@RequestBody ObjectNode message, HttpServletRequest request) {
+        HEADERS.forEach((header, field) -> {
+            if (request.getHeader(header) != null)
+                message.put(field, request.getHeader(header));
+        });
         receiverService.receive(message, clientAddressResolver.resolve(request));
+        return ResponseEntity.ok(response("api.telemetry", "SUCCESS"));
+    }
 
+    static Map<String, Object> response(String id, String responseCode) {
         Map<String, Object> response = new LinkedHashMap<>();
-        response.put("id", "api.telemetry");
+        response.put("id", id);
         response.put("ver", "1.0");
         response.put("ets", System.currentTimeMillis());
-        response.put("responseCode", "SUCCESS");
-        return ResponseEntity.ok(response);
+        response.put("responseCode", responseCode);
+        return response;
     }
 }
