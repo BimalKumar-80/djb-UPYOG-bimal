@@ -2,6 +2,11 @@
 
 # Changelog
 All notable changes to this module will be documented in this file.
+## 1.2.1 - 2027-01-01
+
+- Payment search: a citizen who gives no receipt, consumer, bill, payment or transaction number gets only own payments
+- Payment search and count: the module in the address is the only one searched, `businessServices` no longer adds others
+
 ## 1.2.0 - 2027-01-01
 
 - Upgraded to Java 17 and Spring Boot 3.5.16, with the same library versions as the other upgraded services

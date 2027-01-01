@@ -105,8 +105,9 @@ public class PaymentController {
 						"both of tenantid and businessServices is mandatory for count search");
 			}
 
-			Long count = paymentService.getpaymentcountForBusiness(paymentSearchCriteria.getTenantId(),
-					paymentSearchCriteria.getBusinessServices().iterator().next());
+			String businessService = null != moduleName ? moduleName
+					: paymentSearchCriteria.getBusinessServices().iterator().next();
+			Long count = paymentService.getpaymentcountForBusiness(paymentSearchCriteria.getTenantId(), businessService);
 			ResponseInfo responseInfo = ResponseInfoFactory.createResponseInfoFromRequestInfo(requestInfo, true);
 			responseInfo.setStatus(HttpStatus.OK.toString());
 			
