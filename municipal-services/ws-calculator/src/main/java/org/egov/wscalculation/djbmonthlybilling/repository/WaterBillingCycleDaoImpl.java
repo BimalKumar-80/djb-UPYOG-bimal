@@ -129,4 +129,10 @@ public class WaterBillingCycleDaoImpl implements WaterBillingCycleDao {
 
 		return result.isEmpty() ? null : result.get(0);
 	}
+
+	@Override
+	public List<String> findPendingBillCycleIds(String tenantId, Long lastModifiedBefore) {
+		return jdbcTemplate.queryForList(queryBuilder.findPendingBillCycleIds(), String.class, tenantId,
+				lastModifiedBefore);
+	}
 }

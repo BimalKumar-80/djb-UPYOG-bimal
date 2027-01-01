@@ -38,4 +38,7 @@ public interface WaterBillingCycleDao {
 
 	WaterBillingCycle findPreviousOkByConnectionBefore(String tenantId, String connectionNo,
 			Long beforeBillingPeriodTo);
+
+	/** Ids of the cycles whose reading is saved but whose bill is missing, oldest period first. */
+	List<String> findPendingBillCycleIds(String tenantId, Long lastModifiedBefore);
 }
