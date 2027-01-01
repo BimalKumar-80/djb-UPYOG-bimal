@@ -26,7 +26,7 @@ public class ExternalEmailServiceTest {
     private final ExternalEmailService service = new ExternalEmailService(mailSender, properties);
 
     private Email email(boolean html) {
-        return Email.builder().emailTo(Collections.singleton("to@example.com")).subject("Subject").body("Body").isHTML(html).build();
+        return Email.builder().emailTo(Collections.singleton("to@example.com")).subject("Subject").body("Body").html(html).build();
     }
 
     @Test

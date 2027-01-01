@@ -20,7 +20,7 @@ public class EmailNotificationListenerTest {
 	public void test_should_send_email() throws Exception {
 		EmailNotificationListener emailNotificationListener = new EmailNotificationListener(emailService);
 		EmailRequest emailRequest = EmailRequest.builder()
-				.isHTML(true)
+				.html(true)
 				.email("email")
 				.subject("subject")
 				.body("body")
