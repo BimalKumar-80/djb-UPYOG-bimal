@@ -26,8 +26,8 @@ public abstract class ESRepository {
             sortByList = Arrays.asList(sortBy);
         }
         for (String s : sortByList) {
-            if (s.contains(" ")
-                    && (!s.toLowerCase().trim().endsWith("asc") && !s.toLowerCase().trim().endsWith("desc"))) {
+            // Only a field name with an optional direction, because this text becomes a part of the query
+            if (s.contains(" ") && !s.trim().matches("(?i)\\w+\\s+(asc|desc)")) {
                 invalidDataException.setFieldName(s.split(" ")[0]);
                 invalidDataException
                         .setMessageKey("Please send the proper sortBy order for the field " + s.split(" ")[0]);

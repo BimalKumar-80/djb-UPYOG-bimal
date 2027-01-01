@@ -29,7 +29,7 @@ public class EgfMasterAspectj {
 
         logger.debug("Entering in Method :  " + joinPoint.getSignature().getName());
         logger.debug("Class Name :  " + joinPoint.getSignature().getDeclaringTypeName());
-        logger.debug("Arguments :  " + Arrays.toString(joinPoint.getArgs()));
+        logger.debug("Arguments :  " + withoutToken(Arrays.toString(joinPoint.getArgs())));
         logger.debug("Target class : " + joinPoint.getTarget().getClass().getName());
 
     }
@@ -47,7 +47,7 @@ public class EgfMasterAspectj {
         String returnValue = null;
 
         if (null != result) {
-            returnValue = result.toString();
+            returnValue = withoutToken(result.toString());
         }
 
         logger.debug("LEAVING: " + joinPoint.getSignature().getName() + " WITH: " + returnValue);
@@ -82,12 +82,14 @@ public class EgfMasterAspectj {
 
             return result;
         } catch (IllegalArgumentException e) {
-            logger.error("Illegal argument " + Arrays.toString(joinPoint.getArgs()) + " in "
+            logger.error("Illegal argument " + withoutToken(Arrays.toString(joinPoint.getArgs())) + " in "
                     + joinPoint.getSignature().getName() + "()");
             throw e;
         }
     }
 
-
-
+    /** The login token must not be written to the log */
+    private static String withoutToken(String text) {
+        return text.replaceAll("authToken=[^,)\\]}]*", "authToken=***");
+    }
 }

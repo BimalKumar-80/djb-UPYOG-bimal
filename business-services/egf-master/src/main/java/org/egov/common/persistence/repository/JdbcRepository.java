@@ -181,24 +181,14 @@ public abstract class JdbcRepository {
 
     public static Object getValue(Field declaredField, Object obj) {
 
-        Object ob1 = obj;
-        Object val = null;
-        while (ob1 != null) {
-            try {
-                val = declaredField.get(obj);
-                break;
-            } catch (Exception e) {
-                if (ob1.getClass().getSuperclass() != null) {
-                    ob1 = ob1.getClass().getSuperclass();
-                } else {
-                    break;
-                }
-
-            }
-
+        if (declaredField == null) {
+            throw new IllegalArgumentException("No such field in " + obj.getClass().getSimpleName());
         }
-        return val;
-
+        try {
+            return declaredField.get(obj);
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException("Field not readable: " + declaredField.getName(), e);
+        }
     }
 
     public static Field getField(Object obj, String s) {
@@ -288,17 +278,13 @@ public abstract class JdbcRepository {
 
     @Transactional
     public void delete(String tableName, String id) {
-        String delQuery = "delete from " + tableName + " where id = '" + id + "'";
-        jdbcTemplate.execute(delQuery);
+        jdbcTemplate.update("delete from " + tableName + " where id = ?", id);
     }
     
     @Transactional
     public void delete(final String tableName, final String tenantId, final String fieldName, final String fieldValue) {
 
-        final String delQuery = "delete from " + tableName + " where tenantId = '" + tenantId + "' and " + fieldName + " = '"
-                + fieldValue + "'";
-        System.out.println("Delete query" + "----" + delQuery);
-        jdbcTemplate.execute(delQuery);
+        jdbcTemplate.update("delete from " + tableName + " where tenantId = ? and " + fieldName + " = ?", tenantId, fieldValue);
     }
 
     public String getSequence(String seqName) {
@@ -330,8 +316,8 @@ public abstract class JdbcRepository {
             sortByList = Arrays.asList(sortBy);
         }
         for (String s : sortByList) {
-            if (s.contains(" ")
-                    && (!s.toLowerCase().trim().endsWith("asc") && !s.toLowerCase().trim().endsWith("desc"))) {
+            // Only a field name with an optional direction, because this text becomes a part of the query
+            if (s.contains(" ") && !s.trim().matches("(?i)\\w+\\s+(asc|desc)")) {
                 invalidDataException.setFieldName(s.split(" ")[0]);
                 invalidDataException
                         .setMessageKey("Please send the proper sortBy order for the field " + s.split(" ")[0]);

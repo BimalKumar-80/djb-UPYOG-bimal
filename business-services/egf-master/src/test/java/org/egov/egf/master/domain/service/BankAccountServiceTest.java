@@ -1,8 +1,8 @@
 package org.egov.egf.master.domain.service;
 
-import static org.junit.Assert.assertEquals;
-import static org.mockito.Matchers.any;
-import static org.mockito.Matchers.anyString;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
@@ -24,19 +24,21 @@ import org.egov.egf.master.domain.repository.BankAccountRepository;
 import org.egov.egf.master.domain.repository.BankBranchRepository;
 import org.egov.egf.master.domain.repository.ChartOfAccountRepository;
 import org.egov.egf.master.domain.repository.FundRepository;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.springframework.context.annotation.Import;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.SmartValidator;
 
 @Import(TestConfiguration.class)
-@RunWith(SpringRunner.class)
+@ExtendWith(SpringExtension.class)
 public class BankAccountServiceTest {
 
 	@InjectMocks
@@ -63,7 +65,7 @@ public class BankAccountServiceTest {
 
 	private RequestInfo requestInfo = new RequestInfo();
 
-	@Before
+	@BeforeEach
 	public void setup() {
 
 	}
@@ -107,8 +109,9 @@ public class BankAccountServiceTest {
 		assertEquals(expectedResult, actualResult);
 	}
 
-	@Test(expected = InvalidDataException.class)
+	@Test
 	public final void testSearchInvalid() {
+		assertThrows(InvalidDataException.class, () -> {
 		List<BankAccount> search = new ArrayList<>();
 		search.add(getBankAccount());
 		Pagination<BankAccount> expectedResult = new Pagination<>();
@@ -117,6 +120,7 @@ public class BankAccountServiceTest {
 		BankAccountSearch b = getBankAccountSearch();
 		b.setTenantId(null);
 		Pagination<BankAccount> actualResult = bankAccountService.search(b, errors);
+		});
 	}
 
 	@Test
@@ -151,14 +155,16 @@ public class BankAccountServiceTest {
 				actualResult.get(0).getChartOfAccount().getId());
 	}
 
-	@Test(expected = CustomBindException.class)
+	@Test
 	public final void testCreateInvalid() {
+		assertThrows(CustomBindException.class, () -> {
 		bankAccounts.add(getBankAccount());
 		when(bankBranchRepository.findById(any(BankBranch.class))).thenReturn(getBankBranch());
 		when(chartOfAccountRepository.findById(any(ChartOfAccount.class))).thenReturn(getChartOfAccount());
 		when(fundRepository.findById(any(Fund.class))).thenReturn(getFund());
 		when(bankAccountRepository.uniqueCheck(anyString(), any(BankAccount.class))).thenReturn(false);
 		bankAccountService.create(bankAccounts, errors, requestInfo);
+		});
 	}
 
 	private Bank getBank() {

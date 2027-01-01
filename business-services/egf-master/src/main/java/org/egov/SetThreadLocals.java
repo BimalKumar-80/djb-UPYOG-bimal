@@ -65,7 +65,7 @@ public class SetThreadLocals {
         }
     }
 
-    @AfterReturning(value = "inWebLayer()")
+    @After(value = "inWebLayer()")
     public void logMethodAcceptionEntityAnnotatedBeanAfter(JoinPoint jp) {
         System.out.print("---After Method Execution---inWebLayer()");
         ApplicationThreadLocals.clearValues();
