@@ -1,7 +1,7 @@
 package org.egov.egf.master.persistence.repository;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -16,10 +16,12 @@ import org.egov.egf.master.domain.model.Bank;
 import org.egov.egf.master.domain.model.BankBranch;
 import org.egov.egf.master.domain.model.BankBranchSearch;
 import org.egov.egf.master.persistence.entity.BankBranchEntity;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataAccessException;
@@ -27,18 +29,18 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.ResultSetExtractor;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-@RunWith(SpringRunner.class)
+@ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
-@Ignore
+@Disabled
 public class BankBranchJdbcRepositoryTest {
 
 	private BankBranchJdbcRepository bankBranchJdbcRepository;
 	@Autowired
 	private NamedParameterJdbcTemplate namedParameterJdbcTemplate;
 
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 		bankBranchJdbcRepository = new BankBranchJdbcRepository(namedParameterJdbcTemplate);
 	}
@@ -87,13 +89,14 @@ public class BankBranchJdbcRepositoryTest {
 		assertThat(result.getCode()).isEqualTo("code");
 	}
 	
-	@Test(expected = DataIntegrityViolationException.class)
+	@Test
 	@Sql(scripts = { "/sql/clearBankBranch.sql" })
 	public void test_create_with_tenantId_null() {
+		assertThrows(DataIntegrityViolationException.class, () -> {
 
 		BankBranchEntity bankBranch = BankBranchEntity.builder().code("code").name("name").active(true).build();
 		bankBranchJdbcRepository.create(bankBranch);
-
+		});
 	}
 
 @Test
@@ -117,15 +120,16 @@ public class BankBranchJdbcRepositoryTest {
 		assertNull(result);
 
 	}
-@Test(expected = InvalidDataException.class)
+@Test
 	@Sql(scripts = { "/sql/clearBankBranch.sql", "/sql/insertBankBranch.sql" })
 	public void test_search_invalid_sort_option() {
+assertThrows(InvalidDataException.class, () -> {
 
 		BankBranchSearch search = getBankBranchSearch();
 		search.setSortBy("desc");
 		bankBranchJdbcRepository.search(search);
-
-	}
+});
+}
 
 @Test
 	@Sql(scripts = { "/sql/clearBankBranch.sql", "/sql/insertBankBranch.sql" })

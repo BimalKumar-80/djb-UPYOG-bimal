@@ -49,11 +49,11 @@ public class FinancialYearService {
                                 errors.addError(new FieldError("financialYear", "finYearRange", financialYear.getFinYearRange(), false,
                                         new String[] { ErrorCode.NON_UNIQUE_VALUE.getCode() }, null, null));
                             }
-                            if (!financialYearRepository.uniqueCheck("startingdate", financialYear)) {
+                            if (!financialYearRepository.uniqueCheck("startingDate", financialYear)) {
                                 errors.addError(new FieldError("financialYear", "startingdate", financialYear.getStartingDate(), false,
                                         new String[] { ErrorCode.NON_UNIQUE_VALUE.getCode() }, null, null));
                             }
-                            if (!financialYearRepository.uniqueCheck("endingdate", financialYear)) {
+                            if (!financialYearRepository.uniqueCheck("endingDate", financialYear)) {
                                 errors.addError(new FieldError("financialYear", "endingdate", financialYear.getEndingDate(), false,
                                         new String[] { ErrorCode.NON_UNIQUE_VALUE.getCode() }, null, null));
                             }
@@ -72,11 +72,11 @@ public class FinancialYearService {
                                 errors.addError(new FieldError("financialYear", "finYearRange", financialYear.getFinYearRange(), false,
                                         new String[] { ErrorCode.NON_UNIQUE_VALUE.getCode() }, null, null));
                             }
-                            if (!financialYearRepository.uniqueCheck("startingdate", financialYear)) {
+                            if (!financialYearRepository.uniqueCheck("startingDate", financialYear)) {
                                 errors.addError(new FieldError("financialYear", "startingdate", financialYear.getStartingDate(), false,
                                         new String[] { ErrorCode.NON_UNIQUE_VALUE.getCode() }, null, null));
                             }
-                            if (!financialYearRepository.uniqueCheck("endingdate", financialYear)) {
+                            if (!financialYearRepository.uniqueCheck("endingDate", financialYear)) {
                                 errors.addError(new FieldError("financialYear", "endingdate", financialYear.getEndingDate(), false,
                                         new String[] { ErrorCode.NON_UNIQUE_VALUE.getCode() }, null, null));
                             }

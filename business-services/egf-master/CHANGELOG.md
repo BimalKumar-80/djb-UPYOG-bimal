@@ -1,5 +1,15 @@
 # Changelog
 All notable changes to this module will be documented in this file.
+
+## 1.2.0 - 2027-01-02
+
+- Moved to Java 17 and Spring Boot 3.5.16
+- Requests that arrive together keep their own tenant; earlier valid ones were refused
+- Creating or changing a financial year no longer hangs the service
+- Delete uses bound values, and sortBy accepts only a field name with asc or desc
+- A wrong Kafka message is skipped and the next ones are read
+- The login token is no longer written to the log
+
 ## 1.1.3 - 2023-02-02
 
 - Transition from 1.1.3-beta version to 1.1.3 version
