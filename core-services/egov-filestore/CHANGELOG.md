@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0 - 2027-01-01
+
+- Moved to Java 17 and Spring Boot 3.5.16
+- The tables are made only by the migration scripts, Hibernate no longer changes them at the start
+- The upload limits for the number of files and the length of file names stay as before
+- An address that starts with two slashes still works, because the host settings end with a slash
+- An unknown address, or one ending with a slash, gives 400; error replies have the extra fields `id` and `parentId`
+
 ## 1.2.5 - 2023-02-06
 - Transition from 1.2.5-beta version to 1.2.5 version
 

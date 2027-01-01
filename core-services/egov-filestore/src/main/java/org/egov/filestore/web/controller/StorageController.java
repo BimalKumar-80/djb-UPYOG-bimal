@@ -95,14 +95,16 @@ public class StorageController {
 	@PostMapping(produces = APPLICATION_JSON_UTF8_VALUE)
 	@ResponseStatus(HttpStatus.CREATED)
 	@ResponseBody
-	public StorageResponse storeFiles(@RequestParam("file") List<MultipartFile> files,
+	public StorageResponse storeFiles(@RequestParam(value = "file", required = false) List<MultipartFile> files,
 			@RequestParam(value = "tenantId") String tenantId,
 			@RequestParam(value = "module", required = true) String module,
 			@RequestParam(value = "tag", required = false) String tag,
 			@RequestParam(value = "requestInfo", required = false) String requestInfo
 			) {
 		RequestInfo reqInfo = storageUtil.getRequestInfo(requestInfo);
-		final List<String> fileStoreIds = storageService.save(files, module, tag, tenantId, reqInfo);
+		// A request without a file gets an empty list, like before Spring 6
+		List<MultipartFile> filesToStore = (null != files) ? files : new ArrayList<>();
+		final List<String> fileStoreIds = storageService.save(filesToStore, module, tag, tenantId, reqInfo);
 		return getStorageResponse(fileStoreIds, tenantId);
 	}
 
