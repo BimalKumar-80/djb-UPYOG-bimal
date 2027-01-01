@@ -48,7 +48,7 @@ class TaxPeriodRepositoryTest {
     @Test
     void testGetTaxPeriod7() throws IllegalArgumentException {
         DocumentContext documentContext = mock(DocumentContext.class);
-        when(documentContext.read((String) any(), (com.jayway.jsonpath.Predicate[]) any())).thenReturn("Read");
+        when(documentContext.read((String) any(), any(com.jayway.jsonpath.Predicate[].class))).thenReturn("Read");
         when(this.util.getStringVal((Set<String>) any())).thenReturn("String Val");
         when(this.util.getAttributeValues((MdmsCriteriaReq) any())).thenReturn(documentContext);
         when(this.util.prepareMdMsRequest((String) any(), (String) any(), (List<String>) any(), (String) any(),
@@ -76,7 +76,7 @@ class TaxPeriodRepositoryTest {
         verify(this.util).getStringVal((Set<String>) any());
         verify(this.util).prepareMdMsRequest((String) any(), (String) any(), (List<String>) any(), (String) any(),
                 (RequestInfo) any());
-        verify(documentContext).read((String) any(), (com.jayway.jsonpath.Predicate[]) any());
+        verify(documentContext).read((String) any(), any(com.jayway.jsonpath.Predicate[].class));
         verify(this.objectMapper).convertValue((Object) any(),
                 (com.fasterxml.jackson.core.type.TypeReference<List<TaxPeriod>>) any());
         verify(taxPeriodCriteria, atLeast(1)).getDate();

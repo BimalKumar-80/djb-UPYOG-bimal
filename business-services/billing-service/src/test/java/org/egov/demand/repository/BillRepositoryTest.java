@@ -65,13 +65,13 @@ class BillRepositoryTest {
     @Test
     void testFindBill() throws DataAccessException {
         ArrayList<Object> objectList = new ArrayList<>();
-        when(this.jdbcTemplate.query((String) any(), (Object[]) any(),
+        when(this.jdbcTemplate.query((String) any(), any(Object[].class),
                 (org.springframework.jdbc.core.ResultSetExtractor<Object>) any())).thenReturn(objectList);
         when(this.billQueryBuilder.getBillQuery((BillSearchCriteria) any(), (List<Object>) any())).thenReturn("Bill Query");
         List<Bill> actualFindBillResult = this.billRepository.findBill(new BillSearchCriteria());
         assertSame(objectList, actualFindBillResult);
         assertTrue(actualFindBillResult.isEmpty());
-        verify(this.jdbcTemplate).query((String) any(), (Object[]) any(),
+        verify(this.jdbcTemplate).query((String) any(), any(Object[].class),
                 (org.springframework.jdbc.core.ResultSetExtractor<Object>) any());
         verify(this.billQueryBuilder).getBillQuery((BillSearchCriteria) any(), (List<Object>) any());
     }
@@ -216,7 +216,7 @@ class BillRepositoryTest {
 
     @Test
     void testApportionwithBusinessDetails() throws RestClientException {
-        when(this.restTemplate.postForObject((String) any(), (Object) any(), (Class<Object>) any(), (Object[]) any()))
+        when(this.restTemplate.postForObject((String) any(), (Object) any(), (Class<Object>) any(), any(Object[].class)))
                 .thenReturn(new BillResponse());
 
         ArrayList<BusinessServiceDetail> businessServiceDetailList = new ArrayList<>();
@@ -234,7 +234,7 @@ class BillRepositoryTest {
         List<Bill> actualApportionResult = this.billRepository.apportion(billRequest);
         assertSame(billList, actualApportionResult);
         assertEquals(1, actualApportionResult.size());
-        verify(this.restTemplate).postForObject((String) any(), (Object) any(), (Class<Object>) any(), (Object[]) any());
+        verify(this.restTemplate).postForObject((String) any(), (Object) any(), (Class<Object>) any(), any(Object[].class));
         verify(this.businessServiceDetailRepository).getBussinessServiceDetail((RequestInfo) any(),
                 (org.egov.demand.web.contract.BusinessServiceDetailCriteria) any());
         verify(billRequest).getBills();

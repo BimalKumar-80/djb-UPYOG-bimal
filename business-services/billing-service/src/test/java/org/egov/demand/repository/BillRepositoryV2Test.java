@@ -53,13 +53,13 @@ class BillRepositoryV2Test {
     @Test
     void testFindBill() throws DataAccessException {
         ArrayList<Object> objectList = new ArrayList<>();
-        when(this.jdbcTemplate.query((String) any(), (Object[]) any(),
+        when(this.jdbcTemplate.query((String) any(), any(Object[].class),
                 (org.springframework.jdbc.core.ResultSetExtractor<Object>) any())).thenReturn(objectList);
         when(this.billQueryBuilder.getBillQuery((BillSearchCriteria) any(), (List<Object>) any())).thenReturn("Bill Query");
         List<BillV2> actualFindBillResult = this.billRepositoryV2.findBill(new BillSearchCriteria());
         assertSame(objectList, actualFindBillResult);
         assertTrue(actualFindBillResult.isEmpty());
-        verify(this.jdbcTemplate).query((String) any(), (Object[]) any(),
+        verify(this.jdbcTemplate).query((String) any(), any(Object[].class),
                 (org.springframework.jdbc.core.ResultSetExtractor<Object>) any());
         verify(this.billQueryBuilder).getBillQuery((BillSearchCriteria) any(), (List<Object>) any());
     }
@@ -113,7 +113,7 @@ class BillRepositoryV2Test {
 
     @Test
     void testUpdateBillStatusTenantId() throws DataAccessException {
-        when(this.jdbcTemplate.query((String) any(), (Object[]) any(),
+        when(this.jdbcTemplate.query((String) any(), any(Object[].class),
                 (org.springframework.jdbc.core.ResultSetExtractor<Object>) any())).thenReturn(new ArrayList<>());
         when(this.billQueryBuilder.getBillQuery((BillSearchCriteria) any(),
                 (List<Object>) any())).thenReturn("Bill Query");
@@ -125,7 +125,7 @@ class BillRepositoryV2Test {
         when(updateBillCriteria.getTenantId()).thenReturn("42");
         when(updateBillCriteria.getConsumerCodes()).thenReturn(stringSet);
         assertEquals(0, this.billRepositoryV2.updateBillStatus(updateBillCriteria).intValue());
-        verify(this.jdbcTemplate).query((String) any(), (Object[]) any(),
+        verify(this.jdbcTemplate).query((String) any(), any(Object[].class),
                 (org.springframework.jdbc.core.ResultSetExtractor<Object>) any());
         verify(this.billQueryBuilder).getBillQuery((BillSearchCriteria) any(),
                 (List<Object>) any());

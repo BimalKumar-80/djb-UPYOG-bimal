@@ -43,7 +43,7 @@ class ServiceRequestRepositoryTest {
     void testFetchResult() throws JsonProcessingException, RestClientException {
         HashMap<Object, Object> objectObjectMap = new HashMap<>();
         when(this.restTemplate.postForObject((String) any(), (Object) any(), (Class<Map<Object, Object>>) any(),
-                (Object[]) any())).thenReturn(objectObjectMap);
+                any(Object[].class))).thenReturn(objectObjectMap);
         when(this.objectMapper.configure((com.fasterxml.jackson.databind.SerializationFeature) any(), anyBoolean()))
                 .thenReturn(this.objectMapper);
         when(this.objectMapper.writeValueAsString((Object) any())).thenReturn("42");
@@ -51,7 +51,7 @@ class ServiceRequestRepositoryTest {
         assertSame(objectObjectMap, actualFetchResultResult);
         assertTrue(actualFetchResultResult.isEmpty());
         verify(this.restTemplate).postForObject((String) any(), (Object) any(), (Class<Map<Object, Object>>) any(),
-                (Object[]) any());
+                any(Object[].class));
         verify(this.objectMapper).configure((com.fasterxml.jackson.databind.SerializationFeature) any(), anyBoolean());
         verify(this.objectMapper).writeValueAsString((Object) any());
     }
