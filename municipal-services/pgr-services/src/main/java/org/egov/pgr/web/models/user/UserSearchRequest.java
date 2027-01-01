@@ -56,7 +56,7 @@ public class UserSearchRequest {
 	private int pageNumber = 0;
 
 	@JsonProperty("sort")
-	private List<String> sort = Collections.singletonList("name");
+	private List<String> sort = List.of("name");
 
 	@JsonProperty("userType")
 	private String userType;

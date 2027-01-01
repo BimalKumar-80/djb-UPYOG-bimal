@@ -24,12 +24,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.*;
 
 import static org.egov.pgr.util.PGRConstants.*;
@@ -589,15 +589,23 @@ public class NotificationService {
      * @param format Format of the date
      * @return Long value of date
      */
-    private Long dateTolong(String date,String format){
-        SimpleDateFormat simpleDateFormatObject = new SimpleDateFormat(format);
-        Date returnDate = null;
+    private Long dateTolong(String date, String format) {
         try {
-            returnDate = simpleDateFormatObject.parse(date);
-        } catch (ParseException e) {
-            e.printStackTrace();
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern(format);
+            if (format.contains("HH") || format.contains("hh")) {
+                return LocalDateTime.parse(date, formatter)
+                        .atZone(ZoneId.systemDefault())
+                        .toInstant()
+                        .toEpochMilli();
+            }
+            return LocalDate.parse(date, formatter)
+                    .atStartOfDay(ZoneId.systemDefault())
+                    .toInstant()
+                    .toEpochMilli();
+        } catch (DateTimeParseException e) {
+            log.error("Failed to parse date: {}", date, e);
+            return null;
         }
-        return  returnDate.getTime();
     }
 
     public ProcessInstance getEmployeeName(String tenantId, String serviceRequestId, RequestInfo requestInfo,String action){
@@ -800,7 +808,7 @@ public class NotificationService {
         User userInfo = User.builder()
                 .uuid(config.getEgovInternalMicroserviceUserUuid())
                 .type("SYSTEM")
-                .roles(Collections.singletonList(role)).id(0L).build();
+                .roles(List.of(role)).id(0L).build();
 
         return userInfo;
     }

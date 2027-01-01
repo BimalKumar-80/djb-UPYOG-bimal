@@ -53,7 +53,7 @@ public class PGRRepository {
      */
     public List<ServiceWrapper> getServiceWrappers(RequestSearchCriteria criteria){
         List<Service> services = getServices(criteria);
-        List<String> serviceRequestids = services.stream().map(Service::getServiceRequestId).collect(Collectors.toList());
+        List<String> serviceRequestids = services.stream().map(Service::getServiceRequestId).toList();
         Map<String, Workflow> idToWorkflowMap = new HashMap<>();
         List<ServiceWrapper> serviceWrappers = new ArrayList<>();
 

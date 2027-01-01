@@ -196,7 +196,7 @@ public class UserService {
             return null;
 
         if(!StringUtils.isEmpty(accountId))
-            userSearchRequest.setUuid(Collections.singletonList(accountId));
+            userSearchRequest.setUuid(List.of(accountId));
 
         if(!StringUtils.isEmpty(userName))
             userSearchRequest.setUserName(userName);
