@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
@@ -43,6 +43,12 @@ public class FileStoreConfig {
 	
 	@Value("${presigned.url.expiry.time.in.secs}")
 	private Integer preSignedUrlTimeOut;
+
+	@Value("${download.folder}")
+	private String downloadFolder;
+
+	@Value("${download.keep.time.in.mins}")
+	private Long downloadKeepTimeInMins;
 	
 	@Value("#{'${image.formats}'.split(',')}") 
 	private List<String> imageFormats;
