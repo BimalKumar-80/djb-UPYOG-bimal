@@ -51,7 +51,7 @@ const Step4_Preview = ({
   };
 
   const appData = applicationDetails?.applicationData || {};
-  const isUnpaidStatus = ["INITIATED", "PENDING_FOR_PAYMENT", "PENDING_PAYMENT", "PAYMENT_PENDING"].includes(
+  const isUnpaidStatus = ["INITIATED", "PENDING_FOR_PAYMENT", "PENDING_PAYMENT", "PAYMENT_PENDING", "CONNECTION_ACTIVATED"].includes(
     String(appData?.applicationStatus || "").toUpperCase()
   );
   const isFeeAlreadyPaid = Boolean(isEditFlow) && !isUnpaidStatus;

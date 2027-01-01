@@ -82,15 +82,15 @@ const MutationApplication = () => {
   const isFreshNewMutationEntry = isFreshBasePath || isFreshSearchPath;
 
   useEffect(() => {
-    // Persist edit params only when navigating inside an actual edit flow (URL/state present).
-    if (!isFreshNewMutationEntry && (urlAppNo || urlTenantId || urlService)) {
+    // Persist edit params only when navigating inside an actual edit flow (URL/state present, not verification step).
+    if (!isFreshNewMutationEntry && !normalizedPath.endsWith("/verification") && (urlAppNo || urlTenantId || urlService)) {
       setPersistedEditParams({
         applicationNumber: urlAppNo || persistedEditParams?.applicationNumber,
         tenantId: urlTenantId || persistedEditParams?.tenantId,
         service: urlService || persistedEditParams?.service,
       });
     }
-  }, [isFreshNewMutationEntry, urlAppNo, urlTenantId, urlService]);
+  }, [isFreshNewMutationEntry, normalizedPath, urlAppNo, urlTenantId, urlService]);
 
   const applicationNumber = isFreshNewMutationEntry ? urlAppNo : urlAppNo || persistedEditParams?.applicationNumber;
   const serviceType = isFreshNewMutationEntry ? urlService : urlService || persistedEditParams?.service;
@@ -112,9 +112,17 @@ const MutationApplication = () => {
   });
   const isEmployee = window.location.href.includes("/employee/");
 
+  // Exclude newly created (INITIATED) mutation apps from edit flow so navigating to /verification?applicationNumber=... doesn't bounce back to /preview
+  const isNewlyCreatedApp =
+    Boolean(createdMutationApp?.applicationNo) &&
+    Boolean(editApplicationNumber) &&
+    createdMutationApp.applicationNo === editApplicationNumber &&
+    (!createdMutationApp.applicationStatus || createdMutationApp.applicationStatus === "INITIATED");
+
   // FIX: Airtight check ensuring we are truly in an Edit Flow and not a Create Flow
   const isEditFlow =
     !!editApplicationNumber &&
+    !isNewlyCreatedApp &&
     (!!urlAppNo || workflowData?.businessService === "mutationWSConnection" || workflowData?.action === "SEND_BACK_TO_CITIZEN");
 
   // For searching details: use application number if editing, otherwise use authenticated K Number
