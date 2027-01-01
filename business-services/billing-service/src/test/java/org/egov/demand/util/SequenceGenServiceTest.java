@@ -31,12 +31,12 @@ class SequenceGenServiceTest {
     @Test
     void testGetIds() throws DataAccessException {
         ArrayList<String> stringList = new ArrayList<>();
-        when(this.jdbcTemplate.queryForList((String) any(), (Object[]) any(), (Class<String>) any()))
+        when(this.jdbcTemplate.queryForList((String) any(), any(Object[].class), (Class<String>) any()))
                 .thenReturn(stringList);
         List<String> actualIds = this.sequenceGenService.getIds(3, "Sequence Name");
         assertSame(stringList, actualIds);
         assertTrue(actualIds.isEmpty());
-        verify(this.jdbcTemplate).queryForList((String) any(), (Object[]) any(), (Class<String>) any());
+        verify(this.jdbcTemplate).queryForList((String) any(), any(Object[].class), (Class<String>) any());
     }
 }
 
