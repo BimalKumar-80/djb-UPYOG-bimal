@@ -14,8 +14,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
-import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -46,7 +46,7 @@ public class PinnacleSMSServiceImpl extends BaseSMSService {
         String messageType = resolved.getMessageType();
 
         Map<String, Object> messageItem = new LinkedHashMap<>();
-        messageItem.put("dest", Collections.singletonList(mobileNumber));
+        messageItem.put("dest", List.of(mobileNumber));
         messageItem.put("msg", messageText);
         messageItem.put("type", messageType);
         messageItem.put("header", smsProperties.getPinnacleHeader());
@@ -60,7 +60,7 @@ public class PinnacleSMSServiceImpl extends BaseSMSService {
         Map<String, Object> rootPayload = new LinkedHashMap<>();
         rootPayload.put("version", smsProperties.getPinnacleVersion());
         rootPayload.put("accesskey", smsProperties.getPinnacleAccessKey());
-        rootPayload.put("messages", Collections.singletonList(messageItem));
+        rootPayload.put("messages", List.of(messageItem));
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);

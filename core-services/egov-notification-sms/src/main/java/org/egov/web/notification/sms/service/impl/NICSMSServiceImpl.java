@@ -41,6 +41,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import lombok.extern.slf4j.Slf4j;
+import java.util.List;
 
 @Service
 @Slf4j
@@ -146,7 +147,7 @@ public class NICSMSServiceImpl extends BaseSMSService {
 			String messageType = resolveMessageType(messageText, templateId);
 
 			Map<String, Object> messageItem = new LinkedHashMap<>();
-			messageItem.put("dest", Collections.singletonList(mobileNumber));
+			messageItem.put("dest", List.of(mobileNumber));
 			messageItem.put("msg", messageText);
 			messageItem.put("type", messageType);
 			messageItem.put("header", smsProperties.getPinnacleHeader());
@@ -160,7 +161,7 @@ public class NICSMSServiceImpl extends BaseSMSService {
 			Map<String, Object> rootPayload = new LinkedHashMap<>();
 			rootPayload.put("version", smsProperties.getPinnacleVersion());
 			rootPayload.put("accesskey", smsProperties.getPinnacleAccessKey());
-			rootPayload.put("messages", Collections.singletonList(messageItem));
+			rootPayload.put("messages", List.of(messageItem));
 
 			HttpHeaders headers = new HttpHeaders();
 			headers.setContentType(MediaType.APPLICATION_JSON);

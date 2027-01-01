@@ -188,7 +188,7 @@ public class NotificationTemplateService {
             Map<String, Object> component = new HashMap<>();
             component.put("type", "BODY");
             component.put("parameters", paramList);
-            templateBody.put("components", Collections.singletonList(component));
+            templateBody.put("components", List.of(component));
         }
         return templateBody;
     }

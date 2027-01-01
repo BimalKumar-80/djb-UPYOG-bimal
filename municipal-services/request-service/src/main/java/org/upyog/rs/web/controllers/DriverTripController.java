@@ -15,7 +15,7 @@ import org.upyog.rs.web.models.DriverTripRequest;
 import org.upyog.rs.web.models.DriverTripResponse;
 import org.upyog.rs.web.models.mobileToilet.MobileToiletBookingResponse; // Example of existing response models
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.List;
 
 @RestController

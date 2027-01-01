@@ -3,7 +3,7 @@ package org.upyog.rs.web.models.waterTanker;
 import javax.annotation.processing.Generated;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import org.egov.common.contract.request.RequestInfo;
 import org.springframework.validation.annotation.Validated;
 

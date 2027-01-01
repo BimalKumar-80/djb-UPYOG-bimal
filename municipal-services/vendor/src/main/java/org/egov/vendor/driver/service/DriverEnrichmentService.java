@@ -13,6 +13,7 @@ import org.egov.vendor.web.model.AuditDetails;
 import org.egov.vendor.web.model.user.User;
 import org.egov.vendor.web.model.user.UserDetailResponse;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
@@ -29,6 +30,7 @@ public class DriverEnrichmentService {
 	private DriverUserService userService;
 
 	@Autowired
+	@Lazy
 	private VendorService vendorService;
 
 	/**

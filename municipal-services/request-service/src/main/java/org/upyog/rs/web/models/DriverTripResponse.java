@@ -1,7 +1,7 @@
 package org.upyog.rs.web.models;
 
 import java.util.List;
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import org.springframework.validation.annotation.Validated;
 import org.egov.common.contract.response.ResponseInfo;
 import com.fasterxml.jackson.annotation.JsonProperty;

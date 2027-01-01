@@ -13,7 +13,7 @@ import org.upyog.rs.web.models.DriverTripReportRequest;
 import org.upyog.rs.web.models.DriverTripReportResponse;
 import org.upyog.rs.web.models.DriverTripReportSearchCriteria;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 @Slf4j
 @RestController

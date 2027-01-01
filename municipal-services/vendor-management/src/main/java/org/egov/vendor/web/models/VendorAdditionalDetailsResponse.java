@@ -7,7 +7,7 @@ import org.egov.common.contract.response.ResponseInfo;
 import org.egov.vendor.repository.dto.VendorDetailsDTO;
 import org.springframework.validation.annotation.Validated;
 import jakarta.annotation.Generated;
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.ArrayList;
 import java.util.List;
 

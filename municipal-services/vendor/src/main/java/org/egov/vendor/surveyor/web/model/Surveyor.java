@@ -1,11 +1,10 @@
 package org.egov.vendor.surveyor.web.model;
 
-import javax.validation.Valid;
-import javax.validation.constraints.Size;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
 
 import org.egov.vendor.web.model.AuditDetails;
 import org.egov.vendor.web.model.user.User;
-import org.hibernate.validator.constraints.SafeHtml;
 import org.springframework.validation.annotation.Validated;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -26,37 +25,30 @@ import lombok.Setter;
 @Setter
 public class Surveyor {
 
-    @SafeHtml
     @JsonProperty("id")
     private String id = null;
 
     @JsonProperty("tenantId")
-    @SafeHtml
     @Size(max = 64)
     private String tenantId = null;
 
     @JsonProperty("vendorId")
-    @SafeHtml
     @Size(max = 256)
     private String vendorId = null;
 
     @JsonProperty("name")
-    @SafeHtml
     @Size(max = 128)
     private String name = null;
 
     @JsonProperty("mobileNo")
-    @SafeHtml
     @Size(max = 20)
     private String mobileNo = null;
 
     @JsonProperty("supervisorId")
-    @SafeHtml
     @Size(max = 256)
     private String supervisorId = null;
 
     @JsonProperty("correspondenceAddress")
-    @SafeHtml
     @Size(max = 500)
     private String correspondenceAddress = null;
 
@@ -65,14 +57,12 @@ public class Surveyor {
     private User owner = null;
 
     @JsonProperty("ownerId")
-    @SafeHtml
     @Size(max = 64)
     private String ownerId = null;
 
     @JsonProperty("additionalDetails")
     private Object additionalDetails = null;
 
-    @SafeHtml
     @JsonProperty("description")
     private String description = null;
 

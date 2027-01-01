@@ -18,6 +18,7 @@ import org.egov.vehicle.service.ModuleRoleService;
 import org.egov.vehicle.web.model.AuditDetails;
 import org.egov.vehicle.web.model.VehicleRequest;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -43,6 +44,7 @@ public class VehicleUtil {
 	private ObjectMapper mapper;
 
 	@Autowired
+	@Lazy
 	private ModuleRoleService moduleRoleService;
 
 	public void defaultJsonPathConfig() {

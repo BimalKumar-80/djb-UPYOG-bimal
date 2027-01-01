@@ -27,9 +27,11 @@ import org.springframework.core.env.*;
 import org.springframework.kafka.annotation.*;
 import org.springframework.util.*;
 import org.springframework.web.client.RestTemplate;
+import java.time.Duration;
 
 import org.springframework.http.client.BufferingClientHttpRequestFactory;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 import jakarta.annotation.*;
@@ -99,9 +101,9 @@ public class EgovNotificationSmsApplication {
             return new RestTemplate(new BufferingClientHttpRequestFactory(requestFactory));
         } catch (Exception e) {
             log.error("Failed to initialize pooling RestTemplate, using fallback", e);
-            HttpComponentsClientHttpRequestFactory fallbackFactory = new HttpComponentsClientHttpRequestFactory();
-            fallbackFactory.setConnectTimeout(connectTimeout);
-            fallbackFactory.setReadTimeout(socketTimeout);
+            SimpleClientHttpRequestFactory fallbackFactory = new SimpleClientHttpRequestFactory();
+            fallbackFactory.setConnectTimeout(Duration.ofMillis(connectTimeout));
+            fallbackFactory.setReadTimeout(Duration.ofMillis(socketTimeout));
             return new RestTemplate(fallbackFactory);
         }
     }
