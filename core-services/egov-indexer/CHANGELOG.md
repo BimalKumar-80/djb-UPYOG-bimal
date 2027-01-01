@@ -3,6 +3,23 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 1.2.3 - 2027-01-01
+- A sample in the template of a rule file (`"slaHours": "slaHours"`) is emptied when the record has no value for it
+
+## 1.2.2 - 2027-01-01
+- A field that is missing in a record no longer gets the value of the record before
+
+## 1.2.1 - 2027-01-01
+- When Elasticsearch is down the listeners wait and send the same record again every `elasticsearch.poll.interval.seconds`. Before, only the re-index listener stopped, the records of the others were lost, and the check for its return was made without login
+
+## 1.2.0 - 2027-01-01
+- Moved to Java 17 and Spring Boot 3.5.16
+- The ids in the rule files may have a space after the comma (`$.id, $.tenantId`), as before; the new JSON path library refuses it
+- `StoppingErrorHandler` and the listener factories that were never used are removed
+
+## 1.1.9 - 2027-01-01
+- The Elasticsearch login is no longer written to the log
+
 ## 1.1.8 - 2023-02-06
 - Transition from 1.1.8-beta version to 1.1.8 version
 

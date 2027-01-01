@@ -10,7 +10,6 @@ import com.jayway.jsonpath.JsonPath;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.egov.common.contract.request.RequestInfo;
-import org.egov.infra.indexer.consumer.config.ReindexConsumerConfig;
 import org.egov.infra.indexer.models.AuditDetails;
 import org.egov.infra.indexer.producer.IndexerProducer;
 import org.egov.infra.indexer.web.contract.*;
@@ -26,18 +25,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.web.client.RestTemplate;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.io.IOException;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.*;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
 
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
 import java.util.Base64;
 
 @Service
@@ -47,9 +40,6 @@ public class IndexerUtils {
 	@Autowired
 	private RestTemplate restTemplate;
 
-	@Autowired
-	private ReindexConsumerConfig kafkaConsumerConfig;
-
 	private Version defaultSemVer;
 
 	@Value("${default.service.map.version}")
@@ -58,9 +48,6 @@ public class IndexerUtils {
 
 	@Value("${egov.infra.indexer.host}")
 	private String esHostUrl;
-
-	@Value("${elasticsearch.poll.interval.seconds}")
-	private String pollInterval;
 
 	@Value("${egov.mdms.host}")
 	private String mdmsHost;
@@ -93,45 +80,6 @@ public class IndexerUtils {
 	private IndexerProducer producer;
 
 	private ObjectMapper mapper = new ObjectMapper();
-
-	private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
-
-	/**
-	 * A Poll thread that polls es for its status and keeps the kafka container
-	 * paused until ES is back up. Once ES is up, container is resumed and all the
-	 * stacked up records in the queue are processed.
-	 *
-	 */
-	public void orchestrateListenerOnESHealth() {
-		kafkaConsumerConfig.pauseContainer();
-		log.info("Polling ES....");
-		final Runnable esPoller = new Runnable() {
-			boolean threadRun = true;
-
-			public void run() {
-				if (threadRun) {
-					Object response = null;
-					try {
-						StringBuilder url = new StringBuilder();
-						url.append(esHostUrl).append("/_search");
-						HttpHeaders headers = new HttpHeaders();
-						headers.add("Authorization", getESEncodedCredentials());
-						final HttpEntity entity = new HttpEntity( headers);
-						response = restTemplate.exchange(url.toString(), HttpMethod.GET, entity, Map.class);
-						response = restTemplate.getForObject(url.toString(), Map.class);
-					} catch (Exception e) {
-						log.error("ES is DOWN..");
-					}
-					if (response != null) {
-						log.info("ES is UP!");
-						kafkaConsumerConfig.startContainer();
-						threadRun = false;
-					}
-				}
-			}
-		};
-		scheduler.scheduleAtFixedRate(esPoller, 0, Long.valueOf(pollInterval), TimeUnit.SECONDS);
-	}
 
 	/**
 	 * Helper method in data transformation
@@ -297,7 +245,7 @@ public class IndexerUtils {
 				id.append(JsonPath.read(stringifiedObject, index.getId()).toString());
 			} else {
 				for (int j = 0; j < idFormat.length; j++) {
-					String fieldVaue = JsonPath.read(stringifiedObject, idFormat[j]);
+					String fieldVaue = JsonPath.read(stringifiedObject, idFormat[j].trim());
 					if(fieldVaue !=null)
 						id.append(fieldVaue);
 				}
