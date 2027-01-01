@@ -1,6 +1,6 @@
 {
   "name": "@egovernments/telemetry",
-  "version": "0.0.2",
+  "version": "1.0.0",
   "description": "",
   "main": "webpack.config.js",
   "author": "Jagankumar <jagan.kumar@egovernments.org>",
@@ -11,16 +11,15 @@
   },
   "keywords": [],
   "devDependencies": {
-    "@babel/core": "^7.1.2",
-    "@babel/preset-env": "^7.1.0",
-    "@babel/plugin-proposal-object-rest-spread": "^7.0.0",
-    "babel-loader": "^8.0.4",
+    "@babel/core": "^7.26.0",
+    "@babel/preset-env": "^7.26.0",
+    "babel-loader": "^9.2.1",
     "script-loader": "^0.7.2",
-    "webpack": "^4.23.1",
-    "webpack-cli": "^3.1.2"
+    "webpack": "^5.97.1",
+    "webpack-cli": "^5.1.4"
   },
   "dependencies": {
-    "jquery": "3.6.0",
-    "ua-parser-js": "^0.7.19"
+    "jquery": "3.7.1",
+    "ua-parser-js": "^1.0.39"
   }
 }
