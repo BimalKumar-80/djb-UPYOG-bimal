@@ -3,6 +3,9 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 1.2.3 - 2027-01-01
+- A sample in the template of a rule file (`"slaHours": "slaHours"`) is emptied when the record has no value for it
+
 ## 1.2.2 - 2027-01-01
 - A field that is missing in a record no longer gets the value of the record before
 

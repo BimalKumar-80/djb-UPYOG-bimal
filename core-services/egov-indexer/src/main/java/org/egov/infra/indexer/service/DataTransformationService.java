@@ -1,10 +1,13 @@
 package org.egov.infra.indexer.service;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import com.jayway.jsonpath.PathNotFoundException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jayway.jsonpath.DocumentContext;
 import com.jayway.jsonpath.JsonPath;
@@ -164,6 +167,7 @@ public class DataTransformationService {
         }
         // every record gets its own copy of the template, or the values of this record stay for the next one
         DocumentContext documentContext = JsonPath.parse(mapper.convertValue(indexMap, Object.class));
+        clearSampleValues(documentContext, customJsonMappings);
         if (!CollectionUtils.isEmpty(customJsonMappings.getFieldMapping())) {
             for (FieldMapping fieldMapping : customJsonMappings.getFieldMapping()) {
                 String[] expressionArray = (fieldMapping.getOutJsonPath()).split("[.]");
@@ -182,6 +186,38 @@ public class DataTransformationService {
         documentContext = denormalizeDataFromMDMS(documentContext, customJsonMappings, kafkaJson);
 
         return documentContext.jsonString().toString(); // jsonString has to be converted to string
+    }
+
+    /**
+     * Some templates hold a sample in place of the value, for example
+     * "slaHours": "slaHours". It is emptied, so that it does not reach the index
+     * when the record has no such field: es refuses a text in a number or a date.
+     *
+     * @param documentContext
+     * @param customJsonMappings
+     */
+    private void clearSampleValues(DocumentContext documentContext, CustomJsonMapping customJsonMappings) {
+        List<FieldMapping> fieldMappings = new ArrayList<>();
+        if (null != customJsonMappings.getFieldMapping())
+            fieldMappings.addAll(customJsonMappings.getFieldMapping());
+        for (List<UriMapping> uriMappings : Arrays.asList(customJsonMappings.getExternalUriMapping(), customJsonMappings.getMdmsMapping())) {
+            if (null == uriMappings)
+                continue;
+            for (UriMapping uriMapping : uriMappings) {
+                if (null != uriMapping.getUriResponseMapping())
+                    fieldMappings.addAll(uriMapping.getUriResponseMapping());
+            }
+        }
+        for (FieldMapping fieldMapping : fieldMappings) {
+            try {
+                Object sample = documentContext.read(fieldMapping.getOutJsonPath());
+                if ((sample instanceof String && !((String) sample).isEmpty())
+                        || (sample instanceof Number && ((Number) sample).doubleValue() != 0))
+                    documentContext.set(fieldMapping.getOutJsonPath(), null);
+            } catch (PathNotFoundException e) {
+                log.debug("Not in the template: " + fieldMapping.getOutJsonPath());
+            }
+        }
     }
 
     /**
