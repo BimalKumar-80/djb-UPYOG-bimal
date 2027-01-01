@@ -9,7 +9,7 @@ The GIS DX Service acts as a data transformation layer that converts municipal s
 ## Technology Stack
 
 - **Java**: 17
-- **Spring Boot**: 3.2.2
+- **Spring Boot**: 3.5.16
 - **Maven**: 3.x
 - **Lombok**: 1.18.38
 - **Jackson**: For JSON processing
