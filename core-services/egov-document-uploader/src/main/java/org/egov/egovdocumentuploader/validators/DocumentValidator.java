@@ -8,6 +8,7 @@ import org.egov.egovdocumentuploader.web.models.DocumentEntity;
 import org.egov.egovdocumentuploader.web.models.DocumentRequest;
 import org.egov.egovdocumentuploader.web.models.DocumentSearchCriteria;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 import org.egov.tracer.model.CustomException;
 import org.springframework.util.CollectionUtils;
@@ -28,6 +29,7 @@ public class DocumentValidator {
     private DocumentUtil documentUtil;
 
     @Autowired
+    @Lazy
     private DocumentService documentService;
 
     public void validateUserType(RequestInfo requestInfo) {

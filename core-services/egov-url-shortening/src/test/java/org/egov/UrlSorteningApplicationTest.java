@@ -50,7 +50,8 @@ class UrlSorteningApplicationTest {
         JsonNodeFactory expectedNodeFactory = actualObjectMapper.getNodeFactory();
         assertSame(expectedNodeFactory, deserializationConfig.getNodeFactory());
         assertNull(deserializationConfig.getDefaultMergeable());
-        assertEquals(237020304, deserializationConfig.getDeserializationFeatures());
+        assertEquals(new ObjectMapper().getDeserializationConfig().getDeserializationFeatures(),
+                deserializationConfig.getDeserializationFeatures());
         assertTrue(deserializationConfig.getAttributes() instanceof ContextAttributes.Impl);
         assertSame(polymorphicTypeValidator, deserializationConfig.getPolymorphicTypeValidator());
     }

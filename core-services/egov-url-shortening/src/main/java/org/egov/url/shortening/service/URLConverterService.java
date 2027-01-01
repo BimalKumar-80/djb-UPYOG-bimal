@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import lombok.extern.slf4j.Slf4j;
 import org.json.JSONArray;
@@ -135,9 +135,10 @@ public class URLConverterService {
         String[] strParams = query.split("&");
         for (String param : strParams)
         {
-            String name = param.split("=")[0];
-            String value = param.split("=")[1];
-            params.put(name, value);
+            String[] nameAndValue = param.split("=");
+            // A parameter may come without a value, e.g. "?flag" or "?name="
+            if(nameAndValue.length > 1)
+                params.put(nameAndValue[0], nameAndValue[1]);
         }
         String channel = params.get("channel");
         if(channel !=null && (channel.equalsIgnoreCase("whatsapp") || channel.equalsIgnoreCase("sms"))){
@@ -168,23 +169,23 @@ public class URLConverterService {
                     data.put("user",uuid);
             }
             String  tag = params.get("tag");
-            if(tag.equalsIgnoreCase("billPayment")){
+            if("billPayment".equalsIgnoreCase(tag)){
                 String businessService = params.get("businessService");
-                if(businessService.equalsIgnoreCase("PT"))
+                if("PT".equalsIgnoreCase(businessService))
                     data.put("tag", "Property Bill Payment");
-                if(businessService.equalsIgnoreCase("WS"))
+                if("WS".equalsIgnoreCase(businessService))
                     data.put("tag", "Water and Sewerage Bill Payment");
             }
-            else if(tag.equalsIgnoreCase("complaintTrack")){
+            else if("complaintTrack".equalsIgnoreCase(tag)){
                 data.put("tag", "Compliant tracking");
             }
-            else if(tag.equalsIgnoreCase("propertyOpenSearch")){
+            else if("propertyOpenSearch".equalsIgnoreCase(tag)){
                 data.put("tag", "Property Open Search");
             }
-            else if(tag.equalsIgnoreCase("wnsOpenSearch")){
+            else if("wnsOpenSearch".equalsIgnoreCase(tag)){
                 data.put("tag", "Water and Sewerage Open Search");
             }
-            else if(tag.equalsIgnoreCase("smsOnboarding")){
+            else if("smsOnboarding".equalsIgnoreCase(tag)){
                 data.put("tag", "SMS Onboarding");
             }
             else{
