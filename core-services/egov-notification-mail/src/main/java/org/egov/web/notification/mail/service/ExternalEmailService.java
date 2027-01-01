@@ -31,7 +31,7 @@ public class ExternalEmailService implements EmailService {
     
     @Override
     public void sendEmail(Email email) {
-		if(email.isHTML()) {
+		if(email.isHtml()) {
 			sendHTMLEmail(email);
 		} else {
 			sendTextEmail(email);

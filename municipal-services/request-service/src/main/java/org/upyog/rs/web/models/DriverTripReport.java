@@ -38,7 +38,7 @@ public class DriverTripReport {
     private String complaintNo;
 
     @JsonProperty("k_no")
-    private String kNo;
+    private String kno;
 
     @JsonProperty("complainer_name")
     private String complainerName;

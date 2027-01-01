@@ -21,7 +21,7 @@ public class RmsValidateKnoApiResponse {
     private String knoFlag;
 
     @JsonProperty("kNoFlagForNonPayment")
-    private String kNoFlagForNonPayment;
+    private String knoFlagForNonPayment;
 
     @JsonProperty("billjjrcolony")
     private Boolean billjjrcolony;

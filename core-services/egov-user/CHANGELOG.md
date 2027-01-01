@@ -1,6 +1,10 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 2.9.6 - 2027-01-02
+
+- Field names follow the usual Java form, so a field is no longer written twice in the JSON; the JSON names are the same as before the upgrade
+
 ## 2.9.5 - 2026-12-31
 - Citizen login on `/user/oauth/token` accepts the right OTP again: the code is checked for the plain mobile number, not for the encrypted one
 

@@ -2,6 +2,11 @@
 
 # Changelog
 All notable changes to this module will be documented in this file.
+
+## 1.1.8 - 2027-01-02
+
+- Field names follow the usual Java form, so a field is no longer written twice in the JSON; the JSON names are the same as before the upgrade
+
 ## 1.1.7 - 2026-12-31
 - Moved to Java 17 and Spring Boot 3.5.16, tracer and services-common 2.9.0
 - Libraries that no code used are removed

@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
 public class CollectionReceiptRequest {
 
 	@JsonProperty("RequestInfo")
-	private RequestInfo RequestInfo;
+	private RequestInfo requestInfo;
 	
 	private String tenantId;
 

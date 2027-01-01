@@ -1,5 +1,9 @@
 All notable changes to this module will be documented in this file.
 
+## 1.2.1 - 2027-01-02
+
+- Field names follow the usual Java form, so a field is no longer written twice in the JSON; the JSON names are the same as before the upgrade
+
 ## 1.2.0 - 2026-12-31
 - Upgraded to Java 17 and Spring Boot 3.5.16
 - A wrong message on the Kafka topic no longer affects the messages after it

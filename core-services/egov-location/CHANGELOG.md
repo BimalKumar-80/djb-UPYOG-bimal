@@ -3,6 +3,10 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 1.2.1 - 2027-01-02
+
+- Field names follow the usual Java form, so a field is no longer written twice in the JSON; the JSON names are the same as before the upgrade
+
 ## 1.2.0 - 2027-01-01
 - Moved to Java 17 and Spring Boot 3.5.16
 - `ts` in replies is now a number, not a date text; without `ts` in the request it is null

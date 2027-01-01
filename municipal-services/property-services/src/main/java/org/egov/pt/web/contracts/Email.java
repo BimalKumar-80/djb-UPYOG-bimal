@@ -23,6 +23,6 @@ public class Email {
 	private String subject;
 	private String body;
 	@JsonProperty("isHTML")
-	private boolean isHTML;
+	private boolean html;
 
 }

@@ -95,7 +95,7 @@ public class PaymentUpdateService {
 					Workflow workflow = Workflow.builder().action("PAY").build();
 					fsms.forEach(fsm -> {
 
-						FSMRequest updateRequest = FSMRequest.builder().RequestInfo(requestInfo).fsm(fsm).build();
+						FSMRequest updateRequest = FSMRequest.builder().requestInfo(requestInfo).fsm(fsm).build();
 						updateRequest.setWorkflow(workflow);
 
 						Role role = Role.builder().code("SYSTEM_PAYMENT").tenantId(fsm.getTenantId()).build();

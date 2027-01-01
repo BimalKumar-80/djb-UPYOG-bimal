@@ -18,7 +18,7 @@ public class BoundaryRequest {
 	private RequestInfo requestInfo;
 	
 	@JsonProperty("Boundary")
-	private Boundary Boundary;
+	private Boundary boundary;
 		
 
 }

@@ -13,7 +13,7 @@ public class EmailRequestTest {
 				.email("email@gmail.com")
 				.body("body")
 				.subject("subject")
-				.isHTML(true)
+				.html(true)
 				.build();
 
         Email email = emailRequest.toDomain();

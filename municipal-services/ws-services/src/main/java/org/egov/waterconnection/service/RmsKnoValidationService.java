@@ -95,7 +95,7 @@ public class RmsKnoValidationService {
                 : (existingStatus != null ? existingStatus.getApplicationNo() : null);
 
         String knoFlag = trimOrNull(apiResponse.getKnoFlag());
-        String nonPaymentFlag = trimOrNull(apiResponse.getKNoFlagForNonPayment());
+        String nonPaymentFlag = trimOrNull(apiResponse.getKnoFlagForNonPayment());
         String resolvedOldKno = StringUtils.hasText(apiResponse.getOldKno()) ? apiResponse.getOldKno().trim() : kno;
 
         boolean validKno = KNO_FLAG_VALID.equalsIgnoreCase(knoFlag);
