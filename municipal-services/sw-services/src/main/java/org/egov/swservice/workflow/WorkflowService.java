@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import org.egov.common.contract.request.PlainAccessRequest;
 import org.egov.common.contract.request.RequestInfo;
 import org.egov.common.contract.request.User;
 import org.egov.swservice.config.SWConfiguration;
@@ -23,12 +22,14 @@ import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.util.CollectionUtils;
-import org.springframework.util.ObjectUtils;
 
 import static org.egov.swservice.util.SWConstants.WNS_OWNER_ENCRYPTION_MODEL;
 
 @Service
 public class WorkflowService {
+
+	/** The workflow service returns at most this many records for one search. */
+	private static final int WORKFLOW_SEARCH_LIMIT = 100;
 
 	private SWConfiguration config;
 
@@ -131,56 +132,33 @@ public class WorkflowService {
 		 * @param businessServiceValue - Name of the Business Service
 		 * @return List<ProcessInstance> - List of Process instance for the given ApplicationNo
 		 */
-		public Map<String, ProcessInstance> getProcessInstances(RequestInfo requestInfo, Set<String> applicationNumbers, String tenantId, String businessServiceValue) {
-			StringBuilder url = getProcessInstanceSearchURL(tenantId, applicationNumbers, businessServiceValue);
-			RequestInfoWrapper requestInfoWrapper = RequestInfoWrapper.builder().requestInfo(requestInfo).build();
-			Object result = serviceRequestRepository.fetchResult(url, requestInfoWrapper);
+		public Map<String, ProcessInstance> getProcessInstances(RequestInfo requestInfo, Set<String> applicationNumbers, String tenantId,
+				String businessServiceValue) {
 			Map<String, ProcessInstance> processInstanceMap = new HashMap<>();
-
-			PlainAccessRequest apiPlainAccessRequest = requestInfo.getPlainAccessRequest();
-			/* Creating a PlainAccessRequest object to get unmasked mobileNumber for Assignee */
-			List<String> plainRequestFieldsList = new ArrayList<String>() {{
-				add("mobileNumber");
-			}};
-
-			ProcessInstanceResponse response;
-			try {
-				response = mapper.convertValue(result, ProcessInstanceResponse.class);
-				List<ProcessInstance> processInstanceList = new ArrayList<>();
-				for (ProcessInstance processInstance : response.getProcessInstances()) {
-					if (!ObjectUtils.isEmpty(processInstance)) {
-
-						if (response.getProcessInstances().get(0).getAssignes() != null) {
-							PlainAccessRequest plainAccessRequest = PlainAccessRequest.builder().recordId(response.
-											getProcessInstances().get(0).getAssignes().get(0).getUuid())
-									.plainRequestFields(plainRequestFieldsList).build();
-
-							requestInfo.setPlainAccessRequest(plainAccessRequest);
-							requestInfoWrapper = RequestInfoWrapper.builder().requestInfo(requestInfo).build();
-						}
-					}
-					Object resultNew = serviceRequestRepository.fetchResult(url, requestInfoWrapper);
-					response = mapper.convertValue(resultNew, ProcessInstanceResponse.class);
-					//Re-setting the original PlainAccessRequest object that came from api request
-					requestInfo.setPlainAccessRequest(apiPlainAccessRequest);
-
-					Optional<ProcessInstance> processInstances = Optional.ofNullable(processInstance);
-					if (!ObjectUtils.isEmpty(response.getProcessInstances())) {
-
-						if (processInstances.get().getAssignes() != null) {
+			RequestInfoWrapper requestInfoWrapper = RequestInfoWrapper.builder().requestInfo(requestInfo).build();
+			List<String> applicationNos = new ArrayList<>(applicationNumbers);
+			// In groups: all the numbers in one address are refused by the workflow service when there are many
+			for (int from = 0; from < applicationNos.size(); from += WORKFLOW_SEARCH_LIMIT) {
+				List<String> group = applicationNos.subList(from, Math.min(from + WORKFLOW_SEARCH_LIMIT, applicationNos.size()));
+				StringBuilder url = getProcessInstanceSearchURL(tenantId, group, businessServiceValue);
+				Object result = serviceRequestRepository.fetchResult(url, requestInfoWrapper);
+				try {
+					ProcessInstanceResponse response = mapper.convertValue(result, ProcessInstanceResponse.class);
+					for (ProcessInstance processInstance : response.getProcessInstances()) {
+						if (processInstance.getAssignes() != null) {
 							/* encrypt here */
-							processInstances.get().setAssignes((List<org.egov.common.contract.request.User>) encryptionDecryptionUtil.encryptObject(processInstances.get().getAssignes(), WNS_OWNER_ENCRYPTION_MODEL, User.class));
+							processInstance.setAssignes((List<org.egov.common.contract.request.User>) encryptionDecryptionUtil.encryptObject(processInstance.getAssignes(), WNS_OWNER_ENCRYPTION_MODEL, User.class));
 
 							/* decrypt here */
-							processInstances.get().setAssignes(encryptionDecryptionUtil.decryptObject(processInstances.get().getAssignes(), WNS_OWNER_ENCRYPTION_MODEL, User.class, requestInfo));
+							processInstance.setAssignes(encryptionDecryptionUtil.decryptObject(processInstance.getAssignes(), WNS_OWNER_ENCRYPTION_MODEL, User.class, requestInfo));
 						}
+						processInstanceMap.put(processInstance.getBusinessId(), processInstance);
 					}
-					processInstanceMap.put(processInstance.getBusinessId(), processInstance);
+				} catch (IllegalArgumentException e) {
+					throw new CustomException("PARSING_ERROR", "Failed to parse response of process instance");
 				}
-				return processInstanceMap;
-			} catch (IllegalArgumentException e) {
-				throw new CustomException("PARSING_ERROR", "Failed to parse response of process instance");
 			}
+			return processInstanceMap;
 		}
 		/**
 		 * 
@@ -189,7 +167,7 @@ public class WorkflowService {
 		 * @param businessServiceValue - Name of the Business Service
 		 * @return - Returns URL to get the ProcessInstance
 		 */
-		private StringBuilder getProcessInstanceSearchURL(String tenantId, Set<String> applicationNos, String businessServiceValue) {
+		private StringBuilder getProcessInstanceSearchURL(String tenantId, Collection<String> applicationNos, String businessServiceValue) {
 			StringBuilder url = new StringBuilder(config.getWfHost());
 			url.append(config.getWfProcessSearchPath());
 			url.append("?tenantId=");
@@ -198,6 +176,7 @@ public class WorkflowService {
 				url.append("&businessServices=");
 				url.append(businessServiceValue);
 			}
+			url.append("&limit=").append(WORKFLOW_SEARCH_LIMIT);
 			url.append("&businessIds=");
 			for (String appNo : applicationNos) {
 				url.append(appNo).append(",");
