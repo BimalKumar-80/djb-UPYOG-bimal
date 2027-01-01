@@ -90,7 +90,7 @@ public class GenericRowMapper<T> implements ResultSetExtractor<List<T>> {
                     WaterTankerBookingDetail bookingDetail = (WaterTankerBookingDetail) instance;
 
                     try {
-                        bookingDetail.setWTfileStoreId(rs.getString("wt_file_store_id"));
+                        bookingDetail.setWtFileStoreId(rs.getString("wt_file_store_id"));
                     } catch (SQLException e) {
                         log.warn("wt_file_store_id column not found in result set");
                     }

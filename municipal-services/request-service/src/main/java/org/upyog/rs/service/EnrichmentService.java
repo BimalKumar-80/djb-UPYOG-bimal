@@ -222,8 +222,8 @@ public class EnrichmentService {
 		waterTankerDetail.setLongitude(
 				waterTankerRequest.getWaterTankerBookingDetail().getAddress().getLongitude()
 		);
-		waterTankerDetail.setWTfileStoreId(
-				waterTankerRequest.getWaterTankerBookingDetail().getWTfileStoreId()
+		waterTankerDetail.setWtFileStoreId(
+				waterTankerRequest.getWaterTankerBookingDetail().getWtFileStoreId()
 		);
 		waterTankerDetail.setDriverId(waterTankerRequest.getWaterTankerBookingDetail().getDriverId());
 
