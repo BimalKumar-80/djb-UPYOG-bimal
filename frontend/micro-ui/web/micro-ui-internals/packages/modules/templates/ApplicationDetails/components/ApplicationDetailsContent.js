@@ -389,26 +389,28 @@ function ApplicationDetailsContent({
     return {};
   });
   const [mutationRecommendationApproved, setMutationRecommendationApproved] = useState(() =>
-    isMutationPendingDA
+    isPendingDAStatus
       ? null
       : applicationData?.additionalDetails?.mutationRecommendationApproved !== undefined
         ? applicationData.additionalDetails.mutationRecommendationApproved
         : null
   );
   const [mutationRecommendationRemark, setMutationRecommendationRemark] = useState(() =>
-    isMutationPendingDA ? "" : applicationData?.additionalDetails?.mutationRecommendationRemark || ""
+    isPendingDAStatus ? "" : applicationData?.additionalDetails?.mutationRecommendationRemark || ""
   );
-  const daResetDoneRef = React.useRef(isMutationPendingDA);
+  const daResetDoneRef = React.useRef(isPendingDAStatus);
 
-  // If workflowDetails resolves asynchronously into Mutation DA state, reset once to keep form fresh
+  // If workflowDetails resolves asynchronously into DA state, reset once to keep form fresh
   useEffect(() => {
-    if (isMutationPendingDA && !daResetDoneRef.current) {
+    if (isPendingDAStatus && !daResetDoneRef.current) {
       daResetDoneRef.current = true;
       setDocVerificationMap({});
       setMutationRecommendationApproved(null);
       setMutationRecommendationRemark("");
+    } else if (!isPendingDAStatus) {
+      daResetDoneRef.current = false;
     }
-  }, [isMutationPendingDA]);
+  }, [isPendingDAStatus]);
 
   const [zroRecommendationApproved, setZroRecommendationApproved] = useState(null);
   const [zroRecommendationRemark, setZroRecommendationRemark] = useState("");
@@ -512,7 +514,12 @@ function ApplicationDetailsContent({
     );
   };
 
-  const isCheckboxDisabled = !isEmployeeSide || isZROState || isConnectionActivationState;
+  const isMeterInstallationStage =
+    isNewConn &&
+    (String(currentWorkflowStatus || "").toUpperCase().includes("METER_INSTALLATION") ||
+      String(workflowDetails?.data?.actionState?.state || "").toUpperCase().includes("METER_INSTALLATION"));
+
+  const isCheckboxDisabled = !isEmployeeSide || isZROState || isConnectionActivationState || isMeterInstallationStage;
 
   const defaultChecked =
     currentWorkflowStatus === "PENDING_FOR_CONNECTION_ACTIVATION" ||
@@ -603,8 +610,10 @@ function ApplicationDetailsContent({
   const isRecommendationStage =
     (isPendingDAStatus && hasRecommendationDeclaration) ||
     (isEmployeeSide && isNewConn && !isZROPreviewState && !isTerminalNewConnStatus);
+  const isRecommendationDisabled = (isNewConn && isEEState) || isMeterInstallationStage || isConnectionActivationState;
   const isMutationDeclarationValid =
     !isRecommendationStage ||
+    isRecommendationDisabled ||
     mutationRecommendationApproved === true ||
     (mutationRecommendationApproved === false && String(mutationRecommendationRemark || "").trim().length > 0);
 
@@ -1186,26 +1195,28 @@ function ApplicationDetailsContent({
                     <span style={{ color: "#d32f2f", marginLeft: "4px" }}>*</span>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
-                    <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "14px", color: "#0B0C0C", cursor: "pointer", margin: 0 }}>
+                    <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "14px", color: "#0B0C0C", cursor: isRecommendationDisabled ? "not-allowed" : "pointer", margin: 0 }}>
                       <input
                         type="radio"
                         name="mutation-recommendation-approval"
+                        disabled={isRecommendationDisabled}
                         checked={mutationRecommendationApproved === true}
                         onChange={() => {
                           setMutationRecommendationApproved(true);
                           setMutationRecommendationRemark("");
                         }}
-                        style={{ width: "16px", height: "16px", accentColor: "#1a67a3", cursor: "pointer" }}
+                        style={{ width: "16px", height: "16px", accentColor: "#1a67a3", cursor: isRecommendationDisabled ? "not-allowed" : "pointer" }}
                       />
                       {t("CORE_COMMON_YES")}
                     </label>
-                    <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "14px", color: "#0B0C0C", cursor: "pointer", margin: 0 }}>
+                    <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "14px", color: "#0B0C0C", cursor: isRecommendationDisabled ? "not-allowed" : "pointer", margin: 0 }}>
                       <input
                         type="radio"
                         name="mutation-recommendation-approval"
+                        disabled={isRecommendationDisabled}
                         checked={mutationRecommendationApproved === false}
                         onChange={() => setMutationRecommendationApproved(false)}
-                        style={{ width: "16px", height: "16px", accentColor: "#1a67a3", cursor: "pointer" }}
+                        style={{ width: "16px", height: "16px", accentColor: "#1a67a3", cursor: isRecommendationDisabled ? "not-allowed" : "pointer" }}
                       />
                       {t("CORE_COMMON_NO")}
                     </label>
@@ -1217,6 +1228,7 @@ function ApplicationDetailsContent({
                       </label>
                       <input
                         type="text"
+                        disabled={isRecommendationDisabled}
                         value={mutationRecommendationRemark}
                         placeholder={t("Enter rejection remark")}
                         onChange={(e) => setMutationRecommendationRemark(e.target.value)}
@@ -1227,13 +1239,14 @@ function ApplicationDetailsContent({
                           borderRadius: "4px",
                           outline: "none",
                           width: "100%",
+                          ...(isRecommendationDisabled ? { backgroundColor: "#f1f5f9", cursor: "not-allowed" } : {}),
                         }}
                       />
                     </div>
                   )}
                 </div>
               )}
-              {(isZROPreviewState || (isEmployeeSide && isNewConn && !isPendingDAStatus)) &&
+              {(isZROPreviewState || (isEmployeeSide && isNewConn && !isPendingDAStatus && !isJEState && !(isEEState && !hasDAVerified))) &&
                 (() => {
                   const visibleIds = new Set(allRequiredDocs.map((d) => d.fileStoreId).filter(Boolean));
                   const zroDaDocs = Object.entries(docVerificationMap)
@@ -1642,7 +1655,7 @@ function ApplicationDetailsContent({
               </span>
             </button>
             {showApprovalChecklistPanel && (
-              <div style={{ padding: "12px 16px", borderTop: "1px solid #cbd5e1", backgroundColor: "#ffffff" }}>
+              <div style={{ padding: "0px 10px", borderTop: "1px solid #cbd5e1", backgroundColor: "#ffffff" }}>
                 <WSApprovalChecklist
                   applicationData={applicationData}
                   workflowDetails={workflowDetails}

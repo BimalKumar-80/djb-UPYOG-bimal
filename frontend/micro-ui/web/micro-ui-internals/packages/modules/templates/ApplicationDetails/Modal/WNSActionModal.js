@@ -588,15 +588,17 @@ const ActionModal = ({
 
     return actionData
       .map((cp, idx) => {
-        const rawComment = Array.isArray(cp?.wfComment)
-          ? cp.wfComment.filter(Boolean).join(", ")
-          : typeof cp?.wfComment === "string"
-          ? cp.wfComment
-          : cp?.comment || "";
+        if (idx === 0) return null;
+        const previousCheckpoint = actionData[idx - 1];
+        const rawComment = Array.isArray(previousCheckpoint?.wfComment)
+          ? previousCheckpoint.wfComment.filter(Boolean).join(", ")
+          : typeof previousCheckpoint?.wfComment === "string"
+          ? previousCheckpoint.wfComment
+          : previousCheckpoint?.comment || "";
         const commentText = String(rawComment || "").trim();
         if (!commentText) return null;
         const rawState = String(cp?.state || cp?.status || "").trim();
-        const prevState = idx > 0 ? String(actionData[idx - 1]?.state || "") : "";
+        const prevState = String(previousCheckpoint?.state || "");
         const postfix =
           prevState.includes("BACK_FROM") || prevState.includes("SEND_TO_CITIZEN")
             ? "_NOT_DONE"
@@ -621,7 +623,7 @@ const ActionModal = ({
                 .toLowerCase()
                 .replace(/\b\w/g, (c) => c.toUpperCase())} Completed`
             : t("Status");
-        const actorName = cp?.assigner?.name || cp?.assignes?.[0]?.name || cp?.auditDetails?.lastModifiedBy || "";
+        const actorName = cp?.assignes?.[0]?.name || cp?.assigner?.name || previousCheckpoint?.assigner?.name || cp?.auditDetails?.lastModifiedBy || "";
         return {
           key: cp?.id || `${rawState}-${idx}`,
           stateLabel,
