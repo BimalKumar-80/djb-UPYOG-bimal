@@ -16,7 +16,6 @@ import org.egov.auditservice.web.models.AuditLog;
 import org.egov.auditservice.web.models.AuditLogRequest;
 import org.egov.auditservice.web.models.AuditLogResponse;
 import org.egov.tracer.model.CustomException;
-import org.postgresql.util.PGobject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -24,7 +23,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.ObjectUtils;
 
-import java.sql.SQLException;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -185,15 +183,13 @@ public class PersisterAuditClientService {
                     } else if (type.equals(TypeEnum.JSON) && dbType.equals(TypeEnum.JSONB)) {
                         try {
                             String json = objectMapper.writeValueAsString(value);
-                            PGobject pGobject = new PGobject();
-                            pGobject.setType("jsonb");
-                            pGobject.setValue(json);
-                            //     row.add(pGobject);
-                            keyValuePairs.put(extractSanitizedFieldNameFromJsonPath(jsonPath), pGobject);
+                            // the signature covers this form, so it must not follow the fields of the driver's own PGobject
+                            Map<String, Object> jsonbValue = new LinkedHashMap<>();
+                            jsonbValue.put("type", "jsonb");
+                            jsonbValue.put("value", json);
+                            keyValuePairs.put(extractSanitizedFieldNameFromJsonPath(jsonPath), jsonbValue);
                         } catch (JsonProcessingException e) {
                             log.error("Error while processing JSON object to string", e);
-                        } catch (SQLException e) {
-                            log.error("Error while setting JSONB object", e);
                         }
                     } else if (type.equals(TypeEnum.LONG)) {
                         if (dbType == null) {
