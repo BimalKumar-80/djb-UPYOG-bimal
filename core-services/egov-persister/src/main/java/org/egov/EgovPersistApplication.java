@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.io.IOUtils;
 import org.egov.infra.persist.web.contract.Mapping;
 import org.egov.infra.persist.web.contract.Service;
 import org.egov.infra.persist.web.contract.TopicMap;
@@ -19,7 +18,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
 
-import javax.annotation.PostConstruct;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -85,7 +83,6 @@ public class EgovPersistApplication {
         return configFolderList;
     }
 
-    @PostConstruct
     @Bean
     public TopicMap loadConfigs() {
         TopicMap topicMap = new TopicMap();
@@ -109,11 +106,9 @@ public class EgovPersistApplication {
             }
 
             for (String configPath : yamlUrls) {
-                InputStream inputStream = null;
-                try {
-                    log.info("Attempting to load config: " + configPath);
-                    Resource resource = resourceLoader.getResource(configPath);
-                    inputStream = resource.getInputStream();
+                log.info("Attempting to load config: " + configPath);
+                Resource resource = resourceLoader.getResource(configPath);
+                try (InputStream inputStream = resource.getInputStream()) {
                     Service service = mapper.readValue(inputStream, Service.class);
 
                     for (Mapping mapping : service.getServiceMaps().getMappings()) {
@@ -134,9 +129,6 @@ public class EgovPersistApplication {
                     log.error("Exception while fetching service map for: " + configPath, e);
                     errorMap.put("FAILED_TO_FETCH_FILE", configPath);
                     failed = true;
-                }
-                finally {
-                    IOUtils.closeQuietly(inputStream);
                 }
             }
 

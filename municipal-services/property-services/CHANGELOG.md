@@ -1,6 +1,10 @@
 
 All notable changes to this module will be documented in this file.
 
+## 1.3.1 - 2027-01-01
+
+- An assessment with documents can be saved: the foreign key of `eg_pt_asmt_document` points to the assessment, before to the unit usage. Needs the corrected `assessment-persister.yml` of egov-persister
+
 ## 1.3.0 - 2027-01-01
 
 - Moved to Spring Boot 3.5.16 (Java 17 as before)

@@ -40,7 +40,7 @@ public class Consumer {
 
         } catch (final Exception e) {
 
-            log.error("Error while listening to value: " + record + " on topic: " + topic + ": ", e);
+            log.error("Error while preparing the notification for a message on topic: " + topic + ": ", e);
         }
 
     }

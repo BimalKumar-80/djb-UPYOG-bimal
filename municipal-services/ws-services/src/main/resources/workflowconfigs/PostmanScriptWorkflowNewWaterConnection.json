@@ -38,7 +38,7 @@ curl --location --request POST 'https://dev.digit.org/egov-workflow-v2/egov-wf/b
                     ]
                 },
                 {
-                    "sla": 172800000,
+                    "sla": null,
                     "state": "INITIATED",
                     "applicationStatus": "INITIATED",
                     "docUploadRequired": false,
@@ -56,7 +56,7 @@ curl --location --request POST 'https://dev.digit.org/egov-workflow-v2/egov-wf/b
                     ]
                 },
                 {
-                    "sla": 172800000,
+                    "sla": null,
                     "state": "PENDING_FOR_PAYMENT",
                     "applicationStatus": "PENDING_FOR_PAYMENT",
                     "docUploadRequired": false,
@@ -181,7 +181,7 @@ curl --location --request POST 'https://dev.digit.org/egov-workflow-v2/egov-wf/b
                     ]
                 },
                 {
-                    "sla": 172800000,
+                    "sla": null,
                     "state": "PENDING_FOR_CITIZEN_ACTION",
                     "applicationStatus": "PENDING_FOR_CITIZEN_ACTION",
                     "docUploadRequired": false,
@@ -206,7 +206,7 @@ curl --location --request POST 'https://dev.digit.org/egov-workflow-v2/egov-wf/b
                     ]
                 },
                 {
-                    "sla": 172800000,
+                    "sla": null,
                     "state": "PENDING_FOR_CITIZEN_ACTION_BY_ZRO",
                     "applicationStatus": "PENDING_FOR_CITIZEN_ACTION",
                     "docUploadRequired": false,
@@ -231,7 +231,7 @@ curl --location --request POST 'https://dev.digit.org/egov-workflow-v2/egov-wf/b
                     ]
                 },
                 {
-                    "sla": 172800000,
+                    "sla": null,
                     "state": "PENDING_FOR_INFRA_PAYMENT_EE",
                     "applicationStatus": "PENDING_FOR_INFRA_PAYMENT_EE",
                     "docUploadRequired": false,
@@ -249,7 +249,7 @@ curl --location --request POST 'https://dev.digit.org/egov-workflow-v2/egov-wf/b
                     ]
                 },
                 {
-                    "sla": 172800000,
+                    "sla": null,
                     "state": "PENDING_FOR_INFRA_PAYMENT_ZRO",
                     "applicationStatus": "PENDING_FOR_INFRA_PAYMENT_ZRO",
                     "docUploadRequired": false,
@@ -267,7 +267,7 @@ curl --location --request POST 'https://dev.digit.org/egov-workflow-v2/egov-wf/b
                     ]
                 },
                 {
-                    "sla": 172800000,
+                    "sla": null,
                     "state": "PENDING_FOR_METER_INSTALLATION",
                     "applicationStatus": "PENDING_FOR_METER_INSTALLATION",
                     "docUploadRequired": false,
