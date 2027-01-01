@@ -25,7 +25,7 @@ class StoppingErrorHandlerTest {
     void testHandle() {
         doNothing().when(this.kafkaListenerEndpointRegistry).stop();
         Exception thrownException = new Exception("An error occurred");
-        this.stoppingErrorHandler.handle(thrownException, new ConsumerRecord<>("Topic", 1, 1L, "Key", "Value"));
+        this.stoppingErrorHandler.handleOne(thrownException, new ConsumerRecord<>("Topic", 1, 1L, "Key", "Value"), null, null);
         verify(this.kafkaListenerEndpointRegistry).stop();
     }
 }

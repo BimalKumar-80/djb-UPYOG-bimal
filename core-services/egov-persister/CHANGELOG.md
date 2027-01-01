@@ -1,6 +1,10 @@
 
 All notable changes to this module will be documented in this file.
 
+## 1.2.0 - 2027-01-01
+- Moved to Java 17 and Spring Boot 3.5.16
+- A record that cannot be saved is logged once and the next one is saved, as before. The log names the topic and the number of the record and no longer prints its full content
+
 ## 1.1.5 - 2023-02-06
 - Transition from 1.1.5-beta version to 1.1.5 version
 
