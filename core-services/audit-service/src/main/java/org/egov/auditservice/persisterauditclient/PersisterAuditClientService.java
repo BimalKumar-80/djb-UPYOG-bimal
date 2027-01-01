@@ -87,8 +87,7 @@ public class PersisterAuditClientService {
                     auditLogs.addAll(currentBatchOfAuditRecords);
                 }
                 catch (Exception e){
-                    e.printStackTrace();
-                    log.error("AUDIT_LOG_ERROR","Failed to create audit log for: "+rowDataList);
+                    log.error("Failed to create audit log for topic: {}", topic, e);
                     AuditError auditError = AuditError.builder().mapping(mapping)
                             .query(query)
                             .rowDataList(rowDataList)
@@ -405,8 +404,14 @@ public class PersisterAuditClientService {
         }
         return value;
     }
+    /**
+     * Picks the rules to audit: the persister sends every record it saves,
+     * also those which have no rule here or a rule without audit
+     */
     private List<Mapping> filterMappings(List<Mapping> mappings, Object json){
         List<Mapping> filteredMaps = new ArrayList<>();
+        if(CollectionUtils.isEmpty(mappings))
+            return filteredMaps;
         String version = "";
         try {
             version = JsonPath.read(json, "$.RequestInfo.ver");
@@ -414,7 +419,7 @@ public class PersisterAuditClientService {
         }
         Version semVer = auditUtil.getSemVer(version);
         for (Mapping map: mappings) {
-            if(semVer.satisfies(map.getVersion()))
+            if(Boolean.TRUE.equals(map.getIsAuditEnabled()) && semVer.satisfies(map.getVersion()))
                 filteredMaps.add(map);
         }
         return filteredMaps;

@@ -67,6 +67,12 @@ class GenerateAuditLogsTest {
                 mapper.writeValueAsString(auditLog.getKeyValueMap()));
     }
 
+    @Test
+    void skipsRecordsWithoutAnAuditRule() throws Exception {
+        assertEquals(Collections.emptyList(), generate("save-bill", ""));
+        assertEquals(Collections.emptyList(), generate("save-payment", AUDIT));
+    }
+
     private List<AuditLog> generate(String topic, String audit) throws Exception {
         Mapping rule = mapper.readValue(String.format(RULE, audit), Mapping.class);
         topicMap.setTopicMap(Map.of("save-bill", Collections.singletonList(rule)));
