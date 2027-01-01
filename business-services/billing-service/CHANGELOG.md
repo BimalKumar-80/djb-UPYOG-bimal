@@ -1,5 +1,10 @@
 
 All notable changes to this module will be documented in this file.
+
+## 1.4.2 - 2027-01-02
+
+- Field names follow the usual Java form, so a field is no longer written twice in the JSON; the JSON names are the same as before the upgrade
+
 ## 1.4.1 - 2027-01-01
 
 - Demand create: the business service is a parameter of the SQL query, no longer part of its text
