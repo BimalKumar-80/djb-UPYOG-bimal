@@ -1,6 +1,11 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 1.2.1 - 2027-01-01
+
+- Requests made at the same moment to the same search no longer get each other's result
+- The page size and the offset must be whole numbers, other values give 400
+
 ## 1.2.0 - 2027-01-01
 
 - Moved to Java 17 and Spring Boot 3.5.16

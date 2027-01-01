@@ -23,6 +23,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.jayway.jsonpath.DocumentContext;
@@ -51,6 +52,9 @@ public class SearchService {
 
 	@Autowired
 	private EncryptionService encryptionService;
+
+	@Autowired
+	private ObjectMapper mapper;
 	
 	public static final Logger log = LoggerFactory.getLogger(SearchService.class);
 
@@ -130,7 +134,9 @@ public class SearchService {
 		Gson gson = new Gson();
 		List<Map<String, Object>> data = gson.fromJson(maps.toString(), type);
 		
-    	DocumentContext documentContext = JsonPath.parse((null != searchDefinition.getOutput().getJsonFormat()) ? searchDefinition.getOutput().getJsonFormat() : "{}");
+		// Each request fills its own copy, the configured format is shared by all requests
+		Object jsonFormat = searchDefinition.getOutput().getJsonFormat();
+    	DocumentContext documentContext = JsonPath.parse((null != jsonFormat) ? mapper.convertValue(jsonFormat, Object.class) : "{}");
 		String[] expressionArray = (searchDefinition.getOutput().getOutJsonPath()).split("[.]");
 		StringBuilder expression = new StringBuilder();
 		for(int i = 0; i < (expressionArray.length - 1) ; i++ ){
