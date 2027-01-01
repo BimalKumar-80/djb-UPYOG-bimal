@@ -44,10 +44,12 @@ import static org.egov.demand.util.Constants.ADVANCE_TAXHEAD_JSONPATH_CODE;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -149,8 +151,8 @@ public class DemandService {
 		List<Demand> demands = demandRequest.getDemands();
 		AuditDetails auditDetail = util.getAuditDetail(requestInfo);
 		
-		List<AmendmentUpdate> amendmentUpdates = consumeAmendmentIfExists(demands, auditDetail);
 		generateAndSetIdsForNewDemands(demands, auditDetail);
+		List<AmendmentUpdate> amendmentUpdates = consumeAmendmentIfExists(demands, auditDetail);
 
 		List<Demand> demandsToBeCreated = new ArrayList<>();
 		List<Demand> demandToBeUpdated = new ArrayList<>();
@@ -481,35 +483,44 @@ public class DemandService {
 				.consumerCode(consumerCodes)
 				.build();
 		List<Amendment> amendmentsFromSearch = amendmentRepository.getAmendments(amendmentCriteria);
-		Map<String, List<Amendment>> mapOfConsumerCodeAndAmendmentsList = amendmentsFromSearch.stream()
-				.collect(Collectors.groupingBy(Amendment::getConsumerCode)); 
 		
 		/*
-		 * Add demand-details in to demand from all amendments existing for that consumer-code
+		 * Add the demand-details of every amendment to the demand of its consumer-code and business-service,
+		 * to the latest period if the request has more than one
 		 * 
 		 * Add the amendment to update list for consumed
 		 */
-		for (Demand demand : demands) {
-		
-			
-			List<Amendment> amendments = mapOfConsumerCodeAndAmendmentsList.get(demand.getConsumerCode());
-			if (CollectionUtils.isEmpty(amendments))
+		for (Amendment amendment : amendmentsFromSearch) {
+
+			Optional<Demand> latestDemand = demands.stream()
+					.filter(demand -> demand.getConsumerCode().equals(amendment.getConsumerCode())
+							&& demand.getBusinessService().equals(amendment.getBusinessService()))
+					.max(Comparator.comparing(Demand::getTaxPeriodFrom).thenComparing(Demand::getTaxPeriodTo));
+			if (!latestDemand.isPresent())
 				continue;
-			
-			for (Amendment amendment : amendments) {
-				
-				demand.getDemandDetails().addAll(amendment.getDemandDetails());
-				
-				AmendmentUpdate amendmentUpdate = AmendmentUpdate.builder()
-						.additionalDetails(amendment.getAdditionalDetails())
-						.amendedDemandId(demand.getId())
-						.amendmentId(amendment.getAmendmentId())
-						.auditDetails(auditDetails)
-						.status(AmendmentStatus.CONSUMED)
-						.tenantId(demand.getTenantId())
-						.build();
-				updateListForConsumedAmendments.add(amendmentUpdate);
-			}
+
+			Demand demand = latestDemand.get();
+			amendment.getDemandDetails().forEach(detail -> {
+
+				detail.setAuditDetails(auditDetails);
+				detail.setDemandId(demand.getId());
+				detail.setTenantId(demand.getTenantId());
+			});
+			demand.getDemandDetails().addAll(amendment.getDemandDetails());
+
+			AmendmentUpdate amendmentUpdate = AmendmentUpdate.builder()
+					.additionalDetails(amendment.getAdditionalDetails())
+					.amendedDemandId(demand.getId())
+					.amendmentId(amendment.getAmendmentId())
+					.auditDetails(auditDetails)
+					.status(AmendmentStatus.CONSUMED)
+					.tenantId(demand.getTenantId())
+					.amendmentReason(amendment.getAmendmentReason())
+					.reasonDocumentNumber(amendment.getReasonDocumentNumber())
+					.effectiveFrom(amendment.getEffectiveFrom())
+					.effectiveTill(amendment.getEffectiveTill())
+					.build();
+			updateListForConsumedAmendments.add(amendmentUpdate);
 		}
 
 		return updateListForConsumedAmendments;

@@ -3,6 +3,7 @@ All notable changes to this module will be documented in this file.
 ## 1.4.1 - 2027-01-01
 
 - Demand create: the business service is a parameter of the SQL query, no longer part of its text
+- Demand create: an amendment approved before the first demand is used once, by the latest demand of its own business service, and marked as consumed
 
 ## 1.4.0 - 2027-01-01
 
