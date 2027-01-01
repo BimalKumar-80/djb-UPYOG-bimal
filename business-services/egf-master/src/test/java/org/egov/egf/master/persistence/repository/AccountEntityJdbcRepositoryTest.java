@@ -6,10 +6,12 @@ import org.egov.egf.master.domain.model.AccountDetailType;
 import org.egov.egf.master.domain.model.AccountEntity;
 import org.egov.egf.master.domain.model.AccountEntitySearch;
 import org.egov.egf.master.persistence.entity.AccountEntityEntity;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataAccessException;
@@ -17,7 +19,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.ResultSetExtractor;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -27,18 +29,18 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
-@RunWith(SpringRunner.class)
+@ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
-@Ignore
+@Disabled
 public class AccountEntityJdbcRepositoryTest {
 
     private AccountEntityJdbcRepository accountEntityJdbcRepository;
     @Autowired
     private NamedParameterJdbcTemplate namedParameterJdbcTemplate;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         accountEntityJdbcRepository = new AccountEntityJdbcRepository(namedParameterJdbcTemplate);
     }
@@ -62,14 +64,15 @@ public class AccountEntityJdbcRepositoryTest {
 
     }
 
-    @Test(expected = DataIntegrityViolationException.class)
+    @Test
     @Sql(scripts = {"/sql/clearAccountEntity.sql"})
     public void test_create_with_tenantId_null() {
+        assertThrows(DataIntegrityViolationException.class, () -> {
 
         AccountEntityEntity accountEntity = AccountEntityEntity.builder().code("code").name("name").active(true)
                 .accountDetailTypeId(getAccountDetaialType().getId()).description("entity").build();
         accountEntityJdbcRepository.create(accountEntity);
-
+        });
     }
 
     @Test
@@ -136,14 +139,15 @@ public class AccountEntityJdbcRepositoryTest {
 
     }
 
-    @Test(expected = InvalidDataException.class)
+    @Test
     @Sql(scripts = {"/sql/clearAccountEntity.sql", "/sql/insertAccountEntity.sql"})
     public void test_search_invalid_sort_option() {
+        assertThrows(InvalidDataException.class, () -> {
 
         AccountEntitySearch search = getAccountEntitySearch();
         search.setSortBy("desc");
         accountEntityJdbcRepository.search(search);
-
+        });
     }
 
     @Test
