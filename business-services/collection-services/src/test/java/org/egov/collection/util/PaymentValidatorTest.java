@@ -428,9 +428,8 @@ class PaymentValidatorTest {
         when(requestInfo.getUserInfo()).thenReturn(new User(123L, "janedoe", "INVALID_USER_ID", "INVALID_USER_ID", "42",
                 "42", new ArrayList<>(), "42", "01234567-89AB-CDEF-FEDC-BA9876543210"));
         paymentValidator.validateAndUpdateSearchRequestFromConfig(paymentSearchCriteria, requestInfo, "Module Name");
-        verify(paymentSearchCriteria).getBusinessServices();
+        verify(paymentSearchCriteria).setBusinessServices(Set.of("Module Name"));
         verify(paymentSearchCriteria).getReceiptNumbers();
-        verify(paymentSearchCriteria).setBusinessServices((Set<String>) any());
         verify(requestInfo, atLeast(1)).getUserInfo();
     }
 
@@ -460,10 +459,9 @@ class PaymentValidatorTest {
         when(requestInfo.getUserInfo()).thenReturn(new User(123L, "janedoe", "INVALID_USER_ID", "INVALID_USER_ID", "42",
                 "42", new ArrayList<>(), "42", "01234567-89AB-CDEF-FEDC-BA9876543210"));
         paymentValidator.validateAndUpdateSearchRequestFromConfig(paymentSearchCriteria, requestInfo, "Module Name");
-        verify(paymentSearchCriteria).getBusinessServices();
+        verify(paymentSearchCriteria).setBusinessServices(Set.of("Module Name"));
         verify(paymentSearchCriteria).getReceiptNumbers();
         verify(paymentSearchCriteria).getStatus();
-        verify(paymentSearchCriteria).setBusinessServices((Set<String>) any());
         verify(paymentSearchCriteria).setStatus((Set<String>) any());
         verify(requestInfo, atLeast(1)).getUserInfo();
     }
@@ -497,10 +495,9 @@ class PaymentValidatorTest {
         when(requestInfo.getUserInfo()).thenReturn(new User(123L, "janedoe", "INVALID_USER_ID", "INVALID_USER_ID", "42",
                 "42", new ArrayList<>(), "42", "01234567-89AB-CDEF-FEDC-BA9876543210"));
         paymentValidator.validateAndUpdateSearchRequestFromConfig(paymentSearchCriteria, requestInfo, "Module Name");
-        verify(paymentSearchCriteria).getBusinessServices();
+        verify(paymentSearchCriteria).setBusinessServices(Set.of("Module Name"));
         verify(paymentSearchCriteria).getReceiptNumbers();
         verify(paymentSearchCriteria).getStatus();
-        verify(paymentSearchCriteria).setBusinessServices((Set<String>) any());
         verify(requestInfo, atLeast(1)).getUserInfo();
     }
 
@@ -533,7 +530,7 @@ class PaymentValidatorTest {
         when(requestInfo.getUserInfo()).thenReturn(new User(123L, "janedoe", "INVALID_USER_ID", "INVALID_USER_ID", "42",
                 "42", new ArrayList<>(), "42", "01234567-89AB-CDEF-FEDC-BA9876543210"));
         paymentValidator.validateAndUpdateSearchRequestFromConfig(paymentSearchCriteria, requestInfo, "Module Name");
-        verify(paymentSearchCriteria, atLeast(1)).getBusinessServices();
+        verify(paymentSearchCriteria).setBusinessServices(Set.of("Module Name"));
         verify(paymentSearchCriteria).getReceiptNumbers();
         verify(paymentSearchCriteria).getStatus();
         verify(paymentSearchCriteria).setStatus((Set<String>) any());
@@ -569,9 +566,8 @@ class PaymentValidatorTest {
         when(requestInfo.getUserInfo()).thenReturn(new User(123L, "janedoe", "INVALID_USER_ID", "INVALID_USER_ID", "42",
                 "42", new ArrayList<>(), "42", "01234567-89AB-CDEF-FEDC-BA9876543210"));
         paymentValidator.validateAndUpdateSearchRequestFromConfig(paymentSearchCriteria, requestInfo, "Module Name");
-        verify(paymentSearchCriteria).getBusinessServices();
+        verify(paymentSearchCriteria).setBusinessServices(Set.of("Module Name"));
         verify(paymentSearchCriteria).getReceiptNumbers();
-        verify(paymentSearchCriteria).setBusinessServices((Set<String>) any());
         verify(requestInfo, atLeast(1)).getUserInfo();
     }
 
@@ -637,5 +633,55 @@ class PaymentValidatorTest {
         verify(paymentSearchCriteria).getStatus();
         verify(requestInfo, atLeast(1)).getUserInfo();
     }
-}
 
+    private void search(PaymentSearchCriteria criteria, String userType, String moduleName) {
+        ApplicationProperties applicationProperties = new ApplicationProperties();
+        applicationProperties.setSearchIgnoreStatus(new ArrayList<>());
+        applicationProperties.setIsModuleNameMandatoryInSearchUriForEmployee(true);
+        PaymentValidator paymentValidator = new PaymentValidator(mock(PaymentRepository.class),
+                mock(PaymentWorkflowService.class), applicationProperties, mock(ServiceRequestRepository.class));
+        RequestInfo requestInfo = new RequestInfo();
+        requestInfo.setUserInfo(User.builder().id(1L).uuid("own-uuid").type(userType).tenantId("dl").build());
+        paymentValidator.validateAndUpdateSearchRequestFromConfig(criteria, requestInfo, moduleName);
+    }
+
+    @Test
+    void citizenWithoutANumberGetsOnlyOwnPayments() {
+        PaymentSearchCriteria criteria = PaymentSearchCriteria.builder().tenantId("dl.djb")
+                .mobileNumber("9999999999").payerIds(new ArrayList<>(List.of("other-uuid")))
+                .consumerCodes(new HashSet<>()).transactionNumber("").build();
+        search(criteria, "CITIZEN", null);
+        assertEquals(List.of("own-uuid"), criteria.getPayerIds());
+    }
+
+    @Test
+    void citizenWithANumberIsNotNarrowed() {
+        List<PaymentSearchCriteria> searches = List.of(
+                PaymentSearchCriteria.builder().receiptNumbers(Set.of("R1")).build(),
+                PaymentSearchCriteria.builder().consumerCodes(Set.of("C1")).build(),
+                PaymentSearchCriteria.builder().billIds(Set.of("B1")).build(),
+                PaymentSearchCriteria.builder().ids(Set.of("P1")).build(),
+                PaymentSearchCriteria.builder().transactionNumber("T1").build());
+        for (PaymentSearchCriteria criteria : searches) {
+            search(criteria, "CITIZEN", "WS");
+            assertNull(criteria.getPayerIds());
+        }
+    }
+
+    @Test
+    void moduleInTheAddressReplacesTheRequestedModules() {
+        PaymentSearchCriteria criteria = PaymentSearchCriteria.builder()
+                .businessServices(new HashSet<>(Set.of("PT", "TL"))).build();
+        search(criteria, "EMPLOYEE", "WS");
+        assertEquals(Set.of("WS"), criteria.getBusinessServices());
+        assertNull(criteria.getPayerIds());
+    }
+
+    @Test
+    void withoutAModuleInTheAddressTheRequestedModulesStay() {
+        PaymentSearchCriteria criteria = PaymentSearchCriteria.builder().consumerCodes(Set.of("C1"))
+                .businessServices(new HashSet<>(Set.of("WS", "SW"))).build();
+        search(criteria, "CITIZEN", null);
+        assertEquals(Set.of("WS", "SW"), criteria.getBusinessServices());
+    }
+}

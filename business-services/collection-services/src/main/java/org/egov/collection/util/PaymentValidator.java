@@ -19,6 +19,7 @@ import static org.egov.collection.util.Utils.jsonMerge;
 import static org.springframework.util.ObjectUtils.isEmpty;
 
 import java.math.BigDecimal;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -473,14 +474,26 @@ public class PaymentValidator {
 			paymentSearchCriteria.setStatus(defaultStatus);
 		}
         
-		if (null != moduleName) {
+		// Access is given for the module in the address, so only that module is searched
+		if (null != moduleName)
+			paymentSearchCriteria.setBusinessServices(Stream.of(moduleName).collect(Collectors.toSet()));
 
-			if (CollectionUtils.isEmpty(paymentSearchCriteria.getBusinessServices())) {
-				paymentSearchCriteria.setBusinessServices(Stream.of(moduleName).collect(Collectors.toSet()));
-			} else {
-				paymentSearchCriteria.getBusinessServices().add(moduleName);
-			}
-		}
+		boolean isRequesterCitizen = CollectionServiceConstants.CITIZEN_ROLE
+				.equalsIgnoreCase(requestInfo.getUserInfo().getType());
+		if (isRequesterCitizen && !isSearchForKnownPayment(paymentSearchCriteria))
+			paymentSearchCriteria.setPayerIds(Collections.singletonList(requestInfo.getUserInfo().getUuid()));
+    }
+
+    /**
+     * A search names its payments when it has a receipt, consumer, bill, payment or transaction number.
+     * A mobile number or a date alone does not count, because it can match the payments of other people.
+     */
+    private boolean isSearchForKnownPayment(PaymentSearchCriteria paymentSearchCriteria) {
+        return !CollectionUtils.isEmpty(paymentSearchCriteria.getReceiptNumbers())
+                || !CollectionUtils.isEmpty(paymentSearchCriteria.getConsumerCodes())
+                || !CollectionUtils.isEmpty(paymentSearchCriteria.getBillIds())
+                || !CollectionUtils.isEmpty(paymentSearchCriteria.getIds())
+                || StringUtils.isNotBlank(paymentSearchCriteria.getTransactionNumber());
     }
     
     /***
