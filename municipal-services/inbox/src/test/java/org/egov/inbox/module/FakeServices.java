@@ -37,14 +37,15 @@ class FakeServices {
 	private static final String[] RECORD_ROOTS = { "Licenses", "BPA", "Noc", "fsm", "vehicleTrip",
 			"SewerageConnections", "WaterConnection", "ServiceWrappers", "Properties", "Amendments", "Assets",
 			"hallsBookingApplication", "cndApplicationDetail", "EwasteApplication", "mobileToiletBookingDetails",
-			"PetRegistrationApplications", "SVDetail", "treePruningBookingDetails", "waterTankerBookingDetail" };
+			"PetRegistrationApplications", "SVDetail", "treePruningBookingDetails", "waterTankerBookingDetail",
+			"Applications", "challans", "garbageAccounts", "FireNOCs" };
 
 	/** Names under which the searcher returns its rows */
 	private static final String[] SEARCHER_ROOTS = { "Properties", "Licenses", "BPAs", "BPA", "Noc",
 			"PetRegistrationApplications", "Asset", "EwasteApplication", "hallsBookingApplication", "StreetVending",
 			"waterTankerBookingDetail", "mobileToiletBookingDetails", "treePruningBookingDetails",
 			"cndApplicationDetail", "ServiceRequests", "BillAmendments", "Amendments", "WaterConnections",
-			"SewerageConnections" };
+			"SewerageConnections", "Applications", "challanApplication", "garbageAccounts", "FireNOCs" };
 
 	private final ObjectMapper mapper = new ObjectMapper();
 	private final List<String> calls = Collections.synchronizedList(new ArrayList<>());
@@ -188,7 +189,11 @@ class FakeServices {
 					: Collections.singletonList(map("id", "T-1", "referenceNo", "A-1", "status", "ACTIVE")));
 		if (path.contains("fetchApplicationIds"))
 			return map("applicationIds", IDS);
-		return records();
+		if (path.startsWith("/challan-generation/"))
+			return records("challanNo");
+		if (path.startsWith("/gc-services/"))
+			return records("grbgApplicationNumber");
+		return records("applicationNo");
 	}
 
 	private Object businessServices(String codes) {
@@ -253,7 +258,7 @@ class FakeServices {
 			Map<String, Object> row = map("tenantid", is("two offices") && id.equals("A-2") ? "dl.ndmc" : "dl.djb", "consumercode", "C-" + id);
 			for (String key : new String[] { "acknowldgementnumber", "applicationnumber", "applicationno",
 					"application_no", "application_number", "booking_no", "requestid", "servicerequestid",
-					"amendmentid", "uuid" })
+					"amendmentid", "uuid", "challanno" })
 				row.put(key, id);
 			rows.add(row);
 		}
@@ -261,16 +266,21 @@ class FakeServices {
 		for (String root : SEARCHER_ROOTS)
 			reply.put(root, rows);
 		reply.put("TotalCount", Collections.singletonList(map("count", is("nothing counted") ? 0.0 : (double) rows.size())));
+		reply.put("totalCount", Collections.singletonList(map("totalcount", (double) rows.size())));
 		reply.put("vendor", Collections.singletonList(map("id", "V-1")));
 		return reply;
 	}
 
-	private Object records() {
+	/** Records of a module, which keeps its application number in the given field */
+	private Object records(String numberField) {
 		if (is("answer without records"))
 			return map("ResponseInfo", null);
 		List<Object> records = new ArrayList<>();
-		for (String id : is("no records") ? Collections.<String>emptyList() : IDS)
-			records.add(record(id));
+		for (String id : is("no records") ? Collections.<String>emptyList() : IDS) {
+			Map<String, Object> record = record(id);
+			record.put(numberField, id);
+			records.add(record);
+		}
 		Map<String, Object> reply = new LinkedHashMap<>();
 		for (String root : RECORD_ROOTS)
 			reply.put(root, records);

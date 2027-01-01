@@ -6,6 +6,7 @@ All notable changes to this module will be documented in this file.
 
 - Each module has its own class in `service/handler/impl`, as in UPYOG. `InboxService` holds only the steps that are the same for all modules
 - A new module needs a new handler class, no change in `InboxService`
+- Added challans, fire NOC, garbage collection and no dues certificates, as in UPYOG. They need their searcher files and an entry in `SERVICE_SEARCH_MAPPING`
 - A request without `moduleSearchCriteria` is answered like one with an empty search, it failed before
 - Water and sewerage no longer ask the workflow for records they do not use
 - Citizens with building plans in several cities: each city is asked only for its own applications
