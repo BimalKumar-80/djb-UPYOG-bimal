@@ -1,56 +1,70 @@
-/**
- *
- */
 package org.egov.report.service;
 
-import static org.junit.Assert.*;
+import org.egov.ReportApp;
+import org.egov.domain.model.ReportDefinitions;
+import org.egov.swagger.model.ReportDefinition;
+import org.egov.swagger.model.ReportRequest;
+import org.egov.tracer.model.CustomException;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
-import org.junit.Test;
+import java.util.Arrays;
 
-/**
- * @author senthilkumar
- *
- */
+import static org.junit.jupiter.api.Assertions.*;
+
 public class ReportServiceTest {
 
-    /**
-     * Test method for {@link org.egov.report.service.ReportService#getMetaData(org.egov.domain.model.MetaDataRequest)}.
-     */
-    @Test
-    public void testGetMetaData() {
+    private final ReportService reportService = new ReportService();
 
+    private Object definitionsBefore;
+
+    @BeforeEach
+    public void setUp() {
+        definitionsBefore = ReflectionTestUtils.getField(ReportApp.class, "reportDefinitions");
+        ReportDefinitions definitions = new ReportDefinitions();
+        definitions.setReportDefinitions(Arrays.asList(definition("Receipts"), definition("Defaulters")));
+        ReflectionTestUtils.setField(ReportApp.class, "reportDefinitions", definitions);
     }
 
-    /**
-     * Test method for {@link org.egov.report.service.ReportService#getSuccessResponse(org.egov.swagger.model.MetadataResponse, org.egov.common.contract.request.RequestInfo, java.lang.String)}.
-     */
-    @Test
-    public void testGetSuccessResponse() {
-
+    @AfterEach
+    public void tearDown() {
+        ReflectionTestUtils.setField(ReportApp.class, "reportDefinitions", definitionsBefore);
     }
 
-    /**
-     * Test method for {@link org.egov.report.service.ReportService#getFailureResponse(org.egov.common.contract.request.RequestInfo, java.lang.String)}.
-     */
     @Test
-    public void testGetFailureResponse() {
-
+    public void sameReportInAddressAndBodyIsAccepted() {
+        assertDoesNotThrow(() -> reportService.validateReportName("rainmaker-wns", "Receipts", "Receipts"));
     }
 
-    /**
-     * Test method for {@link org.egov.report.service.ReportService#reloadResponse(org.egov.common.contract.request.RequestInfo)}.
-     */
     @Test
-    public void testReloadResponse() {
-
+    public void otherReportInTheBodyIsRefused() {
+        CustomException exception = assertThrows(CustomException.class,
+                () -> reportService.validateReportName("rainmaker-wns", "Receipts", "Defaulters"));
+        assertEquals("INVALID_REPORT_NAME", exception.getCode());
     }
 
-    /**
-     * Test method for {@link org.egov.report.service.ReportService#getReportData(org.egov.swagger.model.ReportRequest)}.
-     */
     @Test
-    public void testGetReportData() {
+    public void addressWithAVersionIsAccepted() {
+        assertDoesNotThrow(() -> reportService.validateReportName("rainmaker-wns", "v1", "Defaulters"));
+    }
 
+    @Test
+    public void unknownReportGivesAClearError() {
+        ReportRequest request = new ReportRequest();
+        request.setReportName("Unknown");
+
+        CustomException exception = assertThrows(CustomException.class,
+                () -> reportService.getAllReportData(request, "rainmaker-wns", "token"));
+        assertEquals("REPORT_CONFIG_ERROR", exception.getCode());
+    }
+
+    private ReportDefinition definition(String name) {
+        ReportDefinition definition = new ReportDefinition();
+        definition.setModuleName("rainmaker-wns");
+        definition.setReportName(name);
+        return definition;
     }
 
 }

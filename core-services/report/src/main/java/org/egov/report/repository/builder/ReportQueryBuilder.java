@@ -50,17 +50,16 @@ public class ReportQueryBuilder {
 
 
 
-    public String buildQuery(List<SearchParam> searchParams, String tenantId, ReportDefinition reportDefinition, String authToken, Long userId) {
+    public String buildQuery(List<SearchParam> searchParams, String tenantId, ReportDefinition reportDefinition, String query, String authToken, Long userId) {
 
         String baseQuery = null;
 
-        log.info("ReportDefinition: " + reportDefinition);
-        if (reportDefinition.getQuery().contains("UNION")) {
-            baseQuery = generateUnionQuery(searchParams, tenantId, reportDefinition);
-        } else if (reportDefinition.getQuery().contains("FULLJOIN")) {
-            baseQuery = generateJoinQuery(searchParams, tenantId, reportDefinition);
+        if (query.contains("UNION")) {
+            baseQuery = generateUnionQuery(searchParams, tenantId, reportDefinition, query);
+        } else if (query.contains("FULLJOIN")) {
+            baseQuery = generateJoinQuery(searchParams, tenantId, reportDefinition, query);
         } else {
-            baseQuery = generateQuery(searchParams, tenantId, reportDefinition, baseQuery);
+            baseQuery = generateQuery(searchParams, tenantId, reportDefinition, query);
         }
 
         try {
@@ -68,7 +67,7 @@ public class ReportQueryBuilder {
                 baseQuery = populateExternalServiceValues(reportDefinition, baseQuery, tenantId, authToken);
             }
         } catch (JSONException e) {
-            e.printStackTrace();
+            log.error("Report {}: values of the external service could not be read", reportDefinition.getReportName(), e);
         }
 
         baseQuery = baseQuery.replaceAll("\\$tenantid", ":tenantId");
@@ -79,7 +78,7 @@ public class ReportQueryBuilder {
             baseQuery = baseQuery.replaceAll("\\$" + searchParam.getName(), ":" + searchParam.getName());
         }
 
-        log.info("baseQuery :" + baseQuery);
+        log.debug("baseQuery: {}", baseQuery);
         return baseQuery;
     }
 
@@ -131,7 +130,6 @@ public class ReportQueryBuilder {
                     url = url.replaceAll("\\$tenantId", tenantid);
                     finalJson = finalJson.replaceAll("\\$tenantid", tenantid);
                 }
-                log.info("Mapper Converted string with replaced values " + requestInfoJson);
                 URI uri = URI.create(url);
                 log.info("URI: " + uri);
                 MultiValueMap<String, String> headers = new LinkedMultiValueMap<String, String>();
@@ -142,16 +140,13 @@ public class ReportQueryBuilder {
                 try {
                     if (es.getPostObject() != null) {
                         res = restTemplate.postForObject(uri, request, String.class);
-                        log.info("Response - 1: " + res);
                     } else {
                         res = restTemplate.postForObject(uri, getRInfo(authToken), String.class);
-                        log.info("Response - 2 : " + res);
                     }
                 } catch (HttpClientErrorException e) {
                     log.error("Exception while fetching data from mdms: ", e);
                 }
             } else {
-                ObjectMapper mapper = new ObjectMapper();
                 log.info("Entering _search block");
                 url = es.getApiURL();
                 log.info("URL from yaml config: " + url);
@@ -210,9 +205,7 @@ public class ReportQueryBuilder {
                 mdmsCriteriaReq.setRequestInfo(getRInfo(authToken));
                 log.info("URI: " + uri);
                 try {
-                    log.info("Request: " + mapper.writeValueAsString(mdmsCriteriaReq));
                     res = restTemplate.postForObject(uri, mdmsCriteriaReq, String.class);
-                    log.info("MDMS response: " + res);
                 } catch (Exception e) {
                     log.error("Exception while fetching data from mdms: ", e);
                 }
@@ -282,17 +275,10 @@ public class ReportQueryBuilder {
         return replacetableQuery;
     }
 
-    public String generateQuery(List<SearchParam> searchParams, String tenantId, ReportDefinition reportDefinition, String inlineQuery) {
+    public String generateQuery(List<SearchParam> searchParams, String tenantId, ReportDefinition reportDefinition, String baseQuery) {
 
 
-        StringBuffer query = new StringBuffer();
-
-        if (inlineQuery != null) {
-
-            query = new StringBuffer(inlineQuery);
-        } else {
-            query = new StringBuffer(reportDefinition.getQuery());
-        }
+        StringBuffer query = new StringBuffer(baseQuery);
         String orderByQuery = reportDefinition.getOrderByQuery();
         String groupByQuery = reportDefinition.getGroupByQuery();
 
@@ -307,14 +293,12 @@ public class ReportQueryBuilder {
             query.append(" " + orderByQuery);
 
         }
-        log.info("generate baseQuery :" + query);
+        log.debug("generate baseQuery: {}", query);
         return query.toString();
     }
 
-    public String generateUnionQuery(List<SearchParam> searchParams, String tenantId, ReportDefinition reportDefinition) {
+    public String generateUnionQuery(List<SearchParam> searchParams, String tenantId, ReportDefinition reportDefinition, String baseQuery) {
 
-
-        String baseQuery = reportDefinition.getQuery();
 
         String[] unionQueries = baseQuery.split("UNION");
 
@@ -379,10 +363,8 @@ public class ReportQueryBuilder {
         return finalUnionQuery.toString();
     }
 
-    public String generateJoinQuery(List<SearchParam> searchParams, String tenantId, ReportDefinition reportDefinition) {
+    public String generateJoinQuery(List<SearchParam> searchParams, String tenantId, ReportDefinition reportDefinition, String baseQuery) {
 
-
-        String baseQuery = reportDefinition.getQuery();
 
         String[] joinQueries = baseQuery.split("FULLJOIN");
 
@@ -435,10 +417,8 @@ public class ReportQueryBuilder {
                 if (name.equals(sc.getName())) {
                     if (sc.getSearchClause() != null) {
                         if (searchParam.getInput() instanceof ArrayList<?>) {
-                            log.info("Coming in to the instance of ArrayList ");
                             ArrayList<?> list = new ArrayList<>();
                             list = (ArrayList) (searchParam.getInput());
-                            log.info("Check the list is empty " + list.size());
                             if (list.size() > 0) {
 
                                 query.append(" " + sc.getSearchClause());
