@@ -6,14 +6,13 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import lombok.*;
 import org.egov.vehicle.web.model.AuditDetails;
 import org.egov.vehicle.web.model.user.User;
-import org.hibernate.validator.constraints.SafeHtml;
 import org.springframework.validation.annotation.Validated;
 
-import javax.validation.Valid;
-import javax.validation.constraints.Size;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
 
 @Validated
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.SpringCodegen", date = "2021-01-06T05:34:12.238Z[GMT]")
+@javax.annotation.processing.Generated(value = "io.swagger.codegen.v3.generators.java.SpringCodegen", date = "2021-01-06T05:34:12.238Z[GMT]")
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
@@ -21,17 +20,14 @@ import javax.validation.constraints.Size;
 @Setter
 public class Driver {
 
-    @SafeHtml
     @JsonProperty("id")
     private String id = null;
 
     @JsonProperty("tenantId")
-    @SafeHtml
     @Size(max=64)
     private String tenantId = null;
 
     @JsonProperty("name")
-    @SafeHtml
     @Size(max=128)
     private String name = null;
 
@@ -40,18 +36,15 @@ public class Driver {
     private User owner = null;
 
     @JsonProperty("ownerId")
-    @SafeHtml
     @Size(max=64)
     private String ownerId = null;
 
     @JsonProperty("additionalDetails")
     private Object additionalDetails = null;
 
-    @SafeHtml
     @JsonProperty("description")
     private String description = null;
 
-    @SafeHtml
     @JsonProperty("licenseNumber")
     private String licenseNumber = null;
 
