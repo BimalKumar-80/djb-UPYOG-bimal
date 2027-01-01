@@ -28,6 +28,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -99,9 +100,12 @@ public class StorageController {
 			@RequestParam(value = "tenantId") String tenantId,
 			@RequestParam(value = "module", required = true) String module,
 			@RequestParam(value = "tag", required = false) String tag,
-			@RequestParam(value = "requestInfo", required = false) String requestInfo
+			@RequestParam(value = "requestInfo", required = false) String requestInfo,
+			@RequestHeader(value = "x-user-info", required = false) String userInfo
 			) {
 		RequestInfo reqInfo = storageUtil.getRequestInfo(requestInfo);
+		// The caller can write any user into requestInfo, the header comes from the gateway
+		reqInfo.setUserInfo(storageUtil.getUser(userInfo));
 		// A request without a file gets an empty list, like before Spring 6
 		List<MultipartFile> filesToStore = (null != files) ? files : new ArrayList<>();
 		final List<String> fileStoreIds = storageService.save(filesToStore, module, tag, tenantId, reqInfo);

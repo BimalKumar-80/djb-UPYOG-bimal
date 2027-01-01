@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.2 - 2027-01-01
+
+- The user and the time of an upload are saved in `createdby`, `createdtime`, `lastmodifiedby` and `lastmodifiedtime`. The user comes from the header `x-user-info` of the gateway. It stays empty for files of other services and uploads without a login
+- A damaged picture gives the error `EG_FILESTORE_INVALID_INPUT` with a clear message
+
 ## 1.3.1 - 2027-01-01
 
 - Downloaded files are kept in their own folder and deleted when nobody asked for them for `download.keep.time.in.mins`

@@ -3,6 +3,7 @@ package org.egov.filestore.utils;
 import java.io.IOException;
 
 import org.egov.common.contract.request.RequestInfo;
+import org.egov.common.contract.request.User;
 import org.egov.tracer.model.CustomException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -35,16 +36,25 @@ public class StorageUtil {
 			log.error(e.getMessage());
 			throw new CustomException("INVALID_REQ_INFO","Failed to deserialization the requestinfo object");
 		}
-		return requestInfo;
+		return (null != requestInfo) ? requestInfo : new RequestInfo();
 	}
 
-	/*public void enrichAuditDetails(RequestInfo requestInfo, Artifact artifact) {
-		if (requestInfo.getUserInfo() != null) {
-			artifact.setCreatedBy(requestInfo.getUserInfo().getUuid());
-			artifact.setLastModifiedBy(requestInfo.getUserInfo().getUuid());
+	/**
+	 * Reads the user that the gateway confirmed. A file is never refused because of this header.
+	 * 
+	 * @param userInfo
+	 * @return
+	 */
+	public User getUser(String userInfo) {
+		if (userInfo == null)
+			return null;
+		try {
+			return objectMapper.readValue(userInfo, User.class);
+		} catch (IOException e) {
+			log.error("The user of the upload could not be read, the file is saved without it");
+			return null;
 		}
-		artifact.setCreatedTime(System.currentTimeMillis());
-		artifact.setLastModifiedTime(System.currentTimeMillis());
-	}*/
+	}
+
 
 }
