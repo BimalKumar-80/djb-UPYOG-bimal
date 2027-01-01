@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import org.egov.common.domain.model.Pagination;
 import org.egov.common.persistence.repository.JdbcRepository;
@@ -35,7 +36,10 @@ public class InstrumentTypeJdbcRepository extends JdbcRepository {
 
     public InstrumentTypeEntity create(InstrumentTypeEntity entity) {
 
-        // entity.setId(UUID.randomUUID().toString().replace("-", ""));
+        // The id is the key of the table, without it nothing is saved
+        if (entity.getId() == null) {
+            entity.setId(UUID.randomUUID().toString().replace("-", ""));
+        }
         super.create(entity);
         return entity;
     }

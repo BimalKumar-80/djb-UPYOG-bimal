@@ -1,6 +1,6 @@
 package org.egov.egf.instrument.web.repository;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.client.ExpectedCount.once;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
@@ -8,16 +8,16 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 
 import org.egov.egf.instrument.utils.RequestJsonReader;
 import org.egov.egf.instrument.web.contract.InstrumentTypeContract;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestTemplate;
 
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class InstrumentTypeContractRepositoryTest {
 
     private InstrumentTypeContractRepository instrumentTypeContractRepository;
@@ -28,7 +28,7 @@ public class InstrumentTypeContractRepositoryTest {
 
     private RequestJsonReader resources = new RequestJsonReader();
 
-    @Before
+    @BeforeEach
     public void setup() {
         final RestTemplate restTemplate = new RestTemplate();
         instrumentTypeContractRepository = new InstrumentTypeContractRepository(HOST, restTemplate);
@@ -41,7 +41,7 @@ public class InstrumentTypeContractRepositoryTest {
         server.expect(once(), requestTo("http://host/egf-instrument/instrumenttypes/_search?id=1&tenantId=default"))
                 .andExpect(method(HttpMethod.POST))
                 .andRespond(withSuccess(resources.getFileContents("instrumenttype/search_by_id_response.json"),
-                        MediaType.APPLICATION_JSON_UTF8));
+                        MediaType.APPLICATION_JSON));
 
         InstrumentTypeContract instrumentTypeContract = new InstrumentTypeContract();
 
