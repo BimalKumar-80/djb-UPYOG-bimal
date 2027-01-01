@@ -47,9 +47,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.egov.filestore.domain.model.FileLocation;
-import org.hibernate.validator.constraints.NotBlank;
+import jakarta.validation.constraints.NotBlank;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 import static org.egov.filestore.persistence.entity.Artifact.SEQ_FILESTOREMAP;
 

@@ -6,6 +6,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
@@ -14,6 +15,8 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
 
 import javax.imageio.ImageIO;
 
@@ -28,6 +31,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -49,6 +53,11 @@ import lombok.extern.slf4j.Slf4j;
 public class MinioRepository implements CloudFilesManager {
 
 	private static final String ERROR_IN_CONFIGURATION = "Error in Configuration";
+
+	/**
+	 * One request at a time writes, uses or deletes the copy of a downloaded file
+	 */
+	private final Object[] downloadLocks = Stream.generate(Object::new).limit(1024).toArray();
 
 	@Autowired
 	private MinioClient minioClient;
@@ -196,14 +205,19 @@ public class MinioRepository implements CloudFilesManager {
 	public Resource read(FileLocation fileLocation) {
 
 		Resource resource = null;
-		File f = new File(fileLocation.getFileStoreId());
+		File f = new File(fileStoreConfig.getDownloadFolder(), fileLocation.getFileStoreId());
 
 		if (fileLocation.getFileSource() == null || fileLocation.getFileSource().equals(minioConfig.getSource())) {
 			String fileName = fileLocation.getFileName().substring(fileLocation.getFileName().indexOf('/') + 1,
 					fileLocation.getFileName().length());
 
 			try {
-				minioClient.getObject(minioConfig.getBucketName(), fileName, f.getName());
+				Files.createDirectories(f.getParentFile().toPath());
+				synchronized (getDownloadLock(f)) {
+					// An existing copy of the same size is used again
+					minioClient.getObject(minioConfig.getBucketName(), fileName, f.getPath());
+					f.setLastModified(System.currentTimeMillis());
+				}
 			} catch (InvalidKeyException | ErrorResponseException | IllegalArgumentException | InsufficientDataException
 					| InternalException | InvalidBucketNameException | InvalidResponseException
 					| NoSuchAlgorithmException | XmlParserException | IOException e) {
@@ -219,6 +233,30 @@ public class MinioRepository implements CloudFilesManager {
 
 		}
 		return resource;
+	}
+
+	private Object getDownloadLock(File file) {
+		return downloadLocks[Math.floorMod(file.getName().hashCode(), downloadLocks.length)];
+	}
+
+	/**
+	 * Deletes the copies of downloaded files that nobody asked for during the keep time.
+	 * With a keep time of 0 nothing is deleted
+	 */
+	@Scheduled(fixedDelayString = "${download.cleanup.interval.in.mins}", timeUnit = TimeUnit.MINUTES)
+	public void deleteOldDownloads() {
+		if (fileStoreConfig.getDownloadKeepTimeInMins() <= 0)
+			return;
+		File[] files = new File(fileStoreConfig.getDownloadFolder()).listFiles(File::isFile);
+		if (files == null)
+			return;
+		long oldest = System.currentTimeMillis() - TimeUnit.MINUTES.toMillis(fileStoreConfig.getDownloadKeepTimeInMins());
+		for (File file : files) {
+			synchronized (getDownloadLock(file)) {
+				if (file.lastModified() < oldest && !file.delete())
+					log.error("Could not delete the downloaded file {}", file.getName());
+			}
+		}
 	}
 
 	private Artifact mapToEntity(org.egov.filestore.domain.model.Artifact artifact) {

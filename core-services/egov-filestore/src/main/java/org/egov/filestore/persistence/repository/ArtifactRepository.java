@@ -57,20 +57,26 @@ public class ArtifactRepository {
 	private Artifact mapToEntity(org.egov.filestore.domain.model.Artifact artifact, RequestInfo requestInfo) {
 
 		FileLocation fileLocation = artifact.getFileLocation();
+		String uploadedBy = getUserUuid(requestInfo);
+		long uploadTime = System.currentTimeMillis();
 		Artifact entityArtifact = Artifact.builder().fileStoreId(fileLocation.getFileStoreId())
 				.fileName(fileLocation.getFileName()).contentType(artifact.getMultipartFile().getContentType())
 				.module(fileLocation.getModule()).tag(fileLocation.getTag()).tenantId(fileLocation.getTenantId())
 				.fileSource(fileLocation.getFileSource())
-				//.createdBy(requestInfo.getUserInfo().getUuid())
-				//.lastModifiedBy(requestInfo.getUserInfo().getUuid())
-				//.createdTime(System.currentTimeMillis())
-				//.lastModifiedTime(System.currentTimeMillis())
+				.createdBy(uploadedBy)
+				.lastModifiedBy(uploadedBy)
+				.createdTime(uploadTime)
+				.lastModifiedTime(uploadTime)
 				.build();
 		if (isAzureStorageEnabled)
 			entityArtifact.setFileSource(azureBlobSource);
 	
 
 		return entityArtifact;
+	}
+
+	private String getUserUuid(RequestInfo requestInfo) {
+		return (null != requestInfo && null != requestInfo.getUserInfo()) ? requestInfo.getUserInfo().getUuid() : null;
 	}
 
 	/*
