@@ -1,7 +1,5 @@
-window.jQuery = window.jQuery || require("jquery");
-import exec from "script-loader!../vendor/telemetryLibrary.js";
 import TelemetryManager from "./telemetry-class";
-import "./polyfill";
+import { sendWhileClosing } from "./sender";
 
 function findParent(element, elementType) {
   if (element === null) {
@@ -123,7 +121,7 @@ if (document.readyState === "complete") {
   });
 }
 window.addEventListener("beforeunload", event => {
-  urlChanged(undefined, true);
+  safely(() => sendWhileClosing(() => urlChanged(undefined, true)));
 });
 
 // Window background and foreground event
