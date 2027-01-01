@@ -38,11 +38,11 @@ public class SewerageConnectionRequest {
 
 	@Builder.Default
 	@JsonProperty("isCreateCall")
-	private boolean isCreateCall = false;
+	private boolean createCall = false;
 
 	@Builder.Default
 	@JsonProperty("isOldDataEncryptionRequest")
-	private boolean isOldDataEncryptionRequest = false;
+	private boolean oldDataEncryptionRequest = false;
 
 	@JsonProperty("disconnectRequest")
 	@Builder.Default
