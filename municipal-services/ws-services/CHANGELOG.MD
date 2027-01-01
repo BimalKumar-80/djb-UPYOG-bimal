@@ -1,6 +1,10 @@
 # Change log
 All notable changes to this module will be documented in this file.
 
+## 1.7.7 - 2027-01-02
+
+- Field names follow the usual Java form, so a field is no longer written twice in the JSON; the JSON names are the same as before the upgrade
+
 ## 1.7.6 - 2027-01-01
 
 - The water search works for users with many applications: workflow details are asked for in groups of 100

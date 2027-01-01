@@ -45,11 +45,11 @@ public class WaterConnectionRequest {
 
 	@Builder.Default
 	@JsonProperty("isCreateCall")
-	private boolean isCreateCall = false;
+	private boolean createCall = false;
 
 	@Builder.Default
 	@JsonProperty("isOldDataEncryptionRequest")
-	private boolean isOldDataEncryptionRequest = false;
+	private boolean oldDataEncryptionRequest = false;
 
 	public WaterConnectionRequest requestInfo(RequestInfo requestInfo) {
 		this.requestInfo = requestInfo;
