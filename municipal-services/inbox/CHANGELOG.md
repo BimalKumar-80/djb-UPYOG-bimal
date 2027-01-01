@@ -2,6 +2,11 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 1.3.0 - 2027-01-02
+
+- Upgraded to Java 17 and Spring Boot 3.5.16, no change to any address, request or answer
+- Removed the Elasticsearch 6.5.4 client libraries, they were not used. Elasticsearch is called over HTTP as before
+
 ## 1.2.2 - 2023-01-31
 
 - Changed 1.2.2-beta version to 1.2.2

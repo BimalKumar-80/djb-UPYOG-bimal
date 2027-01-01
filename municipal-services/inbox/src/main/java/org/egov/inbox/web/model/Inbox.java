@@ -18,7 +18,7 @@ import lombok.NoArgsConstructor;
 public class Inbox {
 
 	@JsonProperty("ProcessInstance")
-	private ProcessInstance ProcessInstance;
+	private ProcessInstance processInstance;
 	
 	@JsonProperty("businessObject")
 	private Map<String,Object>	businessObject;
