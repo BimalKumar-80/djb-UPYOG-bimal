@@ -2,6 +2,11 @@
 
 # Changelog
 All notable changes to this module will be documented in this file.
+## 1.2.0 - 2027-01-01
+
+- Moved to Java 17 and Spring Boot 3.5.16
+- Tests for the division of the paid amount
+
 ## 1.1.5 - 2023-02-02
 
 - Transition from 1.1.5-beta version to 1.1.5 version
