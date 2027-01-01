@@ -19,11 +19,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.annotation.Order;
 import org.springframework.kafka.annotation.EnableKafka;
-import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
-import org.springframework.kafka.config.KafkaListenerContainerFactory;
 import org.springframework.kafka.core.ConsumerFactory;
 import org.springframework.kafka.core.DefaultKafkaConsumerFactory;
-import org.springframework.kafka.listener.ConcurrentMessageListenerContainer;
+import org.springframework.kafka.listener.CommonLoggingErrorHandler;
 import org.springframework.kafka.listener.ContainerProperties;
 import org.springframework.kafka.listener.KafkaMessageListenerContainer;
 
@@ -55,9 +53,6 @@ public class LegacyIndexConsumerConfig implements ApplicationRunner {
 	@Value("${egov.indexer.pgr.legacyindex.topic.name}")
 	private String pgrLegacyTopic;
         
-    @Autowired
-    private StoppingErrorHandler stoppingErrorHandler;
-    
     @Autowired
     private LegacyIndexMessageListener indexerMessageListener;
     
@@ -115,19 +110,6 @@ public class LegacyIndexConsumerConfig implements ApplicationRunner {
     }
 
     
-    public KafkaListenerContainerFactory<ConcurrentMessageListenerContainer<String, String>> kafkaListenerContainerFactory() {
-        ConcurrentKafkaListenerContainerFactory<String, String> factory = new ConcurrentKafkaListenerContainerFactory<>();
-        factory.setConsumerFactory(consumerFactory());
-        factory.setErrorHandler(stoppingErrorHandler);
-        factory.setConcurrency(3);
-        factory.getContainerProperties().setPollTimeout(30000);
-        
-        log.info("Legacy KafkaListenerContainerFactory built...");
-        return factory;
-
-    }
-
-     
     public KafkaMessageListenerContainer<String, String> container() throws Exception { 
     	 setTopics();
     	 ContainerProperties properties = new ContainerProperties(this.topics); // set more properties
@@ -137,7 +119,10 @@ public class LegacyIndexConsumerConfig implements ApplicationRunner {
     	 
          log.info("Custom KafkaListenerContainer built...");
 
-         return new KafkaMessageListenerContainer<>(consumerFactory(), properties); 
+         KafkaMessageListenerContainer<String, String> container = new KafkaMessageListenerContainer<>(consumerFactory(), properties);
+         // a failed record is logged and the next one is read, without reading it again
+         container.setCommonErrorHandler(new CommonLoggingErrorHandler());
+         return container;
     }
         
     public boolean startContainer(){

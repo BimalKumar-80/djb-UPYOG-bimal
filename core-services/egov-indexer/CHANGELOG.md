@@ -3,6 +3,11 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 1.2.0 - 2027-01-01
+- Moved to Java 17 and Spring Boot 3.5.16
+- The ids in the rule files may have a space after the comma (`$.id, $.tenantId`), as before; the new JSON path library refuses it
+- `StoppingErrorHandler` and the listener factories that were never used are removed
+
 ## 1.1.9 - 2027-01-01
 - The Elasticsearch login is no longer written to the log
 
