@@ -22,11 +22,11 @@ public class PaymentRequest {
     @NotNull
     @Valid
     @JsonProperty("RequestInfo")
-    private RequestInfo RequestInfo;
+    private RequestInfo requestInfo;
 
     @NotNull
     @Valid
     @JsonProperty("Payments")
-    private List<Payment> Payments;
+    private List<Payment> payments;
 
 }
