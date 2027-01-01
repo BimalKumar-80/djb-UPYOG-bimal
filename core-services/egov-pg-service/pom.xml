@@ -13,7 +13,6 @@
   <version>1.2.7-SNAPSHOT</version>
   <properties>
     <java.version>17</java.version>
-    <lombok.version>1.18.32</lombok.version>
   </properties>
   <dependencies>
     <dependency>
@@ -99,6 +98,16 @@
       <scope>test</scope>
     </dependency>
   </dependencies>
+  <dependencyManagement>
+    <dependencies>
+      <!-- Comes in through the tracer, which asks for the old 4.4.1 -->
+      <dependency>
+        <groupId>org.apache.httpcomponents</groupId>
+        <artifactId>httpclient</artifactId>
+        <version>4.5.14</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
   <repositories>
     <repository>
       <id>repo.egovernments.org</id>

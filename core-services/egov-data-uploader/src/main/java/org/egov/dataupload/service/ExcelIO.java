@@ -25,7 +25,7 @@ public class ExcelIO implements FileIO {
 
     private static final Logger logger = LoggerFactory.getLogger(ExcelIO.class);
     private static final DataFormatter dataFormatter = new DataFormatter();
-    private DateFormat format = new SimpleDateFormat("dd/MM/YYYY");
+    private DateFormat format = new SimpleDateFormat("dd/MM/yyyy");
 
 
 

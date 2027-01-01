@@ -19,11 +19,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.annotation.Order;
 import org.springframework.kafka.annotation.EnableKafka;
-import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
-import org.springframework.kafka.config.KafkaListenerContainerFactory;
 import org.springframework.kafka.core.ConsumerFactory;
 import org.springframework.kafka.core.DefaultKafkaConsumerFactory;
-import org.springframework.kafka.listener.ConcurrentMessageListenerContainer;
+import org.springframework.kafka.listener.CommonLoggingErrorHandler;
 import org.springframework.kafka.listener.ContainerProperties;
 import org.springframework.kafka.listener.KafkaMessageListenerContainer;
 
@@ -49,9 +47,6 @@ public class ReindexConsumerConfig implements ApplicationRunner {
 	@Value("${egov.core.reindex.topic.name}")
 	private String reindexTopic;
         
-    @Autowired
-    private StoppingErrorHandler stoppingErrorHandler;
-    
     @Autowired
     private ReindexMessageListener indexerMessageListener;
     
@@ -105,19 +100,6 @@ public class ReindexConsumerConfig implements ApplicationRunner {
     }
 
     
-    public KafkaListenerContainerFactory<ConcurrentMessageListenerContainer<String, String>> kafkaListenerContainerFactory() {
-        ConcurrentKafkaListenerContainerFactory<String, String> factory = new ConcurrentKafkaListenerContainerFactory<>();
-        factory.setConsumerFactory(consumerFactory());
-        factory.setErrorHandler(stoppingErrorHandler);
-        factory.setConcurrency(3);
-        factory.getContainerProperties().setPollTimeout(30000);
-        
-        log.info("Custom KafkaListenerContainerFactory built...");
-        return factory;
-
-    }
-
-     
     public KafkaMessageListenerContainer<String, String> container() throws Exception { 
     	 setTopics();
     	 ContainerProperties properties = new ContainerProperties(this.topics); // set more properties
@@ -127,7 +109,10 @@ public class ReindexConsumerConfig implements ApplicationRunner {
     	 
          log.info("Reindex KafkaListenerContainer built...");
 
-         return new KafkaMessageListenerContainer<>(consumerFactory(), properties); 
+         KafkaMessageListenerContainer<String, String> container = new KafkaMessageListenerContainer<>(consumerFactory(), properties);
+         // a failed record is logged and the next one is read, without reading it again
+         container.setCommonErrorHandler(new CommonLoggingErrorHandler());
+         return container;
     }
         
     public boolean startContainer(){

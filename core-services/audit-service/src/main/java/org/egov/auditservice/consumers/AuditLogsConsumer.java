@@ -37,9 +37,7 @@ public class AuditLogsConsumer {
                     .build();
             auditLogsProcessingService.generateAuditLogs(input);
         } catch (Exception ex) {
-            StringBuilder builder = new StringBuilder("Error while listening to value: ").append(data)
-                    .append("on topic: ").append(topic);
-            log.error(builder.toString(), ex);
+            log.error("Error while listening to a record of: {} on topic: {}", data.get("topic"), topic, ex);
         }
     }
 

@@ -12,7 +12,6 @@
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 		<java.version>17</java.version>
-		<commons-lang-version>2.6</commons-lang-version>
 		<maven.version>3.3.9</maven.version>
 	</properties>
 	<build>
