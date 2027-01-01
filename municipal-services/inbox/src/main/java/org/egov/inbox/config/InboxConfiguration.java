@@ -31,6 +31,9 @@ public class InboxConfiguration {
 		TimeZone.setDefault(TimeZone.getTimeZone(timeZone));
 	}
 
+	@Value("${employee.zone.required}")
+	private boolean employeeZoneRequired;
+
 	@Value("${workflow.host}")
 	private String workflowHost;
 

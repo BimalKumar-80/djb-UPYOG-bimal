@@ -3,6 +3,7 @@ package org.egov.inbox.web.controller;
 import lombok.extern.slf4j.Slf4j;
 import org.egov.common.utils.MultiStateInstanceUtil;
 import org.egov.inbox.repository.builder.V2.InboxQueryBuilder;
+import org.egov.inbox.service.ModuleCallLimiter;
 import org.egov.inbox.service.V2.InboxServiceV2;
 import org.egov.inbox.util.ResponseInfoFactory;
 import org.egov.inbox.web.model.InboxRequest;
@@ -36,17 +37,22 @@ public class InboxV2Controller {
     @Autowired
     private InboxServiceV2 inboxService;
 
+    @Autowired
+    private ModuleCallLimiter moduleCallLimiter;
+
 
     @PostMapping(value = "/_search")
     public ResponseEntity<InboxResponse> searchNewInbox(@Valid @RequestBody  InboxRequest inboxRequest) {
-        InboxResponse inboxResponse = inboxService.getInboxResponse(inboxRequest);
+        InboxResponse inboxResponse = moduleCallLimiter.call(moduleCallLimiter.moduleOf(inboxRequest.getInbox()),
+                () -> inboxService.getInboxResponse(inboxRequest));
         return new ResponseEntity<>(inboxResponse, HttpStatus.OK);
     }
 
 
     @PostMapping(value = "/_getFields")
     public ResponseEntity<SearchResponse> searchFields(@Valid @RequestBody SearchRequest searchRequest) {
-        SearchResponse searchResponse = inboxService.getSpecificFieldsFromESIndex(searchRequest);
+        SearchResponse searchResponse = moduleCallLimiter.call("fields",
+                () -> inboxService.getSpecificFieldsFromESIndex(searchRequest));
         return new ResponseEntity<>(searchResponse, HttpStatus.OK);
     }
 }

@@ -43,7 +43,7 @@
   calls POST /egov-workflow-v2/egov-wf/process/_statuscount {businessService=PGRAI, history=false, moduleName=pgr-ai-services, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/businessservice/_search {businessServices=PGRAI, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-searcher/pgr-ai-services/inboxPGRAiSearchCount/_get {RequestInfo=<U-9>, searchCriteria={mobileNumber=9999999999, tenantId=dl.djb}}
-  gives errors [ResourceAccessError]
+  gives errors [MODULE_NOT_ANSWERING]
 # /egov-searcher/ refuses: status 400
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=PGRAI, history=false, moduleName=pgr-ai-services, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/process/_nearingslacount {businessService=PGRAI, history=false, moduleName=pgr-ai-services, tenantId=dl.djb} {RequestInfo=<U-9>}
@@ -61,7 +61,7 @@
   calls POST /egov-searcher/pgr-ai-services/inboxPGRAiSearch/_get {RequestInfo=<U-9>, searchCriteria={businessservice=[PGRAI], mobileNumber=9999999999, tenantId=dl.djb}}
   calls POST /pgr-ai-services/v1/request/_search {limit=10, mobileNumber=9999999999, offset=0, sortBy=createdTime, sortOrder=ASC, status=PENDING,APPROVAL, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/process/_search {businessIds=A-1,A-2, history=false, moduleName=pgr-ai-services, tenantId=dl.djb} {RequestInfo=<U-9>}
-  gives errors [unexpected]
+  gives errors [MODULE_NOT_ANSWERING]
 # /egov-wf/process/_search refuses: status 400
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=PGRAI, history=false, moduleName=pgr-ai-services, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/process/_nearingslacount {businessService=PGRAI, history=false, moduleName=pgr-ai-services, tenantId=dl.djb} {RequestInfo=<U-9>}

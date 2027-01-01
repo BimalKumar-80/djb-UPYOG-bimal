@@ -157,7 +157,6 @@ public class CNDInboxFilterService {
 				} else {
 					uri.append(config.getSearcherHost()).append(config.getCndInboxSearcherEndpoint());
 				}
-				log.info("Checkig ----- ------" + searcherRequest);
 				result = restTemplate.postForObject(uri.toString(), searcherRequest, Map.class);
 //				applicationNumbers = JsonPath.read(result, "$.hallsBookingApplication.*.booking_no");
 //				ObjectMapper mapper = new ObjectMapper();

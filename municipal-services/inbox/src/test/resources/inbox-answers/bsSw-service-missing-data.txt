@@ -44,7 +44,7 @@
   calls POST /egov-workflow-v2/egov-wf/businessservice/_search {businessServices=SW.AMENDMENT, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /user/_search {RequestInfo=<U-9>, mobileNumber=9999999999, tenantId=dl.djb, userType=CITIZEN}
   calls POST /egov-searcher/bsSw-service/inboxbsswsearchcount/_get {RequestInfo=<U-9>, searchCriteria={status=[S-SW.AMENDMENT-APPROVAL, S-SW.AMENDMENT-PENDING], tenantId=dl.djb, userIds=[U-1]}}
-  gives errors [ResourceAccessError]
+  gives errors [MODULE_NOT_ANSWERING]
 # /egov-searcher/ refuses: status 400
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=SW.AMENDMENT, history=false, moduleName=SW, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/process/_nearingslacount {businessService=SW.AMENDMENT, history=false, moduleName=SW, tenantId=dl.djb} {RequestInfo=<U-9>}
@@ -65,7 +65,7 @@
   calls POST /billing-service/amendment/_search {businessService=SW, consumerCode=C-A-1,C-A-2, isPropertyDetailsRequired=true, limit=10, sortBy=createdTime, sortOrder=ASC, status=PENDING,APPROVAL, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /sw-services/swc/_search {connectionNumber=C-A-1,C-A-2, isPropertyDetailsRequired=true, searchType=CONNECTION, sortBy=createdTime, sortOrder=ASC, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/process/_search {businessIds=A-1,A-2, history=false, moduleName=SW, tenantId=dl.djb} {RequestInfo=<U-9>}
-  gives errors [unexpected]
+  gives errors [MODULE_NOT_ANSWERING]
 # /egov-wf/process/_search refuses: status 400
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=SW.AMENDMENT, history=false, moduleName=SW, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/process/_nearingslacount {businessService=SW.AMENDMENT, history=false, moduleName=SW, tenantId=dl.djb} {RequestInfo=<U-9>}

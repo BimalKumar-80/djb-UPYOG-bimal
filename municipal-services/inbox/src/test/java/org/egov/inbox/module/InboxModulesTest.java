@@ -16,9 +16,14 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
 import org.egov.InboxApplication;
+import org.egov.inbox.config.InboxConfiguration;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -83,6 +88,8 @@ class InboxModulesTest {
 	private TestRestTemplate client;
 	@Autowired
 	private ConfigurableEnvironment environment;
+	@Autowired
+	private InboxConfiguration configuration;
 
 	@DynamicPropertySource
 	static void useFakeServices(DynamicPropertyRegistry registry) throws IOException {
@@ -94,6 +101,8 @@ class InboxModulesTest {
 		settings.put("egov.enc.host", SERVICES.url());
 		settings.put("spring.datasource.url", "jdbc:postgresql://127.0.0.1:1/none");
 		settings.put("spring.kafka.bootstrap-servers", "127.0.0.1:1");
+		settings.put("server.tomcat.threads.max", "8");
+		settings.put("service.call.read.timeout.ms", "3000");
 		settings.forEach((key, value) -> registry.add(key, () -> value));
 	}
 
@@ -105,7 +114,9 @@ class InboxModulesTest {
 	void allServicesRunning() {
 		SERVICES.stop("");
 		SERVICES.refuse("");
+		SERVICES.hang("");
 		SERVICES.situation();
+		configuration.setEmployeeZoneRequired(false);
 	}
 
 	@Test
@@ -316,6 +327,44 @@ class InboxModulesTest {
 			SERVICES.situation();
 		}
 		compare("special-situations", answers);
+	}
+
+	@Test
+	void hangingModuleLeavesTheOthersAndTheHealthCheckFree() throws Exception {
+		SERVICES.hang("inboxpetsearch");
+		ExecutorService users = Executors.newFixedThreadPool(12);
+		try {
+			long start = System.currentTimeMillis();
+			List<Future<ResponseEntity<Object>>> waiting = new ArrayList<>();
+			for (int i = 0; i < 12; i++)
+				waiting.add(users.submit(() -> send("/inbox/v1/_search",
+						inbox("pet-services", "EMPLOYEE", sorted(), null, null))));
+			Thread.sleep(300);
+			assertEquals(200, open("ws-services"));
+			assertEquals(200, open("tl-services"));
+			client.getForEntity("/inbox/actuator/health", Object.class);
+			assertTrue(System.currentTimeMillis() - start < 2500, "another module had to wait for the hanging one");
+			for (Future<ResponseEntity<Object>> answer : waiting)
+				assertEquals("errors [MODULE_NOT_ANSWERING]", errorCodes(answer.get(20, TimeUnit.SECONDS).getBody()));
+			SERVICES.hang("");
+			assertEquals(200, open("pet-services"), "the module must work again when its service answers");
+		} finally {
+			users.shutdownNow();
+		}
+	}
+
+	@Test
+	void officerWithoutZoneIsRefusedOnlyWhenTheZoneIsRequired() {
+		SERVICES.situation("no area");
+		assertEquals(200, open("ws-services"));
+		configuration.setEmployeeZoneRequired(true);
+		ResponseEntity<Object> answer = send("/inbox/v1/_search",
+				inbox("ws-services", "EMPLOYEE", sorted(), null, null));
+		assertEquals("errors [EMPLOYEE_ZONE_MISSING]", errorCodes(answer.getBody()));
+		assertEquals(200, send("/inbox/v1/_search", inbox("ws-services", "SUPERUSER", sorted(), null, null))
+				.getStatusCodeValue());
+		SERVICES.situation();
+		assertEquals(200, open("ws-services"));
 	}
 
 	@Test

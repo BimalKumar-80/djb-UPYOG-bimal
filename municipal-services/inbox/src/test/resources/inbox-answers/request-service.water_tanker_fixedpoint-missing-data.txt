@@ -41,7 +41,7 @@
   calls POST /egov-workflow-v2/egov-wf/process/_statuscount {businessService=watertanker-fixedpoint, history=false, moduleName=request-service.water_tanker_fixedpoint, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/businessservice/_search {businessServices=watertanker-fixedpoint, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-searcher/request-service.watertanker_fixedpoint/inboxWTFixedPointSearchdesc/_get {RequestInfo=<U-9>, searchCriteria={bookingNo= , businessservice=[watertanker-fixedpoint], fromDate= , mobileNumber=9999999999, noOfRecords=10, offset=0, status=[S-watertanker-fixedpoint-APPROVAL, S-watertanker-fixedpoint-PENDING], tenantId=dl.djb, toDate= }}
-  gives errors [ResourceAccessError]
+  gives errors [MODULE_NOT_ANSWERING]
 # /egov-searcher/ refuses: status 400
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=watertanker-fixedpoint, history=false, moduleName=request-service.water_tanker_fixedpoint, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/process/_nearingslacount {businessService=watertanker-fixedpoint, history=false, moduleName=request-service.water_tanker_fixedpoint, tenantId=dl.djb} {RequestInfo=<U-9>}
@@ -57,7 +57,7 @@
   calls POST /egov-searcher/request-service.watertanker_fixedpoint/inboxWTFixedPointSearchdesc/_get {RequestInfo=<U-9>, searchCriteria={bookingNo= , businessservice=[watertanker-fixedpoint], fromDate= , mobileNumber=9999999999, noOfRecords=10, offset=0, status=[S-watertanker-fixedpoint-APPROVAL, S-watertanker-fixedpoint-PENDING], tenantId=dl.djb, toDate= }}
   calls POST /request-service/water-tanker/v1/_search {bookingNo=A-1,A-2, limit=10, mobileNumber=9999999999, sortBy=createdTime, sortOrder=ASC, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/process/_search {businessIds=A-1,A-2, history=false, moduleName=request-service.water_tanker_fixedpoint, tenantId=dl.djb} {RequestInfo=<U-9>}
-  gives errors [unexpected]
+  gives errors [MODULE_NOT_ANSWERING]
 # /egov-wf/process/_search refuses: status 400
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=watertanker-fixedpoint, history=false, moduleName=request-service.water_tanker_fixedpoint, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/process/_nearingslacount {businessService=watertanker-fixedpoint, history=false, moduleName=request-service.water_tanker_fixedpoint, tenantId=dl.djb} {RequestInfo=<U-9>}

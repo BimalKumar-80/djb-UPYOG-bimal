@@ -63,7 +63,7 @@
   calls POST /egov-workflow-v2/egov-wf/businessservice/_search {businessServices=AIRPORT_NOC_SRV, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /user/_search {RequestInfo=<U-9>, mobileNumber=9999999999, tenantId=dl.djb, userType=CITIZEN}
   calls POST /egov-searcher/noc-services/inboxnocsearchcount/_get {RequestInfo=<U-9>, searchCriteria={businessservice=[AIRPORT_NOC_SRV, FIRE_NOC_SRV], status=[S-AIRPORT_NOC_SRV-APPROVAL, S-AIRPORT_NOC_SRV-PENDING, S-FIRE_NOC_SRV-APPROVAL, S-FIRE_NOC_SRV-PENDING], tenantId=dl.djb, userid=[U-1]}}
-  gives errors [ResourceAccessError]
+  gives errors [MODULE_NOT_ANSWERING]
 # /egov-searcher/ refuses: status 400
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=FIRE_NOC_SRV, history=false, moduleName=noc-services, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=AIRPORT_NOC_SRV, history=false, moduleName=noc-services, tenantId=dl.djb} {RequestInfo=<U-9>}
@@ -91,7 +91,7 @@
   calls POST /egov-searcher/noc-services/inboxnocsearch/_get {RequestInfo=<U-9>, searchCriteria={businessservice=[AIRPORT_NOC_SRV, FIRE_NOC_SRV], noOfRecords=10, offset=0, status=[S-AIRPORT_NOC_SRV-APPROVAL, S-AIRPORT_NOC_SRV-PENDING, S-FIRE_NOC_SRV-APPROVAL, S-FIRE_NOC_SRV-PENDING], tenantId=dl.djb, userid=[U-1]}}
   calls POST /noc-services/v1/noc/_search {applicationNo=A-1,A-2, limit=10, sortBy=createdTime, sortOrder=ASC, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/process/_search {businessIds=A-1,A-2, history=false, moduleName=noc-services, tenantId=dl.djb} {RequestInfo=<U-9>}
-  gives errors [unexpected]
+  gives errors [MODULE_NOT_ANSWERING]
 # /egov-wf/process/_search refuses: status 400
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=FIRE_NOC_SRV, history=false, moduleName=noc-services, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=AIRPORT_NOC_SRV, history=false, moduleName=noc-services, tenantId=dl.djb} {RequestInfo=<U-9>}

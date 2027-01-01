@@ -138,7 +138,6 @@ public class TPInboxFilterService {
             } else {
                 uri.append(config.getSearcherHost()).append(config.getTpInboxSearcherEndpoint());
             }
-            log.info("Checkig ----- ------" + searcherRequest);
             result = restTemplate.postForObject(uri.toString(), searcherRequest, Map.class);
 //				bookingNo = JsonPath.read(result, "$.hallsBookingApplication.*.booking_no");
 //				ObjectMapper mapper = new ObjectMapper();

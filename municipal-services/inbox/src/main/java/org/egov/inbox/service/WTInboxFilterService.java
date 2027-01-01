@@ -176,8 +176,6 @@ public class WTInboxFilterService {
 			searcherRequest.put(REQUESTINFO_PARAM, requestInfo);
 			searcherRequest.put(SEARCH_CRITERIA_PARAM, searchCriteria);
 
-			log.info("FINAL SEARCH REQUEST: " + searcherRequest);
-
 			StringBuilder uri = new StringBuilder();
 
 

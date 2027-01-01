@@ -34,7 +34,7 @@
   calls POST /egov-workflow-v2/egov-wf/businessservice/_search {businessServices=ptr, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /user/_search {RequestInfo=<U-9>, mobileNumber=9999999999, tenantId=dl.djb, userType=CITIZEN}
   calls POST /egov-searcher/pet-services/inboxpetsearch/_get {RequestInfo=<U-9>, searchCriteria={businessservice=[ptr], noOfRecords=10, offset=0, status=[S-ptr-APPROVAL, S-ptr-PENDING], tenantId=dl.djb, userid=[U-1]}}
-  gives errors [ResourceAccessError]
+  gives errors [MODULE_NOT_ANSWERING]
 # /egov-searcher/ refuses: status 400
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=ptr, history=false, moduleName=pet-services, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/process/_statuscount {businessService=ptr, history=false, moduleName=pet-services, tenantId=dl.djb} {RequestInfo=<U-9>}
@@ -50,7 +50,7 @@
   calls POST /egov-searcher/pet-services/inboxpetsearch/_get {RequestInfo=<U-9>, searchCriteria={businessservice=[ptr], noOfRecords=10, offset=0, status=[S-ptr-APPROVAL, S-ptr-PENDING], tenantId=dl.djb, userid=[U-1]}}
   calls POST /pet-services/pet-registration/_search {acknowledgementIds=A-1,A-2, limit=10, mobileNumber=9999999999, sortBy=createdTime, sortOrder=ASC, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/process/_search {businessIds=A-2,A-1, history=false, moduleName=pet-services, tenantId=dl.djb} {RequestInfo=<U-9>}
-  gives errors [unexpected]
+  gives errors [MODULE_NOT_ANSWERING]
 # /egov-wf/process/_search refuses: status 400
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=ptr, history=false, moduleName=pet-services, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/process/_statuscount {businessService=ptr, history=false, moduleName=pet-services, tenantId=dl.djb} {RequestInfo=<U-9>}

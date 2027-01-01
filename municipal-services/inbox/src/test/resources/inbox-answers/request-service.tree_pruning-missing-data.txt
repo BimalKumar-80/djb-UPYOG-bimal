@@ -39,7 +39,7 @@
   calls POST /egov-workflow-v2/egov-wf/businessservice/_search {businessServices=treePruning, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /user/_search {RequestInfo=<U-9>, mobileNumber=9999999999, tenantId=dl.djb, userType=CITIZEN}
   calls POST /egov-searcher/request-service.tree_pruning/inboxTPSearch/_get {RequestInfo=<U-9>, searchCriteria={businessservice=[treePruning], mobileNumber=9999999999, noOfRecords=10, offset=0, status=[S-treePruning-APPROVAL, S-treePruning-PENDING], tenantId=dl.djb}}
-  gives errors [ResourceAccessError]
+  gives errors [MODULE_NOT_ANSWERING]
 # /egov-searcher/ refuses: status 400
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=treePruning, history=false, moduleName=request-service.tree_pruning, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/process/_nearingslacount {businessService=treePruning, history=false, moduleName=request-service.tree_pruning, tenantId=dl.djb} {RequestInfo=<U-9>}
@@ -57,7 +57,7 @@
   calls POST /egov-searcher/request-service.tree_pruning/inboxTPSearch/_get {RequestInfo=<U-9>, searchCriteria={businessservice=[treePruning], mobileNumber=9999999999, noOfRecords=10, offset=0, status=[S-treePruning-APPROVAL, S-treePruning-PENDING], tenantId=dl.djb}}
   calls POST /tp-services/tree-pruning/v1/_search {bookingNo=A-1,A-2, limit=10, mobileNumber=9999999999, sortBy=createdTime, sortOrder=ASC, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/process/_search {businessIds=A-1,A-2, history=false, moduleName=request-service.tree_pruning, tenantId=dl.djb} {RequestInfo=<U-9>}
-  gives errors [unexpected]
+  gives errors [MODULE_NOT_ANSWERING]
 # /egov-wf/process/_search refuses: status 400
   calls POST /egov-workflow-v2/egov-wf/process/_count {businessService=treePruning, history=false, moduleName=request-service.tree_pruning, tenantId=dl.djb} {RequestInfo=<U-9>}
   calls POST /egov-workflow-v2/egov-wf/process/_nearingslacount {businessService=treePruning, history=false, moduleName=request-service.tree_pruning, tenantId=dl.djb} {RequestInfo=<U-9>}
