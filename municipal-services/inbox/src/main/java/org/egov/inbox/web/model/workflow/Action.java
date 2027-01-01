@@ -3,10 +3,9 @@ package org.egov.inbox.web.model.workflow;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.validation.Valid;
-import javax.validation.constraints.Size;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.egov.inbox.web.model.AuditDetails;
 import org.springframework.validation.annotation.Validated;
 
@@ -26,7 +25,7 @@ import lombok.ToString;
  */
 @ApiModel(description = "A Object holds the basic data for a Building Plan")
 @Validated
-@javax.annotation.Generated(value = "org.egov.codegen.SpringBootCodegen", date = "2018-12-04T11:26:25.532+05:30")
+@jakarta.annotation.Generated(value = "org.egov.codegen.SpringBootCodegen", date = "2018-12-04T11:26:25.532+05:30")
 
 @Getter
 @Setter
@@ -64,8 +63,7 @@ public class Action   {
 
         private AuditDetails auditDetails;
 
-        @JsonProperty("active")
-        @JsonIgnore
+        @JsonProperty(value = "active", access = JsonProperty.Access.READ_ONLY)
         private boolean active;
 
         public Action addRolesItem(String rolesItem) {
