@@ -37,61 +37,61 @@ class ServiceRequestRepositoryTest {
     void testFetchResult() throws RestClientException {
         HashMap<Object, Object> objectObjectMap = new HashMap<>();
         when(this.restTemplate.postForObject((String) any(), (Object) any(), (Class<Map<Object, Object>>) any(),
-                (Object[]) any())).thenReturn(objectObjectMap);
+                any(Object[].class))).thenReturn(objectObjectMap);
         Object actualFetchResultResult = this.serviceRequestRepository.fetchResult(new StringBuilder("Str"), "Request");
         assertSame(objectObjectMap, actualFetchResultResult);
         assertTrue(((Map<Object, Object>) actualFetchResultResult).isEmpty());
         verify(this.restTemplate).postForObject((String) any(), (Object) any(), (Class<Map<Object, Object>>) any(),
-                (Object[]) any());
+                any(Object[].class));
     }
 
     @Test
     void testFetchGetResult() throws RestClientException {
         when(this.restTemplate.exchange((String) any(), (org.springframework.http.HttpMethod) any(),
-                (org.springframework.http.HttpEntity<?>) any(), (Class<Object>) any(), (Object[]) any()))
+                (org.springframework.http.HttpEntity<?>) any(), (Class<Object>) any(), any(Object[].class)))
                 .thenReturn(new ResponseEntity<>(HttpStatus.CONTINUE));
         assertNull(this.serviceRequestRepository.fetchGetResult("Uri"));
         verify(this.restTemplate).exchange((String) any(), (org.springframework.http.HttpMethod) any(),
-                (org.springframework.http.HttpEntity<?>) any(), (Class<Object>) any(), (Object[]) any());
+                (org.springframework.http.HttpEntity<?>) any(), (Class<Object>) any(), any(Object[].class));
     }
 
     @Test
     void testFetchGetResult2() throws RestClientException {
         when(this.restTemplate.exchange((String) any(), (org.springframework.http.HttpMethod) any(),
-                (org.springframework.http.HttpEntity<?>) any(), (Class<Object>) any(), (Object[]) any())).thenReturn(null);
+                (org.springframework.http.HttpEntity<?>) any(), (Class<Object>) any(), any(Object[].class))).thenReturn(null);
         assertThrows(ServiceCallException.class, () -> this.serviceRequestRepository.fetchGetResult("Uri"));
         verify(this.restTemplate).exchange((String) any(), (org.springframework.http.HttpMethod) any(),
-                (org.springframework.http.HttpEntity<?>) any(), (Class<Object>) any(), (Object[]) any());
+                (org.springframework.http.HttpEntity<?>) any(), (Class<Object>) any(), any(Object[].class));
     }
 
     @Test
     void testFetchGetResult3() throws RestClientException {
         when(this.restTemplate.exchange((String) any(), (org.springframework.http.HttpMethod) any(),
-                (org.springframework.http.HttpEntity<?>) any(), (Class<Object>) any(), (Object[]) any()))
+                (org.springframework.http.HttpEntity<?>) any(), (Class<Object>) any(), any(Object[].class)))
                 .thenThrow(new HttpClientErrorException(HttpStatus.CONTINUE));
         assertThrows(ServiceCallException.class, () -> this.serviceRequestRepository.fetchGetResult("Uri"));
         verify(this.restTemplate).exchange((String) any(), (org.springframework.http.HttpMethod) any(),
-                (org.springframework.http.HttpEntity<?>) any(), (Class<Object>) any(), (Object[]) any());
+                (org.springframework.http.HttpEntity<?>) any(), (Class<Object>) any(), any(Object[].class));
     }
 
     @Test
     void testFetchGetResult4() throws RestClientException {
         when(this.restTemplate.exchange((String) any(), (org.springframework.http.HttpMethod) any(),
-                (org.springframework.http.HttpEntity<?>) any(), (Class<Object>) any(), (Object[]) any()))
+                (org.springframework.http.HttpEntity<?>) any(), (Class<Object>) any(), any(Object[].class)))
                 .thenThrow(new ServiceCallException("An error occurred"));
         assertThrows(ServiceCallException.class, () -> this.serviceRequestRepository.fetchGetResult("Uri"));
         verify(this.restTemplate).exchange((String) any(), (org.springframework.http.HttpMethod) any(),
-                (org.springframework.http.HttpEntity<?>) any(), (Class<Object>) any(), (Object[]) any());
+                (org.springframework.http.HttpEntity<?>) any(), (Class<Object>) any(), any(Object[].class));
     }
 
     @Test
     void testFetchGetResult5() throws RestClientException {
         when(this.restTemplate.exchange((String) any(), (org.springframework.http.HttpMethod) any(),
-                (org.springframework.http.HttpEntity<?>) any(), (Class<Object>) any(), (Object[]) any()))
+                (org.springframework.http.HttpEntity<?>) any(), (Class<Object>) any(), any(Object[].class)))
                 .thenReturn(new ResponseEntity<>(42, HttpStatus.CONTINUE));
         assertThrows(ServiceCallException.class, () -> this.serviceRequestRepository.fetchGetResult("Uri"));
         verify(this.restTemplate).exchange((String) any(), (org.springframework.http.HttpMethod) any(),
-                (org.springframework.http.HttpEntity<?>) any(), (Class<Object>) any(), (Object[]) any());
+                (org.springframework.http.HttpEntity<?>) any(), (Class<Object>) any(), any(Object[].class));
     }
 }
 
