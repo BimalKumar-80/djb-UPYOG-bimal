@@ -18,17 +18,18 @@ class ConfigData {
         ver: "",
         pid: ""
       },
-      apislug: "",
+      apislug: "/telemetry",
       env: "Rainmaker",
       channel: "org.egov",
       did: "",
-      authtoken: "XXXX",
+      // The receiving address is open, so the login token is not sent
+      authtoken: undefined,
       uid: getUserUUID(),
       sid: "",
       batchsize: 10,
       mode: "",
       host: "",
-      endpoint: "/v1/telemetry",
+      endpoint: "/v1/telemetry?tenantId=" + getStateTenant(),
       tags: [],
       cdata: []
     };
@@ -62,10 +63,20 @@ class TelemetryData {
 
 
 function getUserUUID() {
-  if(localStorage.getItem("user-info")) {
-    return JSON.parse(localStorage.getItem("user-info"))["uuid"];
-  } else {
-    return "UserNotFound";
+  return getUserInfo()["uuid"] || "UserNotFound";
+}
+
+// The gateway asks for a tenant on an open address
+function getStateTenant() {
+  const configs = window.globalConfigs;
+  return (configs && configs.getConfig && configs.getConfig("STATE_LEVEL_TENANT_ID")) || "dl";
+}
+
+function getUserInfo() {
+  try {
+    return JSON.parse(localStorage.getItem("user-info")) || {};
+  } catch (err) {
+    return {};
   }
 }
 
@@ -253,11 +264,7 @@ class BaseTelemetry {
   }
 
   addCityId(data) {
-    if (localStorage.getItem("user-info")) {
-      data["cityId"] = JSON.parse(localStorage.getItem("user-info"))[
-        "permanentCity"
-      ];
-    }
+    data["cityId"] = getUserInfo()["permanentCity"];
   }
 
   addBaseInfo(data) {
@@ -322,7 +329,7 @@ class BaseTelemetry {
 
   end(inputData, inputOptions) {
     var data = this.addDefaultData(inputData);
-    var options = this.addDefaultOptions(options);
+    var options = this.addDefaultOptions(inputOptions);
     this.addBaseInfo(data);
     EkTelemetry.end(data, options);
   }
@@ -437,7 +444,9 @@ class Field {
   }
 
   addFieldDataLength(data) {
-    data["fieldDataLength"] = this.fieldDataLength;
+    if (this.fieldDataLength >= 0) {
+      data["fieldDataLength"] = this.fieldDataLength;
+    }
   }
 
   resume() {
