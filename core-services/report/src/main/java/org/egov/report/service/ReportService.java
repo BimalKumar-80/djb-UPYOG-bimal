@@ -135,6 +135,15 @@ public class ReportService {
     }
 
 
+    /**
+     * The permission of the user is checked on the address, so the report in the body must be the one in the address.
+     */
+    public void validateReportName(String moduleName, String nameInAddress, String reportName) {
+        if (ReportApp.getReportDefs().getReportDefinition(moduleName + " " + nameInAddress) != null && !nameInAddress.equals(reportName)) {
+            throw new CustomException("INVALID_REPORT_NAME", "The report name is not the same as in the address");
+        }
+    }
+
     public ResponseEntity<?> getSuccessResponse(final MetadataResponse metadataResponse, final RequestInfo requestInfo,
                                                 String tenantID) {
         final MetadataResponse metadataResponses = new MetadataResponse();
@@ -203,6 +212,9 @@ public class ReportService {
         ReportDefinitions rds = ReportApp.getReportDefs();
         List<String> subReportNames = new ArrayList<>();
         ReportDefinition reportDefinition = rds.getReportDefinition(moduleName + " " + reportRequest.getReportName());
+        if (reportDefinition == null) {
+            throw new CustomException("REPORT_CONFIG_ERROR", "Error in retrieving report definition");
+        }
         if (reportDefinition.isSubReport()) {
             rResponse = getReportData(reportRequest, moduleName, reportRequest.getReportName(), authToken);
             reportResponse.add(rResponse);
@@ -226,7 +238,9 @@ public class ReportService {
         ReportDefinitions rds = ReportApp.getReportDefs();
         log.info("search for "+ moduleName+ " "+reportName);
         ReportDefinition reportDefinition = rds.getReportDefinition(moduleName+ " "+reportName);
-        log.info("reportDefinition is "+reportDefinition);
+        if (reportDefinition == null) {
+            throw new CustomException("REPORT_CONFIG_ERROR", "Error in retrieving report definition");
+        }
         List<Map<String, Object>> maps = reportRepository.getData(reportRequest, reportDefinition,authToken);
         // Call decryption service if decryption is required for the report
         if ((reportDefinition.getdecryptionPathId()!= null)&&(reportRequest.getRequestInfo()!=null)&&(reportRequest.getRequestInfo().getUserInfo()!=null))
