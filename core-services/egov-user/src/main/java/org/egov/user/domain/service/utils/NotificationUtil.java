@@ -45,7 +45,7 @@ public class NotificationUtil {
         email.setEmailTo(Collections.singleton(oldEmail));
         email.setSubject("Email Update Notification");
         email.setBody(emailUpdationMessage);
-        email.setHTML(false);
+        email.setHtml(false);
 
         SMSRequest smsRequest = new SMSRequest();
         smsRequest.setMobileNumber(mobileNumber);
