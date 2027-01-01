@@ -1,5 +1,9 @@
 
 All notable changes to this module will be documented in this file.
+## 1.4.1 - 2027-01-01
+
+- Demand create: the business service is a parameter of the SQL query, no longer part of its text
+
 ## 1.4.0 - 2027-01-01
 
 - Upgraded to Java 17 and Spring Boot 3.5.16, with the same library versions as the other upgraded services
