@@ -18,6 +18,10 @@ Receives the events of the browser script (`telemetry-client`), checks them and 
 | Time on a form | `eid` SUMMARY, `edata.type` form | `edata.formName`, `edata.timeSpent` (milliseconds). A form without id has the path of its page as name |
 | Slowest field | `eid` FIELD | `edata.formName`, `edata.fieldKey`, `edata.timeSpent` |
 
+### Health
+
+`GET /telemetry/health` answers 200 when the topic of the receiver can be reached and 503 otherwise. Use it as readiness probe, not as liveness probe: a restart does not repair Kafka.
+
 ### Settings
 
 | Setting | Meaning |
@@ -28,6 +32,9 @@ Receives the events of the browser script (`telemetry-client`), checks them and 
 | `TELEMETRY_RETENTION_DAYS` | Days the events are kept, 180. 0 switches the deletion off |
 | `TELEMETRY_ES_HOST`, `TELEMETRY_ES_USERNAME`, `TELEMETRY_ES_PASSWORD` | Elasticsearch, for the deletion. Take the login from a secret |
 | `TELEMETRY_ES_TRUST_ANY_CERTIFICATE` | `true` for a cluster with a certificate of its own |
+| `SPRING_KAFKA_PRODUCER_COMPRESSION_TYPE` | `gzip` to send smaller messages to Kafka. Default none |
+| `TELEMETRY_ALLOWED_ORIGINS` | Other websites that may send events. Default none |
+| `TELEMETRY_FORWARD_URL`, `TELEMETRY_FORWARD_AUTH_KEY` | Second server that gets a copy of each message. Default none. The copy holds personal data |
 | `JAVA_OPTS` | At least `-Xmx256m` |
 
 ### Personal data

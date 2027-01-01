@@ -65,6 +65,15 @@ public class AppProperties {
     @Value("${telemetry.max.message.size}")
     private Integer maxMessageSize; //In bytes
 
+    @Value("${telemetry.allowed.origins}")
+    private String[] allowedOrigins;
+
+    @Value("${telemetry.forward.url}")
+    private String forwardUrl;
+
+    @Value("${telemetry.forward.auth.key}")
+    private String forwardAuthKey;
+
     @Value("${telemetry.retention.days}")
     private Integer retentionDays;
 

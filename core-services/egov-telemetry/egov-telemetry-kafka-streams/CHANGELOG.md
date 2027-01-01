@@ -12,4 +12,7 @@ All notable changes to this module will be documented in this file.
 - Events older than 180 days are deleted from the search data every night
 - A broken event is left out, before it stopped the stream
 - Logs at INFO like the other services, before at DEBUG with all details
+- `/telemetry/health` answers 200 as long as Kafka can be reached, otherwise 503
+- Settings, all switched off: compression of the messages, events from other websites, a copy to a second server
+- Device, channel and app id are also taken from the headers `x-device-id`, `x-channel-id` and `x-app-id`
 - Built with the common `build/maven/Dockerfile`

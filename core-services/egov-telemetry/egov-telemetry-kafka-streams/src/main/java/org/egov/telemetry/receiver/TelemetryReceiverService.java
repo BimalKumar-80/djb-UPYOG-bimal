@@ -34,6 +34,9 @@ public class TelemetryReceiverService {
     @Autowired
     private ReportFields reportFields;
 
+    @Autowired
+    private ForwardService forwardService;
+
     public void receive(ObjectNode message, String clientAddress) {
         if (!(message.get("events") instanceof ArrayNode))
             throw new CustomException("INVALID_TELEMETRY", "The list of events is missing");
@@ -59,6 +62,7 @@ public class TelemetryReceiverService {
             message.put("mid", UUID.randomUUID().toString());
         message.put("syncts", System.currentTimeMillis());
         kafkaTemplate.send(appProperties.getTelemetryRawInput(), message.get("mid").asText(), message);
+        forwardService.forward(message);
     }
 
     private void addFieldEvents(ObjectNode message, ArrayNode usable, List<ObjectNode> fieldEvents) {
