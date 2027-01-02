@@ -201,6 +201,7 @@ const StatusCards = ({ countData, filterDate, setFilterDate }) => {
           setCustomDate={setCustomDate}
           ekycStatus={ekycStatus}
           setEkycStatus={setEkycStatus}
+          showToast={showToast}
         />
       )}
 
