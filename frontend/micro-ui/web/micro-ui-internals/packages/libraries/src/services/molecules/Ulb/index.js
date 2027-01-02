@@ -68,7 +68,8 @@ export const ULBService = {
   getCurrentUlb: () => {
     const initData = StoreService.getInitData();
     const tenantId = ULBService.getCurrentTenantId();
-    return initData.tenants.find((tenant) => tenant.code === tenantId);
+    // The stored data is already empty while a sign-out is on its way
+    return initData?.tenants?.find((tenant) => tenant.code === tenantId);
   },
 
   /**
