@@ -15,9 +15,11 @@ import org.egov.pt.models.enums.CreationReason;
 import org.egov.pt.models.enums.Source;
 import org.egov.pt.models.enums.Status;
 import org.egov.pt.models.workflow.ProcessInstance;
+import org.egov.pt.util.PlainDecimalDeserializer;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -72,6 +74,7 @@ public class Property extends PropertyInfo {
 
 	@Digits(integer = 8, fraction = 20)
 	@JsonProperty("superBuiltUpArea")
+	@JsonDeserialize(using = PlainDecimalDeserializer.class)
 	private BigDecimal superBuiltUpArea;
 
 	@JsonProperty("farArea")

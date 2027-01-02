@@ -1,6 +1,10 @@
 
 All notable changes to this module will be documented in this file.
 
+## 1.3.3 - 2027-01-03
+
+- A property whose built-up area ends in zero (90, 110) can be verified and approved; before, the same area written in another form counted as a changed building
+
 ## 1.3.2 - 2027-01-02
 
 - Field names follow the usual Java form, so a field is no longer written twice in the JSON; the JSON names are the same as before the upgrade

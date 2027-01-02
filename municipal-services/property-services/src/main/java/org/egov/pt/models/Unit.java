@@ -2,7 +2,10 @@ package org.egov.pt.models;
 
 import java.math.BigDecimal;
 
+import org.egov.pt.util.PlainDecimalDeserializer;
+
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Digits;
@@ -74,6 +77,7 @@ public class Unit {
 	// More decimals are accepted; the table keeps two
 	@Digits(integer = 10, fraction = 20)
 	@JsonProperty("arv")
+	@JsonDeserialize(using = PlainDecimalDeserializer.class)
 	private BigDecimal arv;
 
 }
