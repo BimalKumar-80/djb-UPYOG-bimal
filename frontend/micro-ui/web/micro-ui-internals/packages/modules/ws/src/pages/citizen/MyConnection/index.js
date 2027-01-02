@@ -1,332 +1,172 @@
-import { Header, Loader, Table, SearchForm, SearchField, TextInput, Dropdown, SubmitBar, EmptyState } from "@djb25/digit-ui-react-components";
-import React, { useState, useMemo } from "react";
+import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { Dropdown, EmptyState, Loader, SubmitBar, TextInput } from "@djb25/digit-ui-react-components";
 import WSConnection from "./WSConnection";
 import WSInfoLabel from "../../../pageComponents/WSInfoLabel";
-import { getAddress } from "../../../utils/index";
-import { useForm, Controller } from "react-hook-form";
 
-const MyConnections = ({ view }) => {
+const TENANT_ID = "dl.djb";
+const PAGE_SIZE = 10;
+const NO_FILTERS = { service: "ALL", status: null, connectionNo: "" };
+
+const getLastChange = ({ auditDetails, connectionExecutionDate }) =>
+  Number(auditDetails?.lastModifiedTime) || Number(auditDetails?.createdTime) || Number(connectionExecutionDate) || 0;
+
+/* The latest change first, then the highest number */
+const byLatest = (a, b) =>
+  getLastChange(b) - getLastChange(a) ||
+  String(b.connectionNo || b.applicationNo || "").localeCompare(String(a.connectionNo || a.applicationNo || ""), undefined, { numeric: true });
+
+const MyConnections = () => {
   const { t } = useTranslation();
-  const user = Digit.UserService.getUser();
-  const tenantId = "dl.djb";
-  let filter = window.location.href.split("/").pop();
-  let t1;
-  let off;
-  if (!isNaN(parseInt(filter))) {
-    off = filter;
-    t1 = parseInt(filter) + 50;
-  } else {
-    t1 = 4;
-  }
+  const user = Digit.UserService.getUser()?.info;
+  const mobileNumber = user?.userName?.match(/^[0-9]{10}$/) ? user.userName : user?.mobileNumber;
+  const [filters, setFilters] = useState(NO_FILTERS);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
-  const userMobileNumber = user?.info?.userName?.match(/^[0-9]{10}$/) ? user?.info?.userName : user?.info?.mobileNumber;
-
-  let filter1 = !isNaN(parseInt(filter))
-    ? { tenantId: tenantId, mobileNumber: userMobileNumber, searchType: "CONNECTION" }
-    : { tenantId: tenantId, mobileNumber: userMobileNumber, searchType: "CONNECTION" };
-
-  const { isLoading, isError, error, data } = Digit.Hooks.ws.useMyApplicationSearch({ filters: filter1 }, { filters: filter1 });
-
-  const {
-    isLoading: isSWLoading,
-    isError: isSWError,
-    error: SWerror,
-    data: SWdata,
-  } = Digit.Hooks.ws.useMyApplicationSearch({ filters: filter1, BusinessService: "SW" }, { filters: filter1 });
-  let connectionList = (data?.WaterConnection || []).concat(SWdata?.SewerageConnections || []);
-  let applicationNoWS = (data && data?.WaterConnection?.map((ob) => ob?.propertyId).join(",")) || "";
-  let applicaionNoSW = (SWdata && SWdata?.SewerageConnections?.map((ob) => ob?.propertyId).join(",")) || "";
-  let applicationNos = applicationNoWS.concat(applicaionNoSW);
-  const {
-    isLoading: PTisLoading,
-    isError: PTisError,
-    error: PTerror,
-    data: PTdata,
-  } = Digit.Hooks.pt.usePropertySearch(
-    { tenantId: tenantId, filters: { mobileNumber: userMobileNumber } },
-    { filters: { mobileNumber: userMobileNumber }, enabled: userMobileNumber ? true : false },
+  const connectionFilters = { tenantId: TENANT_ID, mobileNumber, searchType: "CONNECTION" };
+  const water = Digit.Hooks.ws.useMyApplicationSearch({ filters: connectionFilters }, { filters: connectionFilters });
+  const sewerage = Digit.Hooks.ws.useMyApplicationSearch(
+    { filters: connectionFilters, BusinessService: "SW" },
+    { filters: connectionFilters },
   );
-  connectionList =
-    connectionList &&
-    connectionList.map((ob) => {
-      return { ...ob, property: PTdata?.Properties?.filter((pt) => pt?.propertyId === ob?.propertyId)[0] };
-    });
+  const properties = Digit.Hooks.pt.usePropertySearch(
+    { tenantId: TENANT_ID, filters: { mobileNumber } },
+    { filters: { mobileNumber }, enabled: Boolean(mobileNumber) },
+  );
 
-  const [pageOffset, setPageOffset] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
-  const [searchParams, setSearchParams] = useState(null);
-  const isMobile = window.Digit.Utils.browser.isMobile();
+  if (water.isLoading || sewerage.isLoading || properties.isLoading) return <Loader type="list" />;
 
-  const GetCell = (value) => <span className="cell-text">{value}</span>;
+  /* A failed search comes back without its list, not as an error */
+  const hasFailed = !water.data?.WaterConnection && !sewerage.data?.SewerageConnections;
 
-  const columns = useMemo(() => {
-    return [
-      {
-        Header: t("WS_MYCONNECTIONS_CONSUMER_NO"),
-        disableSortBy: true,
-        Cell: ({ row }) => {
-          return (
-            <span className="link">
-              <Link
-                to={{ pathname: `/digit-ui/citizen/ws/connection/details/${encodeURI(row.original?.applicationNo)}`, state: { ...row.original } }}
-              >
-                {row.original?.connectionNo || "NA"}
-              </Link>
-            </span>
-          );
-        },
-      },
-      {
-        Header: t("WS_MYCONNECTIONS_APPLICATION_NO"),
-        disableSortBy: true,
-        Cell: ({ row }) => {
-          return <span>{row.original?.applicationNo || "NA"}</span>;
-        },
-      },
-      {
-        Header: t("WS_SERVICE_NAME_LABEL"),
-        disableSortBy: true,
-        Cell: ({ row }) => GetCell(t(`WS_APPLICATION_TYPE_${row.original?.applicationType}`)),
-      },
-      {
-        Header: t("WS_CONSUMER_NAME"),
-        disableSortBy: true,
-        Cell: ({ row }) => {
-          const names =
-            row.original?.connectionHolders?.map((owner) => owner.name).join(",") ||
-            row.original?.property?.owners
-              ?.sort((a, b) => a?.additionalDetails?.ownerSequence - b?.additionalDetails?.ownerSequence)
-              ?.map((owner) => owner.name)
-              .join(",") ||
-            t("CS_NA");
-          return GetCell(names);
-        },
-      },
-      {
-        Header: t("WS_MYCONNECTIONS_STATUS"),
-        disableSortBy: true,
-        Cell: ({ row }) => GetCell(t(row.original?.status) || t("CS_NA")),
-      },
-      {
-        Header: t("WS_VIEW_DETAILS"),
-        disableSortBy: true,
-        Cell: ({ row }) => {
-          const application = row.original;
-          return (
-            <span className="link">
-              <Link to={{ pathname: `/digit-ui/citizen/ws/connection/details/${encodeURI(application?.applicationNo)}`, state: { ...application } }}>
-                {t("WS_VIEW_DETAILS_LABEL")}
-              </Link>
-            </span>
-          );
-        },
-      },
-    ];
-  }, [t]);
+  const connections = [
+    ...(water.data?.WaterConnection || []).map((connection) => ({ ...connection, service: "WATER" })),
+    ...(sewerage.data?.SewerageConnections || []).map((connection) => ({ ...connection, service: "SEWERAGE" })),
+  ]
+    .map((connection) => ({
+      ...connection,
+      property: properties.data?.Properties?.find(({ propertyId }) => propertyId === connection.propertyId),
+    }))
+    .sort(byLatest);
 
-  const { register, control, handleSubmit, reset } = useForm({
-    defaultValues: {
-      connectionNo: "",
-      status: "",
-    },
-  });
+  const services = ["ALL", "WATER", "SEWERAGE"].map((code) => ({
+    code,
+    count: code === "ALL" ? connections.length : connections.filter(({ service }) => service === code).length,
+  }));
+  const statuses = [...new Set(connections.map(({ status }) => status).filter(Boolean))].map((code) => ({ code, i18nKey: code.toUpperCase() }));
 
-  const onSubmitForm = (data) => {
-    setSearchParams(data);
-    setPageOffset(0);
+  const searchedNumber = filters.connectionNo.trim().toLowerCase();
+  const shownConnections = connections.filter(
+    ({ connectionNo, service, status }) =>
+      (filters.service === "ALL" || service === filters.service) &&
+      (!filters.status || status === filters.status.code) &&
+      (!searchedNumber || connectionNo?.toLowerCase().includes(searchedNumber)),
+  );
+  const isFiltered = filters.service !== "ALL" || Boolean(filters.status) || Boolean(searchedNumber);
+
+  const changeFilters = (changes) => {
+    setFilters((current) => ({ ...current, ...changes }));
+    setVisibleCount(PAGE_SIZE);
   };
 
-  if (isLoading || PTisLoading || isSWLoading) {
-    return <Loader type="list" />;
-  }
+  const clearButton = (
+    <button type="button" className="my-connections__clear" onClick={() => changeFilters(NO_FILTERS)}>
+      {t("WS_MY_CONNECTIONS_CLEAR", "Clear filters")}
+    </button>
+  );
 
-  const getConnectionTime = (item) =>
-    Number(item?.auditDetails?.lastModifiedTime) || Number(item?.auditDetails?.createdTime) || Number(item?.connectionExecutionDate) || 0;
+  const renderList = () => {
+    if (hasFailed)
+      return <EmptyState title={t("WS_MY_CONNECTIONS_ERROR", "Your connections could not be loaded. Please try again.")} />;
 
-  const sortedConnections =
-    connectionList?.length > 0
-      ? [...connectionList].sort((a, b) => {
-          const diff = getConnectionTime(b) - getConnectionTime(a);
-          if (diff !== 0) return diff;
-          return String(b?.connectionNo || b?.applicationNo || "").localeCompare(String(a?.connectionNo || a?.applicationNo || ""), undefined, {
-            numeric: true,
-            sensitivity: "base",
-          });
-        })
-      : [];
+    if (!connections.length)
+      return (
+        <EmptyState
+          title={t("WS_NO_APP_FOUND_MSG")}
+          text={t("CS_EMPTY_CONNECTIONS_HINT", "Your water and sewerage connections will appear here.")}
+        >
+          <Link to="/digit-ui/citizen/ws/info">
+            <SubmitBar label={t("ACTION_TEST_APPLY_NEW_CONNECTION")} />
+          </Link>
+        </EmptyState>
+      );
 
-  let filteredConnections = sortedConnections;
-  if (searchParams) {
-    if (searchParams.connectionNo) {
-      filteredConnections = filteredConnections.filter((app) => app.connectionNo?.toLowerCase().includes(searchParams.connectionNo.toLowerCase()));
-    }
-    if (searchParams.status && searchParams.status.code) {
-      filteredConnections = filteredConnections.filter((app) => app.status === searchParams.status.code);
-    }
-  }
+    if (!shownConnections.length)
+      return (
+        <EmptyState title={t("WS_NO_APP_FOUND_MSG")} text={t("CS_EMPTY_SEARCH_HINT", "Check the search details and try again.")}>
+          {clearButton}
+        </EmptyState>
+      );
 
-  const statusCounts = sortedConnections.reduce((acc, app) => {
-    const status = app.status || "UNKNOWN";
-    acc[status] = (acc[status] || 0) + 1;
-    return acc;
-  }, {});
-
-  const action = Object.keys(statusCounts).map((status) => ({
-    i18nKey: status === "UNKNOWN" ? "UNKNOWN" : `CS_${status}`,
-    code: status,
-  }));
+    return (
+      <React.Fragment>
+        <div className="my-connections__list">
+          {shownConnections.slice(0, visibleCount).map((connection) => (
+            <WSConnection key={`${connection.service}-${connection.id || connection.applicationNo}`} connection={connection} mobileNumber={mobileNumber} />
+          ))}
+        </div>
+        {shownConnections.length > visibleCount && (
+          <button type="button" className="my-connections__more" onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}>
+            {t("WS_MY_CONNECTIONS_MORE", "Show more")}
+          </button>
+        )}
+      </React.Fragment>
+    );
+  };
 
   return (
-    <React.Fragment>
+    <div className="my-connections">
       <WSInfoLabel t={t} />
-
-      <div
-        className="summary-cards-container"
-        style={{
-          display: "flex",
-          gap: "10px",
-          flexWrap: "wrap",
-          width: "100%",
-        }}
-      >
-        {(() => {
-          const waterCount = sortedConnections.filter((app) => app?.applicationNo?.includes("WS")).length;
-          const sewerageCount = sortedConnections.filter((app) => app?.applicationNo?.includes("SW")).length;
-
-          const cards = [
-            { label: "TOTAL_CONNECTIONS", name: "Total Connections", count: sortedConnections?.length || 0, color: "#0b2e5b" },
-            { label: "WATER", count: waterCount, color: "#3B82F6" },
-            { label: "SEWERAGE", count: sewerageCount, color: "#F59E0B" },
-            ...Object.entries(statusCounts).map(([status, count], idx) => {
-              const colors = ["#10B981", "#A855F7", "#EF4444", "#64748B", "#F97316", "#06B6D4"];
-              return {
-                label: status === "UNKNOWN" ? "UNKNOWN" : `CS_${status}`,
-                count: count,
-                color: colors[idx % colors.length],
-              };
-            }),
-          ];
-
-          return cards.map((card, idx) => (
-            <div
-              key={idx}
-              className="summary-card"
-              style={{
-                padding: "12px 14px",
-                flex: "1 1 110px",
-                maxWidth: "200px",
-                minWidth: "100px",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-              }}
-            >
-              <div
-                style={{
-                  fontSize: "10px",
-                  color: "#64748B",
-                  fontWeight: "600",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.5px",
-                  whiteSpace: "nowrap",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                }}
-                title={t(card.label)}
-              >
-                {t(card.label)}
-              </div>
-              <div style={{ fontSize: "24px", fontWeight: "700", color: card.color, marginTop: "8px" }}>{String(card.count).padStart(2, "0")}</div>
-            </div>
-          ));
-        })()}
-      </div>
-
-      <SearchForm t={t} onSubmit={onSubmitForm} handleSubmit={handleSubmit} className="formcomposer-section-grid">
-        <SearchField>
-          <label>{t("WS_MYCONNECTIONS_STATUS")}</label>
-          <Controller
-            control={control}
-            name="status"
-            render={({ field: props }) => (
-              <Dropdown
-                selected={props.value}
-                select={props.onChange}
-                onBlur={props.onBlur}
-                option={action}
-                optionKey="i18nKey"
-                t={t}
-                disable={false}
-              />
-            )}
-          />
-        </SearchField>
-        <SearchField>
-          <label>{t("WS_MYCONNECTIONS_CONSUMER_NO")}</label>
-          {(() => {
-            const { ref, ...rest } = register("connectionNo");
-            return <TextInput {...rest} inputRef={ref} />;
-          })()}
-        </SearchField>
-        <div style={{ gridColumn: "1 / -1", display: "flex", justifyContent: "flex-end", alignItems: "center", gap: "24px" }}>
-          <p
-            style={{ cursor: "pointer", color: "#0b2e5b", fontWeight: "600", margin: 0 }}
-            onClick={() => {
-              reset({
-                connectionNo: "",
-                status: "",
-              });
-              setSearchParams(null);
-              setPageOffset(0);
-            }}
-          >
-            {t(`ES_COMMON_CLEAR_ALL`)}
-          </p>
-          <SubmitBar label={t("ES_COMMON_SEARCH")} submit style={{ margin: 0 }} />
+      <section className="my-connections__head">
+        <div>
+          <h1 className="my-connections__title">{t("WS_MYCONNECTIONS_HEADER")}</h1>
+          <p className="my-connections__text">{t("WS_HOME_MY_CONNECTIONS_DESC", "See your connections and their details")}</p>
         </div>
-      </SearchForm>
 
-      <div>
-        {filteredConnections?.length > 0 ? (
-          isMobile ? (
-            filteredConnections.map((application, index) => (
-              <div key={index}>
-                <WSConnection application={application} />
-              </div>
-            ))
-          ) : (
-            <Table
-              t={t}
-              data={filteredConnections.slice(pageOffset, pageOffset + pageSize)}
-              totalRecords={filteredConnections.length}
-              columns={columns}
-              getCellProps={(cellInfo) => {
-                return {
-                  style: {
-                    padding: "20px 18px",
-                    fontSize: "16px",
-                  },
-                };
-              }}
-              onPageSizeChange={(e) => setPageSize(Number(e.target.value))}
-              currentPage={Math.floor(pageOffset / pageSize)}
-              onNextPage={() => setPageOffset(pageOffset + pageSize)}
-              onPrevPage={() => setPageOffset(pageOffset - pageSize)}
-              pageSizeLimit={pageSize}
-              disableSort={true}
-              autoSort={false}
-            />
-          )
-        ) : (
-          <EmptyState
-            title={t("WS_NO_APP_FOUND_MSG")}
-            text={sortedConnections?.length > 0 ? t("CS_EMPTY_SEARCH_HINT", "Check the search details and try again.") : t("CS_EMPTY_CONNECTIONS_HINT", "Your water and sewerage connections will appear here.")}
-          />
+        {connections.length > 0 && (
+          <div className="my-connections__filters">
+            <div className="my-connections__services" role="group" aria-label={t("WS_MYCONNECTIONS_SERVICE")}>
+              {services.map(({ code, count }) => (
+                <button
+                  key={code}
+                  type="button"
+                  className="my-connections__service"
+                  aria-pressed={filters.service === code}
+                  onClick={() => changeFilters({ service: code })}
+                >
+                  {code === "ALL" ? t("ES_COMMON_ALL") : t(`WS_MY_CONNECTIONS_${code}`)}
+                  <span className="my-connections__count">{count}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="my-connections__search">
+              {statuses.length > 1 && (
+                <Dropdown
+                  t={t}
+                  option={statuses}
+                  optionKey="i18nKey"
+                  selected={filters.status}
+                  select={(status) => changeFilters({ status })}
+                  placeholder={t("WS_MYCONNECTIONS_STATUS")}
+                />
+              )}
+              <TextInput
+                name="connectionNo"
+                value={filters.connectionNo}
+                onChange={(event) => changeFilters({ connectionNo: event.target.value })}
+                placeholder={t("WS_MY_CONNECTIONS_SEARCH", "Search by consumer number")}
+              />
+              {isFiltered && clearButton}
+            </div>
+          </div>
         )}
-      </div>
-    </React.Fragment>
+      </section>
+
+      <div aria-live="polite">{renderList()}</div>
+    </div>
   );
 };
+
 export default MyConnections;
