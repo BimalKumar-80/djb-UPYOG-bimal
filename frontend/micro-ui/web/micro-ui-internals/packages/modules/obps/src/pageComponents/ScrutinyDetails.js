@@ -389,7 +389,6 @@ const ScrutinyDetails = ({ onSelect, userType, formData, config }) => {
                 BlockNumber={block.number}
                 className="form-field"
                 isMandatory={true}
-                defaultUnit="Selected"
                 selected={subOccupancyObject[`Block_${block.number}`]}
                 //selected={subOccupancy}
                 options={getsuboptions()}
@@ -458,7 +457,6 @@ const ScrutinyDetails = ({ onSelect, userType, formData, config }) => {
                 BlockNumber={block.number}
                 className="form-field"
                 isMandatory={true}
-                defaultUnit="Selected"
                 selected={subOccupancyObject[`Block_${block.number}`]}
                 //selected={subOccupancy}
                 options={getsuboptions()}

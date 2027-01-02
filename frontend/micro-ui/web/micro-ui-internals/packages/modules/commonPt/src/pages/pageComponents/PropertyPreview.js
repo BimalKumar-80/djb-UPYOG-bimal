@@ -27,7 +27,8 @@ const getLocalizedText = (val, t) => {
   if (val === undefined || val === null || val === "") return "NA";
   if (typeof val === "object") {
     const key = val?.i18nKey || val?.code || val?.name || val?.value;
-    return key ? t(key) : "NA";
+    // a master value without its own label is shown by its name, not by its code
+    return key ? t(key, val?.name || key) : "NA";
   }
   return t(val);
 };

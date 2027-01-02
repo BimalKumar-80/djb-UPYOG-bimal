@@ -67,7 +67,6 @@ const ServiceCategory = ({
       <MultiSelectDropdown
         className="form-field"
         isMandatory={true}
-        defaultUnit="Selected"
         selected={selectedCategory}
         options={newMenu}
         onSelect={(selectedItems) => {

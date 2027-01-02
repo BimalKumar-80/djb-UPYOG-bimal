@@ -342,7 +342,6 @@ function Jurisdiction({
             <div className="form-field">
               <MultiSelectDropdown
                 className="form-field"
-                defaultUnit="Selected"
                 selected={jurisdiction?.zones || []}
                 options={zoneOptions}
                 onSelect={selectzone}
@@ -368,7 +367,6 @@ function Jurisdiction({
             <MultiSelectDropdown
               className="form-field"
               isMandatory={true}
-              defaultUnit="Selected"
               selected={jurisdiction?.roles}
               options={getroledata(roleoption)}
               onSelect={selectrole}
