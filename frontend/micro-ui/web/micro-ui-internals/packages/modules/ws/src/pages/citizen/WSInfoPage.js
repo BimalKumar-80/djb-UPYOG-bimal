@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
+  ArrowForward,
   Card,
   DocumentIcon,
   HomeIcon,
@@ -645,10 +646,8 @@ const WSInfoPage = () => {
     });
   }, [wsDocs]);
 
-  const documentGroups = [
-    { code: "REQUIRED", title: "Required documents", items: documents.filter((doc) => doc.isMandatory) },
-    { code: "OPTIONAL", title: "Only if applicable", items: documents.filter((doc) => !doc.isMandatory) },
-  ].filter((group) => group.items.length > 0);
+  const requiredDocuments = documents.filter((doc) => doc.isMandatory);
+  const optionalDocuments = documents.filter((doc) => !doc.isMandatory);
 
   const isVerificationStep = hasProperty?.code === "YES";
   const currentStep = isVerificationStep ? 1 : 0;
@@ -662,9 +661,11 @@ const WSInfoPage = () => {
           <Icon />
         </span>
         <div className="new-connection-document-body">
-          <div className="new-connection-document-name">{t(doc?.i18nKey || doc?.code?.replaceAll(".", "_"))}</div>
-          <div className="new-connection-document-size">
-            {formatsText.replace(", ", ` ${t("WS_NEW_CONNECTION_OR", "or")} `)}, {t("WS_NEW_CONNECTION_UP_TO", "up to")} {maxSizeText}
+          <div className="new-connection-document-head">
+            <div className="new-connection-document-name">{t(doc?.i18nKey || doc?.code?.replaceAll(".", "_"))}</div>
+            <div className="new-connection-document-size">
+              {formatsText.replace(", ", ` ${t("WS_NEW_CONNECTION_OR", "or")} `)}, {t("WS_NEW_CONNECTION_UP_TO", "up to")} {maxSizeText}
+            </div>
           </div>
           {doc.options.length > 1 && (
             <div className="new-connection-document-hint">{t("WS_NEW_CONNECTION_ANY_ONE", "Any one of these:")}</div>
@@ -681,22 +682,32 @@ const WSInfoPage = () => {
     );
   };
 
+  const renderDocumentGroup = (code, title, items) => (
+    <section className="new-connection-group">
+      <h3 className={`new-connection-group-title ${code.toLowerCase()}`}>{t(`WS_NEW_CONNECTION_${code}`, title)}</h3>
+      <ul className="new-connection-documents">{items.map(renderDocument)}</ul>
+    </section>
+  );
+
+  const startButton = (place) => (
+    <button className={`new-connection-start new-connection-start--${place}`} type="button" onClick={handleCreateProperty}>
+      {t("WS_NEW_CONNECTION_START", "Start application")}
+      <ArrowForward />
+    </button>
+  );
+
   return (
     <React.Fragment>
       <div className="new-connection">
-        <Card className="new-connection-card new-connection-intro">
+        <section className="new-connection-intro">
           <div className="new-connection-intro-top">
             <div>
-              <h1 className="mutation-start-title">{t("WS_NEW_CONNECTION_TITLE", "Apply for a new connection")}</h1>
-              <p className="new-connection-text">
+              <h1 className="new-connection-title">{t("WS_NEW_CONNECTION_TITLE", "Apply for a new connection")}</h1>
+              <p className="new-connection-lead">
                 {t("WS_NEW_CONNECTION_TEXT", "Get a new water or sewerage connection for your property in three steps.")}
               </p>
             </div>
-            {!isVerificationStep && (
-              <button className="mutation-button new-connection-start" type="button" onClick={handleCreateProperty}>
-                {t("WS_NEW_CONNECTION_START", "Start application")}
-              </button>
-            )}
+            {!isVerificationStep && startButton("top")}
           </div>
 
           <ol className="new-connection-steps">
@@ -708,43 +719,45 @@ const WSInfoPage = () => {
               >
                 <span className="new-connection-step-number">{index < currentStep ? "✓" : index + 1}</span>
                 <div>
-                  <div className="mutation-ready-title">{t(`WS_NEW_CONNECTION_STEP_${code}`, title)}</div>
-                  <div className="mutation-ready-text">{t(`WS_NEW_CONNECTION_STEP_${code}_TEXT`, text)}</div>
+                  <div className="new-connection-step-title">{t(`WS_NEW_CONNECTION_STEP_${code}`, title)}</div>
+                  <div className="new-connection-step-text">{t(`WS_NEW_CONNECTION_STEP_${code}_TEXT`, text)}</div>
                 </div>
               </li>
             ))}
           </ol>
-
-          {!isVerificationStep && (
-            <div className="new-connection-digilocker">
-              <strong>{t("WS_NEW_CONNECTION_DIGILOCKER_TITLE", "Faster with DigiLocker")}</strong>
-              <span>
-                {t(
-                  "WS_NEW_CONNECTION_DIGILOCKER_TEXT",
-                  "Bring your verified Aadhaar, electricity bill and identity documents straight from DigiLocker, with no manual upload.",
-                )}
-              </span>
-            </div>
-          )}
-        </Card>
+        </section>
 
         {!isVerificationStep && (
-          <Card className="new-connection-card">
-            <h2 className="new-connection-heading">{t("WS_NEW_CONNECTION_DOCUMENTS", "Documents you will need")}</h2>
-            <p className="new-connection-text">
-              {t("WS_NEW_CONNECTION_DOCUMENTS_TEXT", "Keep these ready on your device or in DigiLocker before you start.")}
-            </p>
-            {wsDocsLoading ? (
-              <Loader />
-            ) : (
-              documentGroups.map((group) => (
-                <section key={group.code} className="new-connection-group">
-                  <h3 className={`new-connection-group-title ${group.code.toLowerCase()}`}>{t(`WS_NEW_CONNECTION_${group.code}`, group.title)}</h3>
-                  <ul className="new-connection-documents">{group.items.map(renderDocument)}</ul>
-                </section>
-              ))
-            )}
-          </Card>
+          <div className="new-connection-columns">
+            <Card className="new-connection-card">
+              <h2 className="new-connection-heading">{t("WS_NEW_CONNECTION_DOCUMENTS", "Documents you will need")}</h2>
+              <p className="new-connection-text">
+                {t("WS_NEW_CONNECTION_DOCUMENTS_TEXT", "Keep these ready on your device or in DigiLocker before you start.")}
+              </p>
+              {wsDocsLoading ? <Loader type="list" rows={3} /> : renderDocumentGroup("REQUIRED", "Required documents", requiredDocuments)}
+            </Card>
+
+            <div className="new-connection-side">
+              <section className="new-connection-digilocker">
+                <span className="new-connection-digilocker-icon">
+                  <DocumentIcon />
+                </span>
+                <div>
+                  <h2 className="new-connection-heading">{t("WS_NEW_CONNECTION_DIGILOCKER_TITLE", "Faster with DigiLocker")}</h2>
+                  <p className="new-connection-text">
+                    {t(
+                      "WS_NEW_CONNECTION_DIGILOCKER_TEXT",
+                      "Bring your verified Aadhaar, electricity bill and identity documents straight from DigiLocker, with no manual upload.",
+                    )}
+                  </p>
+                </div>
+              </section>
+              {!wsDocsLoading && optionalDocuments.length > 0 && (
+                <Card className="new-connection-card">{renderDocumentGroup("OPTIONAL", "Only if applicable", optionalDocuments)}</Card>
+              )}
+            </div>
+            {startButton("bottom")}
+          </div>
         )}
 
         {isVerificationStep && (

@@ -155,15 +155,6 @@
   border-radius: 10px;
 }
 
-.topbar-module-toggle {
-  display: flex;
-  align-items: center;
-
-  &:empty {
-    display: none;
-  }
-}
-
 .topbar-right-section {
   display: flex;
   flex: 1;

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { DJB_LOGO } from "../../config/brandImages";
+import { DJB_LOGO } from "@djb25/digit-ui-react-components";
 import { useNavigate } from "react-router-dom";
 import headerConfig from "./configs/headerConfig";
 import ChangeLanguage from "../../components/ChangeLanguage";

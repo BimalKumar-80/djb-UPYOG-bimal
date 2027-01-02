@@ -250,7 +250,8 @@ const Home = ({
           key={index}
           path={`${code.toLowerCase()}-home`}
           element={
-            <div className="app-wrapper emtb-page-push">
+            /* The key keeps the services apart: each one fetches different data, so one page cannot turn into another */
+            <div key={code} className="app-wrapper emtb-page-push">
               <AppContainer>
                 <div className="moduleLinkHomePage">
                   <div className="moduleBanner">
@@ -355,10 +356,8 @@ const Home = ({
             )}
             <ErrorBoundary
               initData={initData}
-              goToHome={() => {
-                if (window.history.length > 1) window.history.back();
-                else window.location.href = "/digit-ui/citizen";
-              }}
+              pathname={pathname}
+              goToHome={() => navigate("/digit-ui/citizen")}
             >
               <Routes>
                 <Route index element={<CitizenHome />} />

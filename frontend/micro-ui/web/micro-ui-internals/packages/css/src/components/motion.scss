@@ -226,14 +226,6 @@
   transition: color var(--motion-fast) ease, border-color var(--motion-fast) ease, background-color var(--motion-fast) ease;
 }
 
-.premium-sidebar .nav-icon-wrapper {
-  transition: transform var(--motion-fast) ease, background-color var(--motion-fast) ease;
-}
-
-.premium-sidebar .nav-link:hover .nav-icon-wrapper {
-  transform: scale(1.08);
-}
-
 /* ---------- Tables ---------- */
 
 .table tbody tr {

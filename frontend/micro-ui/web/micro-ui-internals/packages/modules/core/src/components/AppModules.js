@@ -2,6 +2,7 @@ import React from "react";
 import { Route, Routes, Navigate, useLocation, useNavigate } from "react-router-dom";
 
 import { AppHome } from "./Home";
+import ErrorBoundary from "./ErrorBoundaries";
 import ChangePassword from "../pages/employee/ChangePassword/index";
 import ForgotPassword from "../pages/employee/ForgotPassword/index";
 
@@ -13,7 +14,7 @@ const getTenants = (codes = [], tenants = []) => {
   return tenants.filter((tenant) => tenantCodes.includes(tenant.code));
 };
 
-export const AppModules = ({ stateCode, userType, modules = [], appTenants = [] }) => {
+export const AppModules = ({ stateCode, userType, modules = [], appTenants = [], initData }) => {
   const appBasePath = `/digit-ui/${userType}`;
   const location = useLocation();
   const navigate = useNavigate();
@@ -102,36 +103,39 @@ export const AppModules = ({ stateCode, userType, modules = [], appTenants = [] 
       {sidebarContent}
 
       <div className={appWrapperClass}>
-        <Routes>
-          {/* Dynamic module routes */}
-          {appRoutes}
+        {/* Around the page only, so the side menu stays usable when a page fails */}
+        <ErrorBoundary initData={initData} pathname={location.pathname} goToHome={() => navigate(appBasePath)}>
+          <Routes>
+            {/* Dynamic module routes */}
+            {appRoutes}
 
-          {/* Login redirect */}
-          <Route
-            path="login"
-            element={
-              <Navigate
-                to={`${appBasePath}/user/login`}
-                state={{
-                  from: location.pathname + location.search,
-                }}
-                replace
-              />
-            }
-          />
+            {/* Login redirect */}
+            <Route
+              path="login"
+              element={
+                <Navigate
+                  to={`${appBasePath}/user/login`}
+                  state={{
+                    from: location.pathname + location.search,
+                  }}
+                  replace
+                />
+              }
+            />
 
-          {/* Forgot password */}
-          <Route path="forgot-password" element={<ForgotPassword />} />
+            {/* Forgot password */}
+            <Route path="forgot-password" element={<ForgotPassword />} />
 
-          {/* Change password */}
-          <Route path="change-password" element={<ChangePassword />} />
+            {/* Change password */}
+            <Route path="change-password" element={<ChangePassword />} />
 
-          {/* Expanded module details */}
-          <Route path="module/details" element={<ExpandedViewPage modules={modules} />} />
+            {/* Expanded module details */}
+            <Route path="module/details" element={<ExpandedViewPage modules={modules} />} />
 
-          {/* Default application home */}
-          <Route path="*" element={<AppHome userType={userType} modules={modules} />} />
-        </Routes>
+            {/* Default application home */}
+            <Route path="*" element={<AppHome userType={userType} modules={modules} />} />
+          </Routes>
+        </ErrorBoundary>
       </div>
     </div>
   );

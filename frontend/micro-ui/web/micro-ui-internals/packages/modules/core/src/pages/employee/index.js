@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 
 import { AppModules } from "../../components/AppModules";
-import ErrorBoundary from "../../components/ErrorBoundaries";
 import AppFooter from "../../components/AppFooter";
 import TopBarSideBar from "../../components/TopBarSideBar";
 
@@ -60,16 +59,6 @@ const EmployeeApp = ({
     mobileView,
     handleUserDropdownSelection,
     logoUrl,
-  };
-
-  const goToHome = () => {
-    if (window.history.length > 1) {
-      window.history.back();
-    } else {
-      const homePath = Digit.UserService.getType() === "employee" ? "/digit-ui/employee" : "/digit-ui/citizen";
-
-      window.location.href = homePath;
-    }
   };
 
   return (
@@ -134,9 +123,7 @@ const EmployeeApp = ({
 
               <div className={`main ${DSO ? "m-auto" : ""}`}>
                 <div className="employee-app-wrapper">
-                  <ErrorBoundary initData={initData} goToHome={goToHome}>
-                    <AppModules stateCode={stateCode} userType="employee" modules={modules} appTenants={appTenants} />
-                  </ErrorBoundary>
+                  <AppModules stateCode={stateCode} userType="employee" modules={modules} appTenants={appTenants} initData={initData} />
                 </div>
 
                 <AppFooter />

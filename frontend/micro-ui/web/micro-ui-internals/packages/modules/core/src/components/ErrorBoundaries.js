@@ -1,43 +1,6 @@
 import React from "react";
 import ErrorComponent from "./ErrorComponent";
 
-const Redircter = () => {
-  const path = Digit.UserService.getType() === "employee" ? "/digit-ui/employee/user/error" : "/digit-ui/citizen/error";
-
-  if (
-    window.location.href.includes("employee/user/error") ||
-    window.location.href.includes("citizen/error") ||
-    process.env.NODE_ENV === "development"
-  ) {
-  } else {
-    window.location.href = path;
-  }
-
-  return null;
-};
-
-// const Redircter1 = () => {
-//   const DigitObj = window?.Digit;
-
-//   if (!DigitObj?.UserService) return null;
-
-//   const userType = DigitObj.UserService.getType();
-
-//   const path = userType === "employee" ? "/digit-ui/employee/user/error" : "/digit-ui/citizen/error";
-
-//   const href = window.location.href;
-
-//   const alreadyOnError = href.includes("/employee/user/error") || href.includes("/citizen/error");
-
-//   if (alreadyOnError || process.env.NODE_ENV === "development") {
-//     return null;
-//   }
-
-//   window.location.replace(path);
-
-//   return null;
-// };
-
 class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
@@ -57,6 +20,13 @@ class ErrorBoundary extends React.Component {
     // You can also log error messages to an error reporting service here
   }
 
+  /* A page that failed must not block the next one: opening another address starts clean */
+  componentDidUpdate(prevProps) {
+    if (this.state.hasError && prevProps.pathname !== this.props.pathname) {
+      this.setState({ error: null, errorStack: null, hasError: false });
+    }
+  }
+
   render() {
     if (this.state.hasError) {
       // ("UI-errorInfo", this.state?.errorStack);
@@ -64,7 +34,6 @@ class ErrorBoundary extends React.Component {
       // You can render any custom fallback UI
       return (
         <div className="error-boundary">
-          <Redircter />
           <ErrorComponent initData={this.props.initData} goToHome={this.props.goToHome} />
 
           {/* <summary>Something went wrong</summary>

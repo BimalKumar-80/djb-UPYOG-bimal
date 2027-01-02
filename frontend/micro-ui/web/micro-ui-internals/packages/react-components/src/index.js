@@ -32,6 +32,7 @@ import CitizenInfoLabel from "./atoms/CitizenInfoLabel";
 import CityMohalla from "./molecules/CityMohalla";
 import CollapsibleCardPage from "./hoc/CollapsibleCardPage";
 import CollapsibleModuleSidebar from "./atoms/CollapsibleModuleSidebar";
+import { DJB_LOGO } from "./atoms/brandLogo";
 import CustomButton from "./atoms/CustomButton";
 import CustomDropdown from "./molecules/CustomDropdown";
 import CustomNameDropdown from "./atoms/CustomNameDropdown";
@@ -389,6 +390,7 @@ export {
   CloseSvg,
   CollapsibleCardPage,
   CollapsibleModuleSidebar,
+  DJB_LOGO,
   CollectionIcon,
   CollectionsBookmarIcons,
   ComplaintIcon,

@@ -1,12 +1,12 @@
 import React from "react";
-import { HamburgerIcon, Calender } from "@djb25/digit-ui-react-components";
+import { HamburgerIcon, Calender, DJB_LOGO } from "@djb25/digit-ui-react-components";
 import { Link } from "react-router-dom";
 import { useIsFetching } from "@tanstack/react-query";
 import ChangeCity from "../ChangeCity";
 import ChangeLanguage from "../ChangeLanguage";
 import CustomUserDropdown from "./CustomUserDropdown";
 import AccessibilityWidget from "./AccessibilityWidget";
-import { DJB_LOGO, SWACHH_BHARAT_LOGO } from "../../config/brandImages";
+import { SWACHH_BHARAT_LOGO } from "../../config/brandImages";
 
 const Brand = ({ homeLink }) => (
   <Link className="topbar-brand" to={homeLink}>
@@ -153,7 +153,6 @@ const TopBar = ({
           <HamburgerIcon color="currentColor" />
         </button>
       )}
-      {!CITIZEN && !mobileView && <div id="module-sidebar-portal-target" className="topbar-module-toggle"></div>}
       <Brand homeLink={CITIZEN ? "/digit-ui/citizen" : "/digit-ui/employee"} />
 
       {!CITIZEN && !loggedIn && (

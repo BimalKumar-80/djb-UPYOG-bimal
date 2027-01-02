@@ -29,6 +29,7 @@ import { isCurrentItem, withCitizenServices } from "../../../config/citizenMenu"
 import { APPLICATION_PATH } from "../../../pages/citizen/Home/EDCR/utils";
 
 const MENU_OPEN_KEY = "CITIZEN.SIDE_MENU_OPEN";
+const WIDE_SCREEN = "(min-width: 1440px)";
 
 const IconsObject = {
   CommonPTIcon: <PTIcon className="icon" />,
@@ -98,7 +99,7 @@ const StaticCitizenSideBar = ({ linkData, islinkDataLoading, logout }) => {
   const { pathname } = useLocation();
   const { data: storeData, isFetched } = Digit.Hooks.useStore.getInitData();
   const user = Digit.UserService.getUser();
-  const [isCollapsed, setIsCollapsed] = useState(() => !Digit.SessionStorage.get(MENU_OPEN_KEY));
+  const [isCollapsed, setIsCollapsed] = useState(() => !(Digit.SessionStorage.get(MENU_OPEN_KEY) ?? window.matchMedia(WIDE_SCREEN).matches));
 
   if (islinkDataLoading || !isFetched) {
     return null;
@@ -144,19 +145,22 @@ const StaticCitizenSideBar = ({ linkData, islinkDataLoading, logout }) => {
     ));
 
   return (
-    <nav className={`citizen-static-sidebar ${isCollapsed ? "collapsed" : "expanded"}`} aria-label={t("CS_COMMON_MENU", "Menu")}>
-      <button
-        type="button"
-        className="citizen-sidebar-toggle"
-        onClick={toggleMenu}
-        aria-label={toggleLabel}
-        aria-expanded={!isCollapsed}
-        title={toggleLabel}
-      >
-        <CollapseIcon isCollapsed={isCollapsed} />
-      </button>
-      <div className="citizen-sidebar-items no-scrollbar">{renderItems(menuItems)}</div>
-      <div className="citizen-sidebar-items citizen-sidebar-items--account">{renderItems([...accountItems, ...(helpline ? [helplineItem] : [])])}</div>
+    <nav className={`side-menu ${isCollapsed ? "collapsed" : "expanded"}`} aria-label={t("CS_COMMON_MENU", "Menu")}>
+      <div className="side-menu__head">
+        <span className="side-menu__title">{t("CS_COMMON_MENU", "Menu")}</span>
+        <button
+          type="button"
+          className="side-menu__toggle"
+          onClick={toggleMenu}
+          aria-label={toggleLabel}
+          aria-expanded={!isCollapsed}
+          title={toggleLabel}
+        >
+          <CollapseIcon isCollapsed={isCollapsed} />
+        </button>
+      </div>
+      <div className="side-menu__items no-scrollbar">{renderItems(menuItems)}</div>
+      <div className="side-menu__items side-menu__items--account">{renderItems([...accountItems, ...(helpline ? [helplineItem] : [])])}</div>
     </nav>
   );
 };
