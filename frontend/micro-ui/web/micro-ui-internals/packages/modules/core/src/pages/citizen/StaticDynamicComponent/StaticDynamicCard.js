@@ -171,7 +171,7 @@ const StaticDynamicCard = ({ moduleCode }) => {
       {mdmsConfigResult && mdmsConfigResult?.serviceCenter ? (
         <Card className="module-help-card">
           <div className="static-home-Card">
-            <div className="static-home-Card-header">{t("CITIZEN_SERVICE_CENTER")}</div>
+            <div className="static-home-Card-header">{t("CS_HQ_DETAILS", "HQ Details")}</div>
             <div className="serviceCentrIcon">
               <ServiceCenterIcon />
             </div>
