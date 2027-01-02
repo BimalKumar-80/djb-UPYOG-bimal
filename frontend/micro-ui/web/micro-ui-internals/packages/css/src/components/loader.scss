@@ -88,7 +88,7 @@
   /* The picture has empty space on its right, this brings the emblem to the middle */
   object-position: 0.105em 0.013em;
   background: radial-gradient(circle at 32% 26%, #ffffff 45%, #d7e5f5);
-  border: max(1.5px, 0.04em) solid theme(colors.primary.main);
+  border: 1px solid theme(colors.primary.main);
   border-radius: 50%;
   backface-visibility: hidden;
   transform: translateZ(0.06em);
@@ -104,7 +104,7 @@
 .loader-edge::after {
   position: absolute;
   inset: 0;
-  background: #17497f;
+  background: #a9cbee;
   border-radius: 50%;
 }
 
