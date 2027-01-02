@@ -53,12 +53,16 @@
 
   .topbar-brand__logo {
     width: auto;
-    height: 48px;
+    height: 56px;
   }
 
   .topbar-brand__text {
     display: flex;
     flex-direction: column;
+    justify-content: center;
+    min-height: 44px;
+    padding-left: 12px;
+    border-left: 1px solid #cbd5e1;
     line-height: 1.15;
     white-space: nowrap;
   }
@@ -68,6 +72,18 @@
     font-size: 1.375rem;
     font-weight: 700;
     letter-spacing: -0.01em;
+  }
+
+  .topbar-brand__names {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .topbar-brand__title--other {
+    color: theme(colors.primary.main);
+    font-size: 1.125rem;
+    font-weight: 600;
   }
 
   .topbar-brand__tagline {
@@ -104,6 +120,10 @@
       font-size: 1.25rem;
     }
 
+    .topbar-brand__title--other {
+      font-size: 1rem;
+    }
+
     .topbar-brand__tagline {
       font-size: 0.6875rem;
     }
@@ -125,7 +145,17 @@
     }
 
     .topbar-brand__logo {
-      height: 40px;
+      height: 44px;
+    }
+
+    .topbar-brand__text {
+      min-height: 0;
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .topbar-brand__title--other {
+      display: none;
     }
 
     .topbar-brand__title {

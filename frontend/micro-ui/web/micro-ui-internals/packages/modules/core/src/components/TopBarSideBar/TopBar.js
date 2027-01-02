@@ -8,12 +8,20 @@ import CustomUserDropdown from "./CustomUserDropdown";
 import AccessibilityWidget from "./AccessibilityWidget";
 import { SWACHH_BHARAT_LOGO } from "../../config/brandImages";
 
-const Brand = ({ t, homeLink }) => (
+/* The second name is the organisation's name in the other language: Hindi on an English page, English on a Hindi one */
+const Brand = ({ t, homeLink, isCitizen }) => (
   <Link className="topbar-brand" to={homeLink}>
-    <img className="topbar-brand__logo" src={DJB_LOGO} alt="" width="42" height="48" />
+    <img className="topbar-brand__logo" src={DJB_LOGO} alt="" width="49" height="56" />
     <span className="topbar-brand__text">
-      <span className="topbar-brand__title">{t("CS_HEADER_ORGANISATION_NAME", "Delhi Jal Board")}</span>
-      <span className="topbar-brand__tagline">{t("CS_HEADER_TAGLINE", "Integrated Enterprise Management System")}</span>
+      <span className="topbar-brand__names">
+        <span className="topbar-brand__title">{t("CS_HEADER_ORGANISATION_NAME", "Delhi Jal Board")}</span>
+        <span className="topbar-brand__title topbar-brand__title--other">{t("CS_HEADER_ORGANISATION_NAME_OTHER", "दिल्ली जल बोर्ड")}</span>
+      </span>
+      <span className="topbar-brand__tagline">
+        {isCitizen
+          ? t("CS_HEADER_TAGLINE_CITIZEN", "Government of NCT of Delhi")
+          : t("CS_HEADER_TAGLINE", "Integrated Enterprise Management System")}
+      </span>
     </span>
   </Link>
 );
@@ -153,7 +161,7 @@ const TopBar = ({
           <HamburgerIcon color="currentColor" />
         </button>
       )}
-      <Brand t={t} homeLink={CITIZEN ? "/digit-ui/citizen" : "/digit-ui/employee"} />
+      <Brand t={t} homeLink={CITIZEN ? "/digit-ui/citizen" : "/digit-ui/employee"} isCitizen={CITIZEN} />
 
       {!CITIZEN && !loggedIn && (
         <p className="ulb">
