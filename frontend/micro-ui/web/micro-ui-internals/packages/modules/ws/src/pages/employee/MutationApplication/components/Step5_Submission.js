@@ -109,7 +109,7 @@ const Step5_Submission = ({ applicationNumber, connectionNumber, serviceType, te
       console.error("Error redirecting to payment:", err);
       setShowToast({
         key: "error",
-        message: t("We could not open the payment page. Please try again, or pay from My Applications."),
+        message: t("WS_MUTATION_PAYMENT_PAGE_FAILED", "We could not open the payment page. Please try again, or pay from My Applications."),
       });
       setIsPaymentRedirecting(false);
     }
@@ -168,14 +168,14 @@ const Step5_Submission = ({ applicationNumber, connectionNumber, serviceType, te
                 gap: "8px",
               }}
             >
-              {t("Your name change application is resubmitted.")}
+              {t("WS_MUTATION_RESUBMITTED_TEXT", "Your name change application is resubmitted.")}
             </h2>
             <div style={{ color: "#555", marginTop: "4px", fontSize: isMobileView ? "13px" : "14px", wordBreak: "break-all" }}>
-              {t("Application Number")}{": "} <strong style={{ color: "#1f5fa8" }}>{applicationNumber}</strong>
+              {t("WS_MUTATION_APPLICATION_NUMBER", "Application Number")}{": "} <strong style={{ color: "#1f5fa8" }}>{applicationNumber}</strong>
             </div>
             {resolvedConnectionNo && (
               <div style={{ color: "#555", marginTop: "4px", fontSize: isMobileView ? "13px" : "14px", wordBreak: "break-all" }}>
-                {t("K Number")}{": "} <strong style={{ color: "#1f5fa8" }}>{resolvedConnectionNo}</strong>
+                {t("WS_MUTATION_K_NUMBER", "K Number")}{": "} <strong style={{ color: "#1f5fa8" }}>{resolvedConnectionNo}</strong>
               </div>
             )}
           </div>
@@ -192,7 +192,7 @@ const Step5_Submission = ({ applicationNumber, connectionNumber, serviceType, te
                 border: "1px solid #c3e6cb",
               }}
             >
-              {t("Resubmitted")}
+              {t("WS_MUTATION_RESUBMITTED", "Resubmitted")}
             </span>
           </div>
         </div>
@@ -203,14 +203,14 @@ const Step5_Submission = ({ applicationNumber, connectionNumber, serviceType, te
             onClick={handleViewApplication}
             className="mutation-button"
           >
-            {t("View Application")}
+            {t("WS_MUTATION_VIEW_APPLICATION", "View Application")}
           </button>
           <button
             type="button"
             onClick={goHome}
             className="mutation-button secondary"
           >
-            {t("Go Home")}
+            {t("WS_MUTATION_GO_HOME", "Go Home")}
           </button>
         </div>
       </div>
@@ -249,14 +249,14 @@ const Step5_Submission = ({ applicationNumber, connectionNumber, serviceType, te
               gap: "8px",
             }}
           >
-            {t("Your name change application is created. Please make the payment.")}
+            {t("WS_MUTATION_CREATED_TEXT", "Your name change application is created. Please make the payment.")}
           </h2>
           <div style={{ color: "#555", marginTop: "4px", fontSize: isMobileView ? "13px" : "14px", wordBreak: "break-all" }}>
-            {t("Application Number")}{": "} <strong style={{ color: "#1f5fa8" }}>{applicationNumber}</strong>
+            {t("WS_MUTATION_APPLICATION_NUMBER", "Application Number")}{": "} <strong style={{ color: "#1f5fa8" }}>{applicationNumber}</strong>
           </div>
           {resolvedConnectionNo && (
             <div style={{ color: "#555", marginTop: "4px", fontSize: isMobileView ? "13px" : "14px", wordBreak: "break-all" }}>
-              {t("K Number")}{": "} <strong style={{ color: "#1f5fa8" }}>{resolvedConnectionNo}</strong>
+              {t("WS_MUTATION_K_NUMBER", "K Number")}{": "} <strong style={{ color: "#1f5fa8" }}>{resolvedConnectionNo}</strong>
             </div>
           )}
         </div>
@@ -273,7 +273,7 @@ const Step5_Submission = ({ applicationNumber, connectionNumber, serviceType, te
               border: "1px solid #ffeeba",
             }}
           >
-            {t("Payment pending")}
+            {t("WS_MUTATION_PAYMENT_PENDING", "Payment pending")}
           </span>
         </div>
       </div>
@@ -337,7 +337,7 @@ const Step5_Submission = ({ applicationNumber, connectionNumber, serviceType, te
             disabled={isPaymentRedirecting}
             className="mutation-button"
           >
-            {isPaymentRedirecting ? t("Opening the payment page...") : t("Make Payment")}
+            {isPaymentRedirecting ? t("WS_MUTATION_OPENING_PAYMENT", "Opening the payment page...") : t("MAKE_PAYMENT", "Make Payment")}
           </button>
         </div>
       </div>

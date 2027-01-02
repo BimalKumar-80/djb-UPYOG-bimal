@@ -56,9 +56,9 @@ const Step1_ExistingConnection = ({ t, applicationDetails, propertyId, mobileNum
 
   const isDataComplete = connectionNo !== "NA" && registeredName !== "NA";
   const missingFields = [];
-  if (connectionNo === "NA") missingFields.push("Connection Number");
-  if (registeredName === "NA") missingFields.push("Consumer Name");
-  if (formattedAddress === "NA") missingFields.push("Property Address");
+  if (connectionNo === "NA") missingFields.push(t("WS_CONNECTION_NO_LABEL", "Connection Number"));
+  if (registeredName === "NA") missingFields.push(t("WS_CONSUMER_NAME_LABEL", "Consumer Name"));
+  if (formattedAddress === "NA") missingFields.push(t("WS_PROPERTY_ADDRESS_LABEL", "Property Address"));
 
   const isMobileView = window.innerWidth <= 768;
 
@@ -85,8 +85,7 @@ const Step1_ExistingConnection = ({ t, applicationDetails, propertyId, mobileNum
         }}
       >
         <span style={{ fontWeight: "500", fontSize: isMobileView ? "12px" : "14px", lineHeight: "1.4" }}>
-          A name change (mutation) only changes the name of the consumer on the existing connection. It does not transfer ownership of the
-          property.
+          {t("WS_MUTATION_MEANING", "A name change (mutation) only changes the name of the consumer on the existing connection. It does not transfer ownership of the property.")}
         </span>
       </div>
 
@@ -105,13 +104,13 @@ const Step1_ExistingConnection = ({ t, applicationDetails, propertyId, mobileNum
           }}
         >
           <span style={{ fontWeight: "500", fontSize: isMobileView ? "12px" : "14px" }}>
-            Some connection details are missing: {missingFields.join(", ")}. You may need to update them in this application.
+            {t("WS_MUTATION_MISSING_DETAILS", { defaultValue: "Some connection details are missing: {FIELDS}. You may need to update them in this application.", fields: missingFields.join(", ") })}
           </span>
         </div>
       )}
 
       <div style={{ display: "flex", alignItems: "center", marginBottom: "16px", flexWrap: "wrap", gap: "8px" }}>
-        <h2 className="mutation-start-title">Existing Consumer Details</h2>
+        <h2 className="mutation-start-title">{t("WS_MUTATION_EXISTING_CONSUMER", "Existing Consumer Details")}</h2>
       </div>
 
       <div style={{ padding: isMobileView ? "12px" : "16px", backgroundColor: "#f9f9f9", borderRadius: "8px" }}>
@@ -123,19 +122,19 @@ const Step1_ExistingConnection = ({ t, applicationDetails, propertyId, mobileNum
           }}
         >
           <div style={infoItemStyle}>
-            <div style={{ color: "#555", fontSize: isMobileView ? "12px" : "13px", marginBottom: "4px" }}>Connection Number</div>
+            <div style={{ color: "#555", fontSize: isMobileView ? "12px" : "13px", marginBottom: "4px" }}>{t("WS_CONNECTION_NO_LABEL", "Connection Number")}</div>
             <div style={{ fontWeight: "bold", wordBreak: "break-all", fontSize: isMobileView ? "13px" : undefined }}>{connectionNo}</div>
           </div>
           <div style={infoItemStyle}>
-            <div style={{ color: "#555", fontSize: isMobileView ? "12px" : "13px", marginBottom: "4px" }}>Current Consumer Name</div>
+            <div style={{ color: "#555", fontSize: isMobileView ? "12px" : "13px", marginBottom: "4px" }}>{t("WS_MUTATION_CURRENT_CONSUMER_NAME", "Current Consumer Name")}</div>
             <div style={{ fontWeight: "bold", wordBreak: "break-word", fontSize: isMobileView ? "13px" : undefined }}>{registeredName}</div>
           </div>
           <div style={{ ...infoItemStyle, gridColumn: isMobileView ? "1 / -1" : undefined }}>
-            <div style={{ color: "#555", fontSize: isMobileView ? "12px" : "13px", marginBottom: "4px" }}>Property Address</div>
+            <div style={{ color: "#555", fontSize: isMobileView ? "12px" : "13px", marginBottom: "4px" }}>{t("WS_PROPERTY_ADDRESS_LABEL", "Property Address")}</div>
             <div style={{ fontWeight: "bold", wordBreak: "break-word", fontSize: isMobileView ? "13px" : undefined }}>{formattedAddress}</div>
           </div>
           <div style={infoItemStyle}>
-            <div style={{ color: "#555", fontSize: isMobileView ? "12px" : "13px", marginBottom: "4px" }}>Connection Status</div>
+            <div style={{ color: "#555", fontSize: isMobileView ? "12px" : "13px", marginBottom: "4px" }}>{t("WS_COMMON_TABLE_COL_STATUS_LABEL", "Connection Status")}</div>
             <div
               style={{
                 fontWeight: "bold",
@@ -147,11 +146,11 @@ const Step1_ExistingConnection = ({ t, applicationDetails, propertyId, mobileNum
             </div>
           </div>
           <div style={infoItemStyle}>
-            <div style={{ color: "#555", fontSize: isMobileView ? "12px" : "13px", marginBottom: "4px" }}>Meter Number</div>
+            <div style={{ color: "#555", fontSize: isMobileView ? "12px" : "13px", marginBottom: "4px" }}>{t("WS_METER_NUMBER_LABEL", "Meter Number")}</div>
             <div style={{ fontWeight: "bold", wordBreak: "break-all", fontSize: isMobileView ? "13px" : undefined }}>{registeredMeter}</div>
           </div>
           <div style={infoItemStyle}>
-            <div style={{ color: "#555", fontSize: isMobileView ? "12px" : "13px", marginBottom: "4px" }}>Mobile Number</div>
+            <div style={{ color: "#555", fontSize: isMobileView ? "12px" : "13px", marginBottom: "4px" }}>{t("WS_MOBILE_NUMBER_LABEL", "Mobile Number")}</div>
             <div style={{ fontWeight: "bold", fontSize: isMobileView ? "13px" : undefined }}>{registeredPhone}</div>
           </div>
         </div>
@@ -172,7 +171,7 @@ const Step1_ExistingConnection = ({ t, applicationDetails, propertyId, mobileNum
           onClick={onVerify}
           className="mutation-button"
         >
-          Proceed
+          {t("WS_MUTATION_PROCEED", "Proceed")}
         </button>
       </div>
 

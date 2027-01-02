@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useAccessibility } from "../../context/AccessibilityContext";
 
 /* ─── Inline SVG icons (no external dep) ─────────────────────────── */
@@ -36,6 +37,7 @@ const AccessibilityIcon = () => (
 
 /* ─── Main Widget ─────────────────────────────────────────────────── */
 const AccessibilityWidget = () => {
+  const { t } = useTranslation();
   const { fontSize, setFontSize, theme, setTheme, MIN_FONT, MAX_FONT, DEFAULT_FONT, STEP } = useAccessibility();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -66,11 +68,11 @@ const AccessibilityWidget = () => {
         className="accessibility-dropdown-trigger topbar-control"
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
-        aria-label="Accessibility options"
-        title="Accessibility"
+        aria-label={t("CS_ACCESSIBILITY_OPTIONS", "Accessibility options")}
+        title={t("CS_ACCESSIBILITY", "Accessibility")}
       >
         <AccessibilityIcon />
-        <span className="topbar-control__label">Accessibility</span>
+        <span className="topbar-control__label">{t("CS_ACCESSIBILITY", "Accessibility")}</span>
       </button>
 
       {isOpen && (
@@ -82,16 +84,16 @@ const AccessibilityWidget = () => {
             boxShadow: "0 4px 6px -1px rgba(0,0,0,0.1)", zIndex: 999, padding: "8px"
           }}
         >
-          <div className="accessibility-widget" role="group" aria-label="Accessibility options" style={{ border: "none", padding: "0" }}>
+          <div className="accessibility-widget" role="group" aria-label={t("CS_ACCESSIBILITY_OPTIONS", "Accessibility options")} style={{ border: "none", padding: "0" }}>
 
       {/* ── Font size controls ─────────────────────────── */}
-      <div className="a11y-font-group" aria-label="Text size">
+      <div className="a11y-font-group" aria-label={t("CS_ACCESSIBILITY_TEXT_SIZE", "Text size")}>
         <button
           className={`a11y-btn a11y-font-btn${isMinFont ? " a11y-btn--disabled" : ""}`}
           onClick={handleDecrease}
           disabled={isMinFont}
-          aria-label="Decrease text size"
-          title="Decrease text size (A-)"
+          aria-label={t("CS_ACCESSIBILITY_TEXT_SMALLER", "Decrease text size")}
+          title={t("CS_ACCESSIBILITY_TEXT_SMALLER_HINT", "Decrease text size (A-)")}
         >
           <span className="a11y-font-label a11y-font-label--sm">A</span>
           <span className="a11y-font-minus" aria-hidden="true">-</span>
@@ -100,8 +102,8 @@ const AccessibilityWidget = () => {
         <button
           className="a11y-btn a11y-font-btn a11y-font-btn--reset"
           onClick={handleReset}
-          aria-label="Reset text size to default"
-          title="Reset text size to default"
+          aria-label={t("CS_ACCESSIBILITY_TEXT_RESET", "Reset text size to default")}
+          title={t("CS_ACCESSIBILITY_TEXT_RESET", "Reset text size to default")}
         >
           <span className="a11y-font-label a11y-font-label--md">A</span>
         </button>
@@ -110,8 +112,8 @@ const AccessibilityWidget = () => {
           className={`a11y-btn a11y-font-btn${isMaxFont ? " a11y-btn--disabled" : ""}`}
           onClick={handleIncrease}
           disabled={isMaxFont}
-          aria-label="Increase text size"
-          title="Increase text size (A+)"
+          aria-label={t("CS_ACCESSIBILITY_TEXT_LARGER", "Increase text size")}
+          title={t("CS_ACCESSIBILITY_TEXT_LARGER_HINT", "Increase text size (A+)")}
         >
           <span className="a11y-font-label a11y-font-label--lg">A</span>
           <span className="a11y-font-plus" aria-hidden="true">+</span>
@@ -125,12 +127,12 @@ const AccessibilityWidget = () => {
       <button
         className={`a11y-btn a11y-theme-btn${isDark ? " a11y-theme-btn--dark" : " a11y-theme-btn--light"}`}
         onClick={toggleTheme}
-        aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-        title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+        aria-label={isDark ? t("CS_ACCESSIBILITY_LIGHT_MODE", "Switch to light mode") : t("CS_ACCESSIBILITY_DARK_MODE", "Switch to dark mode")}
+        title={isDark ? t("CS_ACCESSIBILITY_LIGHT_MODE", "Switch to light mode") : t("CS_ACCESSIBILITY_DARK_MODE", "Switch to dark mode")}
         aria-pressed={isDark}
       >
         {isDark ? <SunIcon /> : <MoonIcon />}
-        <span className="a11y-theme-label">{isDark ? "Light" : "Dark"}</span>
+        <span className="a11y-theme-label">{isDark ? t("CS_ACCESSIBILITY_LIGHT", "Light") : t("CS_ACCESSIBILITY_DARK", "Dark")}</span>
       </button>
 
 

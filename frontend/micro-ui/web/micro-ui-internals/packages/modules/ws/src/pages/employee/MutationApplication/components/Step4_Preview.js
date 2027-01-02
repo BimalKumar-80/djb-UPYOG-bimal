@@ -1,5 +1,6 @@
 import React, { useState, useEffect, Fragment } from "react";
 import { Card, CheckBox, ActionBar, SubmitBar, Toast } from "@djb25/digit-ui-react-components";
+import { getOptionText } from "./optionText";
 
 const Step4_Preview = ({
   t,
@@ -103,28 +104,28 @@ const Step4_Preview = ({
   } = formData;
 
   const getRelationshipName = (code) => {
-    if (code?.code) return code.i18nKey;
-    const map = { BLOOD_RELATION: t("Blood Relation"), LEGAL_HEIR: t("Legal Heir"), OTHER: t("Other") };
+    if (code?.code) return getOptionText(t)(code.i18nKey);
+    const map = { BLOOD_RELATION: t("WS_MUTATION_RELATION_BLOOD_SHORT", "Blood Relation"), LEGAL_HEIR: t("WS_MUTATION_RELATION_LEGAL_HEIR", "Legal Heir"), OTHER: t("WS_MUTATION_RELATION_OTHER", "Other") };
     return map[code] || code || "NA";
   };
 
   const getReasonName = (code) => {
-    if (code?.code) return code.i18nKey;
-    const map = { SALE_PURCHASE: t("Purchase of Property"), DEVOLUTION_INHERITANCE: t("Inheritance"), WILL: t("Will"), OTHER: t("Devolution/Other") };
+    if (code?.code) return getOptionText(t)(code.i18nKey);
+    const map = { SALE_PURCHASE: t("WS_MUTATION_REASON_SALE_PURCHASE", "Purchase of Property"), DEVOLUTION_INHERITANCE: t("WS_MUTATION_REASON_INHERITANCE", "Inheritance"), WILL: t("WS_MUTATION_REASON_WILL", "Will"), OTHER: t("WS_MUTATION_REASON_OTHER", "Devolution/Other") };
     return map[code] || code;
   };
 
   const getTaxHeadLabel = (code) => {
-    if (!code) return t("Fee");
+    if (!code) return t("WS_MUTATION_FEE_OTHER", "Fee");
     const map = {
-      WS_MUTATION_FEE: t("Mutation Fee"),
-      WS_WATER_ADVANCE: t("Water Advance"),
-      WS_OCCUPY_SECURITY_CHARGE: t("Security Deposit"),
-      WS_MUTATION_TRADE_SECURITY: t("Trade Security"),
-      SW_MUTATION_FEE: t("Mutation Fee"),
-      SW_WATER_ADVANCE: t("Water Advance"),
-      SW_OCCUPY_SECURITY_CHARGE: t("Security Deposit"),
-      SW_MUTATION_TRADE_SECURITY: t("Trade Security"),
+      WS_MUTATION_FEE: t("WS_MUTATION_FEE", "Mutation Fee"),
+      WS_WATER_ADVANCE: t("WS_MUTATION_WATER_ADVANCE", "Water Advance"),
+      WS_OCCUPY_SECURITY_CHARGE: t("WS_MUTATION_SECURITY_DEPOSIT", "Security Deposit"),
+      WS_MUTATION_TRADE_SECURITY: t("WS_MUTATION_TRADE_SECURITY_LABEL", "Trade Security"),
+      SW_MUTATION_FEE: t("WS_MUTATION_FEE", "Mutation Fee"),
+      SW_WATER_ADVANCE: t("WS_MUTATION_WATER_ADVANCE", "Water Advance"),
+      SW_OCCUPY_SECURITY_CHARGE: t("WS_MUTATION_SECURITY_DEPOSIT", "Security Deposit"),
+      SW_MUTATION_TRADE_SECURITY: t("WS_MUTATION_TRADE_SECURITY_LABEL", "Trade Security"),
     };
     return map[code] || t(code, code?.replace(/_/g, " "));
   };
@@ -147,7 +148,7 @@ const Step4_Preview = ({
           padding: "2px 8px",
         }}
       >
-        {t("Updated")}
+        {t("WS_MUTATION_UPDATED", "Updated")}
       </span>
     ) : null;
 
@@ -211,7 +212,7 @@ const Step4_Preview = ({
     if (relationCode === "BLOOD_RELATION") {
       setFee(100);
       setTaxHeads([]);
-      setSlab(t("Blood relation slab"));
+      setSlab(t("WS_MUTATION_SLAB_BLOOD", "Blood relation slab"));
     } else {
       setFee(1350);
       setTaxHeads([
@@ -219,7 +220,7 @@ const Step4_Preview = ({
         { taxHeadCode: "WS_MUTATION_FEE", estimateAmount: 100.0 },
         { taxHeadCode: "WS_WATER_ADVANCE", estimateAmount: 1000.0 },
       ]);
-      setSlab(t("Other Slab"));
+      setSlab(t("WS_MUTATION_SLAB_OTHER", "Other Slab"));
     }
   }, [formData?.relationshipWithExistingConsumer, t]);
 
@@ -295,7 +296,7 @@ const Step4_Preview = ({
           if (isBloodRelation) {
             setFee(100);
             setTaxHeads([]);
-            setSlab(t("Blood relation slab"));
+            setSlab(t("WS_MUTATION_SLAB_BLOOD", "Blood relation slab"));
           } else {
             const calcData = res?.Calculation?.[0] || res?.data?.Calculation?.[0];
             if (calcData) {
@@ -352,14 +353,14 @@ const Step4_Preview = ({
     <Card className="mutation-step-card">
       <div style={{ display: "flex", alignItems: "center", marginBottom: "16px", flexWrap: "wrap", gap: "8px" }}>
         <h2 className="mutation-start-title">
-          {t("Preview and Declaration")}
+          {t("WS_MUTATION_PREVIEW_TITLE", "Preview and Declaration")}
         </h2>
       </div>
 
       {/* Property & Connection Summary */}
       <div style={{ ...sectionStyle }}>
         <h3 style={{ fontSize: isMobileView ? "13px" : "15px", fontWeight: "bold", color: "#1f5fa8", marginBottom: "12px" }}>
-          {t("Connection Details")}
+          {t("WS_COMMON_CONNECTION_DETAILS", "Connection Details")}
         </h3>
         <div
           style={{
@@ -368,8 +369,8 @@ const Step4_Preview = ({
             gap: isMobileView ? "12px" : "16px",
           }}
         >
-          {infoItem(t("Connection Number"), connectionNo)}
-          {infoItem(t("Meter Number"), getMaskedMeterNumber(meterId))}
+          {infoItem(t("WS_CONNECTION_NO_LABEL", "Connection Number"), connectionNo)}
+          {infoItem(t("WS_METER_NUMBER_LABEL", "Meter Number"), getMaskedMeterNumber(meterId))}
         </div>
       </div>
 
@@ -377,7 +378,7 @@ const Step4_Preview = ({
       {!isEditFlow && (
         <div style={{ ...sectionStyle }}>
           <h3 style={{ fontSize: isMobileView ? "13px" : "15px", fontWeight: "bold", color: "#1f5fa8", marginBottom: "12px" }}>
-            {t("Existing Consumer Details")}
+            {t("WS_MUTATION_EXISTING_CONSUMER", "Existing Consumer Details")}
           </h3>
           <div
             style={{
@@ -386,9 +387,9 @@ const Step4_Preview = ({
               gap: isMobileView ? "12px" : "16px",
             }}
           >
-            {infoItem(t("Registered Consumer Name"), oldName)}
-            {infoItem(t("Registered Mobile Number"), oldPhone)}
-            {infoItem(t("Property Address"), oldAddress)}
+            {infoItem(t("WS_MUTATION_REGISTERED_CONSUMER_NAME", "Registered Consumer Name"), oldName)}
+            {infoItem(t("WS_MUTATION_REGISTERED_MOBILE_NUMBER", "Registered Mobile Number"), oldPhone)}
+            {infoItem(t("WS_PROPERTY_ADDRESS_LABEL", "Property Address"), oldAddress)}
           </div>
         </div>
       )}
@@ -396,7 +397,7 @@ const Step4_Preview = ({
       {/* New Owner */}
       <div style={{ ...sectionStyle }}>
         <h3 style={{ fontSize: isMobileView ? "13px" : "15px", fontWeight: "bold", color: "#1f5fa8", marginBottom: "12px" }}>
-          {t("New Consumer Details")}
+          {t("WS_MUTATION_NEW_CONSUMER", "New Consumer Details")}
         </h3>
         <div
           style={{
@@ -405,17 +406,17 @@ const Step4_Preview = ({
             gap: isMobileView ? "12px" : "16px",
           }}
         >
-          {infoItem(t("New Consumer Name"), proposedNewConsumerName)}
-          {infoItem(t("Mobile Number"), newOwnerMobileNumber ? `+91 ${getMaskedPhone(newOwnerMobileNumber)}` : "NA")}
-          {infoItem(t("Reason for Name Change"), getReasonName(reasonForNameChange))}
-          {infoItem(t("Relationship"), getRelationshipName(relationshipWithExistingConsumer))}
+          {infoItem(t("WS_MUTATION_NEW_CONSUMER_NAME", "New Consumer Name"), proposedNewConsumerName)}
+          {infoItem(t("WS_MOBILE_NUMBER_LABEL", "Mobile Number"), newOwnerMobileNumber ? `+91 ${getMaskedPhone(newOwnerMobileNumber)}` : "NA")}
+          {infoItem(t("WS_MUTATION_REASON", "Reason for Name Change"), getReasonName(reasonForNameChange))}
+          {infoItem(t("WS_OWN_DETAIL_RELATIONSHIP_LABEL", "Relationship"), getRelationshipName(relationshipWithExistingConsumer))}
         </div>
       </div>
 
       {/* Uploaded Documents */}
       <div style={sectionStyle}>
         <h3 style={{ fontSize: isMobileView ? "13px" : "15px", fontWeight: "bold", color: "#1f5fa8", marginBottom: "14px" }}>
-          {t("Uploaded Documents")}
+          {t("WS_MUTATION_UPLOADED_DOCUMENTS", "Uploaded Documents")}
         </h3>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
@@ -433,20 +434,20 @@ const Step4_Preview = ({
             }}
           >
             <div>
-              <div style={labelStyle}>{t("Document Type")}</div>
-              <div style={valueStyle}>{identityProofType?.i18nKey || t("Identity Proof")}</div>
+              <div style={labelStyle}>{t("WS_DOCUMENT_TYPE_LABEL", "Document Type")}</div>
+              <div style={valueStyle}>{identityProofType?.i18nKey ? getOptionText(t)(identityProofType.i18nKey) : t("WS_DOC_IDENTITY_PROOF", "Identity Proof")}</div>
             </div>
 
             <div>
-              <div style={labelStyle}>{t("Document Number")}</div>
+              <div style={labelStyle}>{t("WS_MUTATION_DOCUMENT_NUMBER", "Document Number")}</div>
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                 <div style={valueStyle}>{showDocumentNumber ? (documentNumber || "NA") : getMaskedDocNumber(documentNumber)}</div>
                 {documentNumber && documentNumber !== "NA" && (
                   <button
                     type="button"
                     onClick={() => setShowDocumentNumber((prev) => !prev)}
-                    title={showDocumentNumber ? t("Hide Document Number") : t("Show Document Number")}
-                    aria-label={showDocumentNumber ? t("Hide Document Number") : t("Show Document Number")}
+                    title={showDocumentNumber ? t("WS_MUTATION_HIDE_DOCUMENT_NUMBER", "Hide Document Number") : t("WS_MUTATION_SHOW_DOCUMENT_NUMBER", "Show Document Number")}
+                    aria-label={showDocumentNumber ? t("WS_MUTATION_HIDE_DOCUMENT_NUMBER", "Hide Document Number") : t("WS_MUTATION_SHOW_DOCUMENT_NUMBER", "Show Document Number")}
                     className="mutation-link-button"
                   >
                     {showDocumentNumber ? (
@@ -466,10 +467,10 @@ const Step4_Preview = ({
             </div>
 
             <div>
-              <div style={labelStyle}>{t("Uploaded File")}</div>
+              <div style={labelStyle}>{t("WS_MUTATION_UPLOADED_FILE", "Uploaded File")}</div>
               <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                 <span style={{ fontSize: isMobileView ? "12px" : "13px", fontWeight: "600", color: "#333", wordBreak: "break-all" }}>
-                  {identityFileName || t("Identity Proof File")}
+                  {identityFileName || t("WS_MUTATION_IDENTITY_FILE", "Identity Proof File")}
                 </span>
                 {renderUpdatedBadge("identityProofDocumentId", identityProofDocumentId)}
                 {identityProofDocumentId && (
@@ -478,7 +479,7 @@ const Step4_Preview = ({
                     onClick={() => viewDocument(identityProofDocumentId)}
                     className="mutation-link-button"
                   >
-                    {t("View")}
+                    {t("CS_COMMON_VIEW", "View")}
                   </button>
                 )}
               </div>
@@ -499,15 +500,15 @@ const Step4_Preview = ({
             }}
           >
             <div>
-              <div style={labelStyle}>{t("Supporting Document Type")}</div>
+              <div style={labelStyle}>{t("WS_MUTATION_SUPPORTING_DOCUMENT_TYPE", "Supporting Document Type")}</div>
               <div style={valueStyle}>{getReasonName(reasonForNameChange)}</div>
             </div>
 
             <div>
-              <div style={labelStyle}>{t("Uploaded File")}</div>
+              <div style={labelStyle}>{t("WS_MUTATION_UPLOADED_FILE", "Uploaded File")}</div>
               <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                 <span style={{ fontSize: isMobileView ? "12px" : "13px", fontWeight: "600", color: "#333", wordBreak: "break-all" }}>
-                  {mutationFileName || t("Supporting Document File")}
+                  {mutationFileName || t("WS_MUTATION_SUPPORTING_DOCUMENT_FILE", "Supporting Document File")}
                 </span>
                 {renderUpdatedBadge("saleDeedDocumentId", saleDeedDocumentId)}
                 {saleDeedDocumentId && (
@@ -516,7 +517,7 @@ const Step4_Preview = ({
                     onClick={() => viewDocument(saleDeedDocumentId)}
                     className="mutation-link-button"
                   >
-                    {t("View")}
+                    {t("CS_COMMON_VIEW", "View")}
                   </button>
                 )}
               </div>
@@ -538,15 +539,15 @@ const Step4_Preview = ({
               }}
             >
               <div>
-                <div style={labelStyle}>{t("Document Type")}</div>
-                <div style={valueStyle}>{t("Death Certificate")}</div>
+                <div style={labelStyle}>{t("WS_DOCUMENT_TYPE_LABEL", "Document Type")}</div>
+                <div style={valueStyle}>{t("WS_MUTATION_DEATH_CERTIFICATE", "Death Certificate")}</div>
               </div>
 
               <div>
-                <div style={labelStyle}>{t("Uploaded File")}</div>
+                <div style={labelStyle}>{t("WS_MUTATION_UPLOADED_FILE", "Uploaded File")}</div>
                 <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                   <span style={{ fontSize: isMobileView ? "12px" : "13px", fontWeight: "600", color: "#333", wordBreak: "break-all" }}>
-                    {deathCertificateFileName || t("Death Certificate")}
+                    {deathCertificateFileName || t("WS_MUTATION_DEATH_CERTIFICATE", "Death Certificate")}
                   </span>
                   {renderUpdatedBadge("deathCertificateDocumentId", deathCertificateDocumentId)}
                   {deathCertificateDocumentId && (
@@ -555,7 +556,7 @@ const Step4_Preview = ({
                       onClick={() => viewDocument(deathCertificateDocumentId)}
                       className="mutation-link-button"
                     >
-                      {t("View")}
+                      {t("CS_COMMON_VIEW", "View")}
                     </button>
                   )}
                 </div>
@@ -578,15 +579,15 @@ const Step4_Preview = ({
               }}
             >
               <div>
-                <div style={labelStyle}>{t("Document Type")}</div>
-                <div style={valueStyle}>{t("Surviving Member Certificate")}</div>
+                <div style={labelStyle}>{t("WS_DOCUMENT_TYPE_LABEL", "Document Type")}</div>
+                <div style={valueStyle}>{t("WS_MUTATION_SURVIVING_MEMBER", "Surviving Member Certificate")}</div>
               </div>
 
               <div>
-                <div style={labelStyle}>{t("Uploaded File")}</div>
+                <div style={labelStyle}>{t("WS_MUTATION_UPLOADED_FILE", "Uploaded File")}</div>
                 <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                   <span style={{ fontSize: isMobileView ? "12px" : "13px", fontWeight: "600", color: "#333", wordBreak: "break-all" }}>
-                    {survivalMemberFileName || t("Surviving Member Certificate")}
+                    {survivalMemberFileName || t("WS_MUTATION_SURVIVING_MEMBER", "Surviving Member Certificate")}
                   </span>
                   {renderUpdatedBadge("survivalMemberDocumentId", survivalMemberDocumentId)}
                   {survivalMemberDocumentId && (
@@ -595,7 +596,7 @@ const Step4_Preview = ({
                       onClick={() => viewDocument(survivalMemberDocumentId)}
                       className="mutation-link-button"
                     >
-                      {t("View")}
+                      {t("CS_COMMON_VIEW", "View")}
                     </button>
                   )}
                 </div>
@@ -616,7 +617,7 @@ const Step4_Preview = ({
         >
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px", marginBottom: "10px" }}>
             <h3 style={{ fontSize: isMobileView ? "13px" : "15px", fontWeight: "bold", color: "#28a745", margin: 0 }}>
-              {t("Mutation Fee")}
+              {t("WS_MUTATION_FEE", "Mutation Fee")}
             </h3>
             <span
               style={{
@@ -629,7 +630,7 @@ const Step4_Preview = ({
                 padding: "3px 10px",
               }}
             >
-              ✓ {t("Already Paid")}
+              ✓ {t("WS_MUTATION_ALREADY_PAID", "Already Paid")}
             </span>
           </div>
 
@@ -646,15 +647,15 @@ const Step4_Preview = ({
             }}
           >
             <div style={{ fontSize: isMobileView ? "13px" : "15px", fontWeight: "bold", color: "#333" }}>
-              {t("Fee Status")}
+              {t("WS_MUTATION_FEE_STATUS", "Fee Status")}
             </div>
             <div style={{ ...valueStyle, color: "#155724", fontSize: isMobileView ? "14px" : "15px" }}>
-              {t("No further payment needed")}
+              {t("WS_MUTATION_NO_PAYMENT_NEEDED", "No further payment needed")}
             </div>
           </div>
 
           <div style={{ marginTop: "8px", fontSize: isMobileView ? "12px" : "13px", color: "#155724" }}>
-            {t("You do not need to pay again to resubmit this application.")}
+            {t("WS_MUTATION_NO_PAYMENT_TEXT", "You do not need to pay again to resubmit this application.")}
           </div>
         </div>
       ) : (
@@ -666,7 +667,7 @@ const Step4_Preview = ({
           }}
         >
           <h3 style={{ fontSize: isMobileView ? "13px" : "15px", fontWeight: "bold", color: "#28a745", marginBottom: "12px" }}>
-            {t("Mutation Fee")}
+            {t("WS_MUTATION_FEE", "Mutation Fee")}
           </h3>
 
           {taxHeads && taxHeads.length > 0 && (
@@ -700,7 +701,7 @@ const Step4_Preview = ({
             }}
           >
             <div style={{ fontSize: isMobileView ? "14px" : "16px", fontWeight: "bold", color: "#333" }}>
-              {t("Total")}
+              {t("WS_VIEW_BREAK_UP_TOTAL", "Total")}
             </div>
             <div style={{ ...valueStyle, color: "#28a745", fontSize: isMobileView ? "18px" : "20px" }}>
               ₹ {Number(fee ?? 0).toFixed(2)}
@@ -730,38 +731,68 @@ const Step4_Preview = ({
             onChange={(e) => setAgreed(e.target.checked)}
             checked={agreed}
           />
-          <span>{t("Declaration and Undertaking")}</span>
+          <span>{t("WS_MUTATION_DECLARATION", "Declaration and Undertaking")}</span>
         </div>
         <p style={{ marginLeft: "24px" }}>
-          I/We have applied for ‘Mutation of name’ in Delhi Jal Board records for the water/sewer connection at the aforesaid address, with the associated K Number. I/We do hereby solemnly declare and undertake as under:
+          {t(
+            "WS_MUTATION_DECLARATION_TEXT",
+            "I/We have applied for ‘Mutation of name’ in Delhi Jal Board records for the water/sewer connection at the aforesaid address, with the associated K Number. I/We do hereby solemnly declare and undertake as under:",
+          )}
         </p>
         <ol style={{ margin: 0, paddingLeft: "36px", listStyleType: "decimal", display: "flex", flexDirection: "column", gap: "8px" }}>
           <li>
-            I/We understand that mutation of name in DJB records is only for identification of the present consumer/user and does not confer or establish any ownership, title or occupancy rights in the property/floor.
+            {t(
+              "WS_MUTATION_DECLARATION_1",
+              "I/We understand that mutation of name in DJB records is only for identification of the present consumer/user and does not confer or establish any ownership, title or occupancy rights in the property/floor.",
+            )}
           </li>
           <li>
-            I am/We are the current legal owner(s)/occupant(s) of the property/floor on which I/we have applied for mutation of name.
+            {t(
+              "WS_MUTATION_DECLARATION_2",
+              "I am/We are the current legal owner(s)/occupant(s) of the property/floor on which I/we have applied for mutation of name.",
+            )}
           </li>
           <li>
-            I/We declare that there is no dispute regarding the property/floor, and there is no stay from any court of law against the use of the water/sewer connection.
+            {t(
+              "WS_MUTATION_DECLARATION_3",
+              "I/We declare that there is no dispute regarding the property/floor, and there is no stay from any court of law against the use of the water/sewer connection.",
+            )}
           </li>
           <li>
-            I/We further undertake to pay the applicable mutation fee and water/sewer utility charges as and when demanded by DJB against this connection for which mutation is being requested. In the event of non-payment of charges by the due date, DJB shall be at liberty to disconnect the water/sewer services being provided to me/us, in accordance with the applicable rules and regulations.
+            {t(
+              "WS_MUTATION_DECLARATION_4",
+              "I/We further undertake to pay the applicable mutation fee and water/sewer utility charges as and when demanded by DJB against this connection for which mutation is being requested. In the event of non-payment of charges by the due date, DJB shall be at liberty to disconnect the water/sewer services being provided to me/us, in accordance with the applicable rules and regulations.",
+            )}
           </li>
           <li>
-            I/We further undertake that, in case of any dispute regarding the property/floor by any person or agency, I/we absolve DJB of any legal battle in a court of law, as the mutation applied for relates to identification of the user of the supply of potable water and not to the ownership of the property.
+            {t(
+              "WS_MUTATION_DECLARATION_5",
+              "I/We further undertake that, in case of any dispute regarding the property/floor by any person or agency, I/we absolve DJB of any legal battle in a court of law, as the mutation applied for relates to identification of the user of the supply of potable water and not to the ownership of the property.",
+            )}
           </li>
           <li>
-            I/We undertake that in case of any objection raised by the previous owner/occupier/user or any other person at any time over mutation of name, if DJB finds it necessary on the basis of facts/information provided in the objection, or considers it necessary on its own, DJB may cancel the mutation and restore the previous name in its records.
+            {t(
+              "WS_MUTATION_DECLARATION_6",
+              "I/We undertake that in case of any objection raised by the previous owner/occupier/user or any other person at any time over mutation of name, if DJB finds it necessary on the basis of facts/information provided in the objection, or considers it necessary on its own, DJB may cancel the mutation and restore the previous name in its records.",
+            )}
           </li>
           <li>
-            I/We have only a notarized GPA in my/our name and do not have the complete chain of previous owners/registered sale deed of the same property. I am/We are the legal owner(s)/occupier(s) of the property. An electricity bill exists in my/our name and the same is uploaded.
+            {t(
+              "WS_MUTATION_DECLARATION_7",
+              "I/We have only a notarized GPA in my/our name and do not have the complete chain of previous owners/registered sale deed of the same property. I am/We are the legal owner(s)/occupier(s) of the property. An electricity bill exists in my/our name and the same is uploaded.",
+            )}
           </li>
           <li>
-            I/We hereby declare/undertake that all the facts/information filled in the mutation application form and documents uploaded with the application form are correct and true.
+            {t(
+              "WS_MUTATION_DECLARATION_8",
+              "I/We hereby declare/undertake that all the facts/information filled in the mutation application form and documents uploaded with the application form are correct and true.",
+            )}
           </li>
           <li>
-            I am/We are responsible for any false record/information furnished and DJB may withdraw the services in case any information/document is found to be false or disputed, besides any other action under the rules.
+            {t(
+              "WS_MUTATION_DECLARATION_9",
+              "I am/We are responsible for any false record/information furnished and DJB may withdraw the services in case any information/document is found to be false or disputed, besides any other action under the rules.",
+            )}
           </li>
         </ol>
       </div>
@@ -775,14 +806,14 @@ const Step4_Preview = ({
             disabled={!canSubmit}
             className="mutation-button"
           >
-            {isLoading ? t("Submitting...") : isEditFlow ? t("Resubmit Application") : t("Proceed")}
+            {isLoading ? t("WS_COMMON_SUBMITTING", "Submitting...") : isEditFlow ? t("WS_MUTATION_RESUBMIT", "Resubmit Application") : t("WS_MUTATION_PROCEED", "Proceed")}
           </button>
           <button
             type="button"
             onClick={onBack}
             className="mutation-button secondary"
           >
-            {t("Edit Details")}
+            {t("WS_MUTATION_EDIT_DETAILS", "Edit Details")}
           </button>
         </div>
       ) : (
@@ -792,10 +823,10 @@ const Step4_Preview = ({
             onClick={onBack}
             className="mutation-button secondary"
           >
-            {t("Edit Details")}
+            {t("WS_MUTATION_EDIT_DETAILS", "Edit Details")}
           </button>
           <SubmitBar
-            label={isLoading ? t("Submitting...") : isEditFlow ? t("Resubmit Application") : t("Proceed")}
+            label={isLoading ? t("WS_COMMON_SUBMITTING", "Submitting...") : isEditFlow ? t("WS_MUTATION_RESUBMIT", "Resubmit Application") : t("WS_MUTATION_PROCEED", "Proceed")}
             onSubmit={handleSubmit}
             disabled={!canSubmit}
           />

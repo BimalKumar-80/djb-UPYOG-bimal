@@ -8,12 +8,12 @@ import CustomUserDropdown from "./CustomUserDropdown";
 import AccessibilityWidget from "./AccessibilityWidget";
 import { SWACHH_BHARAT_LOGO } from "../../config/brandImages";
 
-const Brand = ({ homeLink }) => (
+const Brand = ({ t, homeLink }) => (
   <Link className="topbar-brand" to={homeLink}>
     <img className="topbar-brand__logo" src={DJB_LOGO} alt="" width="42" height="48" />
     <span className="topbar-brand__text">
-      <span className="topbar-brand__title">Delhi Jal Board</span>
-      <span className="topbar-brand__tagline">Integrated Enterprise Management System</span>
+      <span className="topbar-brand__title">{t("CS_HEADER_ORGANISATION_NAME", "Delhi Jal Board")}</span>
+      <span className="topbar-brand__tagline">{t("CS_HEADER_TAGLINE", "Integrated Enterprise Management System")}</span>
     </span>
   </Link>
 );
@@ -153,7 +153,7 @@ const TopBar = ({
           <HamburgerIcon color="currentColor" />
         </button>
       )}
-      <Brand homeLink={CITIZEN ? "/digit-ui/citizen" : "/digit-ui/employee"} />
+      <Brand t={t} homeLink={CITIZEN ? "/digit-ui/citizen" : "/digit-ui/employee"} />
 
       {!CITIZEN && !loggedIn && (
         <p className="ulb">
@@ -178,14 +178,14 @@ const TopBar = ({
             <CustomUserDropdown
               userOptions={userOptions}
               profilePic={profilePic}
-              userName={userDetails?.info?.name || userDetails?.info?.userInfo?.name || "Citizen"}
+              userName={userDetails?.info?.name || userDetails?.info?.userInfo?.name || t("CS_HEADER_CITIZEN", "Citizen")}
               userCode={userDetails?.info?.userName}
               t={t}
             />
           ) : (
             <EmployeeDesignationWrapper userDetails={userDetails} userOptions={userOptions} profilePic={profilePic} t={t} />
           ))}
-        <img className="topbar-emblem" src={SWACHH_BHARAT_LOGO} alt="Swachh Bharat" width="96" height="42" />
+        <img className="topbar-emblem" src={SWACHH_BHARAT_LOGO} alt={t("CS_HEADER_SWACHH_BHARAT", "Swachh Bharat")} width="96" height="42" />
       </div>
       <LoadingLine />
     </header>
@@ -204,7 +204,7 @@ const EmployeeDesignationWrapper = ({ userDetails, ...props }) => {
   return (
     <CustomUserDropdown
       {...props}
-      userName={userDetails?.info?.name || userDetails?.info?.userInfo?.name || "Employee"}
+      userName={userDetails?.info?.name || userDetails?.info?.userInfo?.name || t("CS_HEADER_EMPLOYEE", "Employee")}
       designation={designationName}
       userCode={userDetails?.info?.userName}
     />

@@ -1,5 +1,6 @@
 import React from "react";
 import PropTypes from "prop-types";
+import { useTranslation } from "react-i18next";
 
 const range = (length) => Array.from({ length }, (_, index) => index);
 
@@ -67,10 +68,11 @@ const SHAPES = { table: TableShape, list: ListShape, cards: CardsShape, details:
  * Grey shape of the content that is on its way. Used through <Loader type="table" />.
  */
 const Skeleton = ({ type = "table", rows = 4 }) => {
+  const { t } = useTranslation();
   const Shape = SHAPES[type] || TableShape;
 
   return (
-    <div className={`placeholder placeholder--${type}`} role="status" aria-label="Loading">
+    <div className={`placeholder placeholder--${type}`} role="status" aria-label={t("CS_COMMON_LOADING", "Loading")}>
       <Shape rows={rows} />
     </div>
   );

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Card, CardHeader, CardLabel, TextInput, Dropdown, MobileNumber, CardLabelError, Button, Toast } from "@djb25/digit-ui-react-components";
 import { useForm, Controller, useWatch } from "react-hook-form";
+import { getOptionText } from "./optionText";
 
 const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicationDetails, existingConnectionHolders, isEditFlow = false }) => {
   const userInfo = Digit.UserService.getUser();
@@ -132,7 +133,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
       if (key === "Inheritance" || String(key).includes("Inheritance")) return "bbb_Inheritance";
       if (key === "Will") return "ccc_Will";
     }
-    return t(key);
+    return getOptionText(t)(key);
   };
 
   const relationshipOptions = isWill
@@ -177,11 +178,11 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
       .join(" ");
 
     if (fullName.length < 3) {
-      setError("firstName", { type: "manual", message: "The full name must have at least 3 characters" });
+      setError("firstName", { type: "manual", message: t("WS_MUTATION_NAME_TOO_SHORT", "The full name must have at least 3 characters") });
       return;
     }
     if (!/^[a-zA-Z\s.'-]+$/.test(fullName)) {
-      setError("firstName", { type: "manual", message: "Use only letters, spaces, dots, apostrophes and hyphens" });
+      setError("firstName", { type: "manual", message: t("WS_MUTATION_NAME_INVALID", "Use only letters, spaces, dots, apostrophes and hyphens") });
       return;
     }
 
@@ -189,7 +190,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
     if (isExistingMobile(enteredMobile)) {
       setError("newOwnerMobileNumber", {
         type: "manual",
-        message: "This mobile number belongs to the existing consumer. Please enter the new consumer's mobile number.",
+        message: t("WS_MUTATION_MOBILE_OF_EXISTING", "This mobile number belongs to the existing consumer. Please enter the new consumer's mobile number."),
       });
       return;
     }
@@ -205,7 +206,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
 
   const onError = (formErrors = {}) => {
     const errorCount = Object.keys(formErrors).length;
-    setShowToast({ key: "error", message: `Please correct ${errorCount} field${errorCount > 1 ? "s" : ""} before you proceed.` });
+    setShowToast({ key: "error", message: t("WS_MUTATION_FIELDS_TO_CORRECT", { defaultValue: "Fields to correct before you proceed: {TOTAL}", total: errorCount }) });
   };
 
   const mandatoryIndicator = <span style={{ color: "#d32f2f", marginLeft: "2px" }}>*</span>;
@@ -213,7 +214,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
   return (
     <Card className="mutation-step-card">
       <div style={{ display: "flex", alignItems: "center", marginBottom: "16px", flexWrap: "wrap", gap: "8px" }}>
-        <h2 className="mutation-start-title">New Consumer Details</h2>
+        <h2 className="mutation-start-title">{t("WS_MUTATION_NEW_CONSUMER", "New Consumer Details")}</h2>
       </div>
 
       {isEditFlow && (
@@ -231,9 +232,10 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
           }}
         >
           <span style={{ fontWeight: "500", fontSize: isMobileView ? "12px" : "14px", lineHeight: "1.4" }}>
-            {t("The new consumer's details cannot be changed on an application that was sent back. Click")}{" "}
-            <strong>{t("Proceed to Documents")}</strong>{" "}
-            {t("to update or re-upload the required documents.")}
+            {t(
+              "WS_MUTATION_SENT_BACK_CONSUMER",
+              "The new consumer's details cannot be changed on an application that was sent back. Click 'Proceed to Documents' to update or upload the required documents again.",
+            )}
           </span>
         </div>
       )}
@@ -253,7 +255,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
           }}
         >
           <span style={{ fontWeight: "500", fontSize: isMobileView ? "12px" : "14px" }}>
-            Please correct the fields below. Fields marked with <span style={{ color: "#d32f2f", fontWeight: "bold" }}>*</span> are mandatory.
+            {t("WS_MUTATION_CORRECT_FIELDS", "Please correct the fields below. Fields marked with * are mandatory.")}
           </span>
         </div>
       )}
@@ -269,14 +271,14 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
           }}
         >
           <div>
-            <CardLabel style={{ fontWeight: "bold" }}>First Name {mandatoryIndicator}</CardLabel>
+            <CardLabel style={{ fontWeight: "bold" }}>{t("WS_FIRST_NAME", "First Name")} {mandatoryIndicator}</CardLabel>
             <Controller
               control={control}
               name="firstName"
               rules={{
-                required: "First name is required",
-                minLength: { value: 2, message: "First name must be at least 2 characters" },
-                pattern: { value: /^[a-zA-Z\s.'-]+$/, message: "Use only letters, spaces, dots, apostrophes and hyphens" },
+                required: t("WS_MUTATION_FIRST_NAME_REQUIRED", "First name is required"),
+                minLength: { value: 2, message: t("WS_MUTATION_FIRST_NAME_TOO_SHORT", "First name must be at least 2 characters") },
+                pattern: { value: /^[a-zA-Z\s.'-]+$/, message: t("WS_MUTATION_NAME_INVALID", "Use only letters, spaces, dots, apostrophes and hyphens") },
               }}
               render={({ field: props }) => (
                 <TextInput
@@ -290,7 +292,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
                     setTouched((p) => ({ ...p, firstName: true }));
                     trigger("firstName");
                   }}
-                  placeholder="Enter first name"
+                  placeholder={t("WS_MUTATION_ENTER_FIRST_NAME", "Enter first name")}
                   disabled={isEditFlow}
                   style={getFieldBorderStyle("firstName")}
                 />
@@ -301,13 +303,13 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
 
           <div>
             <CardLabel style={{ fontWeight: "bold" }}>
-              Middle Name <span style={{ color: "#64748b", fontSize: "12px" }}>(Optional)</span>
+              {t("WS_MIDDLE_NAME", "Middle Name")} <span style={{ color: "#64748b", fontSize: "12px" }}>{t("WS_MUTATION_OPTIONAL", "(Optional)")}</span>
             </CardLabel>
             <Controller
               control={control}
               name="middleName"
               rules={{
-                pattern: { value: /^[a-zA-Z\s.'-]*$/, message: "Use only letters, spaces, dots, apostrophes and hyphens" },
+                pattern: { value: /^[a-zA-Z\s.'-]*$/, message: t("WS_MUTATION_NAME_INVALID", "Use only letters, spaces, dots, apostrophes and hyphens") },
               }}
               render={({ field: props }) => (
                 <TextInput
@@ -321,7 +323,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
                     setTouched((p) => ({ ...p, middleName: true }));
                     trigger("middleName");
                   }}
-                  placeholder="Enter middle name"
+                  placeholder={t("WS_MUTATION_ENTER_MIDDLE_NAME", "Enter middle name")}
                   disabled={isEditFlow}
                   style={getFieldBorderStyle("middleName")}
                 />
@@ -332,13 +334,13 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
 
           <div>
             <CardLabel style={{ fontWeight: "bold" }}>
-              Last Name <span style={{ color: "#64748b", fontSize: "12px" }}>(Optional)</span>
+              {t("WS_LAST_NAME", "Last Name")} <span style={{ color: "#64748b", fontSize: "12px" }}>{t("WS_MUTATION_OPTIONAL", "(Optional)")}</span>
             </CardLabel>
             <Controller
               control={control}
               name="lastName"
               rules={{
-                pattern: { value: /^[a-zA-Z\s.'-]*$/, message: "Use only letters, spaces, dots, apostrophes and hyphens" },
+                pattern: { value: /^[a-zA-Z\s.'-]*$/, message: t("WS_MUTATION_NAME_INVALID", "Use only letters, spaces, dots, apostrophes and hyphens") },
               }}
               render={({ field: props }) => (
                 <TextInput
@@ -352,7 +354,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
                     setTouched((p) => ({ ...p, lastName: true }));
                     trigger("lastName");
                   }}
-                  placeholder="Enter last name"
+                  placeholder={t("WS_MUTATION_ENTER_LAST_NAME", "Enter last name")}
                   disabled={isEditFlow}
                   style={getFieldBorderStyle("lastName")}
                 />
@@ -362,11 +364,11 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
           </div>
 
           <div>
-            <CardLabel style={{ fontWeight: "bold" }}>Gender {mandatoryIndicator}</CardLabel>
+            <CardLabel style={{ fontWeight: "bold" }}>{t("WS_GENDER", "Gender")} {mandatoryIndicator}</CardLabel>
             <Controller
               control={control}
               name="gender"
-              rules={{ required: "Please select a gender" }}
+              rules={{ required: t("WS_MUTATION_GENDER_REQUIRED", "Please select a gender") }}
               render={({ field: props }) => (
                 <Dropdown
                   selected={props.value}
@@ -376,8 +378,8 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
                     setTouched((p) => ({ ...p, gender: true }));
                   }}
                   optionKey="i18nKey"
-                  t={t}
-                  placeholder="Select Gender"
+                  t={getOptionText(t)}
+                  placeholder={t("WS_MUTATION_SELECT_GENDER", "Select Gender")}
                   disable={isEditFlow}
                   disableSort={true}
                 />
@@ -387,18 +389,18 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
           </div>
 
           <div>
-            <CardLabel style={{ fontWeight: "bold" }}>Mobile Number {mandatoryIndicator}</CardLabel>
+            <CardLabel style={{ fontWeight: "bold" }}>{t("WS_MOBILE_NUMBER_LABEL", "Mobile Number")} {mandatoryIndicator}</CardLabel>
             <Controller
               control={control}
               name="newOwnerMobileNumber"
               rules={{
-                required: "Mobile number is required",
-                pattern: { value: /^[6-9]\d{9}$/, message: "Enter a valid 10-digit mobile number that starts with 6, 7, 8 or 9" },
+                required: t("WS_MUTATION_MOBILE_REQUIRED", "Mobile number is required"),
+                pattern: { value: /^[6-9]\d{9}$/, message: t("WS_MUTATION_MOBILE_INVALID", "Enter a valid 10-digit mobile number that starts with 6, 7, 8 or 9") },
                 validate: {
                   notExistingHolder: (val) => {
                     if (isEditFlow) return true;
                     if (isExistingMobile(val)) {
-                      return "This mobile number belongs to the existing consumer. Please enter the new consumer's mobile number.";
+                      return t("WS_MUTATION_MOBILE_OF_EXISTING", "This mobile number belongs to the existing consumer. Please enter the new consumer's mobile number.");
                     }
                     return true;
                   },
@@ -416,7 +418,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
                     setTouched((p) => ({ ...p, newOwnerMobileNumber: true }));
                     trigger("newOwnerMobileNumber");
                   }}
-                  placeholder="Enter 10-digit mobile number"
+                  placeholder={t("WS_MUTATION_ENTER_MOBILE", "Enter 10-digit mobile number")}
                   maxLength={10}
                   disable={isEditFlow}
                 />
@@ -427,13 +429,13 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
 
           <div>
             <CardLabel style={{ fontWeight: "bold" }}>
-              Email ID <span style={{ color: "#64748b", fontSize: "12px" }}>(Optional)</span>
+              {t("WS_MUTATION_EMAIL_ID", "Email ID")} <span style={{ color: "#64748b", fontSize: "12px" }}>{t("WS_MUTATION_OPTIONAL", "(Optional)")}</span>
             </CardLabel>
             <Controller
               control={control}
               name="newOwnerEmailAddress"
               rules={{
-                pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Please enter a valid email address" },
+                pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: t("WS_MUTATION_EMAIL_INVALID", "Please enter a valid email address") },
               }}
               render={({ field: props }) => (
                 <TextInput
@@ -457,11 +459,11 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
           </div>
 
           <div>
-            <CardLabel style={{ fontWeight: "bold" }}>Reason for Name Change {mandatoryIndicator}</CardLabel>
+            <CardLabel style={{ fontWeight: "bold" }}>{t("WS_MUTATION_REASON", "Reason for Name Change")} {mandatoryIndicator}</CardLabel>
             <Controller
               control={control}
               name="reasonForNameChange"
-              rules={{ required: "Please select a reason for the name change" }}
+              rules={{ required: t("WS_MUTATION_REASON_REQUIRED", "Please select a reason for the name change") }}
               render={({ field: props }) => (
                 <Dropdown
                   selected={props.value}
@@ -489,7 +491,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
                   }}
                   optionKey="i18nKey"
                   t={reasonDropdownT}
-                  placeholder="Select reason"
+                  placeholder={t("WS_MUTATION_SELECT_REASON", "Select reason")}
                   disable={isEditFlow}
                   disableSort={true}
                 />
@@ -500,14 +502,16 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
 
           <div>
             <CardLabel style={{ fontWeight: "bold", color: isRelationshipEnabled ? "inherit" : "#64748b" }}>
-              Relationship with Existing Consumer {isRelationshipEnabled && mandatoryIndicator}
+              {t("WS_MUTATION_RELATION", "Relationship with Existing Consumer")} {isRelationshipEnabled && mandatoryIndicator}
             </CardLabel>
             <Controller
               control={control}
               name="relationshipWithExistingConsumer"
               rules={{
                 required: isRelationshipEnabled
-                  ? `Please select a relationship. It is required for ${isWill ? "Will" : "Inheritance"}.`
+                  ? isWill
+                    ? t("WS_MUTATION_RELATION_REQUIRED_WILL", "Please select a relationship. It is required for a will.")
+                    : t("WS_MUTATION_RELATION_REQUIRED_INHERITANCE", "Please select a relationship. It is required for inheritance.")
                   : false,
               }}
               render={({ field: props }) => (
@@ -519,8 +523,8 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
                     setTouched((p) => ({ ...p, relationshipWithExistingConsumer: true }));
                   }}
                   optionKey="i18nKey"
-                  t={t}
-                  placeholder="Select relationship"
+                  t={getOptionText(t)}
+                  placeholder={t("WS_MUTATION_SELECT_RELATION", "Select relationship")}
                   disable={isEditFlow || !isRelationshipEnabled}
                   disableSort={true}
                 />
@@ -528,7 +532,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
             />
             {!isRelationshipEnabled && (
               <span style={{ fontSize: "12px", color: "#64748b", marginTop: "4px", display: "block" }}>
-                Needed only when the reason is "Inheritance" or "Will"
+                {t("WS_MUTATION_RELATION_HINT", 'Needed only when the reason is "Inheritance" or "Will"')}
               </span>
             )}
             {errors?.relationshipWithExistingConsumer && (
@@ -554,7 +558,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
               onClick={onBack}
               className="mutation-button secondary"
             >
-              Back
+              {t("CS_COMMON_BACK", "Back")}
             </button>
           )}
 
@@ -563,7 +567,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
           >
             {!isEditFlow && (
               <span style={{ fontSize: "12px", color: "#64748b", textAlign: isMobileView ? "center" : undefined }}>
-                Fields marked with <span style={{ color: "#d32f2f" }}>*</span> are mandatory
+                {t("WS_MUTATION_MANDATORY_FIELDS", "Fields marked with * are mandatory")}
               </span>
             )}
             <button
@@ -571,7 +575,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
               onClick={isEditFlow ? () => onSubmit(defaultValues || initialValues) : handleSubmit(onSubmit, onError)}
               className="mutation-button"
             >
-              {isEditFlow ? t("Proceed to Documents") : t("Save & Proceed to Documents")}
+              {isEditFlow ? t("WS_MUTATION_PROCEED_DOCUMENTS", "Proceed to Documents") : t("WS_MUTATION_SAVE_PROCEED_DOCUMENTS", "Save & Proceed to Documents")}
             </button>
           </div>
 
@@ -581,7 +585,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
               onClick={onBack}
               className="mutation-button secondary"
             >
-              Back
+              {t("CS_COMMON_BACK", "Back")}
             </button>
           )}
         </div>

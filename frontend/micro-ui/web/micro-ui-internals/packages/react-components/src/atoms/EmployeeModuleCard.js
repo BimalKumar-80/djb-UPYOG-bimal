@@ -30,7 +30,7 @@ import CollapsibleModuleSidebar from "./CollapsibleModuleSidebar";
 import ModuleLinkIcon from "./ModuleLinkIcon";
 import { useTranslation } from "react-i18next";
 
-const getNewButtonText = (moduleName, kpis, links) => {
+const getNewButtonText = (t, moduleName, kpis, links) => {
   let path = "";
 
   if (kpis && kpis.length > 0 && kpis[0].link) {
@@ -47,20 +47,20 @@ const getNewButtonText = (moduleName, kpis, links) => {
     path.includes("/sw/") ||
     (name.includes("water") && (name.includes("sew") || name.includes("sw")))
   )
-    return "New connection";
+    return t("CORE_COMMON_NEW_CONNECTION", "New connection");
 
   if (path.includes("/wt/") || (name.includes("water") && name.includes("tanker")))
-    return "New application";
+    return t("CORE_COMMON_NEW_APPLICATION", "New application");
 
-  if (path.includes("/ekyc/") || name.includes("kyc")) return "New Kyc";
+  if (path.includes("/ekyc/") || name.includes("kyc")) return t("CORE_COMMON_NEW_KYC", "New Kyc");
   if (path.includes("/fsm/") || name.includes("fsm") || name.includes("sludge") || name.includes("faecal"))
-    return "New";
-  if (path.includes("/vendor/") || name.includes("vendor")) return "New vendor";
+    return t("CORE_COMMON_NEW", "New");
+  if (path.includes("/vendor/") || name.includes("vendor")) return t("CORE_COMMON_NEW_VENDOR", "New vendor");
   if (path.includes("/hrms/") || name.includes("user management") || name.includes("employee"))
-    return "New Employee";
-  if (path.includes("/asset/") || name.includes("asset")) return "New Asset";
+    return t("CORE_COMMON_NEW_EMPLOYEE", "New Employee");
+  if (path.includes("/asset/") || name.includes("asset")) return t("CORE_COMMON_NEW_ASSET", "New Asset");
 
-  return "New";
+  return t("CORE_COMMON_NEW", "New");
 };
 
 const getLinkLabelText = (linkItem) => String(linkItem?.label || "");
@@ -291,7 +291,7 @@ const EmployeeModuleCard = ({ Icon, moduleName, kpis = [], links = [], className
           <div className="footer-links">
             {reportLink && (
               <Link to={reportLink.link} className="pill-link" onClick={(e) => e.stopPropagation()}>
-                {t("View Reports")}
+                {t("CORE_COMMON_VIEW_REPORTS", "View Reports")}
                 <ArrowForward />
               </Link>
             )}
@@ -316,7 +316,7 @@ const EmployeeModuleCard = ({ Icon, moduleName, kpis = [], links = [], className
               handleDetailsClick();
             }}
           >
-            {t("Details")}
+            {t("CORE_COMMON_DETAILS", "Details")}
           </button>
         </div>
       </div>
@@ -399,17 +399,17 @@ const ModuleCardFullWidth = ({ Icon, moduleName, kpis = [], links = [], classNam
       <div className="card-footer-row">
         <div className="footer-links">
           <span className="pill-link" style={{ cursor: "pointer" }}>
-            {t("View Reports")}
+            {t("CORE_COMMON_VIEW_REPORTS", "View Reports")}
             <ArrowForward />
           </span>
 
           <span className="pill-link" style={{ cursor: "pointer" }}>
-            + {getNewButtonText(moduleName, kpis, links)}
+            + {getNewButtonText(t, moduleName, kpis, links)}
           </span>
         </div>
 
         <button className="details-btn" onClick={handleDetailsClick}>
-          {t("Details")}
+          {t("CORE_COMMON_DETAILS", "Details")}
         </button>
       </div>
     </div>

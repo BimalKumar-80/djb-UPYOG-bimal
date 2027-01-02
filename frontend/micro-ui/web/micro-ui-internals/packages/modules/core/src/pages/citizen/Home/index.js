@@ -134,7 +134,7 @@ const Home = () => {
   const citizenServiceOptions = [
     {
       name: t(infoAndUpdatesObj?.props?.[0]?.label),
-      description: t("Return to the main dashboard"),
+      description: t("CS_HOME_DASHBOARD_DESC", "Return to the main dashboard"),
       Icon: <HomeIcon className="fill-path-primary-main" width="40" height="40" />,
       onClick: () => handleCardClick(infoAndUpdatesObj?.props?.[0]?.navigationUrl),
     },
@@ -161,19 +161,19 @@ const Home = () => {
       toCard(getComplaintService(t, uiHomePage)),
       {
         name: t(infoAndUpdatesObj?.props?.[1]?.label),
-        description: t("View events, holidays, and important dates"),
+        description: t("CS_HOME_EVENTS_DESC", "View events, holidays, and important dates"),
         Icon: <Calender className="fill-path-primary-main" width="40" height="40" />,
         onClick: () => handleCardClick(infoAndUpdatesObj?.props?.[1]?.navigationUrl),
       },
       {
         name: t(infoAndUpdatesObj?.props?.[2]?.label),
-        description: t("Access your uploaded documents and certificates"),
+        description: t("CS_HOME_DOCUMENTS_DESC", "Access your uploaded documents and certificates"),
         Icon: <DocumentIcon className="fill-path-primary-main" />,
         onClick: () => handleCardClick(infoAndUpdatesObj?.props?.[2]?.navigationUrl),
       },
       {
         name: t(infoAndUpdatesObj?.props?.[3]?.label),
-        description: t("Take part in surveys and share your opinion"),
+        description: t("CS_HOME_SURVEYS_DESC", "Take part in surveys and share your opinion"),
         Icon: <HelpIcon className="fill-path-primary-main" />,
         onClick: () => handleCardClick(infoAndUpdatesObj?.props?.[3]?.navigationUrl),
       },
@@ -190,9 +190,9 @@ const Home = () => {
   // Add these helpers at the top of your Home component (same pattern as EmployeeHome)
   const getGreeting = () => {
     const hour = new Date().getHours();
-    if (hour < 12) return { text: "Good Morning", emoji: "☀️", icon: "sun" };
-    if (hour < 17) return { text: "Good Afternoon", emoji: "🌤️", icon: "cloud-sun" };
-    return { text: "Good Evening", emoji: "🌙", icon: "moon" };
+    if (hour < 12) return { text: t("CS_HOME_GOOD_MORNING", "Good Morning"), emoji: "☀️", icon: "sun" };
+    if (hour < 17) return { text: t("CS_HOME_GOOD_AFTERNOON", "Good Afternoon"), emoji: "🌤️", icon: "cloud-sun" };
+    return { text: t("CS_HOME_GOOD_EVENING", "Good Evening"), emoji: "🌙", icon: "moon" };
   };
 
   const getFormattedDate = () => {
@@ -350,7 +350,7 @@ const Home = () => {
               <div className="citizen-header-text">
                 <p className="citizen-header-date">{getFormattedDate()}</p>
                 <p className="citizen-header-title">
-                  {t(greeting.text)}, {name} <span aria-hidden="true">{greeting.emoji}</span>
+                  {greeting.text}, {name} <span aria-hidden="true">{greeting.emoji}</span>
                 </p>
                 <p className="citizen-header-subtitle">{t("CS_HOME_GREETING_SUBTITLE", "How can we help you today?")}</p>
               </div>

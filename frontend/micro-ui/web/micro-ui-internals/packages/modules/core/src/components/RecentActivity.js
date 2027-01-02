@@ -84,11 +84,11 @@ const RecentActivity = () => {
         <div className="ra-header ra-card-header">
           <div className="ra-card-title">
             <div className="ra-header-square-icon"></div>
-            <h3>{t("Recent Activity")}</h3>
+            <h3>{t("CS_HOME_RECENT_ACTIVITY", "Recent Activity")}</h3>
           </div>
           {activities.length > CARD_LIMIT && (
             <button type="button" className="ra-view-all" onClick={openModal}>
-              {t("View All")} <Icons.ArrowRight size={14} />
+              {t("CS_HOME_VIEW_ALL", "View All")} <Icons.ArrowRight size={14} />
             </button>
           )}
         </div>
@@ -99,8 +99,8 @@ const RecentActivity = () => {
         <div className="ra-modal-overlay" onClick={closeModal}>
           <div className="ra-modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="ra-modal-header">
-              <h3>{t("All Recent Activity")}</h3>
-              <button type="button" className="ra-modal-close" aria-label={t("Close")} onClick={closeModal}>
+              <h3>{t("CS_HOME_ALL_RECENT_ACTIVITY", "All Recent Activity")}</h3>
+              <button type="button" className="ra-modal-close" aria-label={t("CS_COMMON_CLOSE", "Close")} onClick={closeModal}>
                 <Icons.XCircle size={24} />
               </button>
             </div>

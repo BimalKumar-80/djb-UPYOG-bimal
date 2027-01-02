@@ -1,5 +1,6 @@
 import React from "react";
 import PropTypes from "prop-types";
+import { useTranslation } from "react-i18next";
 import Skeleton from "./Skeleton";
 import { DJB_LOGO } from "./brandLogo";
 
@@ -17,10 +18,11 @@ const getDome = (turn) =>
 const SLICES = [...getDome("rotateY(0deg)"), ...getDome("rotateY(180deg)")];
 
 export const Loader = ({ page = false, type, rows }) => {
+  const { t } = useTranslation();
   if (type) return <Skeleton type={type} rows={rows} />;
 
   return (
-    <div className={`${page ? "page" : "module"}-loader`} role="status" aria-label="Loading">
+    <div className={`${page ? "page" : "module"}-loader`} role="status" aria-label={t("CS_COMMON_LOADING", "Loading")}>
       <span className="loader-mark" style={{ "--loader-logo": `url("${DJB_LOGO}")` }}>
         <span className="loader-lens">
           {SLICES.map((slice) => (

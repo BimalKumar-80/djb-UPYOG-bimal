@@ -1,9 +1,11 @@
 import React, { useEffect, useRef } from "react";
 import PropTypes from "prop-types";
+import { useTranslation } from "react-i18next";
 import { RoundedCheck, DeleteBtn, ErrorIcon } from "./svgindex";
 import ButtonSelector from "./ButtonSelector";
 
 const Toast = (props) => {
+  const { t } = useTranslation();
   const {
     duration = 3000, // ✅ default 3 sec
     onClose,
@@ -39,7 +41,7 @@ const Toast = (props) => {
       {type === "success" ? <RoundedCheck /> : <ErrorIcon />}
       <h2 style={props.labelstyle}>{props.label}</h2>
       {showCloseBtn && (
-        <button type="button" className="toast-close" aria-label="Close" onClick={onClose}>
+        <button type="button" className="toast-close" aria-label={t("CS_COMMON_CLOSE", "Close")} onClick={onClose}>
           <DeleteBtn fill="none" />
         </button>
       )}

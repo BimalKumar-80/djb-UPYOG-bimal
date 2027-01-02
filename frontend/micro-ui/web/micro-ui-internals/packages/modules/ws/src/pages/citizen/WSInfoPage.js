@@ -432,29 +432,29 @@ const WSInfoPage = () => {
       const response = await Digit.UserService.sendOtp(payload, "dl");
       if (!response) {
         setIsOtpSending(false);
-        setShowToast({ key: "error", message: t("Failed to send OTP (No response)") });
+        setShowToast({ key: "error", message: t("WS_NEW_CONNECTION_OTP_NO_RESPONSE", "Failed to send OTP (No response)") });
         return;
       }
       if (response?.error || response?.data?.error) {
         const errObj = response?.error || response?.data?.error;
         setIsOtpSending(false);
-        setShowToast({ key: "error", message: errObj?.fields?.[0]?.message || errObj?.message || t("Failed to send OTP") });
+        setShowToast({ key: "error", message: errObj?.fields?.[0]?.message || errObj?.message || t("WS_NEW_CONNECTION_OTP_SEND_FAILED", "Failed to send OTP") });
         return;
       }
       if (response?.Errors || response?.data?.Errors) {
         const errObj = response?.Errors || response?.data?.Errors;
         setIsOtpSending(false);
-        setShowToast({ key: "error", message: errObj?.[0]?.message || t("Failed to send OTP") });
+        setShowToast({ key: "error", message: errObj?.[0]?.message || t("WS_NEW_CONNECTION_OTP_SEND_FAILED", "Failed to send OTP") });
         return;
       }
 
       setIsOtpSending(false);
       setShowOtpVerification(true);
       setTimeLeft(30);
-      setShowToast({ key: "success", message: t("OTP sent successfully!"), duration: 5000 });
+      setShowToast({ key: "success", message: t("WS_NEW_CONNECTION_OTP_SENT", "OTP sent successfully!"), duration: 5000 });
     } catch (err) {
       setIsOtpSending(false);
-      let errMsg = t("Failed to send OTP");
+      let errMsg = t("WS_NEW_CONNECTION_OTP_SEND_FAILED", "Failed to send OTP");
       if (err?.response?.data?.error) {
         errMsg = err.response.data.error?.fields?.[0]?.message || err.response.data.error?.message || errMsg;
       } else if (err?.response?.data?.Errors) {
@@ -472,7 +472,7 @@ const WSInfoPage = () => {
       if (e.stopPropagation) e.stopPropagation();
     }
     if (!otp || otp.length < 6) {
-      setShowToast({ key: "warning", message: t("Please enter a valid 6-digit OTP") });
+      setShowToast({ key: "warning", message: t("WS_MUTATION_OTP_REQUIRED", "Please enter a valid 6-digit OTP") });
       return;
     }
     setIsOtpVerifying(true);
@@ -489,21 +489,21 @@ const WSInfoPage = () => {
       const response = await Digit.UserService.validateOtp(payload);
 
       if (!response || (typeof response === "object" && Object.keys(response).length === 0)) {
-        throw new Error("OTP validation unsuccessful");
+        throw new Error(t("WS_NEW_CONNECTION_OTP_VALIDATION_FAILED", "OTP validation unsuccessful"));
       }
 
       // If the API responds with 200 OK but includes an error payload:
       if (response?.error || response?.data?.error) {
         const errObj = response?.error || response?.data?.error;
-        throw new Error(errObj?.fields?.[0]?.message || errObj?.message || "Failed to verify OTP");
+        throw new Error(errObj?.fields?.[0]?.message || errObj?.message || t("WS_NEW_CONNECTION_OTP_VERIFY_FAILED", "Failed to verify OTP"));
       }
       if (response?.Errors || response?.data?.Errors) {
         const errObj = response?.Errors || response?.data?.Errors;
-        throw new Error(errObj?.[0]?.message || "Failed to verify OTP");
+        throw new Error(errObj?.[0]?.message || t("WS_NEW_CONNECTION_OTP_VERIFY_FAILED", "Failed to verify OTP"));
       }
 
       setIsOtpVerifying(false);
-      setShowToast({ key: "success", message: t("OTP verified successfully!"), duration: 5000 });
+      setShowToast({ key: "success", message: t("WS_NEW_CONNECTION_OTP_VERIFIED", "OTP verified successfully!"), duration: 5000 });
       setShowOtpVerification(false);
       setIsMobileVerified(true);
       setTimeLeft(0);
@@ -522,7 +522,7 @@ const WSInfoPage = () => {
       }
     } catch (err) {
       setIsOtpVerifying(false);
-      let errMsg = err.message || t("Failed to verify OTP");
+      let errMsg = err.message || t("WS_NEW_CONNECTION_OTP_VERIFY_FAILED", "Failed to verify OTP");
       if (err?.response?.data?.error) {
         errMsg = err.response.data.error?.fields?.[0]?.message || err.response.data.error?.message || errMsg;
       } else if (err?.response?.data?.Errors) {
@@ -596,12 +596,12 @@ const WSInfoPage = () => {
     if (!hasRainWater) {
       extraDocs.push({
         code: "OWNER.RAIN_WATER_HARVESTING_CERTIFICATE",
-        i18nKey: "Rain Water Harvesting Certificate",
+        i18nKey: t("WS_NEW_CONNECTION_DOC_RWH", "Rain Water Harvesting Certificate"),
         required: false,
         dropdownData: [
           {
             code: "RAIN_WATER_HARVESTING_CERTIFICATE",
-            i18nKey: "Rain Water Harvesting Certificate (Required if applicable)",
+            i18nKey: t("WS_NEW_CONNECTION_DOC_RWH_OPTION", "Rain Water Harvesting Certificate (Required if applicable)"),
           },
         ],
       });
@@ -609,12 +609,12 @@ const WSInfoPage = () => {
     if (!hasStp) {
       extraDocs.push({
         code: "OWNER.STP_CERTIFICATE",
-        i18nKey: "Sewage Treatment Plant (STP) Certificate",
+        i18nKey: t("WS_NEW_CONNECTION_DOC_STP", "Sewage Treatment Plant (STP) Certificate"),
         required: false,
         dropdownData: [
           {
             code: "STP_CERTIFICATE",
-            i18nKey: "STP Certificate (Required if applicable)",
+            i18nKey: t("WS_NEW_CONNECTION_DOC_STP_OPTION", "STP Certificate (Required if applicable)"),
           },
         ],
       });
@@ -622,12 +622,12 @@ const WSInfoPage = () => {
     if (!hasEmployeeId) {
       extraDocs.push({
         code: "OWNER.DJB_EMPLOYEE_ID",
-        i18nKey: "DJB Employee ID",
+        i18nKey: t("WS_NEW_CONNECTION_DOC_EMPLOYEE_ID", "DJB Employee ID"),
         required: false,
         dropdownData: [
           {
             code: "DJB_EMPLOYEE_ID",
-            i18nKey: "Employee ID Document (Required for DJB Employees)",
+            i18nKey: t("WS_NEW_CONNECTION_DOC_EMPLOYEE_ID_OPTION", "Employee ID Document (Required for DJB Employees)"),
           },
         ],
       });
@@ -644,7 +644,7 @@ const WSInfoPage = () => {
       });
       return { ...doc, options, isMandatory: Boolean(doc?.required) && !isOther };
     });
-  }, [wsDocs]);
+  }, [wsDocs, t]);
 
   const requiredDocuments = documents.filter((doc) => doc.isMandatory);
   const optionalDocuments = documents.filter((doc) => !doc.isMandatory);
@@ -770,7 +770,7 @@ const WSInfoPage = () => {
             <div className="new-connection-fields">
               <div>
                 <label className="mutation-start-label" htmlFor="ws-info-mobile">
-                  {t("Registered Mobile Number")}
+                  {t("WS_MUTATION_REGISTERED_MOBILE_NUMBER", "Registered Mobile Number")}
                 </label>
                 <div className="new-connection-mobile">
                   <TextInput
@@ -785,7 +785,7 @@ const WSInfoPage = () => {
                   />
                   {searchMobileNumber?.length === 10 && !isMobileVerified && !showOtpVerification && (
                     <button type="button" className="mutation-button" onClick={handleSendOtp} disabled={isOtpSending}>
-                      {isOtpSending ? t("Sending...") : t("Send OTP")}
+                      {isOtpSending ? t("WS_COMMON_SENDING", "Sending...") : t("WS_COMMON_SEND_OTP", "Send OTP")}
                     </button>
                   )}
                 </div>
@@ -805,7 +805,7 @@ const WSInfoPage = () => {
                     isMandatory={false}
                     name="propertyAddress"
                     value={propertyAddressDisplay}
-                    placeholder={isMobileVerified ? t("Property Address") : t("WS_NEW_CONNECTION_PROPERTY_HINT", "Shown after the OTP is verified")}
+                    placeholder={isMobileVerified ? t("WS_PROPERTY_ADDRESS_LABEL", "Property Address") : t("WS_NEW_CONNECTION_PROPERTY_HINT", "Shown after the OTP is verified")}
                     disabled={true}
                   />
                 )}
@@ -816,16 +816,16 @@ const WSInfoPage = () => {
               <div className="mutation-notice">
                 <div className="mutation-notice-title">{t("WS_NEW_CONNECTION_ENTER_OTP", "Enter the OTP")}</div>
                 <div className="mutation-notice-subtitle">
-                  {t("Enter the 6-digit OTP sent to")} <strong>{getMaskedPhone(searchMobileNumber)}</strong>
+                  {t("WS_NEW_CONNECTION_OTP_SENT_TO", "Enter the 6-digit OTP sent to")} <strong>{getMaskedPhone(searchMobileNumber)}</strong>
                 </div>
                 <div className="new-connection-otp">
                   <OTPInput length={6} onChange={setOtp} value={otp} />
                   <div className="new-connection-otp-actions">
                     <button type="button" className="mutation-button" onClick={handleVerifyOtp} disabled={otp.length < 6 || isOtpVerifying}>
-                      {isOtpVerifying ? t("Verifying...") : t("Verify OTP")}
+                      {isOtpVerifying ? t("WS_COMMON_VERIFYING", "Verifying...") : t("WS_COMMON_VERIFY_OTP", "Verify OTP")}
                     </button>
                     <button type="button" className="mutation-link-button" onClick={handleSendOtp} disabled={timeLeft > 0 || isOtpSending}>
-                      {timeLeft > 0 ? `${t("WS_NEW_CONNECTION_RESEND_IN", "Resend OTP in")} ${getResendTime(timeLeft)}` : t("Resend OTP")}
+                      {timeLeft > 0 ? `${t("WS_NEW_CONNECTION_RESEND_IN", "Resend OTP in")} ${getResendTime(timeLeft)}` : t("WS_RESEND_OTP", "Resend OTP")}
                     </button>
                   </div>
                 </div>

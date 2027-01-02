@@ -179,7 +179,7 @@ const VerificationModeSelection = ({
       if (!silent) {
         setShowToast({
           key: "error",
-          message: t("No registered mobile number was found for the existing consumer"),
+          message: t("WS_MUTATION_EXISTING_MOBILE_MISSING", "No registered mobile number was found for the existing consumer"),
         });
       }
       return;
@@ -210,13 +210,13 @@ const VerificationModeSelection = ({
         setExistingTimeLeft(30);
         setShowToast({
           key: "success",
-          message: t("OTP sent to the existing consumer's registered mobile number."),
+          message: t("WS_MUTATION_EXISTING_OTP_SENT", "OTP sent to the existing consumer's registered mobile number."),
         });
       } else {
         setWithoutOtpNotified(true);
         setShowToast({
           key: "success",
-          message: t("OTP sent to the existing consumer's registered mobile number."),
+          message: t("WS_MUTATION_EXISTING_OTP_SENT", "OTP sent to the existing consumer's registered mobile number."),
         });
       }
     } catch (err) {
@@ -224,7 +224,7 @@ const VerificationModeSelection = ({
         setIsSendingExistingOtp(false);
         setShowToast({
           key: "error",
-          message: err?.response?.data?.Errors?.[0]?.message || err?.message || t("We could not send the OTP to the existing consumer. Please try again."),
+          message: err?.response?.data?.Errors?.[0]?.message || err?.message || t("WS_MUTATION_EXISTING_OTP_SEND_FAILED", "We could not send the OTP to the existing consumer. Please try again."),
         });
       }
     }
@@ -236,7 +236,7 @@ const VerificationModeSelection = ({
     if (!newOwnerMobileNumber || newOwnerMobileNumber.length < 10) {
       setShowToast({
         key: "error",
-        message: t("No valid mobile number was found for the new consumer"),
+        message: t("WS_MUTATION_NEW_MOBILE_MISSING", "No valid mobile number was found for the new consumer"),
       });
       return;
     }
@@ -263,13 +263,13 @@ const VerificationModeSelection = ({
       setNewTimeLeft(30);
       setShowToast({
         key: "success",
-        message: t("OTP sent to the new consumer's mobile number."),
+        message: t("WS_MUTATION_NEW_OTP_SENT", "OTP sent to the new consumer's mobile number."),
       });
     } catch (err) {
       setIsSendingNewOtp(false);
       setShowToast({
         key: "error",
-        message: err?.response?.data?.Errors?.[0]?.message || err?.message || t("We could not send the OTP to the new consumer. Please try again."),
+        message: err?.response?.data?.Errors?.[0]?.message || err?.message || t("WS_MUTATION_NEW_OTP_SEND_FAILED", "We could not send the OTP to the new consumer. Please try again."),
       });
     }
   };
@@ -278,7 +278,7 @@ const VerificationModeSelection = ({
     if (!newOwnerEmailAddress) {
       setShowToast({
         key: "error",
-        message: t("No valid email address was found for the new consumer"),
+        message: t("WS_MUTATION_EMAIL_MISSING", "No valid email address was found for the new consumer"),
       });
       return;
     }
@@ -305,13 +305,13 @@ const VerificationModeSelection = ({
       setEmailTimeLeft(30);
       setShowToast({
         key: "success",
-        message: t("OTP sent to the new consumer's email address."),
+        message: t("WS_MUTATION_EMAIL_OTP_SENT", "OTP sent to the new consumer's email address."),
       });
     } catch (err) {
       setIsSendingEmailOtp(false);
       setShowToast({
         key: "error",
-        message: err?.response?.data?.Errors?.[0]?.message || err?.message || t("We could not send the OTP to the email address. Please try again."),
+        message: err?.response?.data?.Errors?.[0]?.message || err?.message || t("WS_MUTATION_EMAIL_OTP_SEND_FAILED", "We could not send the OTP to the email address. Please try again."),
       });
     }
   };
@@ -340,25 +340,25 @@ const VerificationModeSelection = ({
 
   const validateOtpResponse = (res) => {
     if (!res || (typeof res === "object" && Object.keys(res).length === 0)) {
-      throw new Error(t("The OTP is not correct"));
+      throw new Error(t("WS_MUTATION_OTP_INCORRECT", "The OTP is not correct"));
     }
     if (res?.error || res?.data?.error) {
       const errObj = res?.error || res?.data?.error;
-      throw new Error(errObj?.fields?.[0]?.message || errObj?.message || t("We could not verify the OTP"));
+      throw new Error(errObj?.fields?.[0]?.message || errObj?.message || t("WS_MUTATION_OTP_VERIFY_FAILED", "We could not verify the OTP"));
     }
     if (res?.Errors || res?.data?.Errors) {
       const errObj = res?.Errors || res?.data?.Errors;
-      throw new Error(errObj?.[0]?.message || t("We could not verify the OTP"));
+      throw new Error(errObj?.[0]?.message || t("WS_MUTATION_OTP_VERIFY_FAILED", "We could not verify the OTP"));
     }
     if (res?.isSuccessful === false || res?.successful === false) {
-      throw new Error(t("Invalid OTP"));
+      throw new Error(t("WS_MUTATION_OTP_INVALID", "Invalid OTP"));
     }
   };
 
   const handleVerifyExistingOtp = async (e) => {
     if (e?.preventDefault) e.preventDefault();
     if (!existingOtp || existingOtp.length < 6) {
-      setShowToast({ key: "warning", message: t("Please enter a valid 6-digit OTP") });
+      setShowToast({ key: "warning", message: t("WS_MUTATION_OTP_REQUIRED", "Please enter a valid 6-digit OTP") });
       return;
     }
 
@@ -379,7 +379,7 @@ const VerificationModeSelection = ({
       validateOtpResponse(res);
       setIsVerifyingExisting(false);
       setIsExistingOtpVerified(true);
-      setShowToast({ key: "success", message: t("The existing consumer's mobile number is verified.") });
+      setShowToast({ key: "success", message: t("WS_MUTATION_EXISTING_MOBILE_VERIFIED", "The existing consumer's mobile number is verified.") });
     } catch (err) {
       setIsVerifyingExisting(false);
       const errMsg =
@@ -387,7 +387,7 @@ const VerificationModeSelection = ({
         err?.response?.data?.error?.message ||
         err?.response?.data?.Errors?.[0]?.message ||
         err?.message ||
-        t("The existing consumer's OTP is not correct");
+        t("WS_MUTATION_EXISTING_OTP_INCORRECT", "The existing consumer's OTP is not correct");
       setOtpErrorExisting(errMsg);
       setShowToast({ key: "error", message: errMsg });
     }
@@ -396,7 +396,7 @@ const VerificationModeSelection = ({
   const handleVerifyNewOtp = async (e) => {
     if (e?.preventDefault) e.preventDefault();
     if (!newOtp || newOtp.length < 6) {
-      setShowToast({ key: "warning", message: t("Please enter a valid 6-digit OTP") });
+      setShowToast({ key: "warning", message: t("WS_MUTATION_OTP_REQUIRED", "Please enter a valid 6-digit OTP") });
       return;
     }
 
@@ -417,7 +417,7 @@ const VerificationModeSelection = ({
       validateOtpResponse(res);
       setIsVerifyingNew(false);
       setIsNewOtpVerified(true);
-      setShowToast({ key: "success", message: t("The new consumer's mobile number is verified.") });
+      setShowToast({ key: "success", message: t("WS_MUTATION_NEW_MOBILE_VERIFIED", "The new consumer's mobile number is verified.") });
     } catch (err) {
       setIsVerifyingNew(false);
       const errMsg =
@@ -425,7 +425,7 @@ const VerificationModeSelection = ({
         err?.response?.data?.error?.message ||
         err?.response?.data?.Errors?.[0]?.message ||
         err?.message ||
-        t("The new consumer's OTP is not correct");
+        t("WS_MUTATION_NEW_OTP_INCORRECT", "The new consumer's OTP is not correct");
       setOtpErrorNew(errMsg);
       setShowToast({ key: "error", message: errMsg });
     }
@@ -434,7 +434,7 @@ const VerificationModeSelection = ({
   const handleVerifyEmailOtp = async (e) => {
     if (e?.preventDefault) e.preventDefault();
     if (!emailOtp || emailOtp.length < 6) {
-      setShowToast({ key: "warning", message: t("Please enter a valid 6-digit OTP") });
+      setShowToast({ key: "warning", message: t("WS_MUTATION_OTP_REQUIRED", "Please enter a valid 6-digit OTP") });
       return;
     }
 
@@ -454,7 +454,7 @@ const VerificationModeSelection = ({
       validateOtpResponse(res);
       setIsVerifyingEmail(false);
       setIsEmailOtpVerified(true);
-      setShowToast({ key: "success", message: t("The email address is verified.") });
+      setShowToast({ key: "success", message: t("WS_MUTATION_EMAIL_ADDRESS_VERIFIED", "The email address is verified.") });
     } catch (err) {
       setIsVerifyingEmail(false);
       const errMsg =
@@ -462,7 +462,7 @@ const VerificationModeSelection = ({
         err?.response?.data?.error?.message ||
         err?.response?.data?.Errors?.[0]?.message ||
         err?.message ||
-        t("The email OTP is not correct");
+        t("WS_MUTATION_EMAIL_OTP_INCORRECT", "The email OTP is not correct");
       setOtpErrorEmail(errMsg);
       setShowToast({ key: "error", message: errMsg });
     }
@@ -522,20 +522,20 @@ const VerificationModeSelection = ({
         setIsSubmitting(false);
         setShowToast({
           key: "error",
-          message: error?.response?.data?.Errors?.[0]?.message || t("We could not submit the application. Please try again."),
+          message: error?.response?.data?.Errors?.[0]?.message || t("WS_MUTATION_SUBMIT_FAILED", "We could not submit the application. Please try again."),
         });
       },
       onSuccess: (updateData) => {
         setIsSubmitting(false);
         if (updateData instanceof Error || updateData?.isAxiosError || updateData?.response?.data?.Errors) {
           const apiErrors = updateData?.response?.data?.Errors;
-          const errorMessage = apiErrors?.[0]?.message || updateData?.message || t("We could not submit the application. Please try again.");
+          const errorMessage = apiErrors?.[0]?.message || updateData?.message || t("WS_MUTATION_SUBMIT_FAILED", "We could not submit the application. Please try again.");
           setShowToast({ key: "error", message: errorMessage });
           return;
         }
 
         if (updateData?.Errors && updateData.Errors.length > 0) {
-          setShowToast({ key: "error", message: updateData.Errors[0].message || t("We could not submit the application. Please try again.") });
+          setShowToast({ key: "error", message: updateData.Errors[0].message || t("WS_MUTATION_SUBMIT_FAILED", "We could not submit the application. Please try again.") });
           return;
         }
 
@@ -570,7 +570,7 @@ const VerificationModeSelection = ({
   return (
     <Card className="mutation-step-card">
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "16px", flexWrap: "wrap", gap: "8px" }}>
-        <h2 className="mutation-start-title">{t("Verification")}</h2>
+        <h2 className="mutation-start-title">{t("WS_MUTATION_VERIFICATION", "Verification")}</h2>
         {/* {targetAppNo && (
           <span style={{ fontSize: "13px", fontWeight: "600", color: "#1f5fa8", backgroundColor: "#eef6fc", padding: "4px 10px", borderRadius: "4px" }}>
             {t("Application No")}: {targetAppNo}
@@ -587,7 +587,7 @@ const VerificationModeSelection = ({
         }}
       >
         <p style={{ fontSize: isMobileView ? "12px" : "13px", color: "#555", marginBottom: "16px", lineHeight: "1.4" }}>
-          {t("Choose how you want to verify this application.")}
+          {t("WS_MUTATION_CHOOSE_VERIFICATION", "Choose how you want to verify this application.")}
         </p>
 
         {/* Mutually Exclusive Options */}
@@ -628,7 +628,7 @@ const VerificationModeSelection = ({
                     margin: 0,
                   }}
                 >
-                  {t("Verify both mobile numbers")}
+                  {t("WS_MUTATION_VERIFY_BOTH", "Verify both mobile numbers")}
                 </label>
                 <span
                   style={{
@@ -641,12 +641,12 @@ const VerificationModeSelection = ({
                     border: "1px solid #c8e6c9",
                   }}
                 >
-                  {t("Recommended")}
+                  {t("WS_MUTATION_RECOMMENDED", "Recommended")}
                 </span>
               </div>
               <div style={{ fontSize: isMobileView ? "12px" : "13px", color: "#555", marginTop: "4px", lineHeight: "1.4" }}>
                 {t(
-                  "Verify an OTP on the existing consumer's registered mobile number and on the new consumer's mobile number. The name is then changed as soon as the payment is complete.",
+                  "WS_MUTATION_VERIFY_BOTH_TEXT", "Verify an OTP on the existing consumer's registered mobile number and on the new consumer's mobile number. The name is then changed as soon as the payment is complete.",
                 )}
               </div>
             </div>
@@ -688,11 +688,11 @@ const VerificationModeSelection = ({
                   display: "block",
                 }}
               >
-                {t("Verify only the new consumer's mobile number")}
+                {t("WS_MUTATION_VERIFY_NEW_ONLY", "Verify only the new consumer's mobile number")}
               </label>
               <div style={{ fontSize: isMobileView ? "12px" : "13px", color: "#555", marginTop: "4px", lineHeight: "1.4" }}>
                 {t(
-                  "The department inspects and verifies the application after the payment is complete.",
+                  "WS_MUTATION_VERIFY_NEW_ONLY_TEXT", "The department inspects and verifies the application after the payment is complete.",
                 )}
               </div>
             </div>
@@ -713,12 +713,12 @@ const VerificationModeSelection = ({
           >
             <div style={{ marginBottom: "14px" }}>
               <h4 style={{ fontSize: isMobileView ? "14px" : "15px", fontWeight: "bold", color: "#1f5fa8", margin: 0 }}>
-                {t("Verify Both Mobile Numbers")}
+                {t("WS_MUTATION_VERIFY_BOTH_TITLE", "Verify Both Mobile Numbers")}
               </h4>
               <p style={{ fontSize: isMobileView ? "12px" : "12px", color: "#666", margin: "4px 0 0 0" }}>
                 {hasEmail
-                  ? t("Verify both mobile numbers to submit the application. Email verification is optional.")
-                  : t("Verify both mobile numbers to submit the application.")}
+                  ? t("WS_MUTATION_VERIFY_BOTH_EMAIL_HINT", "Verify both mobile numbers to submit the application. Email verification is optional.")
+                  : t("WS_MUTATION_VERIFY_BOTH_HINT", "Verify both mobile numbers to submit the application.")}
               </p>
             </div>
 
@@ -742,7 +742,7 @@ const VerificationModeSelection = ({
               >
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "4px 8px", marginBottom: "6px" }}>
                   <div style={{ fontWeight: "bold", fontSize: isMobileView ? "12px" : "13px", color: "#333" }}>
-                    1. {t("Existing Consumer Mobile")}
+                    1. {t("WS_MUTATION_EXISTING_MOBILE", "Existing Consumer Mobile")}
                   </div>
                   {isExistingOtpVerified && (
                     <span
@@ -755,12 +755,12 @@ const VerificationModeSelection = ({
                         borderRadius: "12px",
                       }}
                     >
-                      ✓ {t("Verified")}
+                      ✓ {t("WS_MUTATION_VERIFIED", "Verified")}
                     </span>
                   )}
                 </div>
                 <div style={{ fontSize: isMobileView ? "12px" : "12px", color: "#666", marginBottom: "10px" }}>
-                  {t("Registered Mobile")}: <strong>+91 {oldPhone}</strong>
+                  {t("WS_MUTATION_REGISTERED_MOBILE", "Registered Mobile")}: <strong>+91 {oldPhone}</strong>
                 </div>
 
                 {isExistingOtpVerified ? (
@@ -774,12 +774,12 @@ const VerificationModeSelection = ({
                       fontWeight: "600",
                     }}
                   >
-                    ✓ {t("Mobile number verified")}
+                    ✓ {t("WS_MUTATION_MOBILE_VERIFIED", "Mobile number verified")}
                   </div>
                 ) : !existingOtpSent ? (
                   <div>
                     <p style={{ fontSize: isMobileView ? "12px" : "12px", color: "#555", margin: "0 0 10px 0" }}>
-                      {t("We will send a 6-digit OTP to the existing consumer's number.")}
+                      {t("WS_MUTATION_EXISTING_OTP_HINT", "We will send a 6-digit OTP to the existing consumer's number.")}
                     </p>
                     <button
                       type="button"
@@ -787,7 +787,7 @@ const VerificationModeSelection = ({
                       disabled={isSendingExistingOtp}
                       className="mutation-button"
                     >
-                      {isSendingExistingOtp ? t("Sending OTP...") : t("Send OTP")}
+                      {isSendingExistingOtp ? t("WS_MUTATION_SENDING_OTP", "Sending OTP...") : t("WS_COMMON_SEND_OTP", "Send OTP")}
                     </button>
                   </div>
                 ) : (
@@ -803,7 +803,7 @@ const VerificationModeSelection = ({
                           onKeyPress={(e) => {
                             if (e.key === "Enter") handleVerifyExistingOtp(e);
                           }}
-                          placeholder={t("Enter 6-digit OTP")}
+                          placeholder={t("WS_MUTATION_ENTER_OTP", "Enter 6-digit OTP")}
                           maxLength={6}
                           style={{ width: "100%", letterSpacing: "2px", fontWeight: "bold" }}
                           disabled={isVerifyingExisting}
@@ -815,7 +815,7 @@ const VerificationModeSelection = ({
                         disabled={isVerifyingExisting || existingOtp.length < 6}
                         className="mutation-button"
                       >
-                        {isVerifyingExisting ? t("Verifying...") : t("Verify")}
+                        {isVerifyingExisting ? t("WS_COMMON_VERIFYING", "Verifying...") : t("WS_MUTATION_VERIFY", "Verify")}
                       </button>
                     </div>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "8px" }}>
@@ -827,10 +827,10 @@ const VerificationModeSelection = ({
                         className="mutation-link-button"
                       >
                         {isSendingExistingOtp
-                          ? t("Sending OTP...")
+                          ? t("WS_MUTATION_SENDING_OTP", "Sending OTP...")
                           : existingTimeLeft > 0
-                            ? `${t("Resend OTP")} (${existingTimeLeft}s)`
-                            : t("Resend OTP")}
+                            ? `${t("WS_RESEND_OTP", "Resend OTP")} (${existingTimeLeft}s)`
+                            : t("WS_RESEND_OTP", "Resend OTP")}
                       </button>
                     </div>
                   </div>
@@ -847,7 +847,7 @@ const VerificationModeSelection = ({
                 }}
               >
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "4px 8px", marginBottom: "6px" }}>
-                  <div style={{ fontWeight: "bold", fontSize: isMobileView ? "12px" : "13px", color: "#333" }}>2. {t("New Consumer Mobile")}</div>
+                  <div style={{ fontWeight: "bold", fontSize: isMobileView ? "12px" : "13px", color: "#333" }}>2. {t("WS_MUTATION_NEW_MOBILE", "New Consumer Mobile")}</div>
                   {isNewOtpVerified && (
                     <span
                       style={{
@@ -859,12 +859,12 @@ const VerificationModeSelection = ({
                         borderRadius: "12px",
                       }}
                     >
-                      ✓ {t("Verified")}
+                      ✓ {t("WS_MUTATION_VERIFIED", "Verified")}
                     </span>
                   )}
                 </div>
                 <div style={{ fontSize: isMobileView ? "12px" : "12px", color: "#666", marginBottom: "10px" }}>
-                  {t("Mobile")}: <strong>+91 {getMaskedPhone(newOwnerMobileNumber)}</strong>
+                  {t("WS_MUTATION_MOBILE", "Mobile")}: <strong>+91 {getMaskedPhone(newOwnerMobileNumber)}</strong>
                 </div>
 
                 {isNewOtpVerified ? (
@@ -878,12 +878,12 @@ const VerificationModeSelection = ({
                       fontWeight: "600",
                     }}
                   >
-                    ✓ {t("Mobile number verified")}
+                    ✓ {t("WS_MUTATION_MOBILE_VERIFIED", "Mobile number verified")}
                   </div>
                 ) : !newOtpSent ? (
                   <div>
                     <p style={{ fontSize: isMobileView ? "12px" : "12px", color: "#555", margin: "0 0 10px 0" }}>
-                      {t("We will send a 6-digit OTP to the new consumer's number.")}
+                      {t("WS_MUTATION_NEW_OTP_HINT", "We will send a 6-digit OTP to the new consumer's number.")}
                     </p>
                     <button
                       type="button"
@@ -891,7 +891,7 @@ const VerificationModeSelection = ({
                       disabled={isSendingNewOtp}
                       className="mutation-button"
                     >
-                      {isSendingNewOtp ? t("Sending OTP...") : t("Send OTP")}
+                      {isSendingNewOtp ? t("WS_MUTATION_SENDING_OTP", "Sending OTP...") : t("WS_COMMON_SEND_OTP", "Send OTP")}
                     </button>
                   </div>
                 ) : (
@@ -907,7 +907,7 @@ const VerificationModeSelection = ({
                           onKeyPress={(e) => {
                             if (e.key === "Enter") handleVerifyNewOtp(e);
                           }}
-                          placeholder={t("Enter 6-digit OTP")}
+                          placeholder={t("WS_MUTATION_ENTER_OTP", "Enter 6-digit OTP")}
                           maxLength={6}
                           style={{ width: "100%", letterSpacing: "2px", fontWeight: "bold" }}
                           disabled={isVerifyingNew}
@@ -919,7 +919,7 @@ const VerificationModeSelection = ({
                         disabled={isVerifyingNew || newOtp.length < 6}
                         className="mutation-button"
                       >
-                        {isVerifyingNew ? t("Verifying...") : t("Verify")}
+                        {isVerifyingNew ? t("WS_COMMON_VERIFYING", "Verifying...") : t("WS_MUTATION_VERIFY", "Verify")}
                       </button>
                     </div>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "8px" }}>
@@ -930,7 +930,7 @@ const VerificationModeSelection = ({
                         disabled={isSendingNewOtp || newTimeLeft > 0}
                         className="mutation-link-button"
                       >
-                        {isSendingNewOtp ? t("Sending OTP...") : newTimeLeft > 0 ? `${t("Resend OTP")} (${newTimeLeft}s)` : t("Resend OTP")}
+                        {isSendingNewOtp ? t("WS_MUTATION_SENDING_OTP", "Sending OTP...") : newTimeLeft > 0 ? `${t("WS_RESEND_OTP", "Resend OTP")} (${newTimeLeft}s)` : t("WS_RESEND_OTP", "Resend OTP")}
                       </button>
                     </div>
                   </div>
@@ -949,7 +949,7 @@ const VerificationModeSelection = ({
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "4px 8px", marginBottom: "6px" }}>
                     <div style={{ fontWeight: "bold", fontSize: isMobileView ? "12px" : "13px", color: "#333" }}>
-                      3. {t("New Consumer Email")} <span style={{ fontWeight: "normal", color: "#666" }}>({t("Optional")})</span>
+                      3. {t("WS_MUTATION_NEW_EMAIL", "New Consumer Email")} <span style={{ fontWeight: "normal", color: "#666" }}>({t("WS_COMMON_OPTIONAL", "Optional")})</span>
                     </div>
                     {isEmailOtpVerified && (
                       <span
@@ -962,12 +962,12 @@ const VerificationModeSelection = ({
                           borderRadius: "12px",
                         }}
                       >
-                        ✓ {t("Verified")}
+                        ✓ {t("WS_MUTATION_VERIFIED", "Verified")}
                       </span>
                     )}
                   </div>
                   <div style={{ fontSize: isMobileView ? "12px" : "12px", color: "#666", marginBottom: "10px", wordBreak: "break-all" }}>
-                    {t("Email")}: <strong>{newOwnerEmailAddress}</strong>
+                    {t("CORE_COMMON_PROFILE_EMAIL", "Email")}: <strong>{newOwnerEmailAddress}</strong>
                   </div>
 
                   {isEmailOtpVerified ? (
@@ -981,12 +981,12 @@ const VerificationModeSelection = ({
                         fontWeight: "600",
                       }}
                     >
-                      ✓ {t("Email verified")}
+                      ✓ {t("WS_MUTATION_EMAIL_VERIFIED", "Email verified")}
                     </div>
                   ) : !emailOtpSent ? (
                     <div>
                       <p style={{ fontSize: isMobileView ? "12px" : "12px", color: "#555", margin: "0 0 10px 0" }}>
-                        {t("We will send a 6-digit OTP to the new consumer's email address.")}
+                        {t("WS_MUTATION_EMAIL_OTP_HINT", "We will send a 6-digit OTP to the new consumer's email address.")}
                       </p>
                       <button
                         type="button"
@@ -994,7 +994,7 @@ const VerificationModeSelection = ({
                         disabled={isSendingEmailOtp}
                         className="mutation-button"
                       >
-                        {isSendingEmailOtp ? t("Sending OTP...") : t("Send OTP")}
+                        {isSendingEmailOtp ? t("WS_MUTATION_SENDING_OTP", "Sending OTP...") : t("WS_COMMON_SEND_OTP", "Send OTP")}
                       </button>
                     </div>
                   ) : (
@@ -1010,7 +1010,7 @@ const VerificationModeSelection = ({
                             onKeyPress={(e) => {
                               if (e.key === "Enter") handleVerifyEmailOtp(e);
                             }}
-                            placeholder={t("Enter 6-digit OTP")}
+                            placeholder={t("WS_MUTATION_ENTER_OTP", "Enter 6-digit OTP")}
                             maxLength={6}
                             style={{ width: "100%", letterSpacing: "2px", fontWeight: "bold" }}
                             disabled={isVerifyingEmail}
@@ -1022,7 +1022,7 @@ const VerificationModeSelection = ({
                           disabled={isVerifyingEmail || emailOtp.length < 6}
                           className="mutation-button"
                         >
-                          {isVerifyingEmail ? t("Verifying...") : t("Verify")}
+                          {isVerifyingEmail ? t("WS_COMMON_VERIFYING", "Verifying...") : t("WS_MUTATION_VERIFY", "Verify")}
                         </button>
                       </div>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "8px" }}>
@@ -1033,7 +1033,7 @@ const VerificationModeSelection = ({
                           disabled={isSendingEmailOtp || emailTimeLeft > 0}
                           className="mutation-link-button"
                         >
-                          {isSendingEmailOtp ? t("Sending OTP...") : emailTimeLeft > 0 ? `${t("Resend OTP")} (${emailTimeLeft}s)` : t("Resend OTP")}
+                          {isSendingEmailOtp ? t("WS_MUTATION_SENDING_OTP", "Sending OTP...") : emailTimeLeft > 0 ? `${t("WS_RESEND_OTP", "Resend OTP")} (${emailTimeLeft}s)` : t("WS_RESEND_OTP", "Resend OTP")}
                         </button>
                       </div>
                     </div>
@@ -1057,7 +1057,7 @@ const VerificationModeSelection = ({
               >
                 <span style={{ color: "#2e7d32", fontSize: "16px", fontWeight: "bold" }}>✓</span>
                 <span style={{ color: "#1b5e20", fontSize: isMobileView ? "12px" : "13px", fontWeight: "600" }}>
-                  {t("Both mobile numbers are verified. You can now submit the application.")}
+                  {t("WS_MUTATION_BOTH_VERIFIED", "Both mobile numbers are verified. You can now submit the application.")}
                 </span>
               </div>
             ) : (
@@ -1073,7 +1073,7 @@ const VerificationModeSelection = ({
                 }}
               >
                 <span style={{ color: "#856404", fontSize: isMobileView ? "12px" : "13px" }}>
-                  {t("Verify both mobile numbers before you submit the application.")}
+                  {t("WS_MUTATION_VERIFY_BOTH_FIRST", "Verify both mobile numbers before you submit the application.")}
                 </span>
               </div>
             )}
@@ -1094,12 +1094,12 @@ const VerificationModeSelection = ({
           >
             <div style={{ marginBottom: "14px" }}>
               <h4 style={{ fontSize: isMobileView ? "14px" : "15px", fontWeight: "bold", color: "#1f5fa8", margin: 0 }}>
-                {t("Verify the New Consumer")}
+                {t("WS_MUTATION_VERIFY_NEW_TITLE", "Verify the New Consumer")}
               </h4>
               <p style={{ fontSize: isMobileView ? "12px" : "12px", color: "#666", margin: "4px 0 0 0" }}>
                 {hasEmail
-                  ? t("Verify the new consumer's mobile number to submit the application. Email verification is optional.")
-                  : t("Verify the new consumer's mobile number to submit the application.")}
+                  ? t("WS_MUTATION_VERIFY_NEW_EMAIL_HINT", "Verify the new consumer's mobile number to submit the application. Email verification is optional.")
+                  : t("WS_MUTATION_VERIFY_NEW_HINT", "Verify the new consumer's mobile number to submit the application.")}
               </p>
             </div>
 
@@ -1120,7 +1120,7 @@ const VerificationModeSelection = ({
                 }}
               >
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "4px 8px", marginBottom: "6px" }}>
-                  <div style={{ fontWeight: "bold", fontSize: isMobileView ? "12px" : "13px", color: "#333" }}>{t("New Consumer Mobile")}</div>
+                  <div style={{ fontWeight: "bold", fontSize: isMobileView ? "12px" : "13px", color: "#333" }}>{t("WS_MUTATION_NEW_MOBILE", "New Consumer Mobile")}</div>
                   {isNewOtpVerified && (
                     <span
                       style={{
@@ -1132,12 +1132,12 @@ const VerificationModeSelection = ({
                         borderRadius: "12px",
                       }}
                     >
-                      ✓ {t("Verified")}
+                      ✓ {t("WS_MUTATION_VERIFIED", "Verified")}
                     </span>
                   )}
                 </div>
                 <div style={{ fontSize: isMobileView ? "12px" : "12px", color: "#666", marginBottom: "10px" }}>
-                  {t("Mobile")}: <strong>+91 {getMaskedPhone(newOwnerMobileNumber)}</strong>
+                  {t("WS_MUTATION_MOBILE", "Mobile")}: <strong>+91 {getMaskedPhone(newOwnerMobileNumber)}</strong>
                 </div>
 
                 {isNewOtpVerified ? (
@@ -1151,12 +1151,12 @@ const VerificationModeSelection = ({
                       fontWeight: "600",
                     }}
                   >
-                    ✓ {t("Mobile number verified")}
+                    ✓ {t("WS_MUTATION_MOBILE_VERIFIED", "Mobile number verified")}
                   </div>
                 ) : !newOtpSent ? (
                   <div>
                     <p style={{ fontSize: isMobileView ? "12px" : "12px", color: "#555", margin: "0 0 10px 0" }}>
-                      {t("We will send a 6-digit OTP to the new consumer's number.")}
+                      {t("WS_MUTATION_NEW_OTP_HINT", "We will send a 6-digit OTP to the new consumer's number.")}
                     </p>
                     <button
                       type="button"
@@ -1164,7 +1164,7 @@ const VerificationModeSelection = ({
                       disabled={isSendingNewOtp}
                       className="mutation-button"
                     >
-                      {isSendingNewOtp ? t("Sending OTP...") : t("Send OTP")}
+                      {isSendingNewOtp ? t("WS_MUTATION_SENDING_OTP", "Sending OTP...") : t("WS_COMMON_SEND_OTP", "Send OTP")}
                     </button>
                   </div>
                 ) : (
@@ -1180,7 +1180,7 @@ const VerificationModeSelection = ({
                           onKeyPress={(e) => {
                             if (e.key === "Enter") handleVerifyNewOtp(e);
                           }}
-                          placeholder={t("Enter 6-digit OTP")}
+                          placeholder={t("WS_MUTATION_ENTER_OTP", "Enter 6-digit OTP")}
                           maxLength={6}
                           style={{ width: "100%", letterSpacing: "2px", fontWeight: "bold" }}
                           disabled={isVerifyingNew}
@@ -1192,7 +1192,7 @@ const VerificationModeSelection = ({
                         disabled={isVerifyingNew || newOtp.length < 6}
                         className="mutation-button"
                       >
-                        {isVerifyingNew ? t("Verifying...") : t("Verify")}
+                        {isVerifyingNew ? t("WS_COMMON_VERIFYING", "Verifying...") : t("WS_MUTATION_VERIFY", "Verify")}
                       </button>
                     </div>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "8px" }}>
@@ -1203,7 +1203,7 @@ const VerificationModeSelection = ({
                         disabled={isSendingNewOtp || newTimeLeft > 0}
                         className="mutation-link-button"
                       >
-                        {isSendingNewOtp ? t("Sending OTP...") : newTimeLeft > 0 ? `${t("Resend OTP")} (${newTimeLeft}s)` : t("Resend OTP")}
+                        {isSendingNewOtp ? t("WS_MUTATION_SENDING_OTP", "Sending OTP...") : newTimeLeft > 0 ? `${t("WS_RESEND_OTP", "Resend OTP")} (${newTimeLeft}s)` : t("WS_RESEND_OTP", "Resend OTP")}
                       </button>
                     </div>
                   </div>
@@ -1222,7 +1222,7 @@ const VerificationModeSelection = ({
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "4px 8px", marginBottom: "6px" }}>
                     <div style={{ fontWeight: "bold", fontSize: isMobileView ? "12px" : "13px", color: "#333" }}>
-                      {t("New Consumer Email")} <span style={{ fontWeight: "normal", color: "#666" }}>({t("Optional")})</span>
+                      {t("WS_MUTATION_NEW_EMAIL", "New Consumer Email")} <span style={{ fontWeight: "normal", color: "#666" }}>({t("WS_COMMON_OPTIONAL", "Optional")})</span>
                     </div>
                     {isEmailOtpVerified && (
                       <span
@@ -1235,12 +1235,12 @@ const VerificationModeSelection = ({
                           borderRadius: "12px",
                         }}
                       >
-                        ✓ {t("Verified")}
+                        ✓ {t("WS_MUTATION_VERIFIED", "Verified")}
                       </span>
                     )}
                   </div>
                   <div style={{ fontSize: isMobileView ? "12px" : "12px", color: "#666", marginBottom: "10px", wordBreak: "break-all" }}>
-                    {t("Email")}: <strong>{newOwnerEmailAddress}</strong>
+                    {t("CORE_COMMON_PROFILE_EMAIL", "Email")}: <strong>{newOwnerEmailAddress}</strong>
                   </div>
 
                   {isEmailOtpVerified ? (
@@ -1254,12 +1254,12 @@ const VerificationModeSelection = ({
                         fontWeight: "600",
                       }}
                     >
-                      ✓ {t("Email verified")}
+                      ✓ {t("WS_MUTATION_EMAIL_VERIFIED", "Email verified")}
                     </div>
                   ) : !emailOtpSent ? (
                     <div>
                       <p style={{ fontSize: isMobileView ? "12px" : "12px", color: "#555", margin: "0 0 10px 0" }}>
-                        {t("We will send a 6-digit OTP to the new consumer's email address.")}
+                        {t("WS_MUTATION_EMAIL_OTP_HINT", "We will send a 6-digit OTP to the new consumer's email address.")}
                       </p>
                       <button
                         type="button"
@@ -1267,7 +1267,7 @@ const VerificationModeSelection = ({
                         disabled={isSendingEmailOtp}
                         className="mutation-button"
                       >
-                        {isSendingEmailOtp ? t("Sending OTP...") : t("Send OTP")}
+                        {isSendingEmailOtp ? t("WS_MUTATION_SENDING_OTP", "Sending OTP...") : t("WS_COMMON_SEND_OTP", "Send OTP")}
                       </button>
                     </div>
                   ) : (
@@ -1283,7 +1283,7 @@ const VerificationModeSelection = ({
                             onKeyPress={(e) => {
                               if (e.key === "Enter") handleVerifyEmailOtp(e);
                             }}
-                            placeholder={t("Enter 6-digit OTP")}
+                            placeholder={t("WS_MUTATION_ENTER_OTP", "Enter 6-digit OTP")}
                             maxLength={6}
                             style={{ width: "100%", letterSpacing: "2px", fontWeight: "bold" }}
                             disabled={isVerifyingEmail}
@@ -1295,7 +1295,7 @@ const VerificationModeSelection = ({
                           disabled={isVerifyingEmail || emailOtp.length < 6}
                           className="mutation-button"
                         >
-                          {isVerifyingEmail ? t("Verifying...") : t("Verify")}
+                          {isVerifyingEmail ? t("WS_COMMON_VERIFYING", "Verifying...") : t("WS_MUTATION_VERIFY", "Verify")}
                         </button>
                       </div>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "8px" }}>
@@ -1306,7 +1306,7 @@ const VerificationModeSelection = ({
                           disabled={isSendingEmailOtp || emailTimeLeft > 0}
                           className="mutation-link-button"
                         >
-                          {isSendingEmailOtp ? t("Sending OTP...") : emailTimeLeft > 0 ? `${t("Resend OTP")} (${emailTimeLeft}s)` : t("Resend OTP")}
+                          {isSendingEmailOtp ? t("WS_MUTATION_SENDING_OTP", "Sending OTP...") : emailTimeLeft > 0 ? `${t("WS_RESEND_OTP", "Resend OTP")} (${emailTimeLeft}s)` : t("WS_RESEND_OTP", "Resend OTP")}
                         </button>
                       </div>
                     </div>
@@ -1332,7 +1332,7 @@ const VerificationModeSelection = ({
             }}
           >
             <span style={{ color: "#856404", fontSize: isMobileView ? "12px" : "13px", fontWeight: "500" }}>
-              {t("Please choose one of the two options to continue.")}
+              {t("WS_MUTATION_CHOOSE_ONE", "Please choose one of the two options to continue.")}
             </span>
           </div>
         )}
@@ -1354,7 +1354,7 @@ const VerificationModeSelection = ({
             onClick={onBack}
             className="mutation-button secondary"
           >
-            {t("Back")}
+            {t("CS_COMMON_BACK", "Back")}
           </button>
         ) : (
           <div />
@@ -1365,7 +1365,7 @@ const VerificationModeSelection = ({
           disabled={!canSubmit}
           className="mutation-button"
         >
-          {isSubmitting ? t("Submitting...") : t("Submit Application")}
+          {isSubmitting ? t("WS_COMMON_SUBMITTING", "Submitting...") : t("WS_MUTATION_SUBMIT", "Submit Application")}
         </button>
       </div>
 

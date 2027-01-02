@@ -4,10 +4,6 @@ import { useNavigate } from "react-router-dom";
 
 const RMS_PAYMENT_URL = process.env.REACT_APP_DJB_RMS_PAYMENT_URL || "https://djb.gov.in/DJBRMSPortal/portal/payOnline.html";
 
-const RMS_DUE_BLOCK_MESSAGE = "You cannot apply yet because this connection has pending dues. Please pay the dues and apply again after 24 hours.";
-const RMS_NO_DUES_WAIT_MESSAGE =
-  "This K Number is valid. We are moving its details to the new system. Please come back after 24 hours to apply.";
-
 const Heading = (props) => {
   return <h1 className="heading-m">{props.label}</h1>;
 };
@@ -96,7 +92,13 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
   const kNumberInputRef = useRef(null);
   const [kNumber, setKNumber] = useState(defaultKNumber || "");
   const [isLoading, setIsLoading] = useState(false);
-  const [loadingLabel, setLoadingLabel] = useState("Proceeding...");
+  const getInProgressMessage = (applicationNo, connectionNo) =>
+    t("WS_MUTATION_IN_PROGRESS", {
+      defaultValue: "Application ({APPLICATION}) is already in progress for connection {CONNECTION}. You can apply again after it is complete.",
+      application: applicationNo,
+      connection: connectionNo,
+    });
+  const [loadingLabel, setLoadingLabel] = useState(t("WS_MUTATION_PROCEEDING", "Proceeding..."));
   const [message, setMessage] = useState(null);
   const [showDuesModal, setShowDuesModal] = useState(false);
   const [duesInfo, setDuesInfo] = useState(null);
@@ -145,7 +147,7 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
   const handleSendOtp = async () => {
     const trimmedKNo = String(kNumber || "").trim();
     if (!trimmedKNo) {
-      setMessage({ key: "warning", message: "Please enter the K Number or Connection ID" });
+      setMessage({ key: "warning", message: t("WS_MUTATION_K_NUMBER_REQUIRED", "Please enter the K Number or Connection ID") });
       return;
     }
 
@@ -153,7 +155,7 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
     setDuesInfo(null);
     setShowDuesModal(false);
     setIsLoading(true);
-    setLoadingLabel("Proceeding...");
+    setLoadingLabel(t("WS_MUTATION_PROCEEDING", "Proceeding..."));
 
     try {
       const tenantId = Digit.ULBService.getCurrentTenantId() || "dl";
@@ -172,7 +174,7 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
 
       // 2. Fallback to backend DJB RMS wrapper API (/ws-services/wc/rms/kno/_validate) if not found in UPYOG DB
       if (!connection) {
-        setLoadingLabel("Checking the K Number...");
+        setLoadingLabel(t("WS_MUTATION_CHECKING_K_NUMBER", "Checking the K Number..."));
         let rmsRes = null;
         try {
           rmsRes = await Digit.WSService.validateRmsKno(trimmedKNo, tenantId);
@@ -201,7 +203,7 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
 
         if (!isValidRmsKno || rmsStatus === "INVALID_KNO") {
           setIsLoading(false);
-          setMessage({ key: "error", message: rmsRes?.message || "No active connection was found for this K Number" });
+          setMessage({ key: "error", message: rmsRes?.message || t("WS_MUTATION_CONNECTION_NOT_FOUND", "No active connection was found for this K Number") });
           return;
         }
 
@@ -215,7 +217,7 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
             businessService: "WS",
             amount: null,
             paymentRedirectUrl: rmsRes?.paymentRedirectUrl || RMS_PAYMENT_URL,
-            message: RMS_DUE_BLOCK_MESSAGE,
+            message: t("WS_MUTATION_DUES_MESSAGE", "You cannot apply yet because this connection has pending dues. Please pay the dues and apply again after 24 hours."),
           });
           setShowDuesModal(true);
           return;
@@ -231,7 +233,7 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
             tenantId,
             businessService: "WS",
             amount: null,
-            message: RMS_NO_DUES_WAIT_MESSAGE,
+            message: t("WS_MUTATION_WAIT_MESSAGE", "This K Number is valid. We are moving its details to the new system. Please come back after 24 hours to apply."),
           });
           setShowDuesModal(true);
           return;
@@ -240,7 +242,7 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
         setIsLoading(false);
         setMessage({
           key: "error",
-          message: rmsRes?.message || "Unable to determine payment due status for this K Number. Please try again later.",
+          message: rmsRes?.message || t("WS_MUTATION_DUES_UNKNOWN", "Unable to determine payment due status for this K Number. Please try again later."),
         });
         return;
       }
@@ -268,7 +270,7 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
           setIsLoading(false);
           setMessage({
             key: "error",
-            message: `Application (${pendingStatusApp.applicationNo}) is already in progress for connection ${connection?.connectionNo || trimmedKNo}. You can apply again after it is complete.`,
+            message: getInProgressMessage(pendingStatusApp.applicationNo, connection?.connectionNo || trimmedKNo),
           });
           return;
         }
@@ -307,7 +309,7 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
               setIsLoading(false);
               setMessage({
                 key: "error",
-                message: `Application (${activeProcess.businessId}) is already in progress for connection ${connection?.connectionNo || trimmedKNo}. You can apply again after it is complete.`,
+                message: getInProgressMessage(activeProcess.businessId, connection?.connectionNo || trimmedKNo),
               });
               return;
             }
@@ -321,7 +323,7 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
 
       if (!fetchedMobileNumber || fetchedMobileNumber.length !== 10) {
         setIsLoading(false);
-        setMessage({ key: "error", message: "This connection has no valid registered mobile number" });
+        setMessage({ key: "error", message: t("WS_MUTATION_NO_REGISTERED_MOBILE", "This connection has no valid registered mobile number") });
         return;
       }
 
@@ -354,7 +356,7 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
       onNext({ kNumber, mobileNumber: fetchedMobileNumber, serviceType: detectedServiceType, activeConnection: connection });
     } catch (err) {
       setIsLoading(false);
-      setMessage({ key: "error", message: err?.response?.data?.Errors?.[0]?.message || "We could not search for this connection. Please try again." });
+      setMessage({ key: "error", message: err?.response?.data?.Errors?.[0]?.message || t("WS_MUTATION_SEARCH_FAILED", "We could not search for this connection. Please try again.") });
     }
   };
 
@@ -468,11 +470,11 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
           isRmsNoDues ? (
             <Modal
               open={showDuesModal}
-              headerBarMain={<Heading label="Apply After 24 Hours" />}
+              headerBarMain={<Heading label={t("WS_MUTATION_APPLY_LATER_TITLE", "Apply After 24 Hours")} />}
               headerBarEnd={<CloseBtn onClick={() => setShowDuesModal(false)} />}
               center
               formId="modal-action"
-              actionSingleLabel="Change K Number"
+              actionSingleLabel={t("WS_MUTATION_CHANGE_K_NUMBER", "Change K Number")}
               hideSubmit={true}
               actionSingleSubmit={handleChangeKNumber}
               popupStyles={!isMobileView ? { width: "540px", maxWidth: "92vw" } : { width: "95vw" }}
@@ -508,12 +510,12 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
                   }}
                 >
                   <div>
-                    <div style={{ fontSize: "11px", color: "#64748b", textTransform: "uppercase", fontWeight: "600" }}>K Number</div>
+                    <div style={{ fontSize: "11px", color: "#64748b", textTransform: "uppercase", fontWeight: "600" }}>{t("WS_MUTATION_K_NUMBER", "K Number")}</div>
                     <div style={{ fontSize: "14px", fontWeight: "700", color: "#0f172a", marginTop: "2px" }}>{duesInfo.connectionNo}</div>
                   </div>
                   <div>
-                    <div style={{ fontSize: "11px", color: "#64748b", textTransform: "uppercase", fontWeight: "600" }}>Record Source</div>
-                    <div style={{ fontSize: "14px", fontWeight: "700", color: "#0f172a", marginTop: "2px" }}>Existing Old System</div>
+                    <div style={{ fontSize: "11px", color: "#64748b", textTransform: "uppercase", fontWeight: "600" }}>{t("WS_MUTATION_RECORD_SOURCE", "Record Source")}</div>
+                    <div style={{ fontSize: "14px", fontWeight: "700", color: "#0f172a", marginTop: "2px" }}>{t("WS_MUTATION_OLD_SYSTEM", "Existing Old System")}</div>
                   </div>
                 </div>
               </div>
@@ -521,11 +523,11 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
           ) : isRmsDues ? (
             <Modal
               open={showDuesModal}
-              headerBarMain={<Heading label="Pending Dues Found" />}
+              headerBarMain={<Heading label={t("WS_MUTATION_DUES_TITLE", "Pending dues found")} />}
               headerBarEnd={<CloseBtn onClick={() => setShowDuesModal(false)} />}
               center
               formId="modal-action"
-              actionSingleLabel="Check Due Details & Pay"
+              actionSingleLabel={t("WS_MUTATION_CHECK_DUES", "Check Due Details & Pay")}
               hideSubmit={true}
               actionSingleSubmit={handlePaymentRedirect}
               popupStyles={!isMobileView ? { width: "540px", maxWidth: "92vw" } : { width: "95vw" }}
@@ -561,12 +563,12 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
                   }}
                 >
                   <div>
-                    <div style={{ fontSize: "11px", color: "#64748b", textTransform: "uppercase", fontWeight: "600" }}>K Number</div>
+                    <div style={{ fontSize: "11px", color: "#64748b", textTransform: "uppercase", fontWeight: "600" }}>{t("WS_MUTATION_K_NUMBER", "K Number")}</div>
                     <div style={{ fontSize: "14px", fontWeight: "700", color: "#0f172a", marginTop: "2px" }}>{duesInfo.connectionNo}</div>
                   </div>
                   <div>
-                    <div style={{ fontSize: "11px", color: "#64748b", textTransform: "uppercase", fontWeight: "600" }}>Record Source</div>
-                    <div style={{ fontSize: "14px", fontWeight: "700", color: "#0f172a", marginTop: "2px" }}>Existing Old System</div>
+                    <div style={{ fontSize: "11px", color: "#64748b", textTransform: "uppercase", fontWeight: "600" }}>{t("WS_MUTATION_RECORD_SOURCE", "Record Source")}</div>
+                    <div style={{ fontSize: "14px", fontWeight: "700", color: "#0f172a", marginTop: "2px" }}>{t("WS_MUTATION_OLD_SYSTEM", "Existing Old System")}</div>
                   </div>
                 </div>
               </div>
