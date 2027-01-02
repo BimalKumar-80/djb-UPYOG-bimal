@@ -68,8 +68,7 @@ public class PaymentService {
 			String businessService = paymentRequest.getPayment().getPaymentDetails().get(0).getBusinessService();
 			log.info("Payment request processing in Request Service method for businessService : " + businessService);
 			log.info("consumerCode : " + consumerCode);
-			if(configs.getWtModuleName()
-					.equals(businessService)){
+			if(isWaterTankerPayment(businessService)){
 				String applicationNo = paymentRequest.getPayment().getPaymentDetails().get(0).getBill()
 						.getConsumerCode();
 				log.info("Updating payment status for water tanker booking : " + applicationNo);
@@ -91,6 +90,13 @@ public class PaymentService {
 			log.error("An unexpected exception occurred while processing payment in Request Service : ", e);
 		}
 
+	}
+
+	/**
+	 * The demand of a tanker booking is made with the business service; older ones with the module name
+	 */
+	private boolean isWaterTankerPayment(String businessService) {
+		return configs.getBusinessServiceName().equals(businessService) || configs.getWtModuleName().equals(businessService);
 	}
 
 	/*public State updateWorkflowStatus(PaymentRequest paymentRequest) {
