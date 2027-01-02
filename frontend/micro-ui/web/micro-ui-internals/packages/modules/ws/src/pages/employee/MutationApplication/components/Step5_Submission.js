@@ -170,11 +170,11 @@ const Step5_Submission = ({ applicationNumber, connectionNumber, serviceType, te
             >
               {t("WS_MUTATION_RESUBMITTED_TEXT", "Your name change application is resubmitted.")}
             </h2>
-            <div style={{ color: "#555", marginTop: "4px", fontSize: isMobileView ? "13px" : "14px", wordBreak: "break-all" }}>
+            <div style={{ color: "#555", marginTop: "4px", fontSize: isMobileView ? "13px" : "14px", overflowWrap: "anywhere" }}>
               {t("WS_MUTATION_APPLICATION_NUMBER", "Application Number")}{": "} <strong style={{ color: "#1f5fa8" }}>{applicationNumber}</strong>
             </div>
             {resolvedConnectionNo && (
-              <div style={{ color: "#555", marginTop: "4px", fontSize: isMobileView ? "13px" : "14px", wordBreak: "break-all" }}>
+              <div style={{ color: "#555", marginTop: "4px", fontSize: isMobileView ? "13px" : "14px", overflowWrap: "anywhere" }}>
                 {t("WS_MUTATION_K_NUMBER", "K Number")}{": "} <strong style={{ color: "#1f5fa8" }}>{resolvedConnectionNo}</strong>
               </div>
             )}
@@ -251,11 +251,11 @@ const Step5_Submission = ({ applicationNumber, connectionNumber, serviceType, te
           >
             {t("WS_MUTATION_CREATED_TEXT", "Your name change application is created. Please make the payment.")}
           </h2>
-          <div style={{ color: "#555", marginTop: "4px", fontSize: isMobileView ? "13px" : "14px", wordBreak: "break-all" }}>
+          <div style={{ color: "#555", marginTop: "4px", fontSize: isMobileView ? "13px" : "14px", overflowWrap: "anywhere" }}>
             {t("WS_MUTATION_APPLICATION_NUMBER", "Application Number")}{": "} <strong style={{ color: "#1f5fa8" }}>{applicationNumber}</strong>
           </div>
           {resolvedConnectionNo && (
-            <div style={{ color: "#555", marginTop: "4px", fontSize: isMobileView ? "13px" : "14px", wordBreak: "break-all" }}>
+            <div style={{ color: "#555", marginTop: "4px", fontSize: isMobileView ? "13px" : "14px", overflowWrap: "anywhere" }}>
               {t("WS_MUTATION_K_NUMBER", "K Number")}{": "} <strong style={{ color: "#1f5fa8" }}>{resolvedConnectionNo}</strong>
             </div>
           )}

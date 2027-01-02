@@ -120,10 +120,14 @@ const MutationApplication = () => {
     (!createdMutationApp.applicationStatus || createdMutationApp.applicationStatus === "INITIATED");
 
   // FIX: Airtight check ensuring we are truly in an Edit Flow and not a Create Flow
-  const isEditFlow =
+  const isExistingApplication =
     !!editApplicationNumber &&
     !isNewlyCreatedApp &&
     (!!urlAppNo || workflowData?.businessService === "mutationWSConnection" || workflowData?.action === "SEND_BACK_TO_CITIZEN");
+
+  // Saved but not verified yet: only the verification step is left, there is nothing to resubmit
+  const isVerificationPending = isExistingApplication && workflowData?.state?.applicationStatus === "INITIATED";
+  const isEditFlow = isExistingApplication && !isVerificationPending;
 
   // For searching details: use application number if editing, otherwise use authenticated K Number
   const querySearchParam = isEditFlow ? editApplicationNumber : authKNumber;
@@ -702,6 +706,15 @@ const MutationApplication = () => {
     return <Loader />;
   }
 
+  if (isVerificationPending && currentStep !== 6 && currentStep !== 7) {
+    return (
+      <Navigate
+        to={`${path}/verification?applicationNumber=${encodeURIComponent(editApplicationNumber)}&tenantId=${tenantId}&service=${resolvedServiceType}`}
+        replace
+      />
+    );
+  }
+
   return (
     <React.Fragment>
       <div className="employee-form-section-wrapper">
@@ -841,15 +854,16 @@ const MutationApplication = () => {
                   <Navigate to={`../preview${location.search}`} state={location.state} replace />
                 ) : (
                   <>
+                    {/* A saved application carries both mobile numbers itself; details left from another search must not be used */}
                     <VerificationModeSelection
                       t={t}
                       createdConnection={createdMutationApp}
-                      applicationDetails={authActiveConnection ? { applicationData: authActiveConnection } : applicationDetails}
-                      formData={formData}
+                      applicationDetails={isVerificationPending ? undefined : authActiveConnection ? { applicationData: authActiveConnection } : applicationDetails}
+                      formData={isVerificationPending ? undefined : formData}
                       resolvedServiceType={resolvedServiceType}
-                      authMobileNumber={authMobileNumber}
+                      authMobileNumber={isVerificationPending ? "" : authMobileNumber}
                       isEditFlow={isEditFlow}
-                      onBack={() => navigate(`${path}/preview`)}
+                      onBack={isVerificationPending ? undefined : () => navigate(`${path}/preview`)}
                       onComplete={({ applicationNo: completedAppNo, isOtpVerified }) => {
                         const resolvedConnNo =
                           authKNumber ||

@@ -638,7 +638,7 @@ const Step3_UploadDocuments = ({
             {isReplaced ? t("WS_MUTATION_UPDATED_DOCUMENT", "Updated Document") : fileId ? t("WS_MUTATION_UPLOADED_DOCUMENT", "Uploaded Document") : t("WS_MUTATION_NO_DOCUMENT", "No document uploaded")}
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-            <span style={{ fontSize: "14px", fontWeight: "600", color: "#0f172a", wordBreak: "break-all" }}>
+            <span style={{ fontSize: "14px", fontWeight: "600", color: "#0f172a", overflowWrap: "anywhere" }}>
               {isThisUploading ? t("WS_MUTATION_UPLOADING_FILE", "Uploading file...") : fileId ? (fileName || fallbackLabel) : t("WS_MUTATION_SELECT_FILE", "Please select a file: PDF, PNG or JPEG, up to 5 MB")}
             </span>
             {fileId && fileUrl && !isThisUploading && (

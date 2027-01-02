@@ -943,7 +943,7 @@ const VerificationModeSelection = ({
                       </span>
                     )}
                   </div>
-                  <div style={{ fontSize: isMobileView ? "12px" : "12px", color: "#666", marginBottom: "10px", wordBreak: "break-all" }}>
+                  <div style={{ fontSize: isMobileView ? "12px" : "12px", color: "#666", marginBottom: "10px", overflowWrap: "anywhere" }}>
                     {t("CORE_COMMON_PROFILE_EMAIL", "Email")}: <strong>{newOwnerEmailAddress}</strong>
                   </div>
 
@@ -1216,7 +1216,7 @@ const VerificationModeSelection = ({
                       </span>
                     )}
                   </div>
-                  <div style={{ fontSize: isMobileView ? "12px" : "12px", color: "#666", marginBottom: "10px", wordBreak: "break-all" }}>
+                  <div style={{ fontSize: isMobileView ? "12px" : "12px", color: "#666", marginBottom: "10px", overflowWrap: "anywhere" }}>
                     {t("CORE_COMMON_PROFILE_EMAIL", "Email")}: <strong>{newOwnerEmailAddress}</strong>
                   </div>
 

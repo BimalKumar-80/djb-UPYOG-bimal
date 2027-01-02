@@ -123,7 +123,7 @@ const Step1_ExistingConnection = ({ t, applicationDetails, propertyId, mobileNum
         >
           <div style={infoItemStyle}>
             <div style={{ color: "#555", fontSize: isMobileView ? "12px" : "13px", marginBottom: "4px" }}>{t("WS_CONNECTION_NO_LABEL", "Connection Number")}</div>
-            <div style={{ fontWeight: "bold", wordBreak: "break-all", fontSize: isMobileView ? "13px" : undefined }}>{connectionNo}</div>
+            <div style={{ fontWeight: "bold", overflowWrap: "anywhere", fontSize: isMobileView ? "13px" : undefined }}>{connectionNo}</div>
           </div>
           <div style={infoItemStyle}>
             <div style={{ color: "#555", fontSize: isMobileView ? "12px" : "13px", marginBottom: "4px" }}>{t("WS_MUTATION_CURRENT_CONSUMER_NAME", "Current Consumer Name")}</div>
@@ -147,7 +147,7 @@ const Step1_ExistingConnection = ({ t, applicationDetails, propertyId, mobileNum
           </div>
           <div style={infoItemStyle}>
             <div style={{ color: "#555", fontSize: isMobileView ? "12px" : "13px", marginBottom: "4px" }}>{t("WS_METER_NUMBER_LABEL", "Meter Number")}</div>
-            <div style={{ fontWeight: "bold", wordBreak: "break-all", fontSize: isMobileView ? "13px" : undefined }}>{registeredMeter}</div>
+            <div style={{ fontWeight: "bold", overflowWrap: "anywhere", fontSize: isMobileView ? "13px" : undefined }}>{registeredMeter}</div>
           </div>
           <div style={infoItemStyle}>
             <div style={{ color: "#555", fontSize: isMobileView ? "12px" : "13px", marginBottom: "4px" }}>{t("WS_MOBILE_NUMBER_LABEL", "Mobile Number")}</div>

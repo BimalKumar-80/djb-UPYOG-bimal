@@ -301,7 +301,7 @@ const UploadFileDigiLocker = props => {
           <ButtonSelector theme="border" label={t("CS_COMMON_CHOOSE_FILE")} style={chooseFileButtonStyle} textStyles={props?.textStyles} type={props.buttonType} />
           <span className="pt-upload-file-bold">OR</span>
           <div className="col col-md-4  text-md-center p-0 pt-upload-file-item">
-             <button className="digilocker-btn" type="submit" onClick={e => fetchDigiLockerDocuments(e)}><img src="https://meripehchaan.gov.in/assets/img/icon/digi.png" class="mr-2" className="pt-upload-file-btn"></img>Fetch from DigiLocker</button>
+             <button className="digilocker-btn" type="submit" onClick={e => fetchDigiLockerDocuments(e)}><img src="https://meripehchaan.gov.in/assets/img/icon/digi.png" alt="" className="pt-upload-file-btn" onError={e => e.currentTarget.remove()} />{t("PT_FETCH_FROM_DIGILOCKER", "Fetch from DigiLocker")}</button>
                 </div>
             {props?.uploadedFiles?.map((file, index) => {
           const fileDetailsData = file[1];

@@ -469,7 +469,7 @@ const Step4_Preview = ({
             <div>
               <div style={labelStyle}>{t("WS_MUTATION_UPLOADED_FILE", "Uploaded File")}</div>
               <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                <span style={{ fontSize: isMobileView ? "12px" : "13px", fontWeight: "600", color: "#333", wordBreak: "break-all" }}>
+                <span style={{ fontSize: isMobileView ? "12px" : "13px", fontWeight: "600", color: "#333", overflowWrap: "anywhere" }}>
                   {identityFileName || t("WS_MUTATION_IDENTITY_FILE", "Identity Proof File")}
                 </span>
                 {renderUpdatedBadge("identityProofDocumentId", identityProofDocumentId)}
@@ -507,7 +507,7 @@ const Step4_Preview = ({
             <div>
               <div style={labelStyle}>{t("WS_MUTATION_UPLOADED_FILE", "Uploaded File")}</div>
               <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                <span style={{ fontSize: isMobileView ? "12px" : "13px", fontWeight: "600", color: "#333", wordBreak: "break-all" }}>
+                <span style={{ fontSize: isMobileView ? "12px" : "13px", fontWeight: "600", color: "#333", overflowWrap: "anywhere" }}>
                   {mutationFileName || t("WS_MUTATION_SUPPORTING_DOCUMENT_FILE", "Supporting Document File")}
                 </span>
                 {renderUpdatedBadge("saleDeedDocumentId", saleDeedDocumentId)}
@@ -546,7 +546,7 @@ const Step4_Preview = ({
               <div>
                 <div style={labelStyle}>{t("WS_MUTATION_UPLOADED_FILE", "Uploaded File")}</div>
                 <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                  <span style={{ fontSize: isMobileView ? "12px" : "13px", fontWeight: "600", color: "#333", wordBreak: "break-all" }}>
+                  <span style={{ fontSize: isMobileView ? "12px" : "13px", fontWeight: "600", color: "#333", overflowWrap: "anywhere" }}>
                     {deathCertificateFileName || t("WS_MUTATION_DEATH_CERTIFICATE", "Death Certificate")}
                   </span>
                   {renderUpdatedBadge("deathCertificateDocumentId", deathCertificateDocumentId)}
@@ -586,7 +586,7 @@ const Step4_Preview = ({
               <div>
                 <div style={labelStyle}>{t("WS_MUTATION_UPLOADED_FILE", "Uploaded File")}</div>
                 <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                  <span style={{ fontSize: isMobileView ? "12px" : "13px", fontWeight: "600", color: "#333", wordBreak: "break-all" }}>
+                  <span style={{ fontSize: isMobileView ? "12px" : "13px", fontWeight: "600", color: "#333", overflowWrap: "anywhere" }}>
                     {survivalMemberFileName || t("WS_MUTATION_SURVIVING_MEMBER", "Surviving Member Certificate")}
                   </span>
                   {renderUpdatedBadge("survivalMemberDocumentId", survivalMemberDocumentId)}
