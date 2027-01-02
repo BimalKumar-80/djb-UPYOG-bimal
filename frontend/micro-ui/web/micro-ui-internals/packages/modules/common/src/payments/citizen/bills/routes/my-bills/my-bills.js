@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { ArrowLeft, Header, Loader } from "@djb25/digit-ui-react-components";
+import { ArrowLeft, Header, Loader, EmptyState } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -67,7 +67,12 @@ export const BillList = ({ billsList, currentPath, businessService }) => {
                 <MyBill {...{ bill, currentPath, businessService, getKeyNotesConfig }} />
               </div>
             ))}
-          {!applicationList?.length > 0 && <p style={{ paddingLeft: "16px" }}>{t("CS_BILLS_TEXT_NO_BILLS_FOUND")}</p>}
+          {!applicationList?.length > 0 && (
+            <EmptyState
+              title={t("CS_BILLS_TEXT_NO_BILLS_FOUND")}
+              text={t("CS_EMPTY_BILLS_HINT", "Your bills will appear here once they are generated.")}
+            />
+          )}
         {/* </div> */}
         {businessService === "PT" && (
           <p

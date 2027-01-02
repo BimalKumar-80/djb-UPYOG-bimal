@@ -7,8 +7,7 @@
 }
 
 .bill-search__form,
-.bill-card,
-.bill-search__message {
+.bill-card {
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 14px;
@@ -26,8 +25,7 @@
 }
 
 .bill-search__hint,
-.bill-search__note,
-.bill-search__message {
+.bill-search__note {
   color: #475569;
   font-size: 0.875rem;
 }
@@ -116,15 +114,8 @@
   font-weight: 700;
 }
 
-.bill-search__message {
-  padding: 32px 24px;
-  text-align: center;
-}
-
-.bill-search__message-title {
-  color: #0b2e5b;
-  font-size: 1rem;
-  font-weight: 700;
+.bill-search__result > .empty-state {
+  margin: 0;
 }
 
 .bill-search__list {

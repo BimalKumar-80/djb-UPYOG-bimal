@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Table, Loader } from "@djb25/digit-ui-react-components";
+import { Table, Loader, EmptyState } from "@djb25/digit-ui-react-components";
 import PropTypes from "prop-types";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -164,7 +164,10 @@ const WNSMyBills = ({ actionButtonLabel, onCountChange }) => {
             autoSort={false}
           />
         ) : (
-          <p style={{ paddingLeft: "16px" }}>{t("CS_BILLS_TEXT_NO_BILLS_FOUND")}</p>
+          <EmptyState
+            title={t("CS_BILLS_TEXT_NO_BILLS_FOUND")}
+            text={t("CS_EMPTY_BILLS_HINT", "Your bills will appear here once they are generated.")}
+          />
         )}
       </div>
     </div>

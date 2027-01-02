@@ -1,5 +1,5 @@
 import React from "react";
-import { Header, ResponseComposer, Loader } from "@djb25/digit-ui-react-components";
+import { Header, ResponseComposer, Loader, EmptyState } from "@djb25/digit-ui-react-components";
 import PropTypes from "prop-types";
 import Axios from "axios";
 import { useNavigate, Link } from "react-router-dom";
@@ -73,7 +73,7 @@ const ChallanSearchResults = ({ template, header, actionButtonLabel }) => {
           </Header>
         )}
         <ResponseComposer data={searchResults} template={template} actionButtonLabel={actionButtonLabel} onSubmit={onSubmit} />
-        {!searchResults?.length > 0 && <p style={{ marginLeft: "16px", marginTop: "16px" }}>{t("WS_NO_APP_FOUND_MSG")}</p>}
+        {!searchResults?.length > 0 && <EmptyState title={t("WS_NO_APP_FOUND_MSG")} text={t("CS_EMPTY_SEARCH_HINT", "Check the search details and try again.")} />}
         {searchResults?.length !== 0 && (searchResults?.length == 5 || searchResults?.length == 50) && locality && (
           <div>
             <p style={{ marginLeft: "16px", marginTop: "16px" }}>

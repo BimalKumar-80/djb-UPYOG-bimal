@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { Header, Loader, Card, SubmitBar, Table } from "@djb25/digit-ui-react-components";
+import { Header, Loader, Card, SubmitBar, Table, EmptyState } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { getPropertyTypeLocale } from "../../../utils";
@@ -140,16 +140,14 @@ export const MyApplications = () => {
           </div>
         )}
         {safeApplicationsList?.length === 0 && (
-          <Card>
-            <p style={{ textAlign: "center", margin: "16px 0", fontSize: "16px", color: "#505A5F" }}>
-              {t("CS_MYAPPLICATIONS_NO_APPLICATION", "No Applications Found")}
-            </p>
-            <div style={{ display: "flex", justifyContent: "center", marginTop: "16px" }}>
-              <Link to="/digit-ui/citizen/fsm/new-application">
-                <SubmitBar label={t("CS_HOME_APPLY_FOR_DESLUDGING", "Apply for Desludging")} />
-              </Link>
-            </div>
-          </Card>
+          <EmptyState
+            title={t("CS_MYAPPLICATIONS_NO_APPLICATION", "No Applications Found")}
+            text={t("CS_EMPTY_APPLICATIONS_HINT", "Applications you submit will appear here.")}
+          >
+            <Link to="/digit-ui/citizen/fsm/new-application">
+              <SubmitBar label={t("CS_HOME_APPLY_FOR_DESLUDGING", "Apply for Desludging")} />
+            </Link>
+          </EmptyState>
         )}
         {safeApplicationsList?.length > 0 && (
           <p style={{ marginLeft: "16px", marginTop: "24px" }}>

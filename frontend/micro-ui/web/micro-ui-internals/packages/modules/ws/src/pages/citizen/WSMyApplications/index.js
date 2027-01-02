@@ -1,4 +1,4 @@
-import { Loader, SearchForm, Table, SearchField, Dropdown, TextInput, DatePicker, SubmitBar, Toast } from "@djb25/digit-ui-react-components";
+import { Loader, SearchForm, Table, SearchField, Dropdown, TextInput, DatePicker, SubmitBar, Toast, EmptyState } from "@djb25/digit-ui-react-components";
 import { useForm, Controller } from "react-hook-form";
 import React, { useState, useMemo, useEffect } from "react";
 import { Link } from "react-router-dom";
@@ -694,7 +694,10 @@ export const WSMyApplications = () => {
             />
           )
         ) : (
-          <p style={{ marginLeft: "16px", marginTop: "16px" }}>{t("WS_NO_APPLICATION_FOUND_MSG")}</p>
+          <EmptyState
+            title={t("WS_NO_APPLICATION_FOUND_MSG")}
+            text={sortedApplications?.length > 0 ? t("CS_EMPTY_SEARCH_HINT", "Check the search details and try again.") : t("CS_EMPTY_APPLICATIONS_HINT", "Applications you submit will appear here.")}
+          />
         )}
       </div>
 

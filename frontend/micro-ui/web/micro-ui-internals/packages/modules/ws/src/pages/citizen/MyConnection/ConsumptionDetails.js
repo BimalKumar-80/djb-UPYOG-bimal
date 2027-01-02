@@ -1,4 +1,4 @@
-import { Card, Header, Loader, StatusTable, SubmitBar, Table, Row, Modal, Toast, VerticalTimeline } from "@djb25/digit-ui-react-components";
+import { Card, Header, Loader, StatusTable, SubmitBar, Table, Row, Modal, Toast, VerticalTimeline, EmptyState } from "@djb25/digit-ui-react-components";
 import React, { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -196,9 +196,10 @@ const ConsumptionDetails = ({ view }) => {
             })}
           />
         ) : (
-          <Card>
-            <p style={{ marginLeft: "16px", marginTop: "16px" }}>{t("WS_NO_CONSUMPTION_FOUND")}</p>
-          </Card>
+          <EmptyState
+            title={t("WS_NO_CONSUMPTION_FOUND")}
+            text={t("CS_EMPTY_CONSUMPTION_HINT", "Meter readings will appear here once they are recorded.")}
+          />
         )}
       </div>
       {/* </div> */}

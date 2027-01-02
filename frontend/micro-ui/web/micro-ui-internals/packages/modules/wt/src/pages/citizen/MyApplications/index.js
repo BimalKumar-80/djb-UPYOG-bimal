@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Header, Loader, TextInput, Dropdown, SubmitBar, CardLabel, Card } from "@djb25/digit-ui-react-components";
+import { Header, Loader, TextInput, Dropdown, SubmitBar, CardLabel, Card, EmptyState } from "@djb25/digit-ui-react-components";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import WTApplication from "./wt-application";
@@ -220,7 +220,12 @@ export const WTMyApplications = () => {
               <WTApplication application={application} tenantId={tenantId} buttonLabel={t("SUMMARY")} />
             </div>
           ))}
-        {filteredData.length === 0 && !isLoading && <p style={{ marginLeft: "16px", marginTop: "16px" }}>{t("NO_APPLICATION_FOUND_MSG")}</p>}
+        {filteredData.length === 0 && !isLoading && (
+          <EmptyState
+            title={t("NO_APPLICATION_FOUND_MSG")}
+            text={filters?.bookingNo || filters?.status ? t("CS_EMPTY_SEARCH_HINT", "Check the search details and try again.") : t("CS_EMPTY_BOOKINGS_HINT", "Bookings you make will appear here.")}
+          />
+        )}
         {filteredData.length !== 0 && (dataToilet?.count || 0) + (dataTanker?.count || 0) + (dataTreePruning?.count || 0) > t1 && (
           <div>
             <p style={{ marginLeft: "16px", marginTop: "16px" }}>

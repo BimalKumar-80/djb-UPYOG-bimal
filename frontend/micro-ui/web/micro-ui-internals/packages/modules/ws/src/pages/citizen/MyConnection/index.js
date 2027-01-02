@@ -1,4 +1,4 @@
-import { Header, Loader, Table, SearchForm, SearchField, TextInput, Dropdown, SubmitBar } from "@djb25/digit-ui-react-components";
+import { Header, Loader, Table, SearchForm, SearchField, TextInput, Dropdown, SubmitBar, EmptyState } from "@djb25/digit-ui-react-components";
 import React, { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -320,7 +320,10 @@ const MyConnections = ({ view }) => {
             />
           )
         ) : (
-          <p style={{ marginLeft: "16px", marginTop: "16px" }}>{t("PT_NO_APPLICATION_FOUND_MSG")}</p>
+          <EmptyState
+            title={t("WS_NO_APP_FOUND_MSG")}
+            text={sortedConnections?.length > 0 ? t("CS_EMPTY_SEARCH_HINT", "Check the search details and try again.") : t("CS_EMPTY_CONNECTIONS_HINT", "Your water and sewerage connections will appear here.")}
+          />
         )}
       </div>
     </React.Fragment>

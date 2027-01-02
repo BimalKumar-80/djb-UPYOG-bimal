@@ -1,4 +1,4 @@
-import { Loader, Table } from "@djb25/digit-ui-react-components";
+import { Loader, Table, EmptyState } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import WSInfoLabel from "../../../pageComponents/WSInfoLabel";
@@ -186,7 +186,10 @@ const WSMyPayments = ({ onCountChange }) => {
             autoSort={false}
           />
         ) : (
-          <p style={{ marginLeft: "16px", marginTop: "16px" }}>{t("PT_NO_APPLICATION_FOUND_MSG")}</p>
+          <EmptyState
+            title={t("CS_EMPTY_PAYMENTS", "No payments found")}
+            text={t("CS_EMPTY_PAYMENTS_HINT", "Your payments and receipts will appear here.")}
+          />
         )}
       </div>
     </React.Fragment>

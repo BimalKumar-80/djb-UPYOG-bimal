@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Header, ResponseComposer, Loader, Modal, Card, KeyNote, SubmitBar, CitizenInfoLabel, Table } from "@djb25/digit-ui-react-components";
+import { Header, ResponseComposer, Loader, Modal, Card, KeyNote, SubmitBar, CitizenInfoLabel, Table, EmptyState } from "@djb25/digit-ui-react-components";
 import PropTypes from "prop-types";
 import { useNavigate, Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -162,20 +162,7 @@ const PropertySearchResults = ({
   }
 
   if (result.error || (result.isSuccess && (!properties || properties.length === 0))) {
-    return (
-      <div style={{ height: "150px" }}>
-        <Card
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            height: "100%",
-          }}
-        >
-          {t("CS_PT_NO_PROPERTIES_FOUND")}
-        </Card>
-      </div>
-    );
+    return <EmptyState title={t("CS_PT_NO_PROPERTIES_FOUND")} text={t("CS_EMPTY_SEARCH_HINT", "Check the search details and try again.")} />;
   }
 
   const onSubmit = (data) => {
@@ -529,7 +516,7 @@ const PropertySearchResults = ({
 
       <WaterConnectionDetailsModal isOpen={showWaterModal} onClose={() => setShowWaterModal(false)} details={waterConnectionModalData} t={t} />
 
-      {searchResults?.length === 0 && <p style={{ marginLeft: "16px", marginTop: "16px" }}>{t("PT_NO_PROP_FOUND_MSG")}</p>}
+      {searchResults?.length === 0 && <EmptyState title={t("PT_NO_PROP_FOUND_MSG")} text={t("CS_EMPTY_SEARCH_HINT", "Check the search details and try again.")} />}
 
       {searchResults?.length !== 0 &&
         (searchResults?.length == 5 || searchResults?.length == 50) &&

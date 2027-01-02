@@ -1,17 +1,10 @@
 import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CardLabel, Dropdown, Header, Loader, SubmitBar, TextInput } from "@djb25/digit-ui-react-components";
+import { CardLabel, Dropdown, EmptyState, Header, Loader, SubmitBar, TextInput } from "@djb25/digit-ui-react-components";
 import BillCard from "./BillCard";
 
 const PAGE_SIZE = 10;
 const EMPTY_FORM = { service: null, billNo: "", consumerCode: "" };
-
-const Message = ({ title, text }) => (
-  <div className="bill-search__message" role="status">
-    <p className="bill-search__message-title">{title}</p>
-    {text && <p>{text}</p>}
-  </div>
-);
 
 /* One form for the whole search. The mobile number is always the one of the signed-in citizen */
 const SearchBill = () => {
@@ -69,10 +62,10 @@ const SearchBill = () => {
   const renderResult = () => {
     if (!filters) return null;
     if (isLoading) return <Loader />;
-    if (error) return <Message title={t("ABG_CITIZEN_SEARCH_ERROR", "Bills could not be loaded. Please try again.")} />;
+    if (error) return <EmptyState title={t("ABG_CITIZEN_SEARCH_ERROR", "Bills could not be loaded. Please try again.")} />;
     if (!bills.length)
       return (
-        <Message
+        <EmptyState
           title={t("ABG_CITIZEN_NO_BILLS", "No bills found")}
           text={t("ABG_CITIZEN_NO_BILLS_HINT", "Check the service, bill number and consumer ID, then search again.")}
         />
