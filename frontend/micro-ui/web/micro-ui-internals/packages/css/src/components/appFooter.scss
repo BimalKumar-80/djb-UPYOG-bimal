@@ -14,8 +14,15 @@
     width: auto;
   }
 
+  /* The line on its right side belongs to the menu, so it also reaches the bottom */
   :root .side-menu {
+    box-sizing: border-box;
     height: calc(100% + 30px);
+    border-right: 1px solid #e0e0e0;
+  }
+
+  .collapsible-sidebar-container:has(.side-menu) {
+    border-right: 0;
   }
 }
 
