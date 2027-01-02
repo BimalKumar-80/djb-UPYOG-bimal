@@ -114,7 +114,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
   const genderOptions = [
     { code: "MALE", i18nKey: "Male" },
     { code: "FEMALE", i18nKey: "Female" },
-    { code: "OTHER", i18nKey: "Transgender(Third gender)" },
+    { code: "OTHER", i18nKey: "Transgender (Third Gender)" },
   ];
 
   const reasonOptions = [
@@ -142,7 +142,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
       ]
     : [
         { code: "BLOOD_RELATION", i18nKey: "Blood Relation (Son / Daughter)" },
-        { code: "LEGAL_HEIR", i18nKey: "Legal heir" },
+        { code: "LEGAL_HEIR", i18nKey: "Legal Heir" },
       ];
 
   const isMobileView = window.innerWidth < 768;
@@ -177,11 +177,11 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
       .join(" ");
 
     if (fullName.length < 3) {
-      setError("firstName", { type: "manual", message: "Name must be at least 3 characters in total" });
+      setError("firstName", { type: "manual", message: "The full name must have at least 3 characters" });
       return;
     }
     if (!/^[a-zA-Z\s.'-]+$/.test(fullName)) {
-      setError("firstName", { type: "manual", message: "Name should only contain alphabets, spaces, dots, hyphens" });
+      setError("firstName", { type: "manual", message: "Use only letters, spaces, dots, apostrophes and hyphens" });
       return;
     }
 
@@ -189,7 +189,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
     if (isExistingMobile(enteredMobile)) {
       setError("newOwnerMobileNumber", {
         type: "manual",
-        message: "Entered mobile number cannot be the same as existing connection holder's mobile number. Please enter a different mobile number.",
+        message: "This mobile number belongs to the existing consumer. Please enter the new consumer's mobile number.",
       });
       return;
     }
@@ -205,16 +205,15 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
 
   const onError = (formErrors = {}) => {
     const errorCount = Object.keys(formErrors).length;
-    setShowToast({ key: "error", message: `Please fix ${errorCount} validation error${errorCount > 1 ? "s" : ""} before proceeding.` });
+    setShowToast({ key: "error", message: `Please correct ${errorCount} field${errorCount > 1 ? "s" : ""} before you proceed.` });
   };
 
   const mandatoryIndicator = <span style={{ color: "#d32f2f", marginLeft: "2px" }}>*</span>;
 
   return (
-    <Card style={{ marginBottom: "20px", padding: isMobileView ? "12px" : undefined }}>
+    <Card className="mutation-step-card">
       <div style={{ display: "flex", alignItems: "center", marginBottom: "16px", flexWrap: "wrap", gap: "8px" }}>
-        <span style={{ fontSize: isMobileView ? "20px" : "22px" }}></span>
-        <h2 style={{ fontSize: isMobileView ? "16px" : "18px", fontWeight: "700", margin: 0 }}>2. New Consumer Details.</h2>
+        <h2 className="mutation-start-title">New Consumer Details</h2>
       </div>
 
       {isEditFlow && (
@@ -225,7 +224,6 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
             color: "#0c4a6e",
             borderRadius: "8px",
             border: "1px solid #bae6fd",
-            borderLeft: "4px solid #00497e",
             marginBottom: "16px",
             display: "flex",
             alignItems: "flex-start",
@@ -233,7 +231,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
           }}
         >
           <span style={{ fontWeight: "500", fontSize: isMobileView ? "12px" : "14px", lineHeight: "1.4" }}>
-            {t("Consumer details are read-only for sent-back applications. Click")}{" "}
+            {t("The new consumer's details cannot be changed on an application that was sent back. Click")}{" "}
             <strong>{t("Proceed to Documents")}</strong>{" "}
             {t("to update or re-upload the required documents.")}
           </span>
@@ -254,9 +252,8 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
             gap: "8px",
           }}
         >
-          <span style={{ fontSize: "16px", flexShrink: 0 }}>⚠️</span>
           <span style={{ fontWeight: "500", fontSize: isMobileView ? "12px" : "14px" }}>
-            Please fill in all required fields marked with <span style={{ color: "#d32f2f", fontWeight: "bold" }}>*</span> before proceeding.
+            Please correct the fields below. Fields marked with <span style={{ color: "#d32f2f", fontWeight: "bold" }}>*</span> are mandatory.
           </span>
         </div>
       )}
@@ -279,7 +276,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
               rules={{
                 required: "First name is required",
                 minLength: { value: 2, message: "First name must be at least 2 characters" },
-                pattern: { value: /^[a-zA-Z\s.'-]+$/, message: "Only alphabets, spaces, dots and hyphens allowed" },
+                pattern: { value: /^[a-zA-Z\s.'-]+$/, message: "Use only letters, spaces, dots, apostrophes and hyphens" },
               }}
               render={({ field: props }) => (
                 <TextInput
@@ -304,13 +301,13 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
 
           <div>
             <CardLabel style={{ fontWeight: "bold" }}>
-              Middle Name <span style={{ color: "#999", fontSize: "12px" }}>(Optional)</span>
+              Middle Name <span style={{ color: "#64748b", fontSize: "12px" }}>(Optional)</span>
             </CardLabel>
             <Controller
               control={control}
               name="middleName"
               rules={{
-                pattern: { value: /^[a-zA-Z\s.'-]*$/, message: "Only alphabets, spaces, dots and hyphens allowed" },
+                pattern: { value: /^[a-zA-Z\s.'-]*$/, message: "Use only letters, spaces, dots, apostrophes and hyphens" },
               }}
               render={({ field: props }) => (
                 <TextInput
@@ -335,13 +332,13 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
 
           <div>
             <CardLabel style={{ fontWeight: "bold" }}>
-              Last Name <span style={{ color: "#999", fontSize: "12px" }}>(Optional)</span>
+              Last Name <span style={{ color: "#64748b", fontSize: "12px" }}>(Optional)</span>
             </CardLabel>
             <Controller
               control={control}
               name="lastName"
               rules={{
-                pattern: { value: /^[a-zA-Z\s.'-]*$/, message: "Only alphabets, spaces, dots and hyphens allowed" },
+                pattern: { value: /^[a-zA-Z\s.'-]*$/, message: "Use only letters, spaces, dots, apostrophes and hyphens" },
               }}
               render={({ field: props }) => (
                 <TextInput
@@ -369,7 +366,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
             <Controller
               control={control}
               name="gender"
-              rules={{ required: "Please select gender" }}
+              rules={{ required: "Please select a gender" }}
               render={({ field: props }) => (
                 <Dropdown
                   selected={props.value}
@@ -396,12 +393,12 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
               name="newOwnerMobileNumber"
               rules={{
                 required: "Mobile number is required",
-                pattern: { value: /^[6-9]\d{9}$/, message: "Enter a valid 10-digit mobile number starting with 6-9" },
+                pattern: { value: /^[6-9]\d{9}$/, message: "Enter a valid 10-digit mobile number that starts with 6, 7, 8 or 9" },
                 validate: {
                   notExistingHolder: (val) => {
                     if (isEditFlow) return true;
                     if (isExistingMobile(val)) {
-                      return "Entered mobile number cannot be the same as existing connection holder's mobile number. Please enter a different mobile number.";
+                      return "This mobile number belongs to the existing consumer. Please enter the new consumer's mobile number.";
                     }
                     return true;
                   },
@@ -430,7 +427,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
 
           <div>
             <CardLabel style={{ fontWeight: "bold" }}>
-              Email ID <span style={{ color: "#999", fontSize: "12px" }}>(Optional)</span>
+              Email ID <span style={{ color: "#64748b", fontSize: "12px" }}>(Optional)</span>
             </CardLabel>
             <Controller
               control={control}
@@ -460,11 +457,11 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
           </div>
 
           <div>
-            <CardLabel style={{ fontWeight: "bold" }}>Reason for Name Change / Mutation {mandatoryIndicator}</CardLabel>
+            <CardLabel style={{ fontWeight: "bold" }}>Reason for Name Change {mandatoryIndicator}</CardLabel>
             <Controller
               control={control}
               name="reasonForNameChange"
-              rules={{ required: "Please select a reason for mutation" }}
+              rules={{ required: "Please select a reason for the name change" }}
               render={({ field: props }) => (
                 <Dropdown
                   selected={props.value}
@@ -502,7 +499,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
           </div>
 
           <div>
-            <CardLabel style={{ fontWeight: "bold", color: isRelationshipEnabled ? "inherit" : "#999" }}>
+            <CardLabel style={{ fontWeight: "bold", color: isRelationshipEnabled ? "inherit" : "#64748b" }}>
               Relationship with Existing Consumer {isRelationshipEnabled && mandatoryIndicator}
             </CardLabel>
             <Controller
@@ -510,7 +507,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
               name="relationshipWithExistingConsumer"
               rules={{
                 required: isRelationshipEnabled
-                  ? `Relationship is required when '${isWill ? "Will" : "Inheritance"}' is selected`
+                  ? `Please select a relationship. It is required for ${isWill ? "Will" : "Inheritance"}.`
                   : false,
               }}
               render={({ field: props }) => (
@@ -530,8 +527,8 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
               )}
             />
             {!isRelationshipEnabled && (
-              <span style={{ fontSize: "11px", color: "#999", marginTop: "4px", display: "block" }}>
-                Enabled only when "Inheritance" or "Will" is selected above
+              <span style={{ fontSize: "12px", color: "#64748b", marginTop: "4px", display: "block" }}>
+                Needed only when the reason is "Inheritance" or "Will"
               </span>
             )}
             {errors?.relationshipWithExistingConsumer && (
@@ -555,9 +552,9 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
             <button
               type="button"
               onClick={onBack}
-              style={{ padding: "10px 20px", backgroundColor: "#e0e0e0", border: "none", borderRadius: "4px", cursor: "pointer", fontWeight: "bold" }}
+              className="mutation-button secondary"
             >
-              ← Back
+              Back
             </button>
           )}
 
@@ -565,26 +562,16 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
             style={{ display: "flex", flexDirection: isMobileView ? "column" : "row", alignItems: isMobileView ? "stretch" : "center", gap: "12px" }}
           >
             {!isEditFlow && (
-              <span style={{ fontSize: "12px", color: "#999", textAlign: isMobileView ? "center" : undefined }}>
+              <span style={{ fontSize: "12px", color: "#64748b", textAlign: isMobileView ? "center" : undefined }}>
                 Fields marked with <span style={{ color: "#d32f2f" }}>*</span> are mandatory
               </span>
             )}
             <button
               type="button"
               onClick={isEditFlow ? () => onSubmit(defaultValues || initialValues) : handleSubmit(onSubmit, onError)}
-              style={{
-                padding: isMobileView ? "14px 20px" : "10px 20px",
-                backgroundColor: "#00497e",
-                color: "white",
-                border: "none",
-                borderRadius: "4px",
-                cursor: "pointer",
-                fontWeight: "bold",
-                width: isMobileView ? "100%" : "auto",
-                fontSize: isMobileView ? "14px" : undefined,
-              }}
+              className="mutation-button"
             >
-              {isEditFlow ? t("Proceed to Documents →") : t("Save & Proceed to Documents →")}
+              {isEditFlow ? t("Proceed to Documents") : t("Save & Proceed to Documents")}
             </button>
           </div>
 
@@ -592,18 +579,9 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
             <button
               type="button"
               onClick={onBack}
-              style={{
-                padding: "12px 20px",
-                backgroundColor: "#e0e0e0",
-                border: "none",
-                borderRadius: "4px",
-                cursor: "pointer",
-                fontWeight: "bold",
-                width: "100%",
-                fontSize: "14px",
-              }}
+              className="mutation-button secondary"
             >
-              ← Back
+              Back
             </button>
           )}
         </div>

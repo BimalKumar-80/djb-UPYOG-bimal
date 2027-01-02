@@ -138,7 +138,7 @@ const Step4_Preview = ({
     isDocUpdated(key, currentId) ? (
       <span
         style={{
-          fontSize: "11px",
+          fontSize: "12px",
           fontWeight: "700",
           color: "#155724",
           backgroundColor: "#d4edda",
@@ -223,7 +223,7 @@ const Step4_Preview = ({
     }
   }, [formData?.relationshipWithExistingConsumer, t]);
 
-  // Background estimate API call to log calculation payload and response
+  // Ask the calculator for the fee of this application
   useEffect(() => {
     if (isFeeAlreadyPaid) return;
     let isMounted = true;
@@ -273,11 +273,6 @@ const Step4_Preview = ({
         isconnectionCalculation: false,
       };
 
-      console.log("Calling Mutation Estimate API:", {
-        url: businessService === "WS" ? "/ws-calculator/waterCalculator/_estimate" : "/sw-calculator/sewerageCalculator/_estimate",
-        payload: estimatePayload,
-      });
-
       try {
         let res = null;
         if (Digit?.WSService?.wsCalculationEstimate) {
@@ -292,8 +287,6 @@ const Step4_Preview = ({
             method: "POST",
           });
         }
-
-        console.log("Mutation Estimate API Response:", res);
 
         const relationCode = formData?.relationshipWithExistingConsumer?.code || formData?.relationshipWithExistingConsumer;
         const isBloodRelation = relationCode === "BLOOD_RELATION";
@@ -344,7 +337,7 @@ const Step4_Preview = ({
     padding: isMobileView ? "12px" : "16px",
     marginBottom: "16px",
   };
-  const labelStyle = { color: "#666", fontSize: isMobileView ? "11px" : "13px", marginBottom: "4px" };
+  const labelStyle = { color: "#666", fontSize: isMobileView ? "12px" : "13px", marginBottom: "4px" };
   const valueStyle = { fontWeight: "bold", fontSize: isMobileView ? "13px" : "15px", wordBreak: "break-word" };
   const uploadDocStatusStyle = { fontSize: isMobileView ? "12px" : "14px", fontWeight: "bold" };
 
@@ -356,17 +349,17 @@ const Step4_Preview = ({
   );
 
   return (
-    <Card style={{ marginBottom: "20px", padding: isMobileView ? "12px" : undefined }}>
+    <Card className="mutation-step-card">
       <div style={{ display: "flex", alignItems: "center", marginBottom: "16px", flexWrap: "wrap", gap: "8px" }}>
-        <h2 style={{ fontSize: isMobileView ? "15px" : "18px", fontWeight: "700", margin: 0 }}>
-          {t("4. Application Preview & Final Declaration")}
+        <h2 className="mutation-start-title">
+          {t("Preview and Declaration")}
         </h2>
       </div>
 
       {/* Property & Connection Summary */}
-      <div style={{ ...sectionStyle, borderLeft: "4px solid #00497e" }}>
-        <h3 style={{ fontSize: isMobileView ? "13px" : "15px", fontWeight: "bold", color: "#00497e", marginBottom: "12px" }}>
-          {t("Property & Connection Summary")}
+      <div style={{ ...sectionStyle }}>
+        <h3 style={{ fontSize: isMobileView ? "13px" : "15px", fontWeight: "bold", color: "#1f5fa8", marginBottom: "12px" }}>
+          {t("Connection Details")}
         </h3>
         <div
           style={{
@@ -375,16 +368,16 @@ const Step4_Preview = ({
             gap: isMobileView ? "12px" : "16px",
           }}
         >
-          {infoItem(t("Connection No"), connectionNo)}
+          {infoItem(t("Connection Number"), connectionNo)}
           {infoItem(t("Meter Number"), getMaskedMeterNumber(meterId))}
         </div>
       </div>
 
       {/* Existing Owner */}
       {!isEditFlow && (
-        <div style={{ ...sectionStyle, borderLeft: "4px solid #f29c1f" }}>
-          <h3 style={{ fontSize: isMobileView ? "13px" : "15px", fontWeight: "bold", color: "#f29c1f", marginBottom: "12px" }}>
-            {t("Existing / Previous Owner Details")}
+        <div style={{ ...sectionStyle }}>
+          <h3 style={{ fontSize: isMobileView ? "13px" : "15px", fontWeight: "bold", color: "#1f5fa8", marginBottom: "12px" }}>
+            {t("Existing Consumer Details")}
           </h3>
           <div
             style={{
@@ -401,9 +394,9 @@ const Step4_Preview = ({
       )}
 
       {/* New Owner */}
-      <div style={{ ...sectionStyle, borderLeft: "4px solid #00497e" }}>
-        <h3 style={{ fontSize: isMobileView ? "13px" : "15px", fontWeight: "bold", color: "#00497e", marginBottom: "12px" }}>
-          {t("Transferee (New Owner) Summary")}
+      <div style={{ ...sectionStyle }}>
+        <h3 style={{ fontSize: isMobileView ? "13px" : "15px", fontWeight: "bold", color: "#1f5fa8", marginBottom: "12px" }}>
+          {t("New Consumer Details")}
         </h3>
         <div
           style={{
@@ -412,16 +405,16 @@ const Step4_Preview = ({
             gap: isMobileView ? "12px" : "16px",
           }}
         >
-          {infoItem(t("New Owner Name"), proposedNewConsumerName)}
+          {infoItem(t("New Consumer Name"), proposedNewConsumerName)}
           {infoItem(t("Mobile Number"), newOwnerMobileNumber ? `+91 ${getMaskedPhone(newOwnerMobileNumber)}` : "NA")}
-          {infoItem(t("Transfer Reason"), getReasonName(reasonForNameChange))}
-          {infoItem(t("Relation Type"), getRelationshipName(relationshipWithExistingConsumer))}
+          {infoItem(t("Reason for Name Change"), getReasonName(reasonForNameChange))}
+          {infoItem(t("Relationship"), getRelationshipName(relationshipWithExistingConsumer))}
         </div>
       </div>
 
       {/* Uploaded Documents */}
-      <div style={{ ...sectionStyle, borderLeft: "4px solid #17a2b8" }}>
-        <h3 style={{ fontSize: isMobileView ? "13px" : "15px", fontWeight: "bold", color: "#17a2b8", marginBottom: "14px" }}>
+      <div style={sectionStyle}>
+        <h3 style={{ fontSize: isMobileView ? "13px" : "15px", fontWeight: "bold", color: "#1f5fa8", marginBottom: "14px" }}>
           {t("Uploaded Documents")}
         </h3>
 
@@ -454,16 +447,7 @@ const Step4_Preview = ({
                     onClick={() => setShowDocumentNumber((prev) => !prev)}
                     title={showDocumentNumber ? t("Hide Document Number") : t("Show Document Number")}
                     aria-label={showDocumentNumber ? t("Hide Document Number") : t("Show Document Number")}
-                    style={{
-                      background: "none",
-                      border: "none",
-                      cursor: "pointer",
-                      padding: "2px",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      color: "#00497e",
-                    }}
+                    className="mutation-link-button"
                   >
                     {showDocumentNumber ? (
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -492,16 +476,7 @@ const Step4_Preview = ({
                   <button
                     type="button"
                     onClick={() => viewDocument(identityProofDocumentId)}
-                    style={{
-                      color: "#00497e",
-                      background: "none",
-                      border: "none",
-                      textDecoration: "underline",
-                      cursor: "pointer",
-                      fontSize: isMobileView ? "12px" : "13px",
-                      fontWeight: "bold",
-                      padding: 0,
-                    }}
+                    className="mutation-link-button"
                   >
                     {t("View")}
                   </button>
@@ -539,16 +514,7 @@ const Step4_Preview = ({
                   <button
                     type="button"
                     onClick={() => viewDocument(saleDeedDocumentId)}
-                    style={{
-                      color: "#00497e",
-                      background: "none",
-                      border: "none",
-                      textDecoration: "underline",
-                      cursor: "pointer",
-                      fontSize: isMobileView ? "12px" : "13px",
-                      fontWeight: "bold",
-                      padding: 0,
-                    }}
+                    className="mutation-link-button"
                   >
                     {t("View")}
                   </button>
@@ -572,7 +538,7 @@ const Step4_Preview = ({
               }}
             >
               <div>
-                <div style={labelStyle}>{t("Mandatory Document Type")}</div>
+                <div style={labelStyle}>{t("Document Type")}</div>
                 <div style={valueStyle}>{t("Death Certificate")}</div>
               </div>
 
@@ -587,16 +553,7 @@ const Step4_Preview = ({
                     <button
                       type="button"
                       onClick={() => viewDocument(deathCertificateDocumentId)}
-                      style={{
-                        color: "#00497e",
-                        background: "none",
-                        border: "none",
-                        textDecoration: "underline",
-                        cursor: "pointer",
-                        fontSize: isMobileView ? "12px" : "13px",
-                        fontWeight: "bold",
-                        padding: 0,
-                      }}
+                      className="mutation-link-button"
                     >
                       {t("View")}
                     </button>
@@ -621,31 +578,22 @@ const Step4_Preview = ({
               }}
             >
               <div>
-                <div style={labelStyle}>{t("Additional Document Type")}</div>
-                <div style={valueStyle}>{t("Survival Member Certificate")}</div>
+                <div style={labelStyle}>{t("Document Type")}</div>
+                <div style={valueStyle}>{t("Surviving Member Certificate")}</div>
               </div>
 
               <div>
                 <div style={labelStyle}>{t("Uploaded File")}</div>
                 <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                   <span style={{ fontSize: isMobileView ? "12px" : "13px", fontWeight: "600", color: "#333", wordBreak: "break-all" }}>
-                    {survivalMemberFileName || t("Survival Member Certificate")}
+                    {survivalMemberFileName || t("Surviving Member Certificate")}
                   </span>
                   {renderUpdatedBadge("survivalMemberDocumentId", survivalMemberDocumentId)}
                   {survivalMemberDocumentId && (
                     <button
                       type="button"
                       onClick={() => viewDocument(survivalMemberDocumentId)}
-                      style={{
-                        color: "#00497e",
-                        background: "none",
-                        border: "none",
-                        textDecoration: "underline",
-                        cursor: "pointer",
-                        fontSize: isMobileView ? "12px" : "13px",
-                        fontWeight: "bold",
-                        padding: 0,
-                      }}
+                      className="mutation-link-button"
                     >
                       {t("View")}
                     </button>
@@ -664,12 +612,11 @@ const Step4_Preview = ({
             ...sectionStyle,
             backgroundColor: "#f2fff5",
             border: "1px solid #c3e6cb",
-            borderLeft: "4px solid #28a745",
           }}
         >
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px", marginBottom: "10px" }}>
             <h3 style={{ fontSize: isMobileView ? "13px" : "15px", fontWeight: "bold", color: "#28a745", margin: 0 }}>
-              {t("Mutation Fee Details")}
+              {t("Mutation Fee")}
             </h3>
             <span
               style={{
@@ -702,12 +649,12 @@ const Step4_Preview = ({
               {t("Fee Status")}
             </div>
             <div style={{ ...valueStyle, color: "#155724", fontSize: isMobileView ? "14px" : "15px" }}>
-              {t("No Additional Payment Required")}
+              {t("No further payment needed")}
             </div>
           </div>
 
           <div style={{ marginTop: "8px", fontSize: isMobileView ? "12px" : "13px", color: "#155724" }}>
-            {t("No payment is required to resubmit this sent-back application.")}
+            {t("You do not need to pay again to resubmit this application.")}
           </div>
         </div>
       ) : (
@@ -716,11 +663,10 @@ const Step4_Preview = ({
             ...sectionStyle,
             backgroundColor: "#f2fff5",
             border: "1px solid #c3e6cb",
-            borderLeft: "4px solid #28a745",
           }}
         >
           <h3 style={{ fontSize: isMobileView ? "13px" : "15px", fontWeight: "bold", color: "#28a745", marginBottom: "12px" }}>
-            {t("Mutation Fee Details")}
+            {t("Mutation Fee")}
           </h3>
 
           {taxHeads && taxHeads.length > 0 && (
@@ -754,7 +700,7 @@ const Step4_Preview = ({
             }}
           >
             <div style={{ fontSize: isMobileView ? "14px" : "16px", fontWeight: "bold", color: "#333" }}>
-              {t("Grand total")}
+              {t("Total")}
             </div>
             <div style={{ ...valueStyle, color: "#28a745", fontSize: isMobileView ? "18px" : "20px" }}>
               ₹ {Number(fee ?? 0).toFixed(2)}
@@ -779,43 +725,43 @@ const Step4_Preview = ({
           color: "#333",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "10px", fontWeight: "bold", fontSize: isMobileView ? "14px" : "15px", color: "#00497e" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "10px", fontWeight: "bold", fontSize: isMobileView ? "14px" : "15px", color: "#1f5fa8" }}>
           <CheckBox
             onChange={(e) => setAgreed(e.target.checked)}
             checked={agreed}
           />
-          <span>{t("Declaration & Undertaking")}</span>
+          <span>{t("Declaration and Undertaking")}</span>
         </div>
         <p style={{ marginLeft: "24px" }}>
-          I/we have applied for ‘Mutation of name’ in Delhi Jal Board records for water/ sewer connection at the aforesaid address, with associated KNO, I /We do hereby solemnly declare and undertake as under:
+          I/We have applied for ‘Mutation of name’ in Delhi Jal Board records for the water/sewer connection at the aforesaid address, with the associated K Number. I/We do hereby solemnly declare and undertake as under:
         </p>
         <ol style={{ margin: 0, paddingLeft: "36px", listStyleType: "decimal", display: "flex", flexDirection: "column", gap: "8px" }}>
           <li>
             I/We understand that mutation of name in DJB records is only for identification of the present consumer/user and does not confer or establish any ownership, title or occupancy rights in the property/floor.
           </li>
           <li>
-            I am /We are the current legal owner(s)/ occupant(s) of the property/floor on which I/we have applied for mutation of name.
+            I am/We are the current legal owner(s)/occupant(s) of the property/floor on which I/we have applied for mutation of name.
           </li>
           <li>
-            I/We declare that there is no dispute regarding the property/floor, and there is no stay from any court of law against using of water/sewer connection.
+            I/We declare that there is no dispute regarding the property/floor, and there is no stay from any court of law against the use of the water/sewer connection.
           </li>
           <li>
-            I/We further undertake to pay the applicable mutation fee and water/sewer utility charges as and when demanded by DJB against this connection for which mutation is being requested. In the event of non-payment of charges within due date, DJB shall be at liberty to disconnect the water/sewer services being provided to me/us, in accordance with the applicable rules and regulations.
+            I/We further undertake to pay the applicable mutation fee and water/sewer utility charges as and when demanded by DJB against this connection for which mutation is being requested. In the event of non-payment of charges by the due date, DJB shall be at liberty to disconnect the water/sewer services being provided to me/us, in accordance with the applicable rules and regulations.
           </li>
           <li>
-            I/We further undertake that, in case of any dispute of the property/floor by any person or agency, I/we absolve DJB of any legal battle in a court of law, as the mutation applied for relates to identification of user of the supply of potable water and not to the ownership of the property.
+            I/We further undertake that, in case of any dispute regarding the property/floor by any person or agency, I/we absolve DJB of any legal battle in a court of law, as the mutation applied for relates to identification of the user of the supply of potable water and not to the ownership of the property.
           </li>
           <li>
-            I/We undertake that in case of any objection raised by the previous owner/occupier/user or any other person at any time over mutation of name, if DJB find it necessary on the basis of facts/information provided in the objection or appears to DJB as necessary on its own, DJB may cancel the mutation and revert the previous name in record.
+            I/We undertake that in case of any objection raised by the previous owner/occupier/user or any other person at any time over mutation of name, if DJB finds it necessary on the basis of facts/information provided in the objection, or considers it necessary on its own, DJB may cancel the mutation and restore the previous name in its records.
           </li>
           <li>
-            I/We have only Notarized GPA in my / our name and do not have complete chain of previous owners/registered sale deed of the same property. I am /we are the legal owner(s)/occupiers of the property. Electricity bill exist in my name and same is uploaded.
+            I/We have only a notarized GPA in my/our name and do not have the complete chain of previous owners/registered sale deed of the same property. I am/We are the legal owner(s)/occupier(s) of the property. An electricity bill exists in my/our name and the same is uploaded.
           </li>
           <li>
             I/We hereby declare/undertake that all the facts/information filled in the mutation application form and documents uploaded with the application form are correct and true.
           </li>
           <li>
-            I am/We are responsible for any false record/information furnished and DJB may withdraw the services in case any information/document found to be false or disputed, besides any other action under the rules.
+            I am/We are responsible for any false record/information furnished and DJB may withdraw the services in case any information/document is found to be false or disputed, besides any other action under the rules.
           </li>
         </ol>
       </div>
@@ -827,54 +773,26 @@ const Step4_Preview = ({
             type="button"
             onClick={handleSubmit}
             disabled={!canSubmit}
-            style={{
-              padding: "14px 20px",
-              backgroundColor: !canSubmit ? "#ccc" : "#00497e",
-              color: "white",
-              border: "none",
-              borderRadius: "4px",
-              cursor: !canSubmit ? "not-allowed" : "pointer",
-              fontWeight: "bold",
-              fontSize: "15px",
-              width: "100%",
-              opacity: !canSubmit ? 0.6 : 1,
-            }}
+            className="mutation-button"
           >
             {isLoading ? t("Submitting...") : isEditFlow ? t("Resubmit Application") : t("Proceed")}
           </button>
           <button
             type="button"
             onClick={onBack}
-            style={{
-              padding: "12px 20px",
-              backgroundColor: "#e0e0e0",
-              border: "none",
-              borderRadius: "4px",
-              cursor: "pointer",
-              fontWeight: "bold",
-              width: "100%",
-              fontSize: "14px",
-            }}
+            className="mutation-button secondary"
           >
-            ← {t("Edit Information")}
+            {t("Edit Details")}
           </button>
         </div>
       ) : (
-        <ActionBar>
+        <ActionBar className="mutation-action-bar">
           <button
             type="button"
             onClick={onBack}
-            style={{
-              padding: "10px 20px",
-              backgroundColor: "#e0e0e0",
-              border: "none",
-              borderRadius: "4px",
-              cursor: "pointer",
-              fontWeight: "bold",
-              marginRight: "12px",
-            }}
+            className="mutation-button secondary"
           >
-            ← {t("Edit Information")}
+            {t("Edit Details")}
           </button>
           <SubmitBar
             label={isLoading ? t("Submitting...") : isEditFlow ? t("Resubmit Application") : t("Proceed")}

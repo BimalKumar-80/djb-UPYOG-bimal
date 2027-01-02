@@ -53,7 +53,7 @@ const Toast = (props) => {
       <div
         className="toast-success"
         style={{
-          backgroundColor: "#EA8A3B",
+          background: "#B45309",
           ...(props?.isWarningButtons && { display: "block" }),
           ...props.style,
         }}

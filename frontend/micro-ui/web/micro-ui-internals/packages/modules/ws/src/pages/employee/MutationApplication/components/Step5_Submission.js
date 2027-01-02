@@ -109,7 +109,7 @@ const Step5_Submission = ({ applicationNumber, connectionNumber, serviceType, te
       console.error("Error redirecting to payment:", err);
       setShowToast({
         key: "error",
-        message: t("Unable to proceed to payment. Please try again or check My Applications."),
+        message: t("We could not open the payment page. Please try again, or pay from My Applications."),
       });
       setIsPaymentRedirecting(false);
     }
@@ -168,14 +168,14 @@ const Step5_Submission = ({ applicationNumber, connectionNumber, serviceType, te
                 gap: "8px",
               }}
             >
-              <span>✅</span> {t("Your mutation application has been resubmitted successfully!")}
+              {t("Your name change application is resubmitted.")}
             </h2>
             <div style={{ color: "#555", marginTop: "4px", fontSize: isMobileView ? "13px" : "14px", wordBreak: "break-all" }}>
-              {t("Your SRN Reference No. is:")} <strong style={{ color: "#00497e" }}>{applicationNumber}</strong>
+              {t("Application Number")}{": "} <strong style={{ color: "#1f5fa8" }}>{applicationNumber}</strong>
             </div>
             {resolvedConnectionNo && (
               <div style={{ color: "#555", marginTop: "4px", fontSize: isMobileView ? "13px" : "14px", wordBreak: "break-all" }}>
-                {t("Connection No./K.No:")} <strong style={{ color: "#00497e" }}>{resolvedConnectionNo}</strong>
+                {t("K Number")}{": "} <strong style={{ color: "#1f5fa8" }}>{resolvedConnectionNo}</strong>
               </div>
             )}
           </div>
@@ -186,7 +186,7 @@ const Step5_Submission = ({ applicationNumber, connectionNumber, serviceType, te
                 backgroundColor: "#d4edda",
                 color: "#155724",
                 borderRadius: "16px",
-                fontSize: isMobileView ? "11px" : "12px",
+                fontSize: isMobileView ? "12px" : "12px",
                 fontWeight: "bold",
                 whiteSpace: "nowrap",
                 border: "1px solid #c3e6cb",
@@ -201,34 +201,14 @@ const Step5_Submission = ({ applicationNumber, connectionNumber, serviceType, te
           <button
             type="button"
             onClick={handleViewApplication}
-            style={{
-              padding: isMobileView ? "12px 20px" : "12px 28px",
-              backgroundColor: "#00497e",
-              color: "#ffffff",
-              border: "none",
-              borderRadius: "4px",
-              cursor: "pointer",
-              fontWeight: "bold",
-              fontSize: "15px",
-              width: isMobileView ? "100%" : "auto",
-            }}
+            className="mutation-button"
           >
             {t("View Application")}
           </button>
           <button
             type="button"
             onClick={goHome}
-            style={{
-              padding: isMobileView ? "12px 20px" : "12px 28px",
-              backgroundColor: "#f0f0f0",
-              color: "#333",
-              border: "1px solid #ccc",
-              borderRadius: "4px",
-              cursor: "pointer",
-              fontWeight: "bold",
-              fontSize: "15px",
-              width: isMobileView ? "100%" : "auto",
-            }}
+            className="mutation-button secondary"
           >
             {t("Go Home")}
           </button>
@@ -269,14 +249,14 @@ const Step5_Submission = ({ applicationNumber, connectionNumber, serviceType, te
               gap: "8px",
             }}
           >
-            <span>✅</span> {t("Your mutation application has been created successfully, kindly make payment!")}
+            {t("Your name change application is created. Please make the payment.")}
           </h2>
           <div style={{ color: "#555", marginTop: "4px", fontSize: isMobileView ? "13px" : "14px", wordBreak: "break-all" }}>
-            {t("Your SRN Reference No. is:")} <strong style={{ color: "#00497e" }}>{applicationNumber}</strong>
+            {t("Application Number")}{": "} <strong style={{ color: "#1f5fa8" }}>{applicationNumber}</strong>
           </div>
           {resolvedConnectionNo && (
             <div style={{ color: "#555", marginTop: "4px", fontSize: isMobileView ? "13px" : "14px", wordBreak: "break-all" }}>
-              {t("Connection No./K.No:")} <strong style={{ color: "#00497e" }}>{resolvedConnectionNo}</strong>
+              {t("K Number")}{": "} <strong style={{ color: "#1f5fa8" }}>{resolvedConnectionNo}</strong>
             </div>
           )}
         </div>
@@ -287,13 +267,13 @@ const Step5_Submission = ({ applicationNumber, connectionNumber, serviceType, te
               backgroundColor: "#fff3cd",
               color: "#856404",
               borderRadius: "16px",
-              fontSize: isMobileView ? "11px" : "12px",
+              fontSize: isMobileView ? "12px" : "12px",
               fontWeight: "bold",
               whiteSpace: "nowrap",
               border: "1px solid #ffeeba",
             }}
           >
-            {t("Pending for payment")}
+            {t("Payment pending")}
           </span>
         </div>
       </div>
@@ -303,7 +283,6 @@ const Step5_Submission = ({ applicationNumber, connectionNumber, serviceType, te
         style={{
           backgroundColor: "#ffffff",
           border: "1px solid #cce5ff",
-          borderLeft: "4px solid #00497e",
           borderRadius: "8px",
           padding: isMobileView ? "16px" : "20px",
           marginBottom: "20px",
@@ -327,7 +306,7 @@ const Step5_Submission = ({ applicationNumber, connectionNumber, serviceType, te
           }}
         >
           <div>
-            <div style={{ fontSize: isMobileView ? "11px" : "12px", color: "#666", marginBottom: "2px" }}>
+            <div style={{ fontSize: isMobileView ? "12px" : "12px", color: "#666", marginBottom: "2px" }}>
               {t("Total Amount Payable:")}
             </div>
             <div style={{ fontSize: isMobileView ? "18px" : "22px", fontWeight: "bold", color: "#28a745" }}>
@@ -340,7 +319,7 @@ const Step5_Submission = ({ applicationNumber, connectionNumber, serviceType, te
           </div>
           {activeBill?.payerName && (
             <div>
-              <div style={{ fontSize: isMobileView ? "11px" : "12px", color: "#666", marginBottom: "2px" }}>
+              <div style={{ fontSize: isMobileView ? "12px" : "12px", color: "#666", marginBottom: "2px" }}>
                 {t("Consumer / Applicant Name:")}
               </div>
               <div style={{ fontSize: isMobileView ? "13px" : "14px", fontWeight: "bold", color: "#333" }}>
@@ -356,25 +335,9 @@ const Step5_Submission = ({ applicationNumber, connectionNumber, serviceType, te
             type="button"
             onClick={handleMakePayment}
             disabled={isPaymentRedirecting}
-            style={{
-              padding: isMobileView ? "12px 20px" : "12px 28px",
-              backgroundColor: isPaymentRedirecting ? "#999" : "#28a745",
-              color: "#ffffff",
-              border: "none",
-              borderRadius: "4px",
-              cursor: isPaymentRedirecting ? "not-allowed" : "pointer",
-              fontWeight: "bold",
-              fontSize: "15px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "8px",
-              width: isMobileView ? "100%" : "auto",
-              boxShadow: "0 2px 4px rgba(40, 167, 69, 0.25)",
-            }}
+            className="mutation-button"
           >
-            <span>💳</span>
-            {isPaymentRedirecting ? t("Redirecting to payment...") : t("Make Payment")}
+            {isPaymentRedirecting ? t("Opening the payment page...") : t("Make Payment")}
           </button>
         </div>
       </div>

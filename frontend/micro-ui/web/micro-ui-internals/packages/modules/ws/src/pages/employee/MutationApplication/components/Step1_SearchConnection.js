@@ -4,9 +4,9 @@ import { useNavigate } from "react-router-dom";
 
 const RMS_PAYMENT_URL = process.env.REACT_APP_DJB_RMS_PAYMENT_URL || "https://djb.gov.in/DJBRMSPortal/portal/payOnline.html";
 
-const RMS_DUE_BLOCK_MESSAGE = "Your mutation request cannot be submitted because there are pending dues on this connection. Please pay the dues and apply again after 24 hours.";
+const RMS_DUE_BLOCK_MESSAGE = "You cannot apply yet because this connection has pending dues. Please pay the dues and apply again after 24 hours.";
 const RMS_NO_DUES_WAIT_MESSAGE =
-  "Your mutation request has been received and your data is being verified. Please check again after 24 hours.";
+  "This K Number is valid. We are moving its details to the new system. Please come back after 24 hours to apply.";
 
 const Heading = (props) => {
   return <h1 className="heading-m">{props.label}</h1>;
@@ -64,10 +64,10 @@ const KEEP_READY = [
   {
     code: "PROOF",
     title: "Proof for the name change",
-    text: "Sale deed, inheritance papers or will. For inheritance or a will, also the death certificate. For a son or daughter, also the survival member certificate.",
+    text: "Sale deed, inheritance papers or will. For inheritance or a will, also the death certificate. For a son or daughter, also the surviving member certificate.",
     Icon: ProofIcon,
   },
-  { code: "MOBILE", title: "New consumer's mobile phone", text: "We send an OTP to this number at the last step.", Icon: MobileIcon },
+  { code: "MOBILE", title: "New consumer's mobile phone", text: "An OTP is sent to this number at the last step.", Icon: MobileIcon },
 ];
 
 const NoticeDetail = ({ label, value }) => (
@@ -145,7 +145,7 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
   const handleSendOtp = async () => {
     const trimmedKNo = String(kNumber || "").trim();
     if (!trimmedKNo) {
-      setMessage({ key: "warning", message: "Please enter K Number / Connection ID" });
+      setMessage({ key: "warning", message: "Please enter the K Number or Connection ID" });
       return;
     }
 
@@ -172,7 +172,7 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
 
       // 2. Fallback to backend DJB RMS wrapper API (/ws-services/wc/rms/kno/_validate) if not found in UPYOG DB
       if (!connection) {
-        setLoadingLabel("Validating KNO...");
+        setLoadingLabel("Checking the K Number...");
         let rmsRes = null;
         try {
           rmsRes = await Digit.WSService.validateRmsKno(trimmedKNo, tenantId);
@@ -201,7 +201,7 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
 
         if (!isValidRmsKno || rmsStatus === "INVALID_KNO") {
           setIsLoading(false);
-          setMessage({ key: "error", message: rmsRes?.message || "Active connection not found for the given K Number" });
+          setMessage({ key: "error", message: rmsRes?.message || "No active connection was found for this K Number" });
           return;
         }
 
@@ -268,7 +268,7 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
           setIsLoading(false);
           setMessage({
             key: "error",
-            message: `Application (${pendingStatusApp.applicationNo}) already exists in Workflow for Connection No. ${connection?.connectionNo || trimmedKNo}. Cannot modify connection.`,
+            message: `Application (${pendingStatusApp.applicationNo}) is already in progress for connection ${connection?.connectionNo || trimmedKNo}. You can apply again after it is complete.`,
           });
           return;
         }
@@ -307,7 +307,7 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
               setIsLoading(false);
               setMessage({
                 key: "error",
-                message: `Application (${activeProcess.businessId}) already exists in Workflow for Connection No. ${connection?.connectionNo || trimmedKNo}. Cannot modify connection.`,
+                message: `Application (${activeProcess.businessId}) is already in progress for connection ${connection?.connectionNo || trimmedKNo}. You can apply again after it is complete.`,
               });
               return;
             }
@@ -321,7 +321,7 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
 
       if (!fetchedMobileNumber || fetchedMobileNumber.length !== 10) {
         setIsLoading(false);
-        setMessage({ key: "error", message: "No valid registered mobile number found for this connection" });
+        setMessage({ key: "error", message: "This connection has no valid registered mobile number" });
         return;
       }
 
@@ -354,7 +354,7 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
       onNext({ kNumber, mobileNumber: fetchedMobileNumber, serviceType: detectedServiceType, activeConnection: connection });
     } catch (err) {
       setIsLoading(false);
-      setMessage({ key: "error", message: err?.response?.data?.Errors?.[0]?.message || "Failed to search connection" });
+      setMessage({ key: "error", message: err?.response?.data?.Errors?.[0]?.message || "We could not search for this connection. Please try again." });
     }
   };
 
@@ -373,7 +373,7 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
         <h2 className="mutation-start-title">{t("WS_MUTATION_START_TITLE", "Change the name on a connection")}</h2>
         <CardText className="mutation-start-text">
           {isEditFlow
-            ? t("WS_MUTATION_START_EDIT_TEXT", "Please verify the K Number to proceed with the mutation edit.")
+            ? t("WS_MUTATION_START_EDIT_TEXT", "Please check the K Number, then proceed to edit the application.")
             : t("WS_MUTATION_START_TEXT", "This is called mutation. Enter the K Number of the connection to begin.")}
         </CardText>
 
@@ -428,7 +428,7 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
             tone="info"
             role="status"
             title={t("WS_MUTATION_WAIT_TITLE", "No pending dues. Please apply after 24 hours")}
-            subtitle={t("WS_MUTATION_WAIT_SUBTITLE", "We are moving this connection from the old system to the new one.")}
+            subtitle={t("WS_MUTATION_WAIT_SUBTITLE", "This connection is in the old DJB system.")}
             connectionNo={duesInfo.connectionNo}
             statusText={t("WS_MUTATION_WAIT_STATUS", "No Pending Dues")}
             message={duesInfo.message}

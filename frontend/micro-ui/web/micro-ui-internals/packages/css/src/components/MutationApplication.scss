@@ -1,4 +1,4 @@
-/* Name change (mutation) application: first step and the step line on phones */
+/* Name change (mutation) application */
 
 .mutation-start {
   display: flex;
@@ -305,5 +305,117 @@
 
   strong {
     color: #0f172a;
+  }
+}
+
+.mutation-step-card {
+  margin: 0 0 20px;
+  padding: 24px;
+  max-width: none;
+  border: 1px solid var(--surface-border);
+  border-radius: 12px;
+  box-shadow: var(--surface-shadow);
+  animation: motion-fade var(--motion-base) ease-out backwards;
+
+  input[type="radio"] {
+    flex: 0 0 18px;
+    min-width: 0;
+    margin: 3px 0 0;
+  }
+
+  /* Room for the floating menu button on phones */
+  @media (max-width: 768px) {
+    margin-bottom: 72px;
+    padding: 16px;
+  }
+}
+
+.mutation-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #1f5fa8, #0b2e5b);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #ffffff;
+  cursor: pointer;
+  transition:
+    box-shadow var(--motion-fast) ease,
+    background-color var(--motion-fast) ease;
+
+  &:hover:not(:disabled) {
+    box-shadow: var(--surface-shadow-hover);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  &:disabled {
+    background: #cbd5e1;
+    color: #475569;
+    cursor: not-allowed;
+  }
+
+  &.secondary {
+    border-color: #1f5fa8;
+    background: #ffffff;
+    color: #1f5fa8;
+
+    &:hover:not(:disabled) {
+      background: #eff6ff;
+      box-shadow: none;
+    }
+  }
+
+  @media (max-width: 768px) {
+    min-height: 44px;
+  }
+}
+
+.mutation-link-button {
+  padding: 4px 0;
+  border: none;
+  background: none;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: underline;
+  color: #1f5fa8;
+  cursor: pointer;
+
+  &:disabled {
+    text-decoration: none;
+    color: #64748b;
+    cursor: not-allowed;
+  }
+}
+
+.mutation-step-card .card-label {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-height: 24px;
+  line-height: 24px;
+}
+
+.mutation-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+
+  .submit-bar {
+    width: auto;
+    min-width: 120px;
+    height: 40px !important;
+    margin: 0;
+    border-radius: 8px;
   }
 }

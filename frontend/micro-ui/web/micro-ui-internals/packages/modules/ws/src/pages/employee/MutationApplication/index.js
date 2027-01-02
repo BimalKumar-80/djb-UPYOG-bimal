@@ -553,20 +553,20 @@ const MutationApplication = () => {
             setIsSubmitting(false);
             setShowToast({
               key: "error",
-              message: error?.response?.data?.Errors?.[0]?.message || t("Failed to resubmit application"),
+              message: error?.response?.data?.Errors?.[0]?.message || t("We could not resubmit the application. Please try again."),
             });
           },
           onSuccess: (updateData) => {
             setIsSubmitting(false);
             if (updateData instanceof Error || updateData?.isAxiosError || updateData?.response?.data?.Errors) {
               const apiErrors = updateData?.response?.data?.Errors;
-              const errorMessage = apiErrors?.[0]?.message || updateData?.message || t("Failed to resubmit application");
+              const errorMessage = apiErrors?.[0]?.message || updateData?.message || t("We could not resubmit the application. Please try again.");
               setShowToast({ key: "error", message: errorMessage });
               return;
             }
 
             if (updateData?.Errors && updateData.Errors.length > 0) {
-              setShowToast({ key: "error", message: updateData.Errors[0].message || t("Failed to resubmit application") });
+              setShowToast({ key: "error", message: updateData.Errors[0].message || t("We could not resubmit the application. Please try again.") });
               return;
             }
 
@@ -603,14 +603,14 @@ const MutationApplication = () => {
       await mutation(reqDetails, {
         onError: (error) => {
           setIsSubmitting(false);
-          setShowToast({ key: "error", message: error?.response?.data?.Errors?.[0]?.message || "Failed to submit application" });
+          setShowToast({ key: "error", message: error?.response?.data?.Errors?.[0]?.message || "We could not submit the application. Please try again." });
         },
         onSuccess: async (data) => {
           // Check if the Request utility returned an Axios error object
           if (data instanceof Error || data?.isAxiosError || data?.response?.data?.Errors) {
             setIsSubmitting(false);
             const apiErrors = data?.response?.data?.Errors;
-            const errorMessage = apiErrors?.[0]?.message || data?.message || "Failed to submit application";
+            const errorMessage = apiErrors?.[0]?.message || data?.message || "We could not submit the application. Please try again.";
             setShowToast({ key: "error", message: errorMessage });
             return;
           }
@@ -618,7 +618,7 @@ const MutationApplication = () => {
           // Check if the API returned 200 OK but with an Errors array
           if (data?.Errors && data.Errors.length > 0) {
             setIsSubmitting(false);
-            setShowToast({ key: "error", message: data.Errors[0].message || "Failed to submit application" });
+            setShowToast({ key: "error", message: data.Errors[0].message || "We could not submit the application. Please try again." });
           } else {
             // Create succeeded; save created connection and navigate to independent Verification Mode Selection screen
             setIsSubmitting(false);
@@ -638,7 +638,7 @@ const MutationApplication = () => {
     } catch (e) {
       console.error(e);
       setIsSubmitting(false);
-      setShowToast({ key: "error", message: "Failed to submit application" });
+      setShowToast({ key: "error", message: "We could not submit the application. Please try again." });
     }
   };
 
@@ -651,7 +651,7 @@ const MutationApplication = () => {
       else if (targetStep === 4) navigate(`${path}/document`);
       else if (targetStep === 5) navigate(`${path}/preview`);
     } else if (targetStep > currentStep) {
-      setShowToast({ key: "warning", message: `Please complete Step ${currentStep} before proceeding to Step ${targetStep}.` });
+      setShowToast({ key: "warning", message: `Please complete step ${currentStep} before you go to step ${targetStep}.` });
     }
   };
 
