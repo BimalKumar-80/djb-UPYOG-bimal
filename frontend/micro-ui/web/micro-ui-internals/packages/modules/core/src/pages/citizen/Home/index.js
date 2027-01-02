@@ -25,7 +25,7 @@ const Home = () => {
     Digit.SessionStorage.set("CITIZEN.COMMON.HOME.CITY", { code: "dl.djb" });
   }
 
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const tenantId = Digit.ULBService.getCitizenCurrentTenant(true);
   const [user, setUser] = useState(null);
   const DEFAULT_REDIRECT_URL = "/digit-ui/citizen";
@@ -196,7 +196,7 @@ const Home = () => {
   };
 
   const getFormattedDate = () => {
-    return new Date().toLocaleDateString("en-IN", {
+    return new Date().toLocaleDateString((i18n.language || "en_IN").replace("_", "-"), {
       weekday: "long",
       day: "numeric",
       month: "long",

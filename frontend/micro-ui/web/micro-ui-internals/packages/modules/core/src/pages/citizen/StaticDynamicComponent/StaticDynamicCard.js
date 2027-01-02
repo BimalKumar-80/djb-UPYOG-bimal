@@ -124,7 +124,10 @@ const StaticDynamicCard = ({ moduleCode }) => {
         return {
           staticDataOne: "",
           staticDataOneHeader:
-            t("PAY_WATER_CHARGES_BY") + " " + mdmsConfigResult?.staticDataOne + " " + t("COMMON_DAYS") + " " + t("OF_BILL_GEN_TO_AVOID_LATE_FEE"),
+            t("WS_HOME_PAY_WITHIN_DAYS", {
+              defaultValue: "Pay water charges within {DAYS} days of the bill date to avoid a late fee.",
+              days: mdmsConfigResult?.staticDataOne,
+            }),
           staticDataTwo: mdmsConfigResult?.staticDataTwo + " " + t("COMMON_DAYS"),
           staticDataTwoHeader: t("APPLICATION_PROCESSING_TIME"),
         };

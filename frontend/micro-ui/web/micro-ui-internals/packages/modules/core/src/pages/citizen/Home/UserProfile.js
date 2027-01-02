@@ -541,13 +541,13 @@ const UserProfile = ({ stateCode, userType, cityDetails }) => {
           leftContent={
             <React.Fragment>
               <ArrowLeft className="icon" />
-              Back
+              {t("CS_COMMON_BACK")}
             </React.Fragment>
           }
           onLeftClick={() => history.goBack()}
           breadcrumbs={[
             { icon: HomeIcon, path: "/digit-ui/citizen" },
-            { label: t("Edit profile"), path: "/digit-ui/citizen/user/profile" },
+            { label: t("EDIT_PROFILE"), path: "/digit-ui/citizen/user/profile" },
           ]}
         />
 

@@ -250,15 +250,15 @@ export const engagementModuleCodes = [
 
 /* Maps each engagement module code to a Tabler icon name + display label */
 const engagementModuleMeta = {
-  PGR: { icon: "speakerphone", label: "Grievances" },
-  Events: { icon: "calendar-event", label: "Events" },
-  Surveys: { icon: "clipboard-list", label: "Surveys" },
-  Broadcast: { icon: "broadcast", label: "Broadcasts" },
-  MessageBroadcast: { icon: "broadcast", label: "Broadcasts" },
-  "Public Message broadcast": { icon: "broadcast", label: "Broadcasts" },
-  Documents: { icon: "file-text", label: "Documents" },
-  ENGAGEMENT: { icon: "users", label: "Engagement" },
-  Engagement: { icon: "users", label: "Engagement" },
+  PGR: { icon: "speakerphone", labelCode: "ES_HOME_CHIP_GRIEVANCES", label: "Grievances" },
+  Events: { icon: "calendar-event", labelCode: "EVENTS_EVENTS_HEADER", label: "Events" },
+  Surveys: { icon: "clipboard-list", labelCode: "CS_COMMON_SURVEYS", label: "Surveys" },
+  Broadcast: { icon: "broadcast", labelCode: "ES_HOME_CHIP_BROADCASTS", label: "Broadcasts" },
+  MessageBroadcast: { icon: "broadcast", labelCode: "ES_HOME_CHIP_BROADCASTS", label: "Broadcasts" },
+  "Public Message broadcast": { icon: "broadcast", labelCode: "ES_HOME_CHIP_BROADCASTS", label: "Broadcasts" },
+  Documents: { icon: "file-text", labelCode: "CS_COMMON_DOCUMENTS", label: "Documents" },
+  ENGAGEMENT: { icon: "users", labelCode: "ACTION_TEST_ENGAGEMENT", label: "Engagement" },
+  Engagement: { icon: "users", labelCode: "ACTION_TEST_ENGAGEMENT", label: "Engagement" },
 };
 
 const employeeModuleAccess = {
@@ -334,7 +334,7 @@ export const EngagementPanel = ({ modules, t }) => {
       <div className="engagement-panel__header" onClick={() => setIsCollapsed(!isCollapsed)} style={{ cursor: "pointer", userSelect: "none" }}>
         <div className="engagement-panel__title-group">
           <span className="engagement-panel__pulse-dot" aria-hidden="true" />
-          <span className="engagement-panel__title">{t("Community engagement")}</span>
+          <span className="engagement-panel__title">{t("ES_HOME_COMMUNITY_ENGAGEMENT", "Community engagement")}</span>
         </div>
         <div className="engagement-panel__collapse-icon" style={{ color: "#64748b" }}>
           <svg
@@ -358,7 +358,7 @@ export const EngagementPanel = ({ modules, t }) => {
         <div className="engagement-panel__content-inner">
           {/* Chip / pill navigation row */}
           <div className="engagement-panel__chip-row" role="list">
-            {chips.map(({ code, icon, label }) => (
+            {chips.map(({ code, icon, label, labelCode }) => (
               <button
                 key={code}
                 role="listitem"
@@ -367,7 +367,7 @@ export const EngagementPanel = ({ modules, t }) => {
                 aria-pressed={activeCode === code}
               >
                 <i className={`ti ti-${icon}`} aria-hidden="true" />
-                {t(label)}
+                {t(labelCode || label, label)}
               </button>
             ))}
           </div>
@@ -480,7 +480,7 @@ export const ModuleCarousel = ({ modules, title, renderCard, className }) => {
 };
 
 const EmployeeHome = ({ modules }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const userInfo = JSON.parse(localStorage.getItem("Employee.user-info"));
   const name = userInfo?.name;
   const dashboardCemp = Digit.UserService.hasAccess(["DASHBOARD_EMPLOYEE"]) ? true : false;
@@ -510,13 +510,13 @@ const EmployeeHome = ({ modules }) => {
 
   const getGreeting = () => {
     const hour = new Date().getHours();
-    if (hour < 12) return { text: "Good Morning", emoji: "☀️" };
-    if (hour < 17) return { text: "Good Afternoon", emoji: "🌤️" };
-    return { text: "Good Evening", emoji: "🌙" };
+    if (hour < 12) return { text: t("CS_HOME_GOOD_MORNING", "Good Morning"), emoji: "☀️" };
+    if (hour < 17) return { text: t("CS_HOME_GOOD_AFTERNOON", "Good Afternoon"), emoji: "🌤️" };
+    return { text: t("CS_HOME_GOOD_EVENING", "Good Evening"), emoji: "🌙" };
   };
 
   const getFormattedDate = () => {
-    return new Date().toLocaleDateString("en-IN", {
+    return new Date().toLocaleDateString((i18n.language || "en_IN").replace("_", "-"), {
       weekday: "long",
       day: "numeric",
       month: "long",
@@ -537,7 +537,7 @@ const EmployeeHome = ({ modules }) => {
         <div className="header-top-section">
           <div className="header-greeting-area">
             <h1 className="greeting-title">
-              <span className="greeting-emoji">{greeting.emoji}</span> {t(greeting.text)}, {name}
+              <span className="greeting-emoji">{greeting.emoji}</span> {greeting.text}, {name}
             </h1>
             <p className="greeting-date">{getFormattedDate()}</p>
           </div>
@@ -547,12 +547,12 @@ const EmployeeHome = ({ modules }) => {
                 if (dashboardUrl) {
                   window.open(dashboardUrl, "_blank");
                 } else {
-                  setShowToast({ label: t("Dashboard URL not found"), error: true });
+                  setShowToast({ label: t("ES_HOME_DASHBOARD_LINK_MISSING", "Dashboard URL not found"), error: true });
                 }
               }}
               className="view-dashboard-btn"
             >
-              <span className="btn-text">{t("View Analytics")}</span>
+              <span className="btn-text">{t("ES_HOME_VIEW_ANALYTICS", "View Analytics")}</span>
               <div className="btn-icon-bg">
                 <FinanceChartIcon className="finance-chart-icon" />
               </div>
@@ -575,7 +575,7 @@ const EmployeeHome = ({ modules }) => {
           </div>
 
           {/* Core services — unchanged carousel */}
-          <ModuleCarousel modules={mainModules} title={t("Core Services")} className="core-carousel-section" />
+          <ModuleCarousel modules={mainModules} title={t("ES_HOME_CORE_SERVICES", "Core Services")} className="core-carousel-section" />
 
           {/* Engagement panel */}
           {engagementModules.length > 0 && <EngagementPanel modules={engagementModules} t={t} />}

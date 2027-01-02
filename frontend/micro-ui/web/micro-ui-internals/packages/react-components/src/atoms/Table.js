@@ -229,6 +229,8 @@ const Table = ({
   const [selectedSearchParam, setSelectedSearchParam] = useState(searchParamOptions?.[0]?.value || "");
   const [internalSearch, setInternalSearch] = useState("");
   const [isCsvExporting, setIsCsvExporting] = useState(false);
+  const exportingLabel = t ? t("COMMON_TABLE_EXPORTING", "Exporting...") : "Exporting...";
+  const downloadLabel = t ? t("COMMON_TABLE_DOWNLOAD_CSV", "Download CSV") : "Download CSV";
   const tableData = Array.isArray(data) ? data : [];
   const tableColumns = Array.isArray(columns) ? columns : [];
 
@@ -431,12 +433,12 @@ const Table = ({
                 className={`export-button ${isCsvExporting ? "exporting" : "normal"}`}
                 onClick={handleCsvExport}
                 disabled={isCsvExporting}
-                title={isCsvExporting ? "Export in progress" : "Download CSV"}
+                title={isCsvExporting ? exportingLabel : downloadLabel}
               >
                 <span className="download-icon">
                   <IconDownload />
                 </span>
-                <span>{isCsvExporting ? "Exporting..." : csvExportButtonLabel || "Download CSV"}</span>
+                <span>{isCsvExporting ? exportingLabel : csvExportButtonLabel || downloadLabel}</span>
               </button>
             )}
             {tableTopComponent || null}

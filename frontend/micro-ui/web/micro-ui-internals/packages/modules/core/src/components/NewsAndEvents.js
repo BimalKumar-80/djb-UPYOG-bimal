@@ -261,24 +261,24 @@ const NewsAndEvents = () => {
         <div className="ra-header" style={{ padding: "0 16px", borderBottom: "none", display: "flex", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", marginBottom: "8px" }}>
             <div className="ra-header-square-icon" style={{ backgroundColor: "#0ea5e9" }}></div>
-            <h3 style={{ fontSize: "16px", margin: 0, color: "#0f172a" }}>{t("Upcoming Events & Latest Updates")}</h3>
+            <h3 style={{ fontSize: "16px", margin: 0, color: "#0f172a" }}>{t("ES_HOME_UPCOMING_EVENTS", "Upcoming Events & Latest Updates")}</h3>
           </div>
           <div className="ra-footer" style={{ padding: "12px 0" }}>
             <button className="ra-view-all" onClick={() => setIsModalOpen(true)}>
-              <Icons.Calendar size={16} /> <span style={{ marginLeft: "6px" }}>{t("View All")}</span>
+              <Icons.Calendar size={16} /> <span style={{ marginLeft: "6px" }}>{t("ES_HOME_VIEW_ALL", "View All")}</span>
             </button>
           </div>
         </div>
 
         <div className="custom-tabs-header">
           <button className={`custom-tab-btn ${activeTab === "documents" ? "active" : ""}`} onClick={() => setActiveTab("documents")}>
-            {t("Documents")}
+            {t("CS_COMMON_DOCUMENTS", "Documents")}
           </button>
           <button className={`custom-tab-btn ${activeTab === "events" ? "active" : ""}`} onClick={() => setActiveTab("events")}>
-            {t("Events")}
+            {t("EVENTS_EVENTS_HEADER", "Events")}
           </button>
           <button className={`custom-tab-btn ${activeTab === "surveys" ? "active" : ""}`} onClick={() => setActiveTab("surveys")}>
-            {t("Surveys")}
+            {t("CS_COMMON_SURVEYS", "Surveys")}
           </button>
         </div>
 
@@ -298,7 +298,7 @@ const NewsAndEvents = () => {
                   )}
                   {activeTab === "events" && item.postedBy && (
                     <div style={{ display: "flex", alignItems: "center", marginTop: "4px", fontSize: "11px", color: "#64748b" }}>
-                      <Icons.User size={12} style={{ marginRight: "4px" }} /> {t("Posted By")}: {item.postedBy}
+                      <Icons.User size={12} style={{ marginRight: "4px" }} /> {t("ES_HOME_POSTED_BY", "Posted By")}: {item.postedBy}
                     </div>
                   )}
                 </span>
@@ -334,7 +334,7 @@ const NewsAndEvents = () => {
         <div className="ra-modal-overlay" onClick={() => setIsModalOpen(false)}>
           <div className="ra-modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="ra-modal-header">
-              <h3>{t(`All ${activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}`)}</h3>
+              <h3>{t(`ES_HOME_ALL_${activeTab.toUpperCase()}`, `All ${activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}`)}</h3>
               <button className="ra-modal-close" onClick={() => setIsModalOpen(false)}>
                 <Icons.XCircle size={24} />
               </button>
@@ -355,7 +355,7 @@ const NewsAndEvents = () => {
                       )}
                       {activeTab === "events" && item.postedBy && (
                         <div style={{ display: "flex", alignItems: "center", marginTop: "4px", fontSize: "11px", color: "#64748b" }}>
-                          <Icons.User size={12} style={{ marginRight: "4px" }} /> {t("Posted By")}: {item.postedBy}
+                          <Icons.User size={12} style={{ marginRight: "4px" }} /> {t("ES_HOME_POSTED_BY", "Posted By")}: {item.postedBy}
                         </div>
                       )}
                     </span>
@@ -421,36 +421,36 @@ const NewsAndEvents = () => {
         <div className="ra-modal-overlay" onClick={() => setIsEventModalOpen(false)}>
           <div className="ra-modal-content" style={{ maxWidth: "500px" }} onClick={(e) => e.stopPropagation()}>
             <div className="ra-modal-header" style={{ padding: "16px", borderBottom: "1px solid #e2e8f0" }}>
-              <h3 style={{ margin: 0 }}>{t("Event Details")}</h3>
+              <h3 style={{ margin: 0 }}>{t("ES_HOME_EVENT_DETAILS", "Event Details")}</h3>
               <button className="ra-modal-close" onClick={() => setIsEventModalOpen(false)}>
                 <Icons.XCircle size={24} />
               </button>
             </div>
             <div className="custom-modal-body" style={{ padding: "20px" }}>
               <div style={{ marginBottom: "16px" }}>
-                <span style={{ display: "block", color: "#64748b", fontSize: "12px", marginBottom: "4px" }}>{t("Event Name")}</span>
+                <span style={{ display: "block", color: "#64748b", fontSize: "12px", marginBottom: "4px" }}>{t("ES_HOME_EVENT_NAME", "Event Name")}</span>
                 <span style={{ fontSize: "16px", fontWeight: "600", color: "#1e293b" }}>{selectedEvent.title}</span>
               </div>
               <div style={{ marginBottom: "16px" }}>
-                <span style={{ display: "block", color: "#64748b", fontSize: "12px", marginBottom: "4px" }}>{t("Category")}</span>
+                <span style={{ display: "block", color: "#64748b", fontSize: "12px", marginBottom: "4px" }}>{t("ES_HOME_EVENT_CATEGORY", "Category")}</span>
                 <span style={{ fontSize: "14px", color: "#334155" }}>{t(`MSEVA_EVENTCATEGORIES_${selectedEvent.category}`)}</span>
               </div>
               <div style={{ marginBottom: "16px" }}>
-                <span style={{ display: "block", color: "#64748b", fontSize: "12px", marginBottom: "4px" }}>{t("Description")}</span>
+                <span style={{ display: "block", color: "#64748b", fontSize: "12px", marginBottom: "4px" }}>{t("ES_HOME_EVENT_DESCRIPTION", "Description")}</span>
                 <p style={{ fontSize: "14px", color: "#475569", margin: 0, lineHeight: "1.5" }}>
-                  {selectedEvent.description || t("No description provided")}
+                  {selectedEvent.description || t("ES_HOME_EVENT_NO_DESCRIPTION", "No description provided")}
                 </p>
               </div>
               <div style={{ display: "flex", gap: "24px", marginBottom: "16px" }}>
                 <div>
-                  <span style={{ display: "block", color: "#64748b", fontSize: "12px", marginBottom: "4px" }}>{t("Date")}</span>
+                  <span style={{ display: "block", color: "#64748b", fontSize: "12px", marginBottom: "4px" }}>{t("ES_HOME_EVENT_DATE", "Date")}</span>
                   <div style={{ display: "flex", alignItems: "center", fontSize: "14px", color: "#334155" }}>
                     <Icons.Calendar size={14} style={{ marginRight: "6px" }} /> {formatDate(selectedEvent.startDate, selectedEvent.endDate)}
                   </div>
                 </div>
                 {selectedEvent.postedBy && (
                   <div>
-                    <span style={{ display: "block", color: "#64748b", fontSize: "12px", marginBottom: "4px" }}>{t("Posted By")}</span>
+                    <span style={{ display: "block", color: "#64748b", fontSize: "12px", marginBottom: "4px" }}>{t("ES_HOME_POSTED_BY", "Posted By")}</span>
                     <div style={{ display: "flex", alignItems: "center", fontSize: "14px", color: "#334155" }}>
                       <Icons.User size={14} style={{ marginRight: "6px" }} /> {selectedEvent.postedBy}
                     </div>
@@ -459,7 +459,7 @@ const NewsAndEvents = () => {
               </div>
               {selectedEvent.location && (
                 <div style={{ marginBottom: "8px" }}>
-                  <span style={{ display: "block", color: "#64748b", fontSize: "12px", marginBottom: "4px" }}>{t("Location")}</span>
+                  <span style={{ display: "block", color: "#64748b", fontSize: "12px", marginBottom: "4px" }}>{t("ES_HOME_EVENT_LOCATION", "Location")}</span>
                   <span style={{ fontSize: "14px", color: "#334155" }}>{selectedEvent.location}</span>
                 </div>
               )}

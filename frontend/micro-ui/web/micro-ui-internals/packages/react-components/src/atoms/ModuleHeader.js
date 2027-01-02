@@ -1,8 +1,10 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate, Link } from "react-router-dom";
 import { ChevronForwardOutline, HomeIcon } from "./svgindex";
 
 const ModuleHeader = ({ leftContent, breadcrumbs = [], rightContent, onLeftClick, wrapperClass = "", containerClass = "" }) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -92,7 +94,7 @@ const ModuleHeader = ({ leftContent, breadcrumbs = [], rightContent, onLeftClick
           {/* Back Button ONLY here for mobile */}
 
           <div className="mobile-back" onClick={handleBackClick}>
-            Back
+            {t("CS_COMMON_BACK")}
           </div>
 
           <div className="mobile-breadcrumbs">

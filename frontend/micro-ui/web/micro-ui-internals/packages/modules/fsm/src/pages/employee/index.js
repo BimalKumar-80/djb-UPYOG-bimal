@@ -277,7 +277,7 @@ const EmployeeApp = ({ path, url, userType }) => {
           leftContent={
             <React.Fragment>
               <ArrowLeft className="icon" />
-              Back
+              {t("CS_COMMON_BACK")}
             </React.Fragment>
           }
           onLeftClick={() => window.history.back()}

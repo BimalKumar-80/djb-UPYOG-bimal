@@ -290,7 +290,7 @@ const MultiSelectDropdown = ({
           {showSelectedLabels ? (
             <p>{selectedLabel}</p>
           ) : alreadyQueuedSelectedState.length > 0 ? (
-            `${alreadyQueuedSelectedState.length} ${defaultUnit} Selected`
+            `${alreadyQueuedSelectedState.length} ${defaultUnit} ${t("COMMON_SELECTED", "Selected")}`
           ) : (
             <p>{defaultLabel}</p>
           )}
