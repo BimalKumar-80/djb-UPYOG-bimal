@@ -827,9 +827,19 @@
     border: 1px solid #c9dff6;
     box-shadow: none;
 
-    /* No note to show */
-    &:not(:has(.dynamicDataCard, .staticDataCard)) {
-      display: none;
+    &.module-help-notes--empty {
+      flex-direction: row;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      color: #33475f;
+      font-size: 0.9375rem;
+      line-height: 1.4;
+
+      svg {
+        flex-shrink: 0;
+        color: theme(colors.primary.main);
+      }
     }
 
     > div:empty {

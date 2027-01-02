@@ -14,6 +14,7 @@ import {
   BPAHomeIcon,
   WSICon,
   Phone,
+  InfoBannerIcon,
 } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
@@ -143,6 +144,16 @@ const StaticDynamicCard = ({ moduleCode }) => {
       </div>
     );
   }
+
+  const hasLiveNotes = !error && [dynamicData?.dynamicDataOne, dynamicData?.dynamicDataTwo, dynamicData?.staticData].some(Boolean);
+  const hasFixedNotes = [mdmsConfigResult?.staticDataOne, mdmsConfigResult?.staticDataTwo, mdmsConfigResult?.validity].some(Boolean);
+  const emptyNotes = (
+    <Card className="module-help-card module-help-notes module-help-notes--empty">
+      <InfoBannerIcon fill="currentColor" />
+      <span>{t("CS_HOME_NO_NOTES", "There are no important notices at this time.")}</span>
+    </Card>
+  );
+
   return mdmsConfigResult ? (
     <div className="module-help">
       {/* { mdmsConfigResult && mdmsConfigResult?.payViaWhatsApp ? 
@@ -202,104 +213,108 @@ const StaticDynamicCard = ({ moduleCode }) => {
       ) : (
         <div />
       )}
-      <Card className="module-help-card module-help-notes">
-        {error || dynamicData == null || dynamicData?.dynamicDataOne === null ? (
-          <div />
-        ) : (
-          <div className="dynamicDataCard" style={isMobile ? { maxHeight: "fit-content" } : {}}>
-            <div className="dynamicData">
-              <span style={{ paddingTop: "2px" }}>
-                <IconComponent module={moduleCode} styles={{ width: "18px", height: "24px" }} />
-              </span>
-              <span className="dynamicData-content">{dynamicData?.dynamicDataOne}</span>
-            </div>
-          </div>
-        )}
-        {error || dynamicData == null || dynamicData?.dynamicDataTwo === null ? (
-          <div />
-        ) : (
-          <div className="dynamicDataCard" style={isMobile ? { maxHeight: "fit-content" } : {}}>
-            <div className="dynamicData">
-              <span style={{ paddingTop: "2px" }}>
-                <IconComponent module={moduleCode} styles={{ width: "18px", height: "24px" }} />
-              </span>
-              <span className="dynamicData-content">{dynamicData?.dynamicDataTwo}</span>
-            </div>
-          </div>
-        )}
-        {mdmsConfigResult && mdmsConfigResult?.staticDataOne ? (
-          <div className="staticDataCard">
-            <div className="staticData">
-              <StaticDataIconComponentOne module={moduleCode} />
-              <span className="static-data-content">
-                <span
-                  className="static-data-content-first"
-                  style={{
-                    marginTop: staticData(moduleCode)?.staticDataOne === "" ? "8px" : "unset",
-                  }}
-                >
-                  {staticData(moduleCode)?.staticDataOneHeader}
+      {hasLiveNotes || hasFixedNotes ? (
+        <Card className="module-help-card module-help-notes">
+          {error || dynamicData == null || dynamicData?.dynamicDataOne === null ? (
+            <div />
+          ) : (
+            <div className="dynamicDataCard" style={isMobile ? { maxHeight: "fit-content" } : {}}>
+              <div className="dynamicData">
+                <span style={{ paddingTop: "2px" }}>
+                  <IconComponent module={moduleCode} styles={{ width: "18px", height: "24px" }} />
                 </span>
-                <span className="static-data-content-second">{`${staticData(moduleCode)?.staticDataOne}`}</span>
-              </span>
+                <span className="dynamicData-content">{dynamicData?.dynamicDataOne}</span>
+              </div>
             </div>
-          </div>
-        ) : (
-          <div />
-        )}
-        {mdmsConfigResult && mdmsConfigResult?.staticDataTwo ? (
-          <div className="staticDataCard">
-            <div className="staticData">
-              <StaticDataIconComponentTwo module={moduleCode} />
-              <span className="static-data-content">
-                <span className="static-data-content-first">{staticData(moduleCode)?.staticDataTwoHeader}</span>
-                <span className="static-data-content-second">{staticData(moduleCode)?.staticDataTwo}</span>
-              </span>
-            </div>
-          </div>
-        ) : (
-          <div />
-        )}
-        {mdmsConfigResult && mdmsConfigResult?.validity ? (
-          <div className="staticDataCard">
-            <div className="staticData">
-              <span className="validityIcon">
-                <ValidityTimeIcon />
-              </span>
-              <span className="static-data-content">
-                <span className="static-data-content-first">{staticContent(moduleCode)?.staticCommonContent}</span>
-                <span className="static-data-content-second">{staticContent(moduleCode)?.validity}</span>
-              </span>
-            </div>
-          </div>
-        ) : (
-          <div />
-        )}
-        {error || dynamicData == null || !dynamicData?.staticData || dynamicData?.staticData === null ? (
-          <div />
-        ) : (
-          <div className="staticDataCard">
-            <div className="staticData">
-              {moduleCode === "PGR" ? (
-                <span style={{ paddingTop: "15px" }}>
-                  <TimerIcon module={moduleCode} styles={{ width: "18px", height: "24px", marginLeft: "13px" }} />
+          )}
+          {error || dynamicData == null || dynamicData?.dynamicDataTwo === null ? (
+            <div />
+          ) : (
+            <div className="dynamicDataCard" style={isMobile ? { maxHeight: "fit-content" } : {}}>
+              <div className="dynamicData">
+                <span style={{ paddingTop: "2px" }}>
+                  <IconComponent module={moduleCode} styles={{ width: "18px", height: "24px" }} />
                 </span>
-              ) : (
+                <span className="dynamicData-content">{dynamicData?.dynamicDataTwo}</span>
+              </div>
+            </div>
+          )}
+          {mdmsConfigResult && mdmsConfigResult?.staticDataOne ? (
+            <div className="staticDataCard">
+              <div className="staticData">
+                <StaticDataIconComponentOne module={moduleCode} />
+                <span className="static-data-content">
+                  <span
+                    className="static-data-content-first"
+                    style={{
+                      marginTop: staticData(moduleCode)?.staticDataOne === "" ? "8px" : "unset",
+                    }}
+                  >
+                    {staticData(moduleCode)?.staticDataOneHeader}
+                  </span>
+                  <span className="static-data-content-second">{`${staticData(moduleCode)?.staticDataOne}`}</span>
+                </span>
+              </div>
+            </div>
+          ) : (
+            <div />
+          )}
+          {mdmsConfigResult && mdmsConfigResult?.staticDataTwo ? (
+            <div className="staticDataCard">
+              <div className="staticData">
+                <StaticDataIconComponentTwo module={moduleCode} />
+                <span className="static-data-content">
+                  <span className="static-data-content-first">{staticData(moduleCode)?.staticDataTwoHeader}</span>
+                  <span className="static-data-content-second">{staticData(moduleCode)?.staticDataTwo}</span>
+                </span>
+              </div>
+            </div>
+          ) : (
+            <div />
+          )}
+          {mdmsConfigResult && mdmsConfigResult?.validity ? (
+            <div className="staticDataCard">
+              <div className="staticData">
                 <span className="validityIcon">
                   <ValidityTimeIcon />
                 </span>
-              )}
-              <span className="static-data-content">
-                <span className="static-data-content-first">{staticContent(moduleCode)?.staticCommonContent}</span>
-                <span className="static-data-content-second">{dynamicData?.staticData}</span>
-              </span>
+                <span className="static-data-content">
+                  <span className="static-data-content-first">{staticContent(moduleCode)?.staticCommonContent}</span>
+                  <span className="static-data-content-second">{staticContent(moduleCode)?.validity}</span>
+                </span>
+              </div>
             </div>
-          </div>
-        )}
-      </Card>
+          ) : (
+            <div />
+          )}
+          {error || dynamicData == null || !dynamicData?.staticData || dynamicData?.staticData === null ? (
+            <div />
+          ) : (
+            <div className="staticDataCard">
+              <div className="staticData">
+                {moduleCode === "PGR" ? (
+                  <span style={{ paddingTop: "15px" }}>
+                    <TimerIcon module={moduleCode} styles={{ width: "18px", height: "24px", marginLeft: "13px" }} />
+                  </span>
+                ) : (
+                  <span className="validityIcon">
+                    <ValidityTimeIcon />
+                  </span>
+                )}
+                <span className="static-data-content">
+                  <span className="static-data-content-first">{staticContent(moduleCode)?.staticCommonContent}</span>
+                  <span className="static-data-content-second">{dynamicData?.staticData}</span>
+                </span>
+              </div>
+            </div>
+          )}
+        </Card>
+      ) : (
+        emptyNotes
+      )}
     </div>
   ) : (
-    <React.Fragment />
+    <div className="module-help">{emptyNotes}</div>
   );
 };
 
