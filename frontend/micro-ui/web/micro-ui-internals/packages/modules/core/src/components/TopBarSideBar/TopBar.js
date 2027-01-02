@@ -11,7 +11,7 @@ import { SWACHH_BHARAT_LOGO } from "../../config/brandImages";
 const Brand = ({ t, homeLink, isCitizen }) => (
   <Link className="topbar-brand" to={homeLink}>
     <span className="topbar-brand__mark">
-      <img className="topbar-brand__logo" src={DJB_LOGO} alt="" width="40" height="56" />
+      <img className="topbar-brand__logo" src={DJB_LOGO} alt="" width="43" height="60" />
       <span className="topbar-brand__shine" style={{ "--brand-logo": `url("${DJB_LOGO}")` }} aria-hidden="true" />
     </span>
     <span className="topbar-brand__text">
