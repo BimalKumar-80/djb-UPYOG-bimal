@@ -1,0 +1,242 @@
+/* Start page of a new water or sewerage connection */
+
+.new-connection {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 16px;
+
+  /* Room for the floating menu button on phones */
+  @media (max-width: 960px) {
+    padding-bottom: 80px;
+  }
+}
+
+.new-connection .new-connection-card {
+  margin: 0;
+  padding: 24px;
+  max-width: none;
+  border: 1px solid var(--surface-border);
+  border-radius: 12px;
+  box-shadow: var(--surface-shadow);
+  animation: motion-rise 0.5s var(--motion-ease) backwards;
+
+  &:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+
+  @media (max-width: 768px) {
+    padding: 16px;
+  }
+}
+
+.new-connection-intro-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.new-connection-start {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 28px;
+  font-size: 1rem;
+}
+
+.new-connection .new-connection-text {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.new-connection-heading {
+  margin: 0 0 4px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.new-connection-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+
+  @media (max-width: 768px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+}
+
+.new-connection-step {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--surface-border);
+  border-radius: 10px;
+  background: #ffffff;
+
+  &.current {
+    border-color: #1f5fa8;
+    background: #eff6ff;
+
+    .new-connection-step-number {
+      background: #1f5fa8;
+      color: #ffffff;
+    }
+  }
+
+  &.done .new-connection-step-number {
+    background: #15803d;
+    color: #ffffff;
+  }
+}
+
+.new-connection-step-number {
+  display: flex;
+  flex: 0 0 28px;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.new-connection-digilocker {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--surface-border);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: #475569;
+
+  strong {
+    margin-right: 8px;
+    color: #1f5fa8;
+  }
+}
+
+.new-connection-group {
+  margin-top: 20px;
+}
+
+.new-connection-group-title {
+  margin: 0 0 10px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #475569;
+
+  &.required {
+    color: #1f5fa8;
+  }
+}
+
+.new-connection-documents {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.new-connection-document {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--surface-border);
+  border-radius: 10px;
+
+  .mutation-ready-icon path {
+    fill: currentColor;
+  }
+}
+
+.new-connection-document-body {
+  min-width: 0;
+}
+
+.new-connection-document-name {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.new-connection-document-size {
+  margin-top: 2px;
+  font-size: 0.8125rem;
+  color: #64748b;
+}
+
+.new-connection-document-hint {
+  margin-top: 10px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.new-connection-options {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  list-style: disc;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: #334155;
+
+  li::marker {
+    color: #94a3b8;
+  }
+}
+
+.new-connection-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+  margin-top: 20px;
+
+  input {
+    margin: 0;
+  }
+
+  @media (max-width: 768px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.new-connection-mobile {
+  display: flex;
+  gap: 12px;
+
+  > *:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+  }
+}
+
+.new-connection-otp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  margin-top: 14px;
+}
+
+.new-connection-otp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
