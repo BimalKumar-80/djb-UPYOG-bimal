@@ -319,9 +319,14 @@
     }
 
     .citizen-service-card__arrow {
-      position: absolute;
-      top: 25px;
-      right: 12px;
+      display: none;
+    }
+
+    .favourite-button {
+      width: 44px;
+      height: 44px;
+      top: 8px;
+      right: 4px;
     }
   }
 }
@@ -330,7 +335,7 @@
   font-size: 1rem;
   font-weight: 700;
   color: #1e293b;
-  margin: 24px 0 12px 0;
+  margin: 0 0 12px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -345,13 +350,76 @@
   display: inline-block;
 }
 
-.HomePageWrapper .citizen-section-header--secondary {
-  color: #475569;
-  margin-top: 28px;
+/* Card with its favourite star; the star is beside the card, not inside it, so each is a button of its own */
+.citizen-service-item {
+  position: relative;
+  display: grid;
+  min-width: 0;
 }
 
-.HomePageWrapper .citizen-section-header--secondary::before {
-  background-color: #94a3b8;
+.favourite-button {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+
+  svg path {
+    fill: transparent;
+    stroke: #64748b;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+  }
+
+  &:hover {
+    background: #eff6ff;
+
+    svg path {
+      stroke: #1f5fa8;
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid #1f5fa8;
+    outline-offset: 1px;
+  }
+}
+
+.favourite-button--on svg path,
+.favourite-button--on:hover svg path {
+  fill: #f59e0b;
+  stroke: #b45309;
+}
+
+/* The star rises with its card */
+.citizen-service-item:hover .citizen-service-card,
+.citizen-service-item:hover .favourite-button {
+  transform: translateY(-3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .citizen-service-item:hover .citizen-service-card,
+  .citizen-service-item:hover .favourite-button,
+  .citizen-service-card:hover .citizen-service-card__icon,
+  .citizen-service-card:hover .citizen-service-card__arrow {
+    transform: none;
+  }
+
+  .citizen-service-card::before,
+  .citizen-service-card::after {
+    transition: none;
+  }
 }
 
 /* ============================================================
@@ -383,6 +451,53 @@
   transform: translateY(-3px);
 }
 
+/* On hover: a line draws across the top, a light tint fades in, the icon tile fills and the arrow moves */
+.citizen-service-card::before,
+.citizen-service-card::after {
+  position: absolute;
+  content: "";
+  pointer-events: none;
+}
+
+.citizen-service-card::before {
+  inset: 0;
+  background: linear-gradient(135deg, rgba(31, 95, 168, 0.09), rgba(56, 189, 248, 0.04) 45%, transparent 70%);
+  border-radius: 15px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.citizen-service-card::after {
+  top: -1px;
+  right: 16px;
+  left: 16px;
+  height: 3px;
+  background: linear-gradient(90deg, #0b2e5b, #1f5fa8 55%, #38bdf8);
+  border-radius: 0 0 3px 3px;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.citizen-service-card:hover::before,
+.citizen-service-card:focus-visible::before {
+  opacity: 1;
+}
+
+.citizen-service-card:hover::after,
+.citizen-service-card:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.citizen-service-card:active {
+  box-shadow: 0 4px 12px rgba(31, 95, 168, 0.16);
+}
+
+.citizen-service-card__icon,
+.citizen-service-card__content {
+  position: relative;
+}
+
 .citizen-service-card:focus-visible {
   outline: 2px solid #1f5fa8;
   outline-offset: 2px;
@@ -397,7 +512,16 @@
   height: 48px;
   border-radius: 14px;
   background: #eff6ff;
-  transition: background-color 0.2s ease;
+  transition:
+    background-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.citizen-service-card:hover .citizen-service-card__icon {
+  background-image: linear-gradient(135deg, #0b2e5b, #2b78cc);
+  box-shadow: 0 6px 14px rgba(31, 95, 168, 0.3);
+  transform: scale(1.06);
 }
 
 .citizen-service-card__icon svg {

@@ -5,11 +5,12 @@ import {
   DocumentIcon,
   HelpIcon,
   WhatsNewCard,
-  ArrowForward,
 } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useLocation } from "react-router-dom";
 import ChatBot from "./ChatBot";
+import ServiceCard from "./ServiceCard";
+import useFavourites from "./useFavourites";
 import AppFooter from "../../../components/AppFooter";
 import { getCitizenServices, getComplaintService } from "../../../config/citizenServices";
 
@@ -32,6 +33,8 @@ const Home = () => {
   const sessionUser = Digit.SessionStorage.get("User");
   const userInfo = Digit.UserService.getUser() || sessionUser;
   const name = userInfo?.info?.name;
+  const userId = userInfo?.info?.uuid;
+  const { favourites, toggleFavourite } = useFavourites(userId);
   const rawRoles = userInfo?.info?.roles || sessionUser?.info?.roles || [];
   const userRoles = Array.isArray(rawRoles) ? rawRoles.map((r) => (typeof r === "string" ? r : r?.code || "")) : [];
   const isEkycRoleUser =
@@ -128,7 +131,7 @@ const Home = () => {
     }
   };
 
-  const toCard = ({ link, ...card }) => ({ ...card, onClick: () => handleCardClick(link) });
+  const toCard = ({ link, ...card }) => ({ ...card, id: link?.replace("/digit-ui/citizen/", ""), onClick: () => handleCardClick(link) });
 
   const citizenServiceOptions = getCitizenServices(t).map(toCard);
 
@@ -150,24 +153,24 @@ const Home = () => {
     },
     options: [
       toCard(getComplaintService(t, uiHomePage)),
-      {
+      toCard({
         name: t(infoAndUpdatesObj?.props?.[1]?.label),
         description: t("CS_HOME_EVENTS_DESC", "View events, holidays, and important dates"),
         Icon: <Calender className="fill-path-primary-main" width="40" height="40" />,
-        onClick: () => handleCardClick(infoAndUpdatesObj?.props?.[1]?.navigationUrl),
-      },
-      {
+        link: infoAndUpdatesObj?.props?.[1]?.navigationUrl,
+      }),
+      toCard({
         name: t(infoAndUpdatesObj?.props?.[2]?.label),
         description: t("CS_HOME_DOCUMENTS_DESC", "Access your uploaded documents and certificates"),
         Icon: <DocumentIcon className="fill-path-primary-main" />,
-        onClick: () => handleCardClick(infoAndUpdatesObj?.props?.[2]?.navigationUrl),
-      },
-      {
+        link: infoAndUpdatesObj?.props?.[2]?.navigationUrl,
+      }),
+      toCard({
         name: t(infoAndUpdatesObj?.props?.[3]?.label),
         description: t("CS_HOME_SURVEYS_DESC", "Take part in surveys and share your opinion"),
         Icon: <HelpIcon className="fill-path-primary-main" />,
-        onClick: () => handleCardClick(infoAndUpdatesObj?.props?.[3]?.navigationUrl),
-      },
+        link: infoAndUpdatesObj?.props?.[3]?.navigationUrl,
+      }),
     ],
     styles: { display: "flex", flexWrap: "wrap", justifyContent: "flex-start", width: "100%" },
   };
@@ -318,6 +321,20 @@ const Home = () => {
     );
   };
   const greeting = getGreeting();
+
+  const allCards = [...allCitizenServicesProps.options, ...allInfoAndUpdatesProps.options];
+  const favouriteCards = favourites.map((id) => allCards.find((card) => card.id === id)).filter(Boolean);
+  const otherCards = allCards.filter((card) => !favouriteCards.includes(card));
+  const serviceSections = [
+    { key: "favourites", title: t("CS_HOME_FAVOURITES", "My Favourites"), cards: favouriteCards },
+    ...(isEkycRoleUser
+      ? [
+          { key: "role", title: t("MY_ROLE_SERVICES"), cards: otherCards.filter((card) => card.isRoleCard) },
+          { key: "other", title: t("OTHER_CITIZEN_SERVICES"), cards: otherCards.filter((card) => !card.isRoleCard) },
+        ]
+      : [{ key: "other", title: favouriteCards.length ? t("CS_HOME_OTHER_SERVICES", "Other Services") : "", cards: otherCards }]),
+  ];
+
   return isLoading ? (
     <Loader />
   ) : (
@@ -349,55 +366,23 @@ const Home = () => {
             </div>
           </div>
 
-          {/* Helper to render card grids */}
-          {(() => {
-            const renderCardList = (optionsList, prefix = "svc") => (
-              <div className="citizen-module-grid">
-                {optionsList.map((opt, idx) => (
-                  <div
-                    className={`citizen-service-card ${opt.isHighlighted ? "citizen-service-card--highlighted" : ""}`}
-                    key={`${prefix}-${idx}`}
-                    onClick={opt.onClick}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        opt.onClick();
-                      }
-                    }}
-                  >
-                    <div className="citizen-service-card__icon">{opt.Icon}</div>
-                    <div className="citizen-service-card__content">
-                      <p className="citizen-service-card__label">{opt.name}</p>
-                      <p className="citizen-service-card__description">{opt.description}</p>
-                    </div>
-                    <ArrowForward className="citizen-service-card__arrow" />
-                  </div>
-                ))}
-              </div>
-            );
-
-            return isEkycRoleUser ? (
-              <>
-                {/* Section 1: Role Services */}
-                <h3 className="citizen-section-header">{t("MY_ROLE_SERVICES") || "My Role Services"}</h3>
-                {renderCardList(
-                  allCitizenServicesProps.options.filter((opt) => opt.isRoleCard),
-                  "role-svc",
-                )}
-
-                {/* Section 2: Other Services */}
-                <h3 className="citizen-section-header citizen-section-header--secondary">{t("OTHER_CITIZEN_SERVICES") || "Other Services"}</h3>
-                {renderCardList(
-                  [...allCitizenServicesProps.options.filter((opt) => !opt.isRoleCard), ...allInfoAndUpdatesProps.options],
-                  "other-svc",
-                )}
-              </>
-            ) : (
-              renderCardList([...allCitizenServicesProps.options, ...allInfoAndUpdatesProps.options], "svc")
-            );
-          })()}
+          {serviceSections
+            .filter(({ cards }) => cards.length)
+            .map(({ key, title, cards }) => (
+              <section key={key}>
+                {title && <h3 className="citizen-section-header">{title}</h3>}
+                <div className="citizen-module-grid">
+                  {cards.map((card) => (
+                    <ServiceCard
+                      key={card.id || card.name}
+                      {...card}
+                      isFavourite={favourites.includes(card.id)}
+                      onToggleFavourite={userId && card.id ? toggleFavourite : undefined}
+                    />
+                  ))}
+                </div>
+              </section>
+            ))}
         </div>
 
         {conditionsToDisableNotificationCountTrigger() ? (

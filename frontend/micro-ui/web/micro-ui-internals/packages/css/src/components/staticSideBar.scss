@@ -172,11 +172,15 @@
   flex-shrink: 0;
   align-items: center;
   gap: 10px;
-  padding: 14px 10px 10px 18px;
+  padding: 10px 10px 4px;
 
   .collapsed & {
     padding: 14px 10px 10px;
   }
+}
+
+.side-menu--module:not(.collapsed) .side-menu__head {
+  padding: 14px 10px 10px 18px;
 }
 
 .side-menu--module .side-menu__head {

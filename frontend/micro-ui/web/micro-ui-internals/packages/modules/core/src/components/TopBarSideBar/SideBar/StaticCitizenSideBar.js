@@ -138,6 +138,9 @@ const StaticCitizenSideBar = ({ linkData, islinkDataLoading, logout }) => {
     ),
   };
 
+  /* An open menu has Home in its first line, beside the button that closes it */
+  const homeItem = isCollapsed ? undefined : menuItems.find((item) => item.element === "HOME");
+
   const toggleLabel = isCollapsed ? t("CS_COMMON_OPEN_MENU", "Open menu") : t("CS_COMMON_CLOSE_MENU", "Close menu");
   const renderItems = (items) =>
     items.map((item) => (
@@ -147,7 +150,7 @@ const StaticCitizenSideBar = ({ linkData, islinkDataLoading, logout }) => {
   return (
     <nav className={`side-menu ${isCollapsed ? "collapsed" : "expanded"}`} aria-label={t("CS_COMMON_MENU", "Menu")}>
       <div className="side-menu__head">
-        <span className="side-menu__title">{t("CS_COMMON_MENU", "Menu")}</span>
+        {homeItem && renderItems([homeItem])}
         <button
           type="button"
           className="side-menu__toggle"
@@ -159,7 +162,7 @@ const StaticCitizenSideBar = ({ linkData, islinkDataLoading, logout }) => {
           <CollapseIcon isCollapsed={isCollapsed} />
         </button>
       </div>
-      <div className="side-menu__items no-scrollbar">{renderItems(menuItems)}</div>
+      <div className="side-menu__items no-scrollbar">{renderItems(menuItems.filter((item) => item !== homeItem))}</div>
       <div className="side-menu__items side-menu__items--account">{renderItems([...accountItems, ...(helpline ? [helplineItem] : [])])}</div>
     </nav>
   );
