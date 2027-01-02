@@ -150,7 +150,7 @@ const StaticDynamicCard = ({ moduleCode }) => {
   const emptyNotes = (
     <Card className="module-help-card module-help-notes module-help-notes--empty">
       <InfoBannerIcon fill="currentColor" />
-      <span>{t("CS_HOME_NO_NOTES", "There are no important notices at this time.")}</span>
+      <span>{t("CS_HOME_NO_NOTES", "There are no important notices.")}</span>
     </Card>
   );
 
