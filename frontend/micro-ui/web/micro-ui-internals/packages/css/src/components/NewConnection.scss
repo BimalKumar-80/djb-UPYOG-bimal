@@ -189,12 +189,14 @@
   }
 }
 
-/* On opening: each number pops in and its line draws towards the next one, then a light runs
-   from 1 to 3 and the current step pulses. --step is the place of the step, from 0 */
+/* On opening, each number pops in and its line draws towards the next one. Then, as long as the page
+   is open, a light runs from 1 to 3 and the last number turns into a green tick, again and again.
+   --step is the place of the step, from 0. All of it is off for people who asked for reduced motion */
 .new-connection-step {
   --step-size: 44px;
   --enter-delay: calc(0.2s + var(--step) * 0.3s);
-  --light-delay: calc(1.3s + var(--step) * 0.6s);
+  --round: 6s;
+  --light-delay: calc(1.3s + var(--step) * 1s);
 
   position: relative;
   padding-right: 24px;
@@ -224,7 +226,7 @@
 
   &:not(:last-child)::after {
     background: linear-gradient(90deg, transparent, #ffffff 70%, transparent) no-repeat -70% 0 / 40% 100%;
-    animation: new-connection-light 0.65s ease-in-out var(--light-delay) backwards;
+    animation: new-connection-light var(--round) linear var(--light-delay) infinite backwards;
   }
 
   @media (max-width: 768px) {
@@ -288,7 +290,7 @@
     border-radius: 50%;
     content: "";
     pointer-events: none;
-    animation: new-connection-ring 0.8s ease-out calc(var(--light-delay) - 0.1s);
+    animation: new-connection-glow var(--round) linear calc(var(--light-delay) - 0.1s) infinite;
   }
 
   .current & {
@@ -298,7 +300,7 @@
     box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.2), 0 6px 16px rgba(11, 46, 91, 0.35);
 
     &::after {
-      animation: new-connection-ring 1.2s ease-out 1.2s 3;
+      animation: new-connection-ring 2s ease-out 1.3s infinite;
     }
   }
 
@@ -306,6 +308,24 @@
     color: #14532d;
     background: #86efac;
     border-color: #86efac;
+  }
+}
+
+.new-connection-step:last-child .new-connection-step-number {
+  animation: new-connection-number 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) var(--enter-delay) backwards,
+    new-connection-finish var(--round) ease-in-out calc(var(--light-delay) - 0.1s) infinite;
+
+  &::before {
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314532d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 24px 24px no-repeat;
+    opacity: 0;
+    content: "";
+    animation: new-connection-tick var(--round) linear calc(var(--light-delay) - 0.1s) infinite;
+  }
+
+  &::after {
+    animation-name: new-connection-glow-green;
   }
 }
 
@@ -328,15 +348,99 @@
   }
 }
 
+/* One second of light, then it waits for the rest of the round */
 @keyframes new-connection-light {
-  to {
+  0% {
+    background-position: -70% 0;
+    animation-timing-function: ease-in-out;
+  }
+
+  17%,
+  100% {
     background-position: 170% 0;
   }
 }
 
 @keyframes new-connection-light-down {
-  to {
+  0% {
+    background-position: 0 -70%;
+    animation-timing-function: ease-in-out;
+  }
+
+  17%,
+  100% {
     background-position: 0 170%;
+  }
+}
+
+@keyframes new-connection-glow {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.75);
+    animation-timing-function: ease-out;
+  }
+
+  14%,
+  100% {
+    box-shadow: 0 0 0 16px rgba(255, 255, 255, 0);
+  }
+}
+
+/* The last number: green for about half of the round */
+@keyframes new-connection-finish {
+  0%,
+  62%,
+  100% {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.5);
+    transform: none;
+  }
+
+  4% {
+    transform: scale(1.14);
+  }
+
+  5%,
+  56% {
+    color: transparent;
+    background: #86efac;
+    border-color: #86efac;
+  }
+
+  9%,
+  56% {
+    transform: none;
+  }
+}
+
+@keyframes new-connection-tick {
+  0%,
+  3% {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  10%,
+  56% {
+    clip-path: inset(0);
+    opacity: 1;
+  }
+
+  61%,
+  100% {
+    clip-path: inset(0);
+    opacity: 0;
+  }
+}
+
+@keyframes new-connection-glow-green {
+  0% {
+    box-shadow: 0 0 0 0 rgba(134, 239, 172, 0.85);
+    animation-timing-function: ease-out;
+  }
+
+  16%,
+  100% {
+    box-shadow: 0 0 0 20px rgba(134, 239, 172, 0);
   }
 }
 
