@@ -3,16 +3,18 @@ import PropTypes from "prop-types";
 import Skeleton from "./Skeleton";
 import { DJB_LOGO } from "./brandLogo";
 
-/* The logo is a lens: flat behind, domed in front. The dome is cut into thin slices, each smaller and further out */
-const SLICE_COUNT = 10;
-const DOME_HEIGHT = 0.2;
-const SLICES = Array.from({ length: SLICE_COUNT }, (_, index) => {
-  const level = index / SLICE_COUNT;
-  return {
-    clipPath: `circle(${(50 * Math.sqrt(1 - level)).toFixed(1)}%)`,
-    transform: `translateZ(${(DOME_HEIGHT * (level - 0.5)).toFixed(3)}em)`,
-  };
-});
+/* The logo is a lens, domed on both sides. Each dome is cut into thin slices, every one smaller and further out */
+const SLICE_COUNT = 9;
+const DOME_HEIGHT = 0.16;
+const getDome = (turn) =>
+  Array.from({ length: SLICE_COUNT }, (_, index) => {
+    const level = index / SLICE_COUNT;
+    return {
+      clipPath: `circle(${(50 * Math.sqrt(1 - level)).toFixed(1)}%)`,
+      transform: `${turn} translateZ(${(0.01 + DOME_HEIGHT * level).toFixed(3)}em)`,
+    };
+  });
+const SLICES = [...getDome("rotateY(0deg)"), ...getDome("rotateY(180deg)")];
 
 export const Loader = ({ page = false, type, rows }) => {
   if (type) return <Skeleton type={type} rows={rows} />;
@@ -21,8 +23,6 @@ export const Loader = ({ page = false, type, rows }) => {
     <div className={`${page ? "page" : "module"}-loader`} role="status" aria-label="Loading">
       <span className="loader-mark" style={{ "--loader-logo": `url("${DJB_LOGO}")` }}>
         <span className="loader-lens">
-          <span className="loader-edge" />
-          <span className="loader-face loader-face--back" />
           {SLICES.map((slice) => (
             <span key={slice.transform} className="loader-face" style={slice} />
           ))}

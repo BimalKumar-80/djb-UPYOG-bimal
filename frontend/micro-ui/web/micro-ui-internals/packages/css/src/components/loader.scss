@@ -56,6 +56,18 @@
   line-height: 1;
   perspective: 5em;
 
+  /* Side view of the lens, kept behind it: the slices have no thickness when seen exactly from the side */
+  &::before {
+    position: absolute;
+    top: 1%;
+    left: 33%;
+    width: 34%;
+    height: 98%;
+    background: linear-gradient(90deg, #ffffff, #dbe7f4);
+    border-radius: 50%;
+    content: "";
+  }
+
   /* Shadow on the ground, narrow while the lens stands on its edge */
   &::after {
     position: absolute;
@@ -83,40 +95,6 @@
   background: radial-gradient(circle at 27% 20%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 22%),
     var(--loader-logo) calc(50% + 0.06em) calc(50% + 0.012em) / auto 72% no-repeat, radial-gradient(circle at 36% 28%, #ffffff 42%, #c3daf2);
   border-radius: 50%;
-}
-
-/* The flat side */
-.loader-face--back {
-  backface-visibility: hidden;
-  transform: rotateY(180deg) translateZ(0.17em);
-}
-
-/* Thin discs between the flat side and the dome make the edge */
-.loader-edge,
-.loader-edge::before,
-.loader-edge::after {
-  position: absolute;
-  inset: 0;
-  background: #e4edf7;
-  border-radius: 50%;
-}
-
-.loader-edge {
-  transform: translateZ(-0.135em);
-  transform-style: preserve-3d;
-
-  &::before,
-  &::after {
-    content: "";
-  }
-
-  &::before {
-    transform: translateZ(0.018em);
-  }
-
-  &::after {
-    transform: translateZ(-0.018em);
-  }
 }
 
 @keyframes loader-turn {
