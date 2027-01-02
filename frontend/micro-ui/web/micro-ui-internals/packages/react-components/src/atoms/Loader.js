@@ -9,8 +9,11 @@ export const Loader = ({ page = false, type, rows }) => {
   return (
     <div className={`${page ? "page" : "module"}-loader`} role="status" aria-label="Loading">
       <span className="loader-mark">
-        <span className="loader-ring" />
-        <img className="loader-logo" src={DJB_LOGO} alt="" />
+        <span className="loader-coin">
+          <span className="loader-edge" />
+          <img className="loader-face" src={DJB_LOGO} alt="" />
+          <img className="loader-face loader-face--back" src={DJB_LOGO} alt="" />
+        </span>
       </span>
       {page && <span className="loader-name">{document.title.split("|")[0].trim()}</span>}
     </div>
