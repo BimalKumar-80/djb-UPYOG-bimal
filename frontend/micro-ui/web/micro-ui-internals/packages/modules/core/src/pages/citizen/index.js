@@ -38,6 +38,7 @@ import EDCRAcknowledgement from "./Home/EDCR/EDCRAcknowledgement";
 import { APPLICATION_PATH } from "./Home/EDCR/utils";
 import LogoutDialog from "../../components/Dialog/LogoutDialog";
 import AppFooter from "../../components/AppFooter";
+import { getServiceName } from "../../config/citizenMenu";
 import useCompactView from "../../hooks/useCompactView";
 const sidebarHiddenFor = [
   "digit-ui/citizen/register",
@@ -48,10 +49,11 @@ const sidebarHiddenFor = [
   "/digit-ui/citizen/register/otp",
   "/digit-ui/citizen/verificationsearch-home", // route for verificationsearch component
 ];
-// Used when a module has no MODULE_<code> text
+// Titles of services whose menu entry has another address, or none
 const MODULE_TITLE_KEYS = {
-  WT: "WT_MODULE_NAME",
-  FSM: "ES_TITLE_FAECAL_SLUDGE_MGMT",
+  EKYC: "EKYC_MODULE_NAME",
+  PGR: "ES_PGR_HEADER_COMPLAINT",
+  PT: "ACTION_TEST_PROPERTY_TAX",
 };
 
 const getTenants = (codes, tenants) => {
@@ -235,7 +237,8 @@ const Home = ({
       Digit.ComponentRegistryService.getComponent(`${code.charAt(0).toUpperCase() + code.slice(1).toLowerCase()}Links`) ||
       (code.toUpperCase() === "BILLS" ? BillsLinks : () => <React.Fragment />);
     let mdmsDataObj = isLinkDataFetched ? processLinkData(linkData, code, t) : undefined;
-    const moduleTitle = t([`MODULE_${code.toUpperCase()}`, MODULE_TITLE_KEYS[code.toUpperCase()]].filter(Boolean));
+    const titleKey = MODULE_TITLE_KEYS[code.toUpperCase()];
+    const moduleTitle = getServiceName(t, code) || t([titleKey, mdmsDataObj?.header, `MODULE_${code.toUpperCase()}`].filter(Boolean));
 
     //if (mdmsDataObj?.header === "ACTION_TEST_WS") {
     mdmsDataObj?.links &&
@@ -258,31 +261,34 @@ const Home = ({
                     <img src={stateInfo?.bannerUrl} alt="" />
                     <BackButton className="moduleLinkHomePageBackButton" />
                     <div className="moduleTitle">
-                      {isMobile ? <h4>{moduleTitle}</h4> : <h1>{moduleTitle}</h1>}
+                      <h1>{moduleTitle}</h1>
                     </div>
                   </div>
-                  <div className="moduleLinkHomePageModuleLinks">
-                    {mdmsDataObj?.links?.filter((ele) => ele?.link)?.length > 0 ? (
-                      <CitizenHomeCard
-                        header={t(mdmsDataObj?.header)}
-                        links={mdmsDataObj?.links?.filter((ele) => ele?.link)?.sort((x, y) => x?.orderNumber - y?.orderNumber)}
-                        Icon={() => <span />}
-                        Info={
-                          code === "OBPS"
-                            ? () => (
-                                <CitizenInfoLabel
-                                  style={{ margin: "0px", padding: "10px" }}
-                                  info={t("CS_FILE_APPLICATION_INFO_LABEL")}
-                                  text={t(`BPA_CITIZEN_HOME_STAKEHOLDER_INCLUDES_INFO_LABEL`)}
-                                />
-                              )
-                            : null
-                        }
-                        isInfo={code === "OBPS" ? true : false}
-                      />
-                    ) : (
-                      <Links key={index} matchPath={`/digit-ui/citizen/${code.toLowerCase()}`} userType={"citizen"} />
-                    )}
+                  <div className="service-home-columns">
+                    <div className="moduleLinkHomePageModuleLinks">
+                      {mdmsDataObj?.links?.filter((ele) => ele?.link)?.length > 0 ? (
+                        <CitizenHomeCard
+                          header={t(mdmsDataObj?.header)}
+                          links={mdmsDataObj?.links?.filter((ele) => ele?.link)?.sort((x, y) => x?.orderNumber - y?.orderNumber)}
+                          Icon={() => <span />}
+                          Info={
+                            code === "OBPS"
+                              ? () => (
+                                  <CitizenInfoLabel
+                                    style={{ margin: "0px", padding: "10px" }}
+                                    info={t("CS_FILE_APPLICATION_INFO_LABEL")}
+                                    text={t(`BPA_CITIZEN_HOME_STAKEHOLDER_INCLUDES_INFO_LABEL`)}
+                                  />
+                                )
+                              : null
+                          }
+                          isInfo={code === "OBPS" ? true : false}
+                        />
+                      ) : (
+                        <Links key={index} matchPath={`/digit-ui/citizen/${code.toLowerCase()}`} userType={"citizen"} />
+                      )}
+                    </div>
+                    <StaticDynamicCard moduleCode={code?.toUpperCase()} />
                   </div>
                   {code?.toUpperCase() === "ADS" && (
                     <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between" }}>
@@ -302,7 +308,6 @@ const Home = ({
                       ))}
                     </div>
                   )}
-                  <StaticDynamicCard moduleCode={code?.toUpperCase()} />
                   <AppFooter variant="page" />
                 </div>
               </AppContainer>

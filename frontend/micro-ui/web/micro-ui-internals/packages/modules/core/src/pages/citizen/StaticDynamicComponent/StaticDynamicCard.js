@@ -13,6 +13,7 @@ import {
   ComplaintIcon,
   BPAHomeIcon,
   WSICon,
+  Phone,
 } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
@@ -132,8 +133,12 @@ const StaticDynamicCard = ({ moduleCode }) => {
     }
   };
 
-  if (isMdmsLoading || isSearchLoading) {
-    return <Loader />;
+  if (isMdmsLoading || (mdmsConfigResult && isSearchLoading)) {
+    return (
+      <div className="module-help">
+        <Loader type="list" rows={3} />
+      </div>
+    );
   }
   return mdmsConfigResult ? (
     <div className="module-help">
@@ -157,12 +162,18 @@ const StaticDynamicCard = ({ moduleCode }) => {
           <div className="call-center-card-text">
             {mdmsConfigResult?.helpline?.contactOne ? (
               <div className="call-center-card-content">
-                <a href={`tel:${mdmsConfigResult?.helpline?.contactOne}`}>{mdmsConfigResult?.helpline?.contactOne}</a>
+                <a href={`tel:${mdmsConfigResult?.helpline?.contactOne}`}>
+                  <Phone />
+                  {mdmsConfigResult?.helpline?.contactOne}
+                </a>
               </div>
             ) : null}
             {mdmsConfigResult?.helpline?.contactTwo ? (
               <div className="call-center-card-content">
-                <a href={`tel:${mdmsConfigResult?.helpline?.contactTwo}`}>{mdmsConfigResult?.helpline?.contactTwo}</a>
+                <a href={`tel:${mdmsConfigResult?.helpline?.contactTwo}`}>
+                  <Phone />
+                  {mdmsConfigResult?.helpline?.contactTwo}
+                </a>
               </div>
             ) : null}
           </div>
@@ -181,7 +192,7 @@ const StaticDynamicCard = ({ moduleCode }) => {
           </div>
           {mdmsConfigResult?.viewMapLocation ? (
             <div className="link">
-              <a href={mdmsConfigResult?.viewMapLocation}>{t("VIEW_ON_MAP")}</a>
+              <a href={mdmsConfigResult?.viewMapLocation} target="_blank" rel="noopener noreferrer">{t("VIEW_ON_MAP")}</a>
             </div>
           ) : null}
         </Card>
