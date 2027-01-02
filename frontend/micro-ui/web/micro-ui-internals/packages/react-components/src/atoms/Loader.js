@@ -4,14 +4,14 @@ import Skeleton from "./Skeleton";
 import { DJB_LOGO } from "./brandLogo";
 
 /* The logo is a lens, domed on both sides. Each dome is cut into thin slices, every one smaller and further out */
-const SLICE_COUNT = 9;
+const SLICE_COUNT = 12;
 const DOME_HEIGHT = 0.16;
 const getDome = (turn) =>
   Array.from({ length: SLICE_COUNT }, (_, index) => {
-    const level = index / SLICE_COUNT;
+    const radius = 1 - index / SLICE_COUNT;
     return {
-      clipPath: `circle(${(50 * Math.sqrt(1 - level)).toFixed(1)}%)`,
-      transform: `${turn} translateZ(${(0.01 + DOME_HEIGHT * level).toFixed(3)}em)`,
+      clipPath: `circle(${(50 * radius).toFixed(1)}%)`,
+      transform: `${turn} translateZ(${(0.005 + DOME_HEIGHT * (1 - radius * radius)).toFixed(3)}em)`,
     };
   });
 const SLICES = [...getDome("rotateY(0deg)"), ...getDome("rotateY(180deg)")];
@@ -27,6 +27,7 @@ export const Loader = ({ page = false, type, rows }) => {
             <span key={slice.transform} className="loader-face" style={slice} />
           ))}
         </span>
+        <span className="loader-light" />
       </span>
       {page && <span className="loader-name">{document.title.split("|")[0].trim()}</span>}
     </div>

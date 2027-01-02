@@ -54,30 +54,28 @@
   margin-bottom: 0.2em;
   font-size: 36px;
   line-height: 1;
-  perspective: 5em;
+  perspective: 6em;
 
-  /* Side view of the lens, kept behind it: the slices have no thickness when seen exactly from the side */
+  /* Body behind the slices, so nothing shines through between them */
   &::before {
     position: absolute;
-    top: 1%;
-    left: 33%;
-    width: 34%;
-    height: 98%;
-    background: linear-gradient(90deg, #ffffff, #dbe7f4);
+    inset: 1%;
+    background: theme(colors.white);
     border-radius: 50%;
     content: "";
+    animation: loader-width 1.6s linear infinite;
   }
 
-  /* Shadow on the ground, narrow while the lens stands on its edge */
+  /* Shadow on the ground, as wide as the lens looks at that moment */
   &::after {
     position: absolute;
     bottom: -0.24em;
-    left: 10%;
-    width: 80%;
+    left: 8%;
+    width: 84%;
     height: 0.12em;
-    background: radial-gradient(closest-side, rgba(11, 46, 91, 0.35), transparent);
+    background: radial-gradient(closest-side, rgba(11, 46, 91, 0.32), transparent);
     content: "";
-    animation: loader-shadow 1.2s ease-in-out infinite;
+    animation: loader-width 1.6s linear infinite;
   }
 }
 
@@ -85,31 +83,136 @@
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  animation: loader-turn 2.4s linear infinite;
+  animation: loader-turn 3.2s linear infinite;
 }
 
-/* Shine, then the logo (moved a little: the picture has empty space on its right), then the white body */
+/* The logo is moved a little: the picture has empty space on its right */
 .loader-face {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 27% 20%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 22%),
-    var(--loader-logo) calc(50% + 0.06em) calc(50% + 0.012em) / auto 72% no-repeat, radial-gradient(circle at 36% 28%, #ffffff 42%, #c3daf2);
+  background: var(--loader-logo) calc(50% + 0.06em) calc(50% + 0.012em) / auto 72% no-repeat, #ffffff;
   border-radius: 50%;
+}
+
+/* The light stays where it is while the lens turns under it */
+.loader-light {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0) 24%),
+    radial-gradient(circle at 36% 28%, rgba(31, 95, 168, 0) 42%, rgba(31, 95, 168, 0.28));
+  border-radius: 50%;
+  animation: loader-width 1.6s linear infinite;
+
+  /* From the side only the bare rim of a lens is seen, so the logo fades out there */
+  &::before {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, #ffffff 35%, #dbe6f3);
+    border-radius: 50%;
+    content: "";
+    opacity: 0;
+    animation: loader-side 1.6s linear infinite;
+  }
+}
+
+@keyframes loader-side {
+  36%,
+  64% {
+    opacity: 0;
+  }
+
+  46%,
+  54% {
+    opacity: 1;
+  }
 }
 
 @keyframes loader-turn {
   from {
-    transform: rotateX(-10deg) rotateY(0);
+    transform: rotateX(-5deg) rotateY(0);
   }
 
   to {
-    transform: rotateX(-10deg) rotateY(360deg);
+    transform: rotateX(-5deg) rotateY(360deg);
   }
 }
 
-@keyframes loader-shadow {
+/* How wide the lens looks during half a turn, every ten degrees */
+@keyframes loader-width {
+  0% {
+    transform: scaleX(1);
+  }
+
+  5.56% {
+    transform: scaleX(0.985);
+  }
+
+  11.11% {
+    transform: scaleX(0.94);
+  }
+
+  16.67% {
+    transform: scaleX(0.866);
+  }
+
+  22.22% {
+    transform: scaleX(0.766);
+  }
+
+  27.78% {
+    transform: scaleX(0.643);
+  }
+
+  33.33% {
+    transform: scaleX(0.503);
+  }
+
+  38.89% {
+    transform: scaleX(0.398);
+  }
+
+  44.44% {
+    transform: scaleX(0.339);
+  }
+
   50% {
-    transform: scaleX(0.35);
+    transform: scaleX(0.32);
+  }
+
+  55.56% {
+    transform: scaleX(0.339);
+  }
+
+  61.11% {
+    transform: scaleX(0.398);
+  }
+
+  66.67% {
+    transform: scaleX(0.503);
+  }
+
+  72.22% {
+    transform: scaleX(0.643);
+  }
+
+  77.78% {
+    transform: scaleX(0.766);
+  }
+
+  83.33% {
+    transform: scaleX(0.866);
+  }
+
+  88.89% {
+    transform: scaleX(0.94);
+  }
+
+  94.44% {
+    transform: scaleX(0.985);
+  }
+
+  100% {
+    transform: scaleX(1);
   }
 }
 
@@ -272,7 +375,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .loader-lens,
+  .loader-mark::before,
   .loader-mark::after,
+  .loader-light,
+  .loader-light::before,
   .placeholder-bar,
   .placeholder-icon,
   .placeholder-header,
