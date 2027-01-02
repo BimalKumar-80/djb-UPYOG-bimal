@@ -85,12 +85,34 @@
 
 @media (min-width: 780px) {
   .HomePageWrapper .WhatsNewSection {
-    padding: 32px 36px;
+    padding: 20px 24px;
   }
 
   .HomePageWrapper .WhatsNewSection::before {
-    left: 36px;
-    right: 36px;
+    left: 24px;
+    right: 24px;
+  }
+}
+
+/* No news: one line instead of a full section */
+.HomePageWrapper .WhatsNewSection--empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+
+  .headSection {
+    margin-bottom: 0;
+  }
+
+  .headSection h2 {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+
+  .whats-new-empty {
+    margin: 0;
+    padding: 0;
   }
 }
 
@@ -107,19 +129,12 @@
 
 /* ===== Citizen Theme ===== */
 .HomePageWrapper .citizen-app-container {
-  width: 100%;
+  position: relative;
+  z-index: 0; /* keeps the cards below the chat button */
   display: flex;
   flex-direction: column;
-  gap: 30px;
-  padding: 32px;
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-radius: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 1);
-  position: relative;
-  overflow: hidden;
+  gap: 24px;
+  width: 100%;
 }
 
 .HomePageWrapper .citizen-app-container>* {
@@ -257,9 +272,51 @@
   }
 }
 
+/* Phone: two small cards in a row, icon above the name */
 @media (max-width: 480px) {
+  .HomePageWrapper {
+    padding: 12px 12px 24px;
+    gap: 16px;
+  }
+
+  .HomePageWrapper .citizen-app-container {
+    gap: 16px;
+  }
+
+  .HomePageWrapper .WhatsNewSection {
+    padding: 16px;
+  }
+
   .HomePageWrapper .citizen-module-grid {
-    grid-template-columns: repeat(1, 1fr);
+    gap: 12px;
+
+    .citizen-service-card {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+    }
+
+    .citizen-service-card__icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+    }
+
+    .citizen-service-card__content {
+      width: 100%;
+      overflow-wrap: break-word;
+    }
+
+    .citizen-service-card__description {
+      font-size: 0.75rem;
+    }
+
+    .citizen-service-card__arrow {
+      position: absolute;
+      top: 25px;
+      right: 12px;
+    }
   }
 }
 

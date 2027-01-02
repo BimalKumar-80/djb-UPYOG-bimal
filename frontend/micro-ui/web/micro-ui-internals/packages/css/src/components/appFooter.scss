@@ -119,6 +119,11 @@
     padding-bottom: 0;
   }
 
+  /* Room for the chat button, which floats over the end of the home page */
+  .HomePageContainer .app-footer--page {
+    padding-bottom: 88px;
+  }
+
   .has-page-footer .employee-app-wrapper {
     height: calc(100vh - 60px);
   }

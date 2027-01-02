@@ -1,7 +1,6 @@
 import React, { useEffect, useState, Fragment } from "react";
 import {
   Loader,
-  HomeIcon,
   Calender,
   DocumentIcon,
   HelpIcon,
@@ -131,15 +130,7 @@ const Home = () => {
 
   const toCard = ({ link, ...card }) => ({ ...card, onClick: () => handleCardClick(link) });
 
-  const citizenServiceOptions = [
-    {
-      name: t(infoAndUpdatesObj?.props?.[0]?.label),
-      description: t("CS_HOME_DASHBOARD_DESC", "Return to the main dashboard"),
-      Icon: <HomeIcon className="fill-path-primary-main" width="40" height="40" />,
-      onClick: () => handleCardClick(infoAndUpdatesObj?.props?.[0]?.navigationUrl),
-    },
-    ...getCitizenServices(t).map(toCard),
-  ];
+  const citizenServiceOptions = getCitizenServices(t).map(toCard);
 
   const allCitizenServicesProps = {
     header: t(citizenServicesObj?.headerLabel),
@@ -413,12 +404,14 @@ const Home = () => {
           EventsDataLoading ? (
             <Loader />
           ) : (
-            <div className="WhatsNewSection">
+            <div className={`WhatsNewSection ${EventsData?.length ? "" : "WhatsNewSection--empty"}`}>
               <div className="headSection">
                 <h2>{t(whatsNewSectionObj?.headerLabel)}</h2>
-                <p onClick={() => navigate(whatsNewSectionObj?.sideOption?.navigationUrl)}>{t(whatsNewSectionObj?.sideOption?.name)}</p>
+                {EventsData?.length ? (
+                  <p onClick={() => navigate(whatsNewSectionObj?.sideOption?.navigationUrl)}>{t(whatsNewSectionObj?.sideOption?.name)}</p>
+                ) : null}
               </div>
-              {EventsData?.length ? <WhatsNewCard {...EventsData[0]} /> : <p className="whats-new-empty">{t("ES_COMMON_NO_DATA")}</p>}
+              {EventsData?.length ? <WhatsNewCard {...EventsData[0]} /> : <p className="whats-new-empty">{t("CS_HOME_NO_NEWS", "There are no new updates right now.")}</p>}
             </div>
           )
         ) : null}
