@@ -107,19 +107,13 @@ export const CitizenSideBar = ({
     navigate(`${APPLICATION_PATH}/citizen/register/mobile-number`);
     closeSidebar();
   };
-  // Function to redirect the user to the EDCR scrutiny page
-  const redirectToScrutinyPage = () => {
-    // localStorage.clear();
-    // sessionStorage.clear();
-    navigate(`${APPLICATION_PATH}/citizen/core/edcr/scrutiny`);
-  };
   if (islinkDataLoading || isLoading || !isFetched) {
     return <Loader />;
   }
   const filteredTenantContact = storeData?.tenants?.filter((e) => e.code === tenantId)[0]?.contactNumber || storeData?.tenants?.[0]?.contactNumber;
 
   let menuItems = [
-    ...SideBarMenu(t, closeSidebar, redirectToLoginPage, redirectToRegisterPage, redirectToScrutinyPage, isEmployee, storeData, tenantId),
+    ...SideBarMenu(t, closeSidebar, redirectToLoginPage, redirectToRegisterPage, isEmployee, storeData, tenantId),
   ];
   let profileItem;
   const kc = window.keycloak;

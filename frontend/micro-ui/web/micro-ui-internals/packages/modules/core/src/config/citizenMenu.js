@@ -2,7 +2,6 @@ import { getCitizenServices, getComplaintService } from "./citizenServices";
 
 /* Pages that stay available by address but are not part of the citizen menu */
 const HIDDEN_LINKS = ["/digit-ui/citizen/verificationsearch-home"];
-const HIDDEN_ITEMS = ["SCRUTINY"];
 
 /* Puts the citizen services after Home, then any other service switched on in MDMS */
 export const withCitizenServices = ({ t, menuItems, linkData, uiHomePage }) => {
@@ -22,7 +21,7 @@ export const withCitizenServices = ({ t, menuItems, linkData, uiHomePage }) => {
       link: item.sidebarURL,
     }));
 
-  const [home, ...rest] = menuItems.filter((item) => !HIDDEN_ITEMS.includes(item.element));
+  const [home, ...rest] = menuItems;
   return [home, ...services, ...otherServices, ...rest];
 };
 

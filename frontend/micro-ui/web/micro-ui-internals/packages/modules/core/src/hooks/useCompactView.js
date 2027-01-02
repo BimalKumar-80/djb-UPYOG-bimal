@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 const COMPACT_QUERY = "(max-width: 780px)";
 
 /* True on phones and on narrow windows, where the side menu opens from the header button */
-const useCompactView = (mobileView = false) => {
+const useCompactView = () => {
   const [isNarrow, setIsNarrow] = useState(() => window.matchMedia(COMPACT_QUERY).matches);
 
   useEffect(() => {
@@ -13,7 +13,7 @@ const useCompactView = (mobileView = false) => {
     return () => query.removeEventListener("change", onChange);
   }, []);
 
-  return mobileView || isNarrow;
+  return isNarrow;
 };
 
 export default useCompactView;

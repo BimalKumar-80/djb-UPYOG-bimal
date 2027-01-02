@@ -12,7 +12,6 @@ const TopBarSideBar = ({
   userDetails,
   CITIZEN,
   cityDetails,
-  mobileView,
   handleUserDropdownSelection,
   logoUrl,
   showSidebar = true,
@@ -23,7 +22,7 @@ const TopBarSideBar = ({
   const [isSidebarOpen, toggleSidebar] = useState(false);
   const [isSideBarScroll, setSideBarScrollTop] = useState(false);
   const navigate = useNavigate();
-  const isCompact = useCompactView(mobileView);
+  const isCompact = useCompactView();
   const [showDialog, setShowDialog] = useState(false);
   const handleLogout = () => {
     toggleSidebar(false);

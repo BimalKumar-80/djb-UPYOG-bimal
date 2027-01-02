@@ -148,7 +148,7 @@ const Home = ({
   // let { data: newConfig } = Digit.Hooks.obps.SearchMdmsTypes.getFormConfig(stateId, []);
   // newConfig = newConfig?.EdcrConfig ? newConfig?.EdcrConfig : newConfigEDCR;
 
-  const isCompact = useCompactView(mobileView);
+  const isCompact = useCompactView();
   /* These pages scroll as a whole, so their footer comes at the end of the page */
   const hasPageFooter = /^\/digit-ui\/citizen\/?$|-home\/?$/.test(location.pathname);
   const hideSidebar = sidebarHiddenFor.some((e) => window.location.href.includes(e));

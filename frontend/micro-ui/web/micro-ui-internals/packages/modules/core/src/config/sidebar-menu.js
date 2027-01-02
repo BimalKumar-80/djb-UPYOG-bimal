@@ -1,7 +1,7 @@
 import React from "react";
 import ChangeLanguage from "../components/ChangeLanguage";
 
-const SideBarMenu = (t, closeSidebar, redirectToLoginPage, redirectToRegisterPage, redirectToScrutinyPage, isEmployee, storeData, tenantId) => {
+const SideBarMenu = (t, closeSidebar, redirectToLoginPage, redirectToRegisterPage, isEmployee, storeData, tenantId) => {
   let filteredTenantData = storeData?.tenants?.filter((e) => e.code === tenantId)[0]?.contactNumber || storeData?.tenants?.[0]?.contactNumber;
   return [
     {
@@ -36,19 +36,6 @@ const SideBarMenu = (t, closeSidebar, redirectToLoginPage, redirectToRegisterPag
       icon: "AddressBookIcon",
       populators: {
         onClick: redirectToRegisterPage,
-      },
-    },
-    /*
-    Config for "Scrutiny" button in the sidebar.
-    Triggers redirectToScrutinyPage on click.
-  */
-    {
-      id: "scrutiny-btn",
-      element: "SCRUTINY",
-      text: t("Scrutiny"),
-      icon: "LocationIcon",
-      populators: {
-        onClick: redirectToScrutinyPage,
       },
     },
     {
