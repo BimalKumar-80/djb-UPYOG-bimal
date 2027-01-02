@@ -51,9 +51,11 @@
     border-radius: 8px;
   }
 
+  /* Raised like a metal badge: two thin gold edges below the picture, then its shadow */
   .topbar-brand__logo {
     width: auto;
     height: 56px;
+    filter: drop-shadow(0.5px 1px 0 #b8935a) drop-shadow(0.5px 1px 0 #8a6a3a) drop-shadow(0 3px 3px rgba(11, 46, 91, 0.35));
   }
 
   .topbar-brand__mark {
@@ -64,11 +66,13 @@
     margin-top: 3px;
   }
 
-  /* A band of light that crosses the logo and is cut to its shape */
+  /* The light on the badge, from the top left, and the band that crosses it; both are cut to the logo's shape */
   .topbar-brand__shine {
     position: absolute;
     inset: 0;
     overflow: hidden;
+    background: radial-gradient(ellipse at 28% 18%, rgba(255, 255, 255, 0.55), transparent 45%),
+      linear-gradient(120deg, transparent 50%, rgba(11, 46, 91, 0.26));
     -webkit-mask: var(--brand-logo) center / 100% 100% no-repeat;
     mask: var(--brand-logo) center / 100% 100% no-repeat;
     pointer-events: none;
@@ -86,7 +90,9 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      display: none;
+      &::after {
+        display: none;
+      }
     }
   }
 
