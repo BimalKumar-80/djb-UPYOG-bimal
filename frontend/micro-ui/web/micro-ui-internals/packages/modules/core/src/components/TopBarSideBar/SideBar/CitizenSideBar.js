@@ -92,11 +92,6 @@ export const CitizenSideBar = ({
 
   const { isLoading, data } = Digit.Hooks.useAccessControl();
   const tenantId = Digit.ULBService.getCitizenCurrentTenant();
-  const showProfilePage = () => {
-    const redirectUrl = isEmployee ? `${APPLICATION_PATH}/employee/user/profile` : `${APPLICATION_PATH}/citizen/user/profile`;
-    navigate(redirectUrl);
-    closeSidebar();
-  };
   const redirectToLoginPage = () => {
     // localStorage.clear();
     // sessionStorage.clear();
@@ -122,14 +117,6 @@ export const CitizenSideBar = ({
     menuItems = menuItems.filter((item) => item?.id !== "login-btn" && item?.id !== "register-btn" && item?.id !== "help-line");
     menuItems = [
       ...menuItems,
-      {
-        text: t("EDIT_PROFILE"),
-        element: "PROFILE",
-        icon: "EditPencilIcon",
-        populators: {
-          onClick: showProfilePage,
-        },
-      },
       {
         text: t("CORE_COMMON_LOGOUT"),
         element: "LOGOUT",

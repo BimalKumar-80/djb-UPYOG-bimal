@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import {
   HomeIcon,
-  EditPencilIcon,
   LogoutIcon,
   AddressBookIcon,
   PropertyHouse,
@@ -46,7 +45,6 @@ const IconsObject = {
   DeathIcon: <DeathIcon className="icon" />,
   FirenocIcon: <FirenocIcon className="icon" />,
   HomeIcon: <HomeIcon className="icon" />,
-  EditPencilIcon: <EditPencilIcon className="icon" />,
   LogoutIcon: <LogoutIcon className="icon" />,
   Phone: <Phone className="icon" />,
   LoginIcon: <LoginIcon className="icon" />,
@@ -120,10 +118,7 @@ const StaticCitizenSideBar = ({ linkData, islinkDataLoading, logout }) => {
 
   const menuItems = withCitizenServices({ t, menuItems: baseItems, linkData, uiHomePage: storeData?.uiHomePage });
   const accountItems = isLoggedIn
-    ? [
-        { type: "link", text: t("EDIT_PROFILE"), icon: "EditPencilIcon", link: `${APPLICATION_PATH}/citizen/user/profile` },
-        { text: t("CORE_COMMON_LOGOUT"), icon: "LogoutIcon", populators: { onClick: logout } },
-      ]
+    ? [{ text: t("CORE_COMMON_LOGOUT"), icon: "LogoutIcon", populators: { onClick: logout } }]
     : [];
   const helplineItem = {
     type: "external-link",

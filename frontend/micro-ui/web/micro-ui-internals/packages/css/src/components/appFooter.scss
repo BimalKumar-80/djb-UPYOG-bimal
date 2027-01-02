@@ -1,3 +1,24 @@
+/* The footer and the buttons of a form begin where the side menu ends; the menu reaches the bottom of the screen */
+@media (min-width: 781px) {
+  :root:has(.side-menu.expanded) {
+    --side-menu-width: 264px;
+  }
+
+  :root:has(.side-menu.collapsed) {
+    --side-menu-width: 72px;
+  }
+
+  :root:has(.side-menu) .action-bar-wrap {
+    right: 0;
+    left: var(--side-menu-width);
+    width: auto;
+  }
+
+  :root .side-menu {
+    height: calc(100% + 30px);
+  }
+}
+
 .app-footer {
   color: #475569;
   background: theme(colors.white);
@@ -30,15 +51,16 @@
 .app-footer--bar {
   position: fixed;
   bottom: 0;
-  left: 0;
+  right: 0;
+  left: var(--side-menu-width, 0);
   z-index: 100000;
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: 100%;
   height: 30px;
   font-size: 0.75rem;
+  transition: left var(--motion-base) var(--motion-ease);
 
   @media (max-width: 480px) {
     font-size: clamp(0.625rem, 2.9vw, 0.75rem);
@@ -79,15 +101,16 @@
   .app-footer--page {
     position: fixed;
     bottom: 0;
-    left: 0;
+    right: 0;
+    left: var(--side-menu-width, 0);
     z-index: 100000;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 24px;
     box-sizing: border-box;
-    width: 100%;
     height: 30px;
+    transition: left var(--motion-base) var(--motion-ease);
     margin: 0;
     padding: 0 24px;
     font-size: 0.75rem;
