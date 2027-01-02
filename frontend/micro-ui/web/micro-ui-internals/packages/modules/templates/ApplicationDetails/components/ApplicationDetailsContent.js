@@ -820,8 +820,7 @@ function ApplicationDetailsContent({
                                 <Link
                                   to={{
                                     pathname: `/digit-ui/employee/asset/assetservice/maintenance-edit/${applicationNo}`,
-                                    state: { data: element.data },
-                                  }}
+                                  }} state={{ data: element.data }}
                                 >
                                   <button>
                                     {" "}
@@ -995,8 +994,8 @@ function ApplicationDetailsContent({
                   if (value.map === true && value.value !== "N/A") {
                     return (
                       <Row
-                        labelStyle={{ wordBreak: "break-all" }}
-                        textStyle={{ wordBreak: "break-all" }}
+                        labelStyle={{ overflowWrap: "anywhere" }}
+                        textStyle={{ overflowWrap: "anywhere" }}
                         key={t(value.title)}
                         label={t(value.title)}
                         text={<img src={t(value.value)} alt="" privacy={value?.privacy} />}
@@ -1035,8 +1034,8 @@ function ApplicationDetailsContent({
                         caption={value.caption}
                         className="border-none"
                         rowContainerStyle={getRowStyles()}
-                        labelStyle={{ wordBreak: "break-all" }}
-                        textStyle={{ wordBreak: "break-all" }}
+                        labelStyle={{ overflowWrap: "anywhere" }}
+                        textStyle={{ overflowWrap: "anywhere" }}
                       />
                     );
                   }
@@ -1049,8 +1048,8 @@ function ApplicationDetailsContent({
                           label={`${t(`${value.title}`)}`}
                           privacy={value?.privacy}
                           text={value?.oldValue ? value?.oldValue : value?.value ? value?.value : ""}
-                          labelStyle={{ wordBreak: "break-all" }}
-                          textStyle={{ wordBreak: "break-all" }}
+                          labelStyle={{ overflowWrap: "anywhere" }}
+                          textStyle={{ overflowWrap: "anywhere" }}
                         />
                       ) : (
                         <Row
@@ -1096,12 +1095,12 @@ function ApplicationDetailsContent({
                           // labelStyle={{wordBreak: "break-all"}}
                           // textStyle={{wordBreak: "break-all"}}
                           labelStyle={{
-                            wordBreak: "break-all",
+                            overflowWrap: "anywhere",
                             fontWeight: value.isBold ? "bold" : "normal",
                             fontStyle: value.isBold ? "italic" : "normal",
                           }}
                           textStyle={{
-                            wordBreak: "break-all",
+                            overflowWrap: "anywhere",
                             fontWeight: value.isBold ? "bold" : "normal",
                             fontStyle: value.isBold ? "italic" : "normal",
                           }}

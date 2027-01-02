@@ -75,11 +75,10 @@ const PTWFApplicationTimeline = (props) => {
             <Link
               to={{
                 pathname: `/digit-ui/citizen/payment/my-bills/${businessService}/${props.id}`,
-                state: {
+              }} state={{
                   tenantId: props.application.tenantId,
                   propertyId: props?.application?.propertyId,
-                },
-              }}
+                }}
             >
               <SubmitBar label={t("CS_APPLICATION_DETAILS_MAKE_PAYMENT")} />
             </Link>
@@ -92,10 +91,9 @@ const PTWFApplicationTimeline = (props) => {
               <Link
                 to={{
                   pathname: `/digit-ui/citizen/pt/property/edit-application/action=edit-${businessService}/${props.id}`,
-                  state: {
+                }} state={{
                     tenantId: props.application.tenantId,
-                  },
-                }}
+                  }}
               >
                 <SubmitBar label={t("CS_APPLICATION_DETAILS_EDIT")} />
               </Link>

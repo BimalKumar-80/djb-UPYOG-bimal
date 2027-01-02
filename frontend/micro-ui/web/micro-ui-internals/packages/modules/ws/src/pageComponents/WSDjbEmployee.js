@@ -374,11 +374,9 @@ const WSDjbEmployee = ({ config, onSelect, userType, formData, setError, formSta
                                     dueItem?.fullName || "",
                                   )}&consumerCode=${encodeURIComponent(dueItem?.kno || "")}`
                                 : `?tenantId=${encodeURIComponent(tenantId || "")}&ISWSCON=true`,
-
-                            state: {
+                          }} state={{
                               fromApplicationDetails: true,
-                            },
-                          }}
+                            }}
                         >
                           {t("MAKE_PAYMENT")}
                         </Link>

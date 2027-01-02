@@ -339,8 +339,7 @@ const WSAddMeterReadingDeatils = () => {
                 search: `?applicationNo=${encodeURIComponent(connNo)}&tenantId=${encodeURIComponent(
                   tenantId,
                 )}&service=WATER&from=WS_ADD_METER_READING_DETAILS`,
-                state: { accountData: row.original },
-              }}
+              }} state={{ accountData: row.original }}
               style={{ color: "#1f5fa8", textDecoration: "none", fontWeight: 500 }}
             >
               {connNo}

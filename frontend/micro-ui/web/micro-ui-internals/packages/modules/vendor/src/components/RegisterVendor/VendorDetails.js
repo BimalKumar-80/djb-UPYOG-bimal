@@ -192,11 +192,10 @@ const VendorDetails = () => {
         if (selectedAction === "DELETE") {
           navigate({
             pathname: `/digit-ui/${userType}/vendor/search-vendor`,
-            state: {
+          }, { state: {
               showSuccessToast: true,
               message: { key: "success", action: `DELETE_VENDOR` },
-            },
-          });
+            } });
         } else {
           setShowToast({ key: "success", action: selectedAction === "DELETE" ? "DELETE_VENDOR" : selectedAction });
         }

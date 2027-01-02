@@ -147,11 +147,10 @@ const SupervisorDetails = (props) => {
         queryClient.invalidateQueries({ queryKey: ["SUPERVISOR_SEARCH"] });
         navigate({
           pathname: `/digit-ui/${userType}/vendor/search-vendor`,
-          state: {
+        }, { state: {
             showSuccessToast: true,
             message: { key: "success", action: t(nextStatus.toastMessage) },
-          },
-        });
+          } });
       },
     });
     setShowModal(false);

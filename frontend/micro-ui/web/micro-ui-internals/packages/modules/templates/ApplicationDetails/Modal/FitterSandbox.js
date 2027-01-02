@@ -1,11 +1,27 @@
 import React, { useState, useEffect } from "react";
-import { UploadFile, TextInput, Toast, ButtonSelector, ActionBar, SubmitBar } from "@djb25/digit-ui-react-components";
+import { ActionBar, Card, CardHeader, CardText, CitizenInfoLabel, LinkButton, SubmitBar, TextInput, Toast, UploadFile } from "@djb25/digit-ui-react-components";
+
+const PhotoField = ({ t, id, title, hint, fileStoreId, onUpload, onDelete, onView }) => (
+  <div className="meter-closing__field">
+    <h3>{title} <span className="astericColor">*</span></h3>
+    <p>{hint}</p>
+    <UploadFile
+      id={id}
+      accept=".jpg,.png,.jpeg"
+      onUpload={onUpload}
+      onDelete={onDelete}
+      message={fileStoreId ? `1 ${t("CS_ACTION_FILEUPLOADED")}` : t("ES_NO_FILE_SELECTED_LABEL")}
+      showHintBelow={false}
+    />
+    {fileStoreId && <LinkButton label={t("WS_DISCONNECTION_VIEW_PHOTO", "View photo")} onClick={() => onView(fileStoreId)} />}
+  </div>
+);
 
 const FitterSandbox = ({ t, action, applicationData, submitAction, closeModal }) => {
   const [beforeImage, setBeforeImage] = useState(null);
   const [afterImage, setAfterImage] = useState(null);
   const [meterReading, setMeterReading] = useState("");
-  const [gpsLocation, setGpsLocation] = useState("Fetching GPS...");
+  const [gpsLocation, setGpsLocation] = useState("");
   const [timestamp, setTimestamp] = useState("");
   const [error, setError] = useState(null);
 
@@ -18,7 +34,7 @@ const FitterSandbox = ({ t, action, applicationData, submitAction, closeModal })
         setFileId(response.data.files[0].fileStoreId);
       }
     } catch (err) {
-      setError("File upload failed.");
+      setError(t("CS_FILE_UPLOAD_ERROR"));
     }
   };
 
@@ -27,24 +43,24 @@ const FitterSandbox = ({ t, action, applicationData, submitAction, closeModal })
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
-          setGpsLocation(`<b>${position.coords.latitude.toFixed(4)}° N, ${position.coords.longitude.toFixed(4)}° E</b>`);
+          setGpsLocation(`${position.coords.latitude.toFixed(4)}° N, ${position.coords.longitude.toFixed(4)}° E`);
         },
         (error) => {
-          setGpsLocation("<b>Location access denied</b>");
+          setGpsLocation("Location access denied");
         },
       );
     } else {
-      setGpsLocation("<b>Geolocation not supported</b>");
+      setGpsLocation("Geolocation not supported");
     }
 
     // Set timestamp
     const now = new Date();
-    setTimestamp(`<b>${now.toLocaleDateString("en-US")}, ${now.toLocaleTimeString("en-US")}</b>`);
+    setTimestamp(`${now.toLocaleDateString("en-US")}, ${now.toLocaleTimeString("en-US")}`);
   }, []);
 
   const handleSubmit = () => {
     if (!beforeImage || !afterImage || !meterReading) {
-      setError("Please provide Before Photograph, Final Meter Index Reading, and After Photograph.");
+      setError(t("WS_DISCONNECTION_CLOSING_REQUIRED", "Please add both photos and the final meter reading"));
       return;
     }
 
@@ -89,8 +105,8 @@ const FitterSandbox = ({ t, action, applicationData, submitAction, closeModal })
       ...payload.additionalDetails,
       finalMeterReading: meterReading,
       disconnectionExecutionDate: currentDate,
-      disconnectionGpsLocation: gpsLocation.replace(/<[^>]*>?/gm, ""), // strip HTML
-      disconnectionTimestamp: timestamp.replace(/<[^>]*>?/gm, ""),
+      disconnectionGpsLocation: gpsLocation,
+      disconnectionTimestamp: timestamp,
     };
 
     if (Array.isArray(payload.disConnectionDetails) && payload.disConnectionDetails.length > 0) {
@@ -135,177 +151,64 @@ const FitterSandbox = ({ t, action, applicationData, submitAction, closeModal })
   };
 
   return (
-    <div style={{ backgroundColor: "#fff9f9", padding: "24px", borderRadius: "8px", border: "1px solid #ffebeb" }}>
-      {/* Header section */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "24px" }}>
-        <div style={{ display: "flex", alignItems: "flex-start", gap: "12px" }}>
-          <div style={{ color: "#d4351c", marginTop: "4px" }}>
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-            </svg>
-          </div>
-          <div>
-            <h2 style={{ fontSize: "16px", fontWeight: "700", color: "#3b1c1c", margin: 0, textTransform: "uppercase" }}>Enter your meter details that has been Installed</h2>
-            {/* <p style={{ fontSize: "14px", color: "#6e5e5e", margin: "4px 0 0 0" }}>
-              Simulate the physical field actions of Delhi Jal Board fitter {applicationData?.additionalDetails?.ownerName || "Amit Kumar"}.
-            </p> */}
-          </div>
-        </div>
-        {/* <div style={{ backgroundColor: "#ffeded", color: "#d4351c", padding: "4px 12px", borderRadius: "4px", fontSize: "12px", fontWeight: "700" }}>
-          FIELD SIMULATOR
-        </div> */}
-      </div>
+    <React.Fragment>
+      <Card>
+        <CardHeader>{t("WS_DISCONNECTION_CLOSING_HEADER", "Confirm the disconnection")}</CardHeader>
+        <CardText>{t("WS_DISCONNECTION_CLOSING_TEXT", "Add a photo from before and after the work, and the last reading of the meter.")}</CardText>
 
-      {/* Cards Row */}
-      <div style={{ display: "flex", gap: "16px", marginBottom: "24px" }}>
-        {/* Before Photo */}
-        <div style={{ flex: 1, backgroundColor: "#ffffff", padding: "20px", borderRadius: "8px", border: "1px solid #eaebec", textAlign: "center" }}>
-          <div style={{ color: "#6a7b8c", marginBottom: "12px" }}>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="17 8 12 3 7 8"></polyline>
-              <line x1="12" y1="3" x2="12" y2="15"></line>
-            </svg>
-          </div>
-          <h3 style={{ fontSize: "16px", fontWeight: "700", margin: "0 0 8px 0" }}>Before Photograph</h3>
-          <p style={{ fontSize: "12px", color: "#8a96a3", margin: "0 0 16px 0" }}>Upload Pre-Disconnection site</p>
-          <UploadFile
+        <div className="meter-closing">
+          <PhotoField
+            t={t}
             id="before-photo"
-            accept=".jpg,.png,.jpeg"
+            title={t("WS_DISCONNECTION_BEFORE_PHOTO", "Photo before")}
+            hint={t("WS_DISCONNECTION_BEFORE_PHOTO_HINT", "The meter and pipe before disconnection")}
+            fileStoreId={beforeImage}
             onUpload={(e) => handleUpload(e, setBeforeImage)}
             onDelete={() => setBeforeImage(null)}
-            message={beforeImage ? `1 File Uploaded` : `Upload`}
-            showHintBelow={false}
+            onView={handleView}
           />
-          {beforeImage && (
-            <div style={{ marginTop: "12px" }}>
-              <span
-                style={{ color: "#f47738", cursor: "pointer", fontSize: "14px", fontWeight: "600", textDecoration: "underline" }}
-                onClick={() => handleView(beforeImage)}
-              >
-                View Document
-              </span>
-            </div>
-          )}
-        </div>
 
-        {/* Meter Reading */}
-        <div style={{ flex: 1, backgroundColor: "#ffffff", padding: "20px", borderRadius: "8px", border: "1px solid #eaebec" }}>
-          <h3 style={{ fontSize: "12px", fontWeight: "700", color: "#8a96a3", margin: "0 0 8px 0", textTransform: "uppercase" }}>
-            FINAL METER INDEX READING
-          </h3>
-          <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
+          <div className="meter-closing__field">
+            <h3>{t("WS_DISCONNECTION_FINAL_READING", "Final meter reading")} (m³) <span className="astericColor">*</span></h3>
+            <p>{t("WS_DISCONNECTION_FINAL_READING_HINT", "The number shown on the meter now")}</p>
             <TextInput
-              style={{ margin: 0, flex: 1, fontSize: "18px", fontWeight: "600" }}
+              name="finalMeterReading"
               value={meterReading}
               onChange={(e) => setMeterReading(e.target.value)}
-              placeholder="e.g. 1402.5"
+              placeholder={t("WS_DISCONNECTION_FINAL_READING_EXAMPLE", "For example 1402.5")}
             />
-            <span style={{ fontSize: "14px", fontWeight: "600", color: "#6a7b8c" }}>m³</span>
           </div>
-          <p style={{ fontSize: "12px", color: "#8a96a3", margin: 0 }}>Locks absolute consumption meter index.</p>
-        </div>
 
-        {/* After Photo */}
-        <div style={{ flex: 1, backgroundColor: "#ffffff", padding: "20px", borderRadius: "8px", border: "1px solid #eaebec", textAlign: "center" }}>
-          <div style={{ color: "#6a7b8c", marginBottom: "12px" }}>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="17 8 12 3 7 8"></polyline>
-              <line x1="12" y1="3" x2="12" y2="15"></line>
-            </svg>
-          </div>
-          <h3 style={{ fontSize: "16px", fontWeight: "700", margin: "0 0 8px 0" }}>After Photograph</h3>
-          <p style={{ fontSize: "12px", color: "#8a96a3", margin: "0 0 16px 0" }}>Upload Capped Line proof</p>
-          <UploadFile
+          <PhotoField
+            t={t}
             id="after-photo"
-            accept=".jpg,.png,.jpeg"
+            title={t("WS_DISCONNECTION_AFTER_PHOTO", "Photo after")}
+            hint={t("WS_DISCONNECTION_AFTER_PHOTO_HINT", "The pipe closed with a cap")}
+            fileStoreId={afterImage}
             onUpload={(e) => handleUpload(e, setAfterImage)}
             onDelete={() => setAfterImage(null)}
-            message={afterImage ? `1 File Uploaded` : `Upload`}
-            showHintBelow={false}
+            onView={handleView}
           />
-          {afterImage && (
-            <div style={{ marginTop: "12px" }}>
-              <span
-                style={{ color: "#f47738", cursor: "pointer", fontSize: "14px", fontWeight: "600", textDecoration: "underline" }}
-                onClick={() => handleView(afterImage)}
-              >
-                View Document
-              </span>
-            </div>
-          )}
         </div>
-      </div>
 
-      {/* Meter Reading Warning */}
-      <div
-        style={{
-          marginBottom: "24px",
-          padding: "12px 16px",
-          backgroundColor: "#fffaf0",
-          color: "#572b00",
-          border: "1px solid #f5c542",
-          borderRadius: "8px",
-          fontSize: "13px",
-          display: "flex",
-          alignItems: "flex-start",
-          gap: "10px",
-          lineHeight: "1.5",
-        }}
-      >
-        <div style={{ marginTop: "2px" }}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d48806" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-            <line x1="12" y1="9" x2="12" y2="13"></line>
-            <line x1="12" y1="17" x2="12.01" y2="17"></line>
-          </svg>
-        </div>
-        <div>
-          <strong>Important Note:</strong> If any mismatch or discrepancy is found in the final meter reading, the final decision and subsequent
-          actions will be taken strictly at the DJB level.
-        </div>
-      </div>
+        <CitizenInfoLabel
+          info={t("WS_DISCONNECTION_LIMIT_HEADER", "Please note")}
+          text={t("WS_DISCONNECTION_CLOSING_NOTE", "If the final reading does not match, Delhi Jal Board will take the final decision.")}
+        />
 
-      {/* GPS & Timestamp */}
-      <div
-        style={{
-          backgroundColor: "#ffffff",
-          padding: "16px",
-          borderRadius: "8px",
-          border: "1px solid #eaebec",
-          display: "flex",
-          justifyContent: "space-between",
-          marginBottom: "24px",
-          fontFamily: "monospace",
-          fontSize: "14px",
-          color: "#6a7b8c",
-        }}
-      >
-        <div>
-          GPS Location: <span dangerouslySetInnerHTML={{ __html: gpsLocation }} />
-        </div>
-        <div>
-          Timestamp: <span dangerouslySetInnerHTML={{ __html: timestamp }} />
-        </div>
-      </div>
+        <p className="meter-closing__stamp">
+          {t("WS_DISCONNECTION_LOCATION", "Location")}: {gpsLocation || t("WS_DISCONNECTION_LOCATION_WAIT", "Finding your location...")}
+          <br />
+          {t("WS_APPT_TIME", "Time")}: {timestamp}
+        </p>
+      </Card>
 
-      {/* Submit Button */}
       <ActionBar>
         <SubmitBar label={t("CS_COMMON_SUBMIT")} onSubmit={handleSubmit} />
       </ActionBar>
 
       {error && <Toast error={true} label={error} onClose={() => setError(null)} />}
-    </div>
+    </React.Fragment>
   );
 };
 

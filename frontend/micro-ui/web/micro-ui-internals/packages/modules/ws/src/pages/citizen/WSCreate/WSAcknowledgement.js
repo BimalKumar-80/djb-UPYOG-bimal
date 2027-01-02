@@ -230,8 +230,7 @@ const WSAcknowledgement = ({ data, onSuccess, clearParams }) => {
                 WSmutation?.data?.WaterConnection?.[0]?.tenantId ||
                 SWmutation?.data?.SewerageConnections?.[0]?.tenantId
               }&consumerCode=${WSmutation?.data?.WaterConnection?.[0]?.applicationNo || SWmutation?.data?.SewerageConnections?.[0]?.applicationNo}`,
-              state: { fromAcknowledgement: true },
-            }}
+            }} state={{ fromAcknowledgement: true }}
           >
             <SubmitBar label={t("MAKE_PAYMENT")} />
           </Link>

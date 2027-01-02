@@ -46,8 +46,7 @@ const DocumentDetails = ({ location, match, history }) => {
       };
       navigate({
         pathname: `/digit-ui/employee/engagement/documents/inbox/update`,
-        state: { DocumentEntity },
-      });
+      }, { state: { DocumentEntity } });
     }
 
     if (action?.includes("DELETE")) {
@@ -62,8 +61,7 @@ const DocumentDetails = ({ location, match, history }) => {
     };
     navigate({
       pathname: `/digit-ui/employee/engagement/documents/delete-response`,
-      state: { DocumentEntity },
-    });
+    }, { state: { DocumentEntity } });
   }
 
   function onModalCancel() {

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { Modal, Toast, ButtonSelector, Loader } from "@djb25/digit-ui-react-components";
 import FitterSandbox from "../../../../../templates/ApplicationDetails/Modal/FitterSandbox";
 
@@ -11,8 +12,8 @@ const WSExecuteDisconnection = () => {
   const action = state?.action;
   const serviceType = state?.serviceType || (applicationData?.applicationNo?.includes("WS") ? "WATER" : "SEWERAGE");
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [showConfirmation, setShowConfirmation] = useState(false);
-  const actionName = (action?.action || action || "execute disconnection").replace(/[ _-]+/g, " ").toLowerCase();
   const [payload, setPayload] = useState(null);
   const [isEnableLoader, setIsEnableLoader] = useState(false);
   const [showToast, setShowToast] = useState(null);
@@ -37,11 +38,12 @@ const WSExecuteDisconnection = () => {
       mutate(payload, {
         onError: (error, variables) => {
           setIsEnableLoader(false);
-          setShowToast({ key: "error", message: error?.message ? error.message : error });
+          setShowToast({ key: "error", message: error?.response?.data?.Errors?.[0]?.message || "WS_DISCONNECTION_SUBMIT_FAILED" });
         },
         onSuccess: (data, variables) => {
+          queryClient.invalidateQueries();
           setIsEnableLoader(false);
-          setShowToast({ key: false, message: "Disconnection Executed Successfully" });
+          setShowToast({ key: false, message: "WS_DISCONNECTION_DONE" });
           setTimeout(() => {
             const isCitizen = Digit.UserService.getUser()?.info?.type === "CITIZEN";
             if (isCitizen) {
@@ -60,24 +62,24 @@ const WSExecuteDisconnection = () => {
   }
 
   return (
-    <div style={{ padding: "20px" }}>
+    <div>
       <FitterSandbox t={t} action={action} applicationData={applicationData} submitAction={onSubmitAction} closeModal={() => navigate(-1)} />
 
       {showConfirmation && (
         <Modal
-          headerBarMain={<h1 className="heading-m">Confirmation</h1>}
+          headerBarMain={<h1 className="heading-m">{t("WS_DISCONNECTION_CLOSING_HEADER", "Confirm the disconnection")}</h1>}
           headerBarEnd={
             <div onClick={() => setShowConfirmation(false)} style={{ cursor: "pointer", fontSize: "16px", padding: "10px" }}>
               ✕
             </div>
           }
-          actionCancelLabel="Cancel"
+          actionCancelLabel={t("WS_DISCONNECTION_CANCEL", "Go back")}
           actionCancelOnSubmit={() => setShowConfirmation(false)}
-          actionSaveLabel="Yes"
+          actionSaveLabel={t("WS_DISCONNECTION_YES", "Yes, confirm")}
           actionSaveOnSubmit={executeAction}
         >
           <div style={{ padding: "16px" }}>
-            <p style={{ fontSize: "16px" }}>Are you sure you want to {actionName} ?</p>
+            <p style={{ fontSize: "16px" }}>{t("WS_DISCONNECTION_SURE", "Is the connection disconnected and are these details correct?")}</p>
           </div>
         </Modal>
       )}

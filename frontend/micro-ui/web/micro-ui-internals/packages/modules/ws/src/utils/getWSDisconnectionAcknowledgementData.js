@@ -80,7 +80,7 @@ import {
         values: [
           { title: t("WS_DISCONNECTION_TYPE"), value: application?.isDisconnectionTemporary === true ? t("WS_DISCONNECTIONTYPE_TEMPORARY") : t("WS_DISCONNECTIONTYPE_PERMANENT") || t("CS_NA") },
           { title: t("WS_DISCONNECTION_PROPOSED_DATE"), value: Digit.DateUtils.ConvertEpochToDate(application?.dateEffectiveFrom) || t("CS_NA") },
-          { title: t("WS_DISCONNECTION_REASON"), value: application?.disconnectionReason || t("CS_NA") },
+          { title: t("WS_DISCONNECTION_REASON"), value: application?.disconnectionReason ? t(`WS_DISCONNECTION_REASON_${application.disconnectionReason}`, application.disconnectionReason) : t("CS_NA") },
         ],
       };
   };
@@ -90,7 +90,7 @@ import {
         values: [
           { title: t("WS_DISCONNECTION_TYPE"), value: application?.isDisconnectionTemporary === true ? t("WS_DISCONNECTIONTYPE_TEMPORARY") : t("WS_DISCONNECTIONTYPE_PERMANENT") || t("CS_NA") },
           { title: t("WS_DISCONNECTION_PROPOSED_DATE"), value: Digit.DateUtils.ConvertEpochToDate(application?.dateEffectiveFrom) || t("CS_NA") },
-          { title: t("WS_DISCONNECTION_REASON"), value: application?.disconnectionReason || t("CS_NA") },
+          { title: t("WS_DISCONNECTION_REASON"), value: application?.disconnectionReason ? t(`WS_DISCONNECTION_REASON_${application.disconnectionReason}`, application.disconnectionReason) : t("CS_NA") },
         ],
       };
   };

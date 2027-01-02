@@ -129,7 +129,7 @@ const WSWFCaption = ({ data, OpenImage }) => {
                   wordBreak: "break-word",
                 }}
               >
-                {comment}
+                {/^[A-Z0-9_]+$/.test(comment) ? t(comment) : comment}
               </p>
             </div>
           ))}

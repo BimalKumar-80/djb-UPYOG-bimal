@@ -306,11 +306,10 @@ const AddVendor = () => {
       onSuccess: () => {
         navigate({
           pathname: `/digit-ui/${userType.toLowerCase()}/vendor/search-vendor`,
-          state: {
+        }, { state: {
             showSuccessToast: true,
             message: { key: "success", action: `ES_VENDOR_ADD_VENDOR` },
-          },
-        });
+          } });
       },
     });
   };

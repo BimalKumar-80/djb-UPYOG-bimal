@@ -99,20 +99,20 @@ const DisconnectionAppointmentModal = ({ application, t, onClose, onSuccess }) =
     setErrorMsg("");
 
     if (!selectedDate) {
-      setErrorMsg(t("Please select a preferred disconnection date."));
+      setErrorMsg(t("WS_DISCONNECTION_APPT_SELECT_DATE", "Please choose a date"));
       return;
     }
     if (selectedDate < todayStr) {
-      setErrorMsg(t("Preferred disconnection date cannot be in the past."));
+      setErrorMsg(t("WS_DISCONNECTION_APPT_DATE_PAST", "The date cannot be in the past"));
       return;
     }
     const slot = TIME_SLOTS.find((s) => s.id === selectedSlotId);
     if (!slot) {
-      setErrorMsg(t("Please select a preferred time slot."));
+      setErrorMsg(t("WS_DISCONNECTION_APPT_SELECT_SLOT", "Please choose a time"));
       return;
     }
     if (!isConfirmed) {
-      setErrorMsg(t("Please confirm the declaration before submitting."));
+      setErrorMsg(t("WS_DISCONNECTION_APPT_CONFIRM_FIRST", "Please tick the confirmation before you submit"));
       return;
     }
 
@@ -167,13 +167,13 @@ const DisconnectionAppointmentModal = ({ application, t, onClose, onSuccess }) =
       }
 
       if (response?.Errors?.length > 0) {
-        throw new Error(response.Errors[0].message || t("Failed to submit disconnection appointment."));
+        throw new Error(response.Errors[0].message || t("WS_DISCONNECTION_APPT_FAILED", "The appointment could not be saved. Please try again."));
       }
 
       const successMessage =
         requestType === "RESCHEDULE"
-          ? t("Disconnection appointment rescheduled successfully!")
-          : t("Disconnection appointment scheduled successfully!");
+          ? t("WS_DISCONNECTION_APPT_RESCHEDULED", "The appointment has been changed")
+          : t("WS_DISCONNECTION_APPT_SCHEDULED", "The appointment has been booked");
 
       if (onSuccess) {
         onSuccess(successMessage, payload.WaterConnection.additionalDetails.disconnectionAppointment);
@@ -183,7 +183,7 @@ const DisconnectionAppointmentModal = ({ application, t, onClose, onSuccess }) =
       setErrorMsg(
         err?.response?.data?.Errors?.[0]?.message ||
           err?.message ||
-          t("Something went wrong while submitting your disconnection appointment. Please try again."),
+          t("WS_DISCONNECTION_APPT_FAILED", "The appointment could not be saved. Please try again."),
       );
     } finally {
       setIsSubmitting(false);
@@ -224,7 +224,7 @@ const DisconnectionAppointmentModal = ({ application, t, onClose, onSuccess }) =
   return (
     <Modal
       open={true}
-      headerBarMain={<h2 style={{ margin: 0, fontSize: "18px", fontWeight: "700", color: "#111827" }}>{t("Disconnection Appointment")}</h2>}
+      headerBarMain={<h2 style={{ margin: 0, fontSize: "18px", fontWeight: "700", color: "#111827" }}>{t("WS_DISCONNECTION_APPT_HEADER", "Disconnection Appointment")}</h2>}
       headerBarEnd={
         <div
           onClick={!isSubmitting ? onClose : undefined}
@@ -258,7 +258,7 @@ const DisconnectionAppointmentModal = ({ application, t, onClose, onSuccess }) =
         )}
 
         <div>
-          <span style={labelStyle}>{t("Request Type")}</span>
+          <span style={labelStyle}>{t("WS_DISCONNECTION_APPT_REQUEST_TYPE", "Request")}</span>
           <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
             <label style={radioRowStyle}>
               <input
@@ -267,9 +267,9 @@ const DisconnectionAppointmentModal = ({ application, t, onClose, onSuccess }) =
                 value="SCHEDULE"
                 checked={requestType === "SCHEDULE"}
                 onChange={() => setRequestType("SCHEDULE")}
-                style={{ accentColor: "#111827", width: "16px", height: "16px", cursor: "pointer" }}
+                style={{ width: "16px", height: "16px", cursor: "pointer" }}
               />
-              <span>{t("Schedule New Disconnection")}</span>
+              <span>{t("WS_DISCONNECTION_APPT_NEW", "New appointment")}</span>
             </label>
             <label style={radioRowStyle}>
               <input
@@ -278,16 +278,16 @@ const DisconnectionAppointmentModal = ({ application, t, onClose, onSuccess }) =
                 value="RESCHEDULE"
                 checked={requestType === "RESCHEDULE"}
                 onChange={() => setRequestType("RESCHEDULE")}
-                style={{ accentColor: "#111827", width: "16px", height: "16px", cursor: "pointer" }}
+                style={{ width: "16px", height: "16px", cursor: "pointer" }}
               />
-              <span>{t("Reschedule Existing Appointment")}</span>
+              <span>{t("WS_DISCONNECTION_APPT_CHANGE", "Change my appointment")}</span>
             </label>
           </div>
         </div>
 
         <div>
           <label htmlFor="disconnection-date-input" style={labelStyle}>
-            {t("Preferred Disconnection Date")} <span style={{ color: "#DC2626" }}>*</span>
+            {t("WS_DISCONNECTION_APPT_DATE", "Preferred Date")} <span style={{ color: "#DC2626" }}>*</span>
           </label>
           <input
             id="disconnection-date-input"
@@ -297,8 +297,8 @@ const DisconnectionAppointmentModal = ({ application, t, onClose, onSuccess }) =
             onChange={(e) => setSelectedDate(e.target.value)}
             style={{
               width: "100%",
-              padding: "10px 14px",
-              borderRadius: "20px",
+              padding: "10px 12px",
+              borderRadius: "8px",
               border: "1px solid #D1D5DB",
               fontSize: "14px",
               color: selectedDate ? "#111827" : "#6B7280",
@@ -311,7 +311,7 @@ const DisconnectionAppointmentModal = ({ application, t, onClose, onSuccess }) =
 
         <div>
           <span style={labelStyle}>
-            {t("Preferred Time Slot")} <span style={{ color: "#DC2626" }}>*</span>
+            {t("WS_DISCONNECTION_APPT_SLOT", "Preferred Time")} <span style={{ color: "#DC2626" }}>*</span>
           </span>
           <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
             {TIME_SLOTS.map((slot) => (
@@ -322,7 +322,7 @@ const DisconnectionAppointmentModal = ({ application, t, onClose, onSuccess }) =
                   value={slot.id}
                   checked={selectedSlotId === slot.id}
                   onChange={() => setSelectedSlotId(slot.id)}
-                  style={{ accentColor: "#111827", width: "16px", height: "16px", cursor: "pointer" }}
+                  style={{ width: "16px", height: "16px", cursor: "pointer" }}
                 />
                 <span>{slot.label}</span>
               </label>
@@ -332,14 +332,14 @@ const DisconnectionAppointmentModal = ({ application, t, onClose, onSuccess }) =
 
         <div>
           <label htmlFor="disconnection-remarks-input" style={labelStyle}>
-            {t("Additional Remarks (Optional)")}
+            {t("WS_DISCONNECTION_APPT_REMARKS", "Remarks (optional)")}
           </label>
           <textarea
             id="disconnection-remarks-input"
             rows={3}
             value={remarks}
             onChange={(e) => setRemarks(e.target.value)}
-            placeholder={t("Enter remarks, if any...")}
+            placeholder={t("WS_DISCONNECTION_APPT_REMARKS_HINT", "For example, call before coming")}
             style={{
               width: "100%",
               padding: "10px 12px",
@@ -356,19 +356,19 @@ const DisconnectionAppointmentModal = ({ application, t, onClose, onSuccess }) =
         </div>
 
         <div style={{ borderTop: "1px solid #E5E7EB", paddingTop: "14px", display: "flex", flexDirection: "column", gap: "12px" }}>
-          <span style={{ fontSize: "14px", fontWeight: "700", color: "#111827" }}>{t("ZRO Details")}</span>
+          <span style={{ fontSize: "14px", fontWeight: "700", color: "#111827" }}>{t("WS_DISCONNECTION_APPT_ZRO", "Zonal Revenue Officer")}</span>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
             <div>
               <label htmlFor="zro-name-input" style={labelStyle}>
-                {t("ZRO Name")}
+                {t("WS_DISCONNECTION_APPT_ZRO_NAME", "Name")}
               </label>
               <input id="zro-name-input" type="text" value={zroName || t("NA")} readOnly disabled style={readOnlyInputStyle} />
             </div>
 
             <div>
               <label htmlFor="zro-mobile-input" style={labelStyle}>
-                {t("ZRO Mobile Number")}
+                {t("WS_DISCONNECTION_APPT_ZRO_MOBILE", "Mobile Number")}
               </label>
               <input id="zro-mobile-input" type="text" value={zroMobileNumber || t("NA")} readOnly disabled style={readOnlyInputStyle} />
             </div>
@@ -376,7 +376,7 @@ const DisconnectionAppointmentModal = ({ application, t, onClose, onSuccess }) =
 
           <div>
             <label htmlFor="zro-zone-input" style={labelStyle}>
-              {t("Zone")}
+              {t("WS_DISCONNECTION_APPT_ZONE", "Zone")}
             </label>
             <input id="zro-zone-input" type="text" value={zone || t("NA")} readOnly disabled style={readOnlyInputStyle} />
           </div>
@@ -398,9 +398,9 @@ const DisconnectionAppointmentModal = ({ application, t, onClose, onSuccess }) =
               type="checkbox"
               checked={isConfirmed}
               onChange={(e) => setIsConfirmed(e.target.checked)}
-              style={{ accentColor: "#111827", width: "16px", height: "16px", marginTop: "2px", flexShrink: 0, cursor: "pointer" }}
+              style={{ width: "16px", height: "16px", marginTop: "2px", flexShrink: 0, cursor: "pointer" }}
             />
-            <span>{t("I confirm that the above details are correct and authorize the department to process the meter disconnection request.")}</span>
+            <span>{t("WS_DISCONNECTION_APPT_CONFIRM", "I confirm that these details are correct and allow the department to disconnect the meter.")}</span>
           </label>
         </div>
 
@@ -410,7 +410,7 @@ const DisconnectionAppointmentModal = ({ application, t, onClose, onSuccess }) =
           className="submit-bar"
           style={{ width: "100%", marginTop: "4px" }}
         >
-          {isSubmitting ? t("Submitting...") : t("Submit Request")}
+          {isSubmitting ? t("WS_DISCONNECTION_APPT_SUBMITTING", "Submitting...") : t("WS_DISCONNECTION_APPT_SUBMIT", "Submit")}
         </button>
       </form>
     </Modal>

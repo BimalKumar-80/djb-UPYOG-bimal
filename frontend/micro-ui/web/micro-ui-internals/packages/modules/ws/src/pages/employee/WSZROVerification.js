@@ -47,8 +47,7 @@ const WSZROVerification = () => {
               to={{
                 pathname: `/digit-ui/employee/ws/zro-verification-details`,
                 search: `?connectionNumber=${row.original?.connectionNo}&tenantId=${tenantId}`,
-                state: { caseData: row.original },
-              }}
+              }} state={{ caseData: row.original }}
               style={{ color: "#1f5fa8", textDecoration: "none" }}
             >
               {row.original?.connectionNo || "NA"}

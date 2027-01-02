@@ -269,10 +269,9 @@ const MutationApplicationDetails = ({ propertyId, acknowledgementIds, workflowDe
       } else {
         navigate({
           pathname: action.redirectionUrl?.pathname,
-          state: {
+        }, { state: {
             ...action.redirectionUrl?.state,
-          },
-        });
+          } });
       }
     }
     setSelectedAction(action);

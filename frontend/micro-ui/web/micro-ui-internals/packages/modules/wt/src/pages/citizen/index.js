@@ -222,7 +222,7 @@ const App = () => {
                     ) : (
                       <Navigate
                         replace
-                        to={{ pathname: `${APPLICATION_PATH}/citizen/login`, state: { from: `${path}/wt-Vendor`, role: "WT_VENDOR" } }}
+                        to={{ pathname: `${APPLICATION_PATH}/citizen/login` }} state={{ from: `${path}/wt-Vendor`, role: "WT_VENDOR" }}
                       />
                     )}
                   </PrivateRoute>
@@ -252,7 +252,7 @@ const App = () => {
                     ) : (
                       <Navigate
                         replace
-                        to={{ pathname: `${APPLICATION_PATH}/citizen/login`, state: { from: `${path}/mt-Vendor`, role: "MT_VENDOR" } }}
+                        to={{ pathname: `${APPLICATION_PATH}/citizen/login` }} state={{ from: `${path}/mt-Vendor`, role: "MT_VENDOR" }}
                       />
                     )}
                   </PrivateRoute>

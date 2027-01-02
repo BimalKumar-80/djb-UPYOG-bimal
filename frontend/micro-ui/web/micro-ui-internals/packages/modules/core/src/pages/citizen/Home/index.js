@@ -124,8 +124,7 @@ const Home = () => {
     if (!kc?.authenticated) {
       navigate({
         pathname: "/digit-ui/user/login",
-        state: { from: navigationUrl },
-      });
+      }, { state: { from: navigationUrl } });
     } else {
       navigate(navigationUrl);
     }

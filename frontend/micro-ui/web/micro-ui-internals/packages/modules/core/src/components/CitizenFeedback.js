@@ -99,7 +99,7 @@ const CitizenFeedback = ({ popup = false, onClose, setShowToast, data }) => {
               if (popup) {
                 onClose(false);
                 setShowToast({ key: false, label: "PT_FEEDBACK_SUBMITTED_SUCCESSFULLY" });
-              } else navigate({ pathname: "/digit-ui/citizen/feedback-acknowledgement", state: { rating, comment, result } });
+              } else navigate({ pathname: "/digit-ui/citizen/feedback-acknowledgement" }, { state: { rating, comment, result } });
             }
           })
           .catch((e) => {

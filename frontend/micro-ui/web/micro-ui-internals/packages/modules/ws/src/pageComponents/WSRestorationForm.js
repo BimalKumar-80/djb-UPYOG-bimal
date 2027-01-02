@@ -1,5 +1,8 @@
 import {
+  ButtonSelector,
+  Card,
   CardLabel,
+  CardText,
   FormStep,
   Loader,
   RadioButtons,
@@ -400,40 +403,27 @@ const WSRestorationForm = ({ t, config, onSelect, userType, flow }) => {
       applicationData?.applicationData?.connectionNo || applicationData?.applicationData?.applicationNo
         ? applicationData.applicationData
         : routeConnection || {};
-    const holder = connection?.connectionHolders?.[0] || {};
-    const address = connection?.property?.address || connection?.address || {};
-    const addressText =
-      [address?.houseNo || address?.doorNo, address?.buildingName, address?.street, address?.locality?.name, address?.city]
-        .filter(Boolean)
-        .join(", ") || "NA";
     const propertyObj = connection?.property || applicationData?.propertyDetails || {};
-    const originalPlotArea =
+    const recordedPlotArea =
       Number(
-        propertyObj?.additionalDetails?.plotArea || propertyObj?.landArea || propertyObj?.plotArea || connection?.additionalDetails?.plotArea || 150,
-      ) || 150;
-    const originalBuiltUpArea =
-      Number(
-        propertyObj?.additionalDetails?.builtUpArea ||
-          propertyObj?.superBuiltUpArea ||
-          connection?.additionalDetails?.builtUpArea ||
-          originalPlotArea,
-      ) || originalPlotArea;
+        propertyObj?.additionalDetails?.plotArea || propertyObj?.landArea || propertyObj?.plotArea || connection?.additionalDetails?.plotArea || 0,
+      ) || 0;
     const originalBuildingHeight =
       Number(
         propertyObj?.additionalDetails?.heightOfTheBuilding || propertyObj?.heightOfTheBuilding || connection?.additionalDetails?.buildingHeight || 0,
       ) || 0;
-    const addedAreaNum = isAltered ? Number(additionalArea) || 0 : 0;
-    const addedPlotAreaNum = isAltered ? Number(additionalPlotArea) || 0 : 0;
+    const totalPlotArea = recordedPlotArea + (isAltered ? Number(additionalPlotArea) || 0 : 0);
     const heightNum = isAltered ? Number(buildingHeight) || originalBuildingHeight : originalBuildingHeight;
-    const totalPlotArea = originalPlotArea + addedPlotAreaNum;
-    const totalArea = originalBuiltUpArea + addedAreaNum;
+    const notes = [
+      recordedPlotArea > 0 &&
+        (totalPlotArea <= 200
+          ? t("WS_RECONNECTION_IFC_NO", "Infrastructure charges do not apply to plots of up to 200 sq. metre.")
+          : t("WS_RECONNECTION_IFC_YES", "Infrastructure charges apply to plots larger than 200 sq. metre.")),
+      isAltered && heightNum > 15 && t("WS_RECONNECTION_HIGH_RISE", "High-rise rules apply to buildings taller than 15 metre."),
+    ].filter(Boolean);
     const estimateRows = estimateData?.Calculation?.[0]?.taxHeadEstimates || [];
     const estimateTotal = estimateRows.reduce((total, item) => total + Number(item?.estimateAmount ?? item?.amount ?? 0), 0);
-    const formatEstimateLabel = (code) =>
-      String(code || "Demand charge")
-        .replace(/^WS_/, "")
-        .replace(/_/g, " ")
-        .replace(/\b\w/g, (letter) => letter.toUpperCase());
+    const formatAmount = (amount) => `₹${Number(amount || 0).toLocaleString("en-IN")}`;
     const handleNumericChange = (setter) => (e) => {
       const val = e.target.value;
       if (val === "" || /^\d*\.?\d*$/.test(val)) {
@@ -445,7 +435,7 @@ const WSRestorationForm = ({ t, config, onSelect, userType, flow }) => {
       if (!file) return;
       const allowedMimeTypes = ["application/pdf", "image/jpeg", "image/jpg"];
       if (file.size > 5242880 || (file.type && !allowedMimeTypes.includes(file.type))) {
-        setError({ key: "error", message: "Only PDF, JPEG, or JPG files up to 5MB are allowed" });
+        setError({ key: "error", message: t("WS_RECONNECTION_FILE_ERROR", "Please choose a PDF or JPG file of up to 5 MB") });
         return;
       }
       try {
@@ -463,28 +453,29 @@ const WSRestorationForm = ({ t, config, onSelect, userType, flow }) => {
         const trimmedAddPlotArea = String(additionalPlotArea ?? "").trim();
         const trimmedHeight = String(buildingHeight ?? "").trim();
         if (trimmedAddArea === "" || isNaN(Number(trimmedAddArea)) || Number(trimmedAddArea) < 0) {
-          setError({ key: "error", message: "Please enter a valid Additional Area (Sq. M.)." });
+          setError({ key: "error", message: t("WS_RECONNECTION_AREA_ERROR", "Please enter the added built-up area") });
           return;
         }
         if (trimmedAddPlotArea === "" || isNaN(Number(trimmedAddPlotArea)) || Number(trimmedAddPlotArea) < 0) {
-          setError({ key: "error", message: "Please enter a valid Additional Plot Area (Sq. M.)." });
+          setError({ key: "error", message: t("WS_RECONNECTION_PLOT_ERROR", "Please enter the added plot area, or 0 if it is the same") });
           return;
         }
         if (Number(trimmedAddArea) <= 0 && Number(trimmedAddPlotArea) <= 0) {
-          setError({ key: "error", message: "Additional Area or Additional Plot Area must be greater than 0 for an extended connection." });
+          setError({ key: "error", message: t("WS_RECONNECTION_AREA_ZERO", "One of the two added areas must be more than 0") });
           return;
         }
         if (trimmedHeight !== "" && (isNaN(Number(trimmedHeight)) || Number(trimmedHeight) <= 0 || Number(trimmedHeight) > 200)) {
-          setError({ key: "error", message: "Please enter a valid Building Height (in meters) greater than 0." });
+          setError({ key: "error", message: t("WS_RECONNECTION_HEIGHT_ERROR", "Please enter a building height between 1 and 200 metre") });
           return;
         }
         if (!ownershipDocument) {
-          setError({ key: "error", message: "Please upload property ownership proof." });
+          setError({ key: "error", message: t("WS_RECONNECTION_PROOF_ERROR", "Please upload the proof of ownership") });
           return;
         }
       }
       const staticFee = { taxHeadCode: "WS_RECONNECTION_FEE", estimateAmount: 250, amount: 250 };
       setEstimateData({ Calculation: [{ taxHeadEstimates: [staticFee], totalAmount: 250 }] });
+      setError(null);
       setShowDemandClearance(true);
       Digit.SessionStorage.set("WS_DISCONNECTION", {
         ...applicationData,
@@ -516,7 +507,7 @@ const WSRestorationForm = ({ t, config, onSelect, userType, flow }) => {
             : connection;
         Digit.SessionStorage.set("WS_DISCONNECTION", { ...latestApplicationData, applicationData: submittedConnection });
         if (!submittedConnection?.connectionNo && !submittedConnection?.applicationNo) {
-          throw new Error("Connection details were not loaded from search. Please search the connection again.");
+          throw new Error(t("WS_RECONNECTION_SEARCH_AGAIN", "The connection details are missing. Please search for the connection again."));
         }
         const connectionApplicationType = String(submittedConnection?.applicationType || "").toUpperCase();
         const serviceType =
@@ -629,219 +620,116 @@ const WSRestorationForm = ({ t, config, onSelect, userType, flow }) => {
         setIsEnableLoader(false);
         setError({
           key: "error",
-          message: submitError?.response?.data?.Errors?.[0]?.message || submitError?.message || "Unable to submit reconnection application",
+          message: submitError?.response?.data?.Errors?.[0]?.message || submitError?.message || t("WS_RECONNECTION_FAILED", "The application could not be submitted. Please try again."),
         });
       }
     };
+    const toast = error && <Toast error={error?.key === "error"} label={t(error?.message)} onClose={() => setError(null)} isDleteBtn={true} />;
+
     if (showDemandClearance) {
       return (
-        <div style={{ padding: "24px", color: "#172b4d" }}>
-          <Header styles={{ fontSize: "24px", margin: "0 0 24px" }}>▭ Government Reconnection Demand Clearance</Header>
-          <div style={{ maxWidth: "620px", background: "#f7f9fc", border: "1px solid #dce5f0", borderRadius: "20px", padding: "26px" }}>
-            <h3 style={{ color: "#8498b5", fontSize: "13px", letterSpacing: "1px", marginTop: 0 }}>DEMAND FEE ASSESSMENT</h3>
-            {estimateLoading ? (
-              <Loader />
-            ) : estimateRows.length > 0 ? (
-              estimateRows.map((item, index) => (
-                <div
-                  key={item?.taxHeadCode || index}
-                  style={{ display: "flex", justifyContent: "space-between", padding: "14px 0", borderBottom: "1px solid #e5ebf3" }}
-                >
-                  <span style={{ color: "#597294" }}>{formatEstimateLabel(item?.taxHeadCode)}</span>
-                  <strong>₹{Number(item?.estimateAmount ?? item?.amount ?? 0).toLocaleString("en-IN")}</strong>
-                </div>
-              ))
-            ) : (
-              <div style={{ color: "#597294", padding: "14px 0" }}>No demand components were returned by the estimate service.</div>
-            )}
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                padding: "14px",
-                marginTop: "14px",
-                border: "1px solid #cfe0ff",
-                borderRadius: "12px",
-                background: "#eef5ff",
-                fontSize: "18px",
-                fontWeight: 700,
-              }}
-            >
-              <span>Total Demand Clearance Fee:</span>
-              <span style={{ color: "#224bd6" }}>₹{estimateTotal.toLocaleString("en-IN")}</span>
-            </div>
-            <p style={{ color: "#8498b5", lineHeight: 1.6, marginBottom: 0 }}>
-              All reconnection demands are auto-calculated by the Delhi Water Board central server in accordance with NCT tariff bylaws section 12.1.
-            </p>
-          </div>
-          <ActionBar style={{ display: "flex", justifyContent: "space-between", marginTop: "28px" }}>
-            <SubmitBar label="← Back" onSubmit={() => setShowDemandClearance(false)} />
-            <SubmitBar
-              label={isEnableLoader ? "Submitting..." : "Submit Reconnection"}
-              onSubmit={handleSubmitReconnection}
-              disabled={isEnableLoader}
-            />
+        <React.Fragment>
+          <Card>
+            <CardHeader>{t("WS_RECONNECTION_FEE_HEADER", "Fee for reconnection")}</CardHeader>
+            <StatusTable>
+              {estimateRows.map((item) => (
+                <Row key={item?.taxHeadCode} label={t(item?.taxHeadCode)} text={formatAmount(item?.estimateAmount ?? item?.amount)} />
+              ))}
+              <Row label={t("WS_RECONNECTION_FEE_TOTAL", "Total")} text={formatAmount(estimateTotal)} last />
+            </StatusTable>
+            <CardText>{t("WS_RECONNECTION_FEE_TEXT", "The amount to pay is shown on the bill after you submit.")}</CardText>
+          </Card>
+          <ActionBar style={{ display: "flex", justifyContent: "flex-end", gap: "12px" }}>
+            <ButtonSelector theme="border" label={t("CS_COMMON_BACK")} onSubmit={() => setShowDemandClearance(false)} />
+            <SubmitBar label={t("CS_COMMON_SUBMIT")} onSubmit={handleSubmitReconnection} />
           </ActionBar>
-          {error && <Toast error={error?.key === "error" ? true : false} label={t(error?.message)} onClose={() => setError(null)} />}
-        </div>
+          {toast}
+        </React.Fragment>
       );
     }
-    const choiceStyle = (selected) => ({
-      flex: 1,
-      padding: "12px 16px",
-      borderRadius: "14px",
-      border: selected ? "1px solid linear-gradient(135deg,#1f5fa8,#0b2e5b)" : "1px solid #d5deea",
-      background: selected ? "linear-gradient(135deg,#1f5fa8,#0b2e5b)" : "#fff",
-      color: selected ? "#fff" : "#172b4d",
-      fontWeight: 700,
-      cursor: "pointer",
-    });
-    const inputStyle = {
-      width: "100%",
-      padding: "12px",
-      border: "1px solid #d5deea",
-      borderRadius: "14px",
-      boxSizing: "border-box",
-      background: "#fff",
-      color: "#172b4d",
-      fontSize: "14px",
+
+    const changeOptions = [
+      { code: "NO", i18nKey: t("WS_RECONNECTION_PROPERTY_SAME", "No, nothing has changed") },
+      { code: "YES", i18nKey: t("WS_RECONNECTION_PROPERTY_CHANGED", "Yes, it has changed") },
+    ];
+    const handleChangeSelect = (option) => {
+      const altered = option.code === "YES";
+      setIsAltered(altered);
+      if (altered) return;
+      setOwnershipDocument(null);
+      setAdditionalArea("");
+      setAdditionalPlotArea("");
+      setBuildingHeight("");
+      setDwellingUnits("");
+      setExtendedArea("");
     };
-    const fieldLabelStyle = { display: "block", fontWeight: 600, fontSize: "13px", color: "#344563", marginBottom: "6px" };
+
     return (
-      <div style={{ padding: "24px", color: "#172b4d" }}>
-        <Header styles={{ fontSize: "24px", margin: "0 0 24px" }}>Ownership &amp; Disconnection Validation</Header>
-        {isAltered && (
-          <div className="djb-responsive-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "28px", marginBottom: "28px" }}>
-            {/* <div style={{ background: "#f7f9fc", border: "1px solid #dce5f0", borderRadius: "20px", padding: "26px" }}><h3 style={{ color: "#8498b5", fontSize: "13px", letterSpacing: "1px", marginTop: 0 }}>INACTIVE CONNECTION RECORD FOUND</h3>{[["Original Applicant", holder?.name || "NA"],["Registered Phone", holder?.mobileNumber ? "******" + holder.mobileNumber.slice(-4) : "NA"],["Meter Serial No", connection?.meterId || connection?.additionalDetails?.meterId || "NA"],["Disconnection Logged on", connection?.disconnectionDate || connection?.dateEffectiveFrom || "NA"],["Outstanding Arrears", "₹0 (Fully Settled)"],["Address", addressText]].map(([label, value]) => <div key={label} style={{ display: "flex", justifyContent: "space-between", gap: "18px", padding: "12px 0", borderBottom: "1px solid #e5ebf3" }}><span style={{ color: "#8097b8" }}>{label}:</span><strong style={{ textAlign: "right" }}>{value}</strong></div>)}<div style={{ border: "1px solid #3548f5", borderRadius: "16px", padding: "14px", marginTop: "18px", color: "#2336c8", fontSize: "13px", lineHeight: 1.8 }}><strong>VALIDATION AUDIT CHECKED:</strong><br />✓ State check: <b>DISCONNECTED</b> (Sanctioned for Reactivation).<br />✓ Bill status check: <b>CLEAR</b> (No outstanding billing dues found).</div></div> */}
-            <div style={{ border: "1px solid #dce5f0", borderRadius: "20px", padding: "26px" }}>
-              <h3 style={{ color: "#8498b5", fontSize: "13px", letterSpacing: "1px", marginTop: 0 }}>RECONNECTION AUTHORIZATION DOCUMENTS</h3>
-              <label style={{ fontWeight: 700, display: "block", margin: "28px 0 8px" }}>
-                Upload Property Ownership Proof (Registry / Sale Deed) <span style={{ color: "#d4351c" }}>*</span>
-              </label>
-              <UploadFile
-                id="reconnection-ownership-proof"
-                buttonType="button"
-                onUpload={handleOwnershipUpload}
-                onDelete={() => setOwnershipDocument(null)}
-                message={ownershipDocument?.fileName || "Drag & drop your file here or click to browse (PDF, JPEG, JPG — Max 5MB)"}
-              />
-            </div>
-          </div>
-        )}
-        <div style={{ background: "#f7f9fc", border: "1px solid #dce5f0", borderRadius: "20px", padding: "26px" }}>
-          <h3 style={{ margin: 0, fontSize: "16px" }}>ⓘ PROPERTY ALTERATION &amp; EXTENSION ASSESSMENT</h3>
-          <p style={{ color: "#597294", marginTop: "6px" }}>
-            Under Delhi Jal Board bylaws, please declare if there are any physical structural alterations, area extensions, dwelling unit additions,
-            or changes to the original building plan/usage made during disconnection.
-          </p>
-          <div className="djb-responsive-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "28px" }}>
-            <div>
-              <label style={{ display: "block", fontWeight: 700, margin: "12px 0" }}>HAS THE PROPERTY BEEN PHYSICALLY ALTERED OR EXTENDED?</label>
-              <div style={{ display: "flex", gap: "10px" }}>
-                <button type="button" style={choiceStyle(isAltered)} onClick={() => setIsAltered(true)}>
-                  Yes, Altered/Extended
-                </button>
-                <button
-                  type="button"
-                  style={choiceStyle(!isAltered)}
-                  onClick={() => {
-                    setIsAltered(false);
-                    setOwnershipDocument(null);
-                    setAdditionalArea("");
-                    setAdditionalPlotArea("");
-                    setBuildingHeight("");
-                    setDwellingUnits("");
-                    setExtendedArea("");
-                  }}
-                >
-                  No, Unchanged
-                </button>
-              </div>
-            </div>
-          </div>
+      <React.Fragment>
+        <Card>
+          <CardHeader>{t("WS_RECONNECTION_FORM_HEADER", "Ask for reconnection")}</CardHeader>
+          <StatusTable>
+            <Row label={t("PDF_STATIC_LABEL_CONSUMER_NUMBER_LABEL")} text={connection?.connectionNo || t("NA")} />
+            {recordedPlotArea > 0 && <Row label={t("WS_RECONNECTION_PLOT_AREA", "Plot area on record")} text={`${recordedPlotArea} ${t("WS_RECONNECTION_SQM", "sq. metre")}`} />}
+          </StatusTable>
+
+          <CardLabel>
+            {t("WS_RECONNECTION_CHANGE_QUESTION", "Has the property changed since the disconnection?")} <span className="astericColor">*</span>
+          </CardLabel>
+          <CardText>{t("WS_RECONNECTION_CHANGE_HELP", "Tell us about any construction, added area, new floors or a change of use.")}</CardText>
+          <RadioButtons
+            name="propertyChanged"
+            options={changeOptions}
+            optionsKey="i18nKey"
+            selectedOption={changeOptions[isAltered ? 1 : 0]}
+            onSelect={handleChangeSelect}
+          />
+
           {isAltered && (
-            <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(3, 1fr)", gap: "18px", marginTop: "18px" }}>
+            <div className="form-grid-3">
               <div>
-                <label style={fieldLabelStyle}>
-                  Additional Built-up Area (Sq. M.) <span style={{ color: "#d4351c" }}>*</span>
-                </label>
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  style={inputStyle}
-                  placeholder="Enter additional built-up area (e.g. 50)"
-                  value={additionalArea}
-                  onChange={handleNumericChange(setAdditionalArea)}
-                />
+                <CardLabel>
+                  {t("WS_RECONNECTION_ADDED_BUILT_UP", "Added built-up area (sq. metre)")} <span className="astericColor">*</span>
+                </CardLabel>
+                <TextInput name="additionalArea" inputMode="decimal" value={additionalArea} onChange={handleNumericChange(setAdditionalArea)} placeholder={t("WS_RECONNECTION_ADDED_BUILT_UP_HINT", "For example 50")} />
               </div>
               <div>
-                <label style={fieldLabelStyle}>
-                  Additional Plot Area (Sq. M.) <span style={{ color: "#d4351c" }}>*</span>
-                </label>
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  style={inputStyle}
-                  placeholder="Enter additional plot area (e.g. 0 or 30)"
-                  value={additionalPlotArea}
-                  onChange={handleNumericChange(setAdditionalPlotArea)}
-                />
+                <CardLabel>
+                  {t("WS_RECONNECTION_ADDED_PLOT", "Added plot area (sq. metre)")} <span className="astericColor">*</span>
+                </CardLabel>
+                <TextInput name="additionalPlotArea" inputMode="decimal" value={additionalPlotArea} onChange={handleNumericChange(setAdditionalPlotArea)} placeholder={t("WS_RECONNECTION_ADDED_PLOT_HINT", "Enter 0 if it is the same")} />
               </div>
               <div>
-                <label style={fieldLabelStyle}>Building Height (Meters)</label>
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  style={inputStyle}
-                  placeholder="Enter building height in meters (e.g. 12)"
-                  value={buildingHeight}
-                  onChange={handleNumericChange(setBuildingHeight)}
+                <CardLabel>{t("WS_RECONNECTION_HEIGHT", "Building height (metre)")}</CardLabel>
+                <TextInput name="buildingHeight" inputMode="decimal" value={buildingHeight} onChange={handleNumericChange(setBuildingHeight)} placeholder={t("WS_RECONNECTION_HEIGHT_HINT", "For example 12")} />
+              </div>
+              <div>
+                <CardLabel>
+                  {t("WS_RECONNECTION_PROOF", "Proof of ownership (registry or sale deed)")} <span className="astericColor">*</span>
+                </CardLabel>
+                <UploadFile
+                  id="reconnection-ownership-proof"
+                  accept=".pdf,.jpg,.jpeg"
+                  onUpload={handleOwnershipUpload}
+                  onDelete={() => setOwnershipDocument(null)}
+                  message={ownershipDocument ? `1 ${t("CS_ACTION_FILEUPLOADED")}` : t("ES_NO_FILE_SELECTED_LABEL")}
+                  hintText={t("WS_RECONNECTION_PROOF_HINT", "PDF or JPG, up to 5 MB")}
+                  showHintBelow={true}
                 />
               </div>
             </div>
           )}
-          <div style={{ background: "#f0f2ff", border: "1px solid #d7dcff", borderRadius: "16px", padding: "18px", marginTop: "20px" }}>
-            <strong style={{ color: "#2d31c9" }}>ASSESSMENT BREAKDOWN:</strong>
-            <div style={{ display: "flex", justifyContent: "space-between", margin: "14px 0", gap: "18px", flexWrap: "wrap" }}>
-              <span>
-                Original Plot Size: <b>{originalPlotArea} Sq. M.</b>
-              </span>
-              {/* <span>Additional Plot Area: <b>+{addedPlotAreaNum} Sq. M.</b></span>
-            <span>New Total Plot Area: <b>{totalPlotArea} Sq. M.</b></span>
-            <span>Built Plot Area: <b>+{addedAreaNum} Sq. M.</b></span>
-            <span>New Total Area: <b>{totalArea} Sq. M.</b></span>
-            {(isAltered || heightNum > 0) && <span>Building Height: <b>{heightNum || 0} m</b></span>} */}
-            </div>
-            <div style={{ borderTop: "1px solid #dce1ff", paddingTop: "12px", color: "#597294", lineHeight: 1.8 }}>
-              {totalPlotArea <= 200
-                ? `✓ Total Plot Area (${totalPlotArea} Sq. M.) is under 200 Sq. M.: Exempt from IFC.`
-                : `⚠ Total Plot Area (${totalPlotArea} Sq. M.) exceeds 200 Sq. M.: Subject to Infrastructure Charges (IFC).`}
-              <br />
-              {isAltered ? (
-                <React.Fragment>
-                  ✓ Extension declared: +{addedAreaNum} Sq. M. additional area, +{addedPlotAreaNum} Sq. M. additional plot area.
-                  <br />
-                  {heightNum > 15
-                    ? `⚠ Building Height (${heightNum} m) exceeds 15m (High-Rise norms applicable).`
-                    : `✓ Building Height (${heightNum || 0} m) is within standard residential height norms (≤ 15m).`}
-                </React.Fragment>
-              ) : (
-                <React.Fragment>
-                  ✓ No physical alteration or area extension declared.
-                  <br />✓ Original building parameters retained without modification.
-                </React.Fragment>
-              )}
-            </div>
-          </div>
-        </div>
-        <ActionBar
-          style={{ display: "flex", justifyContent: "space-between", marginTop: "28px", borderTop: "1px solid #e5ebf3", paddingTop: "20px" }}
-        >
-          <SubmitBar label="← Back" onSubmit={() => navigate(-1)} />
-          <SubmitBar label="Proceed to Demand Note →" onSubmit={handleProceedToDemand} disabled={estimateLoading} />
+
+          {notes.map((note) => (
+            <CitizenInfoLabel key={note} info={t("WS_DISCONNECTION_LIMIT_HEADER", "Please note")} text={note} />
+          ))}
+        </Card>
+        <ActionBar style={{ display: "flex", justifyContent: "flex-end", gap: "12px" }}>
+          <ButtonSelector theme="border" label={t("CS_COMMON_BACK")} onSubmit={() => navigate(-1)} />
+          <SubmitBar label={t("CS_COMMON_NEXT")} onSubmit={handleProceedToDemand} disabled={estimateLoading} />
         </ActionBar>
-        {error && <Toast error={error?.key === "error" ? true : false} label={t(error?.message)} onClose={() => setError(null)} />}
-      </div>
+        {toast}
+      </React.Fragment>
     );
   }
   return (

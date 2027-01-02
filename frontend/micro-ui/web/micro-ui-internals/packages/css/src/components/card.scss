@@ -1480,3 +1480,41 @@
     margin-top: 8px;
   }
 }
+
+/* Photos and final reading when a connection is closed */
+.meter-closing {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.meter-closing__field {
+  padding: 16px;
+  border: 1px solid #dbe4f0;
+  border-radius: 8px;
+
+  h3 {
+    font-weight: 700;
+  }
+
+  p {
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: #5b6b80;
+  }
+}
+
+.meter-closing__stamp {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #5b6b80;
+}
+
+/* Short fields side by side, one under the other on a phone */
+.form-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0 16px;
+  margin-bottom: 12px;
+}

@@ -947,6 +947,8 @@ const WSApplicationDetails = () => {
   let serviceType = data && data?.WaterConnection?.[0] ? "WATER" : "SEWERAGE";
   //const application = data?.Properties[0];
   sessionStorage.setItem("ApplicationNoState", applicationNobyData);
+  const disconnectionReason = data?.WaterConnection?.[0]?.disconnectionReason ?? data?.SewerageConnections?.[0]?.disconnectionReason;
+
   return (
     <React.Fragment>
       <style>{`
@@ -1068,13 +1070,7 @@ const WSApplicationDetails = () => {
                   data?.SewerageConnections?.[0]?.applicationType?.includes("DISCONNECT")) && (
                   <Row
                     label={t("WS_DISCONNECTION_REASON")}
-                    text={
-                      data?.WaterConnection?.[0]?.disconnectionReason != null
-                        ? data?.WaterConnection?.[0]?.disconnectionReason
-                        : data?.SewerageConnections?.[0]?.disconnectionReason != null
-                          ? data?.SewerageConnections?.[0]?.disconnectionReason
-                          : t("NA")
-                    }
+                    text={disconnectionReason ? t(`WS_DISCONNECTION_REASON_${disconnectionReason}`, disconnectionReason) : t("NA")}
                     textStyle={{ wordBreak: "break-word" }}
                   />
                 )}
@@ -3202,8 +3198,7 @@ const WSApplicationDetails = () => {
                           data?.WaterConnection?.[0]?.propertyId || data?.SewerageConnections?.[0]?.propertyId
                         }`
                       : "",
-                    state: { id: `${data?.WaterConnection?.[0]?.applicationNo || data?.SewerageConnections?.[0]?.applicationNo}` },
-                  }}
+                  }} state={{ id: `${data?.WaterConnection?.[0]?.applicationNo || data?.SewerageConnections?.[0]?.applicationNo}` }}
                 >
                   <SubmitBar label={t("COMMON_EDIT")} />
                 </Link>
@@ -3215,8 +3210,7 @@ const WSApplicationDetails = () => {
                 <Link
                   to={{
                     pathname: `/digit-ui/citizen/ws/resubmit-disconnect-application`,
-                    state: { id: `${data?.WaterConnection?.[0]?.applicationNo || data?.SewerageConnections?.[0]?.applicationNo}` },
-                  }}
+                  }} state={{ id: `${data?.WaterConnection?.[0]?.applicationNo || data?.SewerageConnections?.[0]?.applicationNo}` }}
                 >
                   <SubmitBar
                     label={t("RESUBMIT_APPLICATION")}
@@ -3326,23 +3320,25 @@ const WSApplicationDetails = () => {
                     }}
                   >
                     <div style={{ fontSize: "14px", fontWeight: "700", color: "#065F46" }}>
-                      {t(isDisconnectionApp ? "Disconnection Appointment Scheduled" : "Connection Appointment Scheduled")}
+                      {isDisconnectionApp
+                        ? t("WS_DISCONNECTION_APPT_BOOKED", "Disconnection appointment booked")
+                        : t("WS_CONNECTION_APPT_BOOKED", "Connection appointment booked")}
                     </div>
                     <div style={{ fontSize: "13px", color: "#047857" }}>
-                      <strong>{t("Date")}:</strong> {dateText} &nbsp;|&nbsp; <strong>{t("Time Slot")}:</strong> {slotText}
+                      <strong>{t("WS_APPT_DATE", "Date")}:</strong> {dateText} &nbsp;|&nbsp; <strong>{t("WS_APPT_TIME", "Time")}:</strong> {slotText}
                     </div>
                     {(appt.zroName || appt.zone) && (
                       <div style={{ fontSize: "12px", color: "#065F46" }}>
                         {appt.zroName && (
                           <span>
-                            <strong>{t("ZRO")}:</strong> {appt.zroName}
+                            <strong>{t("WS_DISCONNECTION_APPT_ZRO", "Zonal Revenue Officer")}:</strong> {appt.zroName}
                             {appt.zroMobileNumber ? ` (${appt.zroMobileNumber})` : ""}
                           </span>
                         )}
                         {appt.zroName && appt.zone ? " | " : ""}
                         {appt.zone && (
                           <span>
-                            <strong>{t("Zone")}:</strong> {appt.zone}
+                            <strong>{t("WS_DISCONNECTION_APPT_ZONE", "Zone")}:</strong> {appt.zone}
                           </span>
                         )}
                       </div>
@@ -3364,19 +3360,18 @@ const WSApplicationDetails = () => {
                   <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", alignItems: "center" }}>
                       <SubmitBar
-                        label={isAppointmentScheduled ? t("Reschedule Disconnection") : t("Schedule Disconnection")}
+                        label={isAppointmentScheduled ? t("WS_RESCHEDULE_DISCONNECTION", "Change Appointment") : t("WS_SCHEDULE_DISCONNECTION", "Book Appointment")}
                         onSubmit={() => setShowDisconnectionModal(true)}
                       />
                       {isAppointmentScheduled ? (
                         <Link
                           to={{
                             pathname: `/digit-ui/citizen/ws/execute-disconnection`,
-                            state: {
+                          }} state={{
                               applicationData: disconnectionApp,
                               action: { action: "EXECUTE_DISCONNECTION" },
                               serviceType: data?.WaterConnection?.[0] ? "WATER" : "SEWERAGE",
-                            },
-                          }}
+                            }}
                         >
                           <SubmitBar label={t("WS_EXECUTE_DISCONNECTION")} />
                         </Link>

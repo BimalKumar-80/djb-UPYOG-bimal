@@ -66,8 +66,8 @@ const WSApplication = ({ application, service, mobileNumber, onScheduleDisconnec
       return (
         <button type="button" className="record-card__action" onClick={() => onScheduleDisconnection(application)}>
           {appointment?.status === "SCHEDULED" || appointment?.isConfirmed
-            ? t("WS_RESCHEDULE_DISCONNECTION", "Reschedule Disconnection")
-            : t("WS_SCHEDULE_DISCONNECTION", "Schedule Disconnection")}
+            ? t("WS_RESCHEDULE_DISCONNECTION", "Change Appointment")
+            : t("WS_SCHEDULE_DISCONNECTION", "Book Appointment")}
         </button>
       );
 

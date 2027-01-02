@@ -91,8 +91,7 @@ const PropertyPreview = ({ onSelect, redirectUrl, userType, onSuccess }) => {
     navigate({
       pathname: basePath,
       search: location.search,
-      state: { formData: previewData, redirectUrl },
-    });
+    }, { state: { formData: previewData, redirectUrl } });
   };
 
   const handleSubmit = () => {

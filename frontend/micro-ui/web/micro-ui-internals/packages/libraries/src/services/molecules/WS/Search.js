@@ -4301,7 +4301,7 @@ export const WSSearch = {
           title: "WS_DISCONNECTION_EXECUTED_DATE",
           value: wsDataDetails?.disconnectionExecutionDate ? convertEpochToDate(wsDataDetails?.disconnectionExecutionDate) : t("NA"),
         },
-        { title: "WS_DISCONNECTION_REASON", value: wsDataDetails?.disconnectionReason || t("NA") },
+        { title: "WS_DISCONNECTION_REASON", value: wsDataDetails?.disconnectionReason ? t(`WS_DISCONNECTION_REASON_${wsDataDetails.disconnectionReason}`, wsDataDetails.disconnectionReason) : t("NA") },
       ],
     };
 

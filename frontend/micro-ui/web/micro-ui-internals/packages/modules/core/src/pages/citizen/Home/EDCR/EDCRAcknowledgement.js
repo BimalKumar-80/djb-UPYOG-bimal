@@ -109,8 +109,7 @@ const EDCRAcknowledgement = (props) => {
             <Link
               to={{
                 pathname: `${APPLICATION_PATH}/citizen/obps/${bpaLinks?.linkData?.flow?.toLowerCase()}/${edcrData?.appliactionType?.toLowerCase()}/${edcrData?.applicationSubType?.toLowerCase()}/docs-required`,
-                state: bpaLinks,
-              }}
+              }} state={bpaLinks}
               replace
             >
               <SubmitBar label={t("BPA_APPLY_FOR_BPA_LABEL")} onSubmit={() => sessionStorage.setItem("clickOnBPAApplyAfterEDCR", true)} />
