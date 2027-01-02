@@ -54,8 +54,40 @@
   .topbar-brand__logo {
     width: auto;
     height: 56px;
+  }
+
+  .topbar-brand__mark {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
     /* The board colours cover the top of the header */
     margin-top: 3px;
+  }
+
+  /* A band of light that crosses the logo and is cut to its shape */
+  .topbar-brand__shine {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    -webkit-mask: var(--brand-logo) center / 100% 100% no-repeat;
+    mask: var(--brand-logo) center / 100% 100% no-repeat;
+    pointer-events: none;
+
+    &::after {
+      position: absolute;
+      top: -20%;
+      left: 0;
+      width: 60%;
+      height: 140%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9) 50%, transparent);
+      transform: translateX(-180%) rotate(20deg);
+      animation: topbar-logo-shine 5s ease-in-out 1s infinite;
+      content: "";
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      display: none;
+    }
   }
 
   .topbar-brand__text {
@@ -132,6 +164,9 @@
 
     .topbar-brand__logo {
       height: 44px;
+    }
+
+    .topbar-brand__mark {
       margin-top: 2px;
     }
 
@@ -485,5 +520,17 @@ video::-webkit-media-controls-panel {
     width: 18px;
     height: 18px;
     fill: currentColor;
+  }
+}
+
+/* Crosses in about a second, then rests */
+@keyframes topbar-logo-shine {
+  0% {
+    transform: translateX(-180%) rotate(20deg);
+  }
+
+  25%,
+  100% {
+    transform: translateX(260%) rotate(20deg);
   }
 }
