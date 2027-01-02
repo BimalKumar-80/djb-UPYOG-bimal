@@ -195,14 +195,14 @@ const MutationApplicationDetails = ({ propertyId, acknowledgementIds, workflowDe
           setIsEnableLoader(false);
           if (isOBPS?.bpa) {
             data.selectedAction = selectedAction;
-            navigate(`/upyog-ui/employee/obps/response`, { replace: true, state: { data: data } });
+            navigate(`/digit-ui/employee/obps/response`, { replace: true, state: { data: data } });
           }
           if (isOBPS?.isStakeholder) {
             data.selectedAction = selectedAction;
-            navigate(`/upyog-ui/employee/obps/stakeholder-response`, { data: data });
+            navigate(`/digit-ui/employee/obps/stakeholder-response`, { data: data });
           }
           if (isOBPS?.isNoc) {
-            navigate(`/upyog-ui/employee/noc/response`, { data: data });
+            navigate(`/digit-ui/employee/noc/response`, { data: data });
           }
           setShowToast({
             key: "success",
@@ -263,7 +263,7 @@ const MutationApplicationDetails = ({ propertyId, acknowledgementIds, workflowDe
       setTimeout(closeToast, 5000);
     } else if (action) {
       if (action?.redirectionUrll) {
-        window.location.assign(`${window.location.origin}/upyog-ui/employee/payment/collect/${action?.redirectionUrll?.pathname}`);
+        window.location.assign(`${window.location.origin}/digit-ui/employee/payment/collect/${action?.redirectionUrll?.pathname}`);
       } else if (!action?.redirectionUrl) {
         setShowModal(true);
       } else {

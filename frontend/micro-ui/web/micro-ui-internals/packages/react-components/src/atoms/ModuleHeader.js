@@ -6,6 +6,12 @@ const ModuleHeader = ({ leftContent, breadcrumbs = [], rightContent, onLeftClick
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const openModuleDetails = (moduleCode) => {
+    const moduleName = moduleCode ? moduleCode.toUpperCase() : "";
+    Digit.SessionStorage.set("MODULE_DETAILS", { moduleName });
+    navigate("/digit-ui/employee/module/details", { state: { moduleName } });
+  };
+
   const handleBackClick = () => {
     if (onLeftClick) {
       onLeftClick();
@@ -46,7 +52,7 @@ const ModuleHeader = ({ leftContent, breadcrumbs = [], rightContent, onLeftClick
                   navigate(item.path);
                 } else if (index === 1) {
                   const moduleCode = window.location.pathname.split("/")[3];
-                  navigate("/digit-ui/employee/module/details", { moduleName: moduleCode ? moduleCode.toUpperCase() : "" });
+                  openModuleDetails(moduleCode);
                 } else if (item.onClick) {
                   item.onClick();
                 }
@@ -98,7 +104,7 @@ const ModuleHeader = ({ leftContent, breadcrumbs = [], rightContent, onLeftClick
                   navigate(item.path);
                 } else if (index === 1) {
                   const moduleCode = window.location.pathname.split("/")[3];
-                  navigate("/digit-ui/employee/module/details", { moduleName: moduleCode ? moduleCode.toUpperCase() : "" });
+                  openModuleDetails(moduleCode);
                 } else if (item.onClick) {
                   item.onClick();
                 }

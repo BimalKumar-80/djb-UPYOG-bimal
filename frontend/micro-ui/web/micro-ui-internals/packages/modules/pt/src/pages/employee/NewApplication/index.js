@@ -313,7 +313,7 @@ const NewApplication = () => {
       { Property: formData },
       {
         onSuccess: (responseData) => {
-          navigate("/upyog-ui/employee/pt/response", {
+          navigate("/digit-ui/employee/pt/response", {
             replace: true,
             state: {
               Property: formData,
@@ -325,7 +325,7 @@ const NewApplication = () => {
           });
         },
         onError: (error) => {
-          navigate("/upyog-ui/employee/pt/response", {
+          navigate("/digit-ui/employee/pt/response", {
             replace: true,
             state: {
               Property: formData,
@@ -358,7 +358,7 @@ const NewApplication = () => {
   };
   const setModal = () => {
     setShowToast(false);
-    navigate("/upyog-ui/employee/pt/response", { replace: true, state: { Property: formData } });
+    navigate("/digit-ui/employee/pt/response", { replace: true, state: { Property: formData } });
   };
   let conf = [
     {

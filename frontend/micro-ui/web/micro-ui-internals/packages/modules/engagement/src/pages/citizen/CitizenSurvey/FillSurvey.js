@@ -101,7 +101,7 @@ const FillSurvey = () => {
         }
       };
   
-      navigate("/upyog-ui/citizen/engagement/surveys/submit-response", details);
+      navigate("/digit-ui/citizen/engagement/surveys/submit-response", details);
     }
 
     

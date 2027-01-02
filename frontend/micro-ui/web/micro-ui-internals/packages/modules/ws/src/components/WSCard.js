@@ -82,8 +82,9 @@ const WSCard = () => {
     links: [
       {
         count: isWSInboxLoading ? "-" : wsData?.totalCount,
-        label: t("WATER_INBOX"),
+        label: t("WATER_INBOX", "Water Inbox"),
         link: `/digit-ui/employee/ws/water/inbox`,
+        description: t("WS_EMP_INBOX_DESC", "Check and act on applications"),
         roles: ["WS_CEMP", "WS_ZRO", "EE"],
       },
       // {
@@ -106,26 +107,31 @@ const WSCard = () => {
       {
         label: t("WS_WATER_CONNECTION_SEARCH_LABEL"),
         link: `/digit-ui/employee/ws/water/search-connection`,
+        description: t("WS_EMP_SEARCH_CONNECTION_DESC", "Find a connection and its details"),
         roles: ["WS_CEMP", "WS_ZRO", "EE"],
       },
       {
         label: t("WS_WATER_APPLICATION_SEARCH"),
         link: `/digit-ui/employee/ws/water/search-application`,
+        description: t("WS_EMP_SEARCH_APPLICATION_DESC", "Find an application and its status"),
         roles: ["WS_CEMP", "WS_ZRO", "EE"],
       },
       {
-        label: t("WS_CALCULATION"),
+        label: t("WS_CALCULATION", "Calculation"),
         link: `/digit-ui/employee/ws/water/calculation`,
+        description: t("WS_EMP_CALCULATION_DESC", "Work out water charges"),
         roles: ["WS_CEMP", "WS_ZRO"],
       },
       {
-        label: t("WS_ADD_METER_READING_DETAILS"),
+        label: t("WS_ADD_METER_READING_DETAILS", "Add Meter Reading"),
         link: `/digit-ui/employee/ws/add-meter-reading-details`,
+        description: t("WS_EMP_METER_READING_DESC", "Enter a new meter reading"),
         roles: ["WS_CEMP", "WS_ZRO"],
       },
       {
-        label: t("WS_APPLY_MUTATION"),
+        label: t("WS_APPLY_MUTATION", "Apply for Mutation"),
         link: `/digit-ui/employee/ws/mutation-application`,
+        description: t("WS_EMP_MUTATION_DESC", "Change the name on a connection"),
         roles: [
           // "WS_CEMP",
           // "WS_APPROVER",
@@ -140,22 +146,26 @@ const WSCard = () => {
         ],
       },
       {
-        label: t("WS_FIELD_INSPECTION"),
+        label: t("WS_FIELD_INSPECTION", "Field Inspection"),
         link: `/digit-ui/employee/ws/field-inspection`,
+        description: t("WS_EMP_INSPECTION_DESC", "Record what was found at the site"),
         roles: ["WS_CEMP", "WS_FIELD_INSPECTOR", "WS_APPROVER", "WS_ZRO", "EE", "WS_CLERK", "SW_FIELD_INSPECTOR"],
       },
       {
-        label: t("WS_ZRO_VERIFICATION"),
+        label: t("WS_ZRO_VERIFICATION", "ZRO Verification"),
         link: `/digit-ui/employee/ws/zro-application`,
+        description: t("WS_EMP_ZRO_DESC", "Applications for the zonal revenue officer"),
         roles: ["WS_CEMP", "WS_ZRO"],
       },
       {
         label: t("WS_MUTATION_POST_VERIFICATION", "Mutation Post Verification"),
         link: `/digit-ui/employee/ws/mutation-post-verification`,
+        description: t("WS_EMP_POST_VERIFICATION_DESC", "Check name changes after approval"),
       },
       {
-        label: t("WS_DISCONNECTION"),
+        label: t("WS_DISCONNECTION", "Disconnection"),
         link: `/digit-ui/employee/ws/new-disconnection`,
+        description: t("WS_EMP_DISCONNECTION_DESC", "Close a water connection"),
         roles: [
           // "WS_CEMP",
           // "WS_APPROVER",

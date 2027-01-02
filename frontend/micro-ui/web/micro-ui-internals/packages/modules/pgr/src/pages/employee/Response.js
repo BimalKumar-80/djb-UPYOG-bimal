@@ -64,7 +64,7 @@ const Response = (props) => {
       {appState.complaints.response && <BannerPicker response={appState} />}
       <CardText>{t("ES_COMMON_TRACK_COMPLAINT_TEXT")}</CardText>
       <div className="abc pgr-response-flex-container">
-        <Link to="/upyog-ui/employee">
+        <Link to="/digit-ui/employee">
           <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} />
         </Link>
         {appState.complaints.response && (

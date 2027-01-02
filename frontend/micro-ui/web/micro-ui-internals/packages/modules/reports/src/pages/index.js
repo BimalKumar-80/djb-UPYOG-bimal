@@ -13,7 +13,7 @@ const EmployeeApp = ({ path, url, userType }) => {
     <React.Fragment>
       <div className="ground-container">
         <p className={`breadcrumb employee-main-application-details ${mobileView ? "breadcrumb-margin-mobile" : ""}`}>
-          <Link to="/upyog-ui/employee" className="rpt-index-clickable">
+          <Link to="/digit-ui/employee" className="rpt-index-clickable">
             {t("ES_COMMON_HOME")}
           </Link>{" "}
           / <span>{t("reports")}</span>

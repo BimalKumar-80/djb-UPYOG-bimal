@@ -145,10 +145,10 @@ const NewSurveys = () => {
           mutation.mutate(details, {
             onSuccess: (responseData) => {
               queryClient.clear();
-              navigate("/upyog-ui/employee/engagement/surveys/create-response", { state: { isSuccess: true, data: responseData } });
+              navigate("/digit-ui/employee/engagement/surveys/create-response", { state: { isSuccess: true, data: responseData } });
             },
             onError: (error) => {
-              navigate("/upyog-ui/employee/engagement/surveys/create-response", { state: { isSuccess: false, error } });
+              navigate("/digit-ui/employee/engagement/surveys/create-response", { state: { isSuccess: false, error } });
             },
           });
         }

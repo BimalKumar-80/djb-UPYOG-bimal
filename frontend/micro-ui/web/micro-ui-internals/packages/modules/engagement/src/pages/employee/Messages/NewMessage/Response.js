@@ -35,7 +35,7 @@ const Response = () => {
         />
         <CardText>{searchParams?.update ? t(`ENGAGEMENT_PUBLIC_BRDCST_MESSAGES`) : t(`ENGAGEMENT_PUBLIC_BRDCST_MESSAGES`)}</CardText>
         <ActionBar>
-          <Link to={"/upyog-ui/employee"}>
+          <Link to={"/digit-ui/employee"}>
             <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} />
           </Link>
         </ActionBar>
@@ -52,7 +52,7 @@ const Response = () => {
         isSuccess={isSuccess}
       />
       <ActionBar>
-        <Link to={"/upyog-ui/employee"}>
+        <Link to={"/digit-ui/employee"}>
           <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} />
         </Link>
       </ActionBar>

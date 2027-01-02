@@ -84,7 +84,7 @@ const MobileCancelBill = ({ Controller, register, control, t, reset, handleSubmi
       },
     };
     //here do navigate to the response page and send filters there
-    navigate("/upyog-ui/employee/bills/response-cancelBill", { filters, currentBill });
+    navigate("/digit-ui/employee/bills/response-cancelBill", { filters, currentBill });
     //call the cancel bill api from response page and show appropriate response
   };
 
@@ -111,7 +111,7 @@ const MobileCancelBill = ({ Controller, register, control, t, reset, handleSubmi
   };
 
   const handleBillLinkClick = (row) => {
-    navigate(`/upyog-ui/employee/bills/bill-details?connectionNumber=${row?.consumerCode}&tenantId=${tenantId}&service=${row?.businessService}`, row);
+    navigate(`/digit-ui/employee/bills/bill-details?connectionNumber=${row?.consumerCode}&tenantId=${tenantId}&service=${row?.businessService}`, row);
   };
 
   const GetCell = (value) => <span className="cell-text">{value}</span>;

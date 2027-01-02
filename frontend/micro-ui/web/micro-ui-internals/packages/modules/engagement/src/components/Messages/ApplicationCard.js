@@ -26,7 +26,7 @@ const ApplicationCard = ({ searchFields, searchParams, onFilterChange, onSearch,
   const redirectToDetailsPage = (data) => {
     const details = responseData?.find((item) => areEqual(item?.user?.name, data["Posted By"]) && areEqual(item.name, data["Title"]));
     if (details) {
-      navigate(`/upyog-ui/employee/engagement/messages/inbox/details/${details?.id}`);
+      navigate(`/digit-ui/employee/engagement/messages/inbox/details/${details?.id}`);
     }
   };
 

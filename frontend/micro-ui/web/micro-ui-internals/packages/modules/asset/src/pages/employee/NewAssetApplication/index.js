@@ -40,7 +40,7 @@ const NewAssetApplication = () => {
       {
         onSuccess: (response) => {
           queryClient.clear();
-          navigate("/upyog-ui/employee/asset/assetservice/assign-response", {
+          navigate("/digit-ui/employee/asset/assetservice/assign-response", {
             replace: true,
             state: {
               Assets: formData,
@@ -50,7 +50,7 @@ const NewAssetApplication = () => {
           });
         },
         onError: (error) => {
-          navigate("/upyog-ui/employee/asset/assetservice/assign-response", {
+          navigate("/digit-ui/employee/asset/assetservice/assign-response", {
             replace: true,
             state: {
               Assets: formData,

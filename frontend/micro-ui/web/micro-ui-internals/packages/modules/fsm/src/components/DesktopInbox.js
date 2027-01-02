@@ -338,6 +338,7 @@ const DesktopInbox = (props) => {
                 searchParams={props.searchParams}
                 paginationParms={props.paginationParms}
                 applications={props.data}
+                isLoading={props.isLoading}
                 onFilterChange={props.onFilterChange}
                 type="desktop"
               />

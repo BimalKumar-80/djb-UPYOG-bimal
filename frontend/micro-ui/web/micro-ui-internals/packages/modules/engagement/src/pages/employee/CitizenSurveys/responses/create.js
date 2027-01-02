@@ -37,8 +37,8 @@ const Acknowledgement = (props) => {
   };
 
   const actionClickHandler = (option) => {
-    if (option === t("GO_BACK_TO_HOME")) navigate("/upyog-ui/employee");
-    else if (option === t("CREATE_ANOTHER_SURVEY")) navigate("/upyog-ui/employee/engagement/surveys/create");
+    if (option === t("GO_BACK_TO_HOME")) navigate("/digit-ui/employee");
+    else if (option === t("CREATE_ANOTHER_SURVEY")) navigate("/digit-ui/employee/engagement/surveys/create");
   };
 
   return (

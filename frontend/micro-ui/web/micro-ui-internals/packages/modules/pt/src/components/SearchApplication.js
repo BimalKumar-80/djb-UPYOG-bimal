@@ -90,7 +90,7 @@ const PTSearchApplication = ({ tenantId, isLoading, t, onSubmit, onClear, data, 
           return (
             <div>
               <span className="link">
-                <Link to={`/upyog-ui/employee/pt/ptsearch/property-details/${row.original["propertyId"]}`}>{row.original["propertyId"] || ""}</Link>
+                <Link to={`/digit-ui/employee/pt/ptsearch/property-details/${row.original["propertyId"]}`}>{row.original["propertyId"] || ""}</Link>
               </span>
             </div>
           );
@@ -104,7 +104,7 @@ const PTSearchApplication = ({ tenantId, isLoading, t, onSubmit, onClear, data, 
           return (
             <div>
               <span className="link">
-                <Link to={`/upyog-ui/employee/pt/applicationsearch/application-details/${row.original["propertyId"]}`}>
+                <Link to={`/digit-ui/employee/pt/applicationsearch/application-details/${row.original["propertyId"]}`}>
                   {row.original["acknowldgementNumber"]}
                 </Link>
               </span>

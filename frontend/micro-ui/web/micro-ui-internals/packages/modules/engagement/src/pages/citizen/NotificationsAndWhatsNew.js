@@ -353,7 +353,7 @@ const NotificationsAndWhatsNew = ({ variant, parentRoute }) => {
                 {item?.actions && item.actions.length > 0 && (
                   <div className="notif-card-footer">
                     {item.actions.map((act, aIdx) => {
-                      const actionUrl = (act?.actionUrl || "").replace("digit-ui", "upyog-ui");
+                      const actionUrl = act?.actionUrl || "";
                       const actionLabel = t(`CS_COMMON_${getTransformedLocale(act?.code)}`) || act?.code || t("COMMON_VIEW_DETAILS", "View Details");
                       return (
                         <a
@@ -404,7 +404,7 @@ const NotificationsAndWhatsNew = ({ variant, parentRoute }) => {
               <button
                 type="button"
                 className="notif-empty-cta-btn"
-                onClick={() => navigate("/upyog-ui/citizen")}
+                onClick={() => navigate("/digit-ui/citizen")}
               >
                 {t("CS_GO_TO_HOME", "Go to Home")}
               </button>

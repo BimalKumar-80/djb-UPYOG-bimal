@@ -300,7 +300,7 @@
       .complaint-input-container {
         /* display: inline-block !important; */
         display: grid;
-        grid-template-columns: 33.33% 33.33% 33.33%;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
 
         &.for-pt {
           &.for-search {
@@ -506,7 +506,7 @@
         .complaint-input-container {
           /* display: inline-block !important; */
           display: grid;
-          grid-template-columns: 33.33% 33.33% 33.33%;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
 
           &.for-pt {
             &.for-search {

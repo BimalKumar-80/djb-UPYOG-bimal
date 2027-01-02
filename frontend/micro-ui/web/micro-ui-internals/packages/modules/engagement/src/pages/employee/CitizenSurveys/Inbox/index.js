@@ -193,7 +193,7 @@ const Inbox = ({ parentRoute }) => {
     links: [
       {
         text: t("CS_COMMON_NEW_SURVEY"),
-        link: "/upyog-ui/employee/engagement/surveys/inbox/create",
+        link: "/digit-ui/employee/engagement/surveys/inbox/create",
       },
     ],
   };

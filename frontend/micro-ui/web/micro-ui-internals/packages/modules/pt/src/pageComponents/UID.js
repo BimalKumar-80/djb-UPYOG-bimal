@@ -56,6 +56,7 @@ const UID = ({ t, config, onSelect, value, userType, formData, setError: setForm
   const inputs = [
     {
       label: "PT_ELECTRICITY_UID_LABEL",
+      defaultLabel: "Electricity UID",
       type: "text",
       name: "electricity_uid",
       error: "ERR_HRMS_INVALID_ELECTRICITY_UID_NO",
@@ -87,7 +88,7 @@ const UID = ({ t, config, onSelect, value, userType, formData, setError: setForm
         <React.Fragment key={input.name || index}>
           <LabelFieldPair key={input.name ? `field-${input.name}` : index}>
             <CardLabel className="card-label-smaller">
-              {t(input.label)}
+              {t(input.label, input.defaultLabel)}
               <span className="check-page-link-button"> *</span>
             </CardLabel>
             <div className="field">

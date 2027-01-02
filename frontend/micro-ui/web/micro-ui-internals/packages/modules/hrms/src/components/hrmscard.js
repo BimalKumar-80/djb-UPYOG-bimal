@@ -30,10 +30,12 @@ const HRMSCard = () => {
       {
         label: t("HR_HOME_SEARCH_RESULTS_HEADING"),
         link: `/digit-ui/employee/hrms/inbox`,
+        description: t("HR_EMP_SEARCH_DESC", "Find an employee and see their details"),
       },
       {
         label: t("HR_COMMON_CREATE_EMPLOYEE_HEADER"),
         link: `/digit-ui/employee/hrms/create`,
+        description: t("HR_EMP_CREATE_DESC", "Add a new employee"),
       },
     ],
   };

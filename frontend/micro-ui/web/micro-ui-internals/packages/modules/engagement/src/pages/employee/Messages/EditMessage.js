@@ -52,10 +52,10 @@ const EditMessage = () => {
     updateEventMutation.mutate(details, {
       onSuccess: (responseData) => {
         queryClient.clear();
-        navigate("/upyog-ui/employee/engagement/messages/response?update=true", { state: { isSuccess: true, data: responseData } });
+        navigate("/digit-ui/employee/engagement/messages/response?update=true", { state: { isSuccess: true, data: responseData } });
       },
       onError: (error) => {
-        navigate("/upyog-ui/employee/engagement/messages/response?update=true", { state: { isSuccess: false, error } });
+        navigate("/digit-ui/employee/engagement/messages/response?update=true", { state: { isSuccess: false, error } });
       },
     });
   };

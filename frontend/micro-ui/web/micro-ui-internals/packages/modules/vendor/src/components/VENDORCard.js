@@ -61,12 +61,14 @@ const VENDORCard = () => {
 
   const links = [
     {
-      label: t("VENDOR_NEW_REGISTERATION"),
+      label: t("VENDOR_NEW_REGISTERATION", "New Vendor Registration"),
       link: isCitizen ? `/digit-ui/citizen/vendor/registry/new-vendor` : `/digit-ui/employee/vendor/registry/new-vendor`,
+      description: t("VENDOR_EMP_NEW_DESC", "Register a new vendor"),
     },
     {
-      label: t("SEARCH_VENDOR"),
+      label: t("SEARCH_VENDOR", "Vendor Service Search"),
       link: isCitizen ? `/digit-ui/citizen/vendor/search-vendor` : `/digit-ui/employee/vendor/search-vendor`,
+      description: t("VENDOR_HOME_SEARCH_DESC", "Search and manage vendors"),
     },
   ];
 
@@ -78,7 +80,7 @@ const VENDORCard = () => {
     kpis: [
       {
         count: vendorCountData?.totalCount ?? 0,
-        label: t("Inbox"),
+        label: t("VENDOR_TOTAL_VENDORS", "Total Vendors"),
         link: isCitizen ? `/digit-ui/citizen/vendor/search-vendor` : `/digit-ui/employee/vendor/search-vendor`,
       },
     ],

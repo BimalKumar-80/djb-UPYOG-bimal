@@ -517,7 +517,7 @@ const SearchProperty = ({ config: propsConfig, onSelect }) => {
       });
     } else {
       navigate(
-        `/upyog-ui/citizen/pt/property/search-results?${Object.keys(qs)
+        `/digit-ui/citizen/pt/property/search-results?${Object.keys(qs)
           .map((key) => `${key}=${qs[key]}`)
           .join("&")}`,
       );
@@ -539,7 +539,7 @@ const SearchProperty = ({ config: propsConfig, onSelect }) => {
         <div className="pt-citizen-search-title-block">
           <h1 className="pt-citizen-search-title">{t(propsConfig.texts.header)}</h1>
         </div>
-        <Link to="/upyog-ui/citizen/pt/property/new-application/info" className="pt-citizen-search-header-link">
+        <Link to="/digit-ui/citizen/pt/property/new-application/info" className="pt-citizen-search-header-link">
           <svg
             width="18"
             height="18"
@@ -573,11 +573,11 @@ const SearchProperty = ({ config: propsConfig, onSelect }) => {
       <div className="pt-citizen-search-help-card">
         <div className="pt-citizen-help-text">
           <span>{t("PT_TEXT_NOT_ABLE_TO_FIND_THE_PROPERTY") || t("PT_TEXT_NOT_ABLE_TO_FIND_THE_APPLICATION")}</span>
-          <Link to="/upyog-ui/citizen/pt/property/new-application/info" className="pt-citizen-help-link">
+          <Link to="/digit-ui/citizen/pt/property/new-application/info" className="pt-citizen-help-link">
             {t("PT_COMMON_CLICK_HERE_TO_REGISTER_NEW_PROPERTY")}
           </Link>
         </div>
-        <Link to="/upyog-ui/citizen/pt/property/my-properties" className="pt-citizen-help-link">
+        <Link to="/digit-ui/citizen/pt/property/my-properties" className="pt-citizen-help-link">
           {t("PT_MY_PROPERTIES_HEADER")} →
         </Link>
       </div>

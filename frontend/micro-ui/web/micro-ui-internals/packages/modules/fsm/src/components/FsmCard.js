@@ -102,30 +102,37 @@ const FSMCard = () => {
       count: total,
       label: t("ES_COMMON_INBOX"),
       link: `/digit-ui/employee/fsm/inbox`,
+      description: t("FSM_EMP_INBOX_DESC", "Check and act on applications"),
     },
     canCreateApplication && {
       label: t("ES_TITLE_NEW_DESULDGING_APPLICATION"),
       link: `/digit-ui/employee/fsm/new-application`,
+      description: t("FSM_EMP_NEW_APPLICATION_DESC", "Apply for a citizen"),
     },
     canSearchApplications && {
       label: t("ES_TITILE_SEARCH_APPLICATION"),
       link: `/digit-ui/employee/fsm/search`,
+      description: t("FSM_EMP_SEARCH_DESC", "Find an application and its status"),
     },
     canAccessRegistry && {
       label: t("ES_TITLE_FSM_REGISTRY"),
       link: `/digit-ui/employee/fsm/registry?selectedTabs=${isDso ? "VEHICLE" : "VENDOR"}`,
+      description: t("FSM_EMP_REGISTRY_DESC", "Vendors, vehicles and drivers"),
     },
     canAccessFstp && {
       label: t("ES_TITLE_VEHICLE_LOG"),
       link: `/digit-ui/employee/fsm/fstp-inbox`,
+      description: t("FSM_EMP_VEHICLE_LOG_DESC", "Trips that reached the treatment plant"),
     },
     canAccessFstp && {
       label: t("ES_COMMON_FSTP_OPERATION"),
       link: `/digit-ui/employee/fsm/fstp-operations`,
+      description: t("FSM_EMP_OPERATIONS_DESC", "Record work at the treatment plant"),
     },
     canAccessFstp && {
       label: t("ES_FSM_ADD_NEW_BUTTON"),
       link: `/digit-ui/employee/fsm/fstp-add-vehicle`,
+      description: t("FSM_EMP_ADD_VEHICLE_DESC", "Add a vehicle to the log"),
     },
     // canViewReports && {
     //   label: t("ES_TITLE_REPORTS"),

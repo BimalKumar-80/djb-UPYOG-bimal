@@ -113,7 +113,7 @@ const MessageDetails = () => {
   function onActionSelect(action) {
     // setSelectedAction(action);
     if (action === "EDIT") {
-      navigate(`/upyog-ui/employee/engagement/messages/inbox/edit/${id}`);
+      navigate(`/digit-ui/employee/engagement/messages/inbox/edit/${id}`);
     }
     if (action === "DELETE") {
       setShowModal(true);
@@ -138,10 +138,10 @@ const MessageDetails = () => {
     updateEventMutation.mutate(details, {
       onSuccess: (responseData) => {
         queryClient.clear();
-        navigate("/upyog-ui/employee/engagement/messages/response?delete=true", { state: { isSuccess: true, data: responseData } });
+        navigate("/digit-ui/employee/engagement/messages/response?delete=true", { state: { isSuccess: true, data: responseData } });
       },
       onError: (error) => {
-        navigate("/upyog-ui/employee/engagement/messages/response?delete=true", { state: { isSuccess: false, error } });
+        navigate("/digit-ui/employee/engagement/messages/response?delete=true", { state: { isSuccess: false, error } });
       },
     });
   };

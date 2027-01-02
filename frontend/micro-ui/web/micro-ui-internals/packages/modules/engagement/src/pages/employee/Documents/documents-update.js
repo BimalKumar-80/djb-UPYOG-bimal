@@ -42,7 +42,7 @@ const Documents = () => {
     delete DocumentEntity.ULB;
     delete DocumentEntity.docCategory;
     delete DocumentEntity.documentName;
-    navigate("/upyog-ui/employee/engagement/documents/update-response", { DocumentEntity });
+    navigate("/digit-ui/employee/engagement/documents/update-response", { DocumentEntity });
   };
   return (
     <React.Fragment>

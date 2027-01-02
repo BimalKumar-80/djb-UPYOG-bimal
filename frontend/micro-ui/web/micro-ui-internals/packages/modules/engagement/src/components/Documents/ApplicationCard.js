@@ -27,7 +27,7 @@ const ApplicationCard = ({ searchFields, searchParams, onFilterChange, onSearch,
   const redirectToDetailsPage = (data) => {
     const details = responseData?.find((item) => areEqual(item.postedBy, data["Posted By"]) && areEqual(item.name, data["Document Name"]));
     if (details) {
-      navigate(`/upyog-ui/employee/engagement/documents/inbox/details/${details?.name}`, { details });
+      navigate(`/digit-ui/employee/engagement/documents/inbox/details/${details?.name}`, { details });
     }
   };
 
@@ -37,7 +37,7 @@ const ApplicationCard = ({ searchFields, searchParams, onFilterChange, onSearch,
       <Card className="eng-application-card-flex-row">
         {t("CE_DOCUMENTS_NOT_FOUND")}
         <br />
-        <Link className="link" to={`/upyog-ui/employee/engagement/documents/inbox/new-doc`}>
+        <Link className="link" to={`/digit-ui/employee/engagement/documents/inbox/new-doc`}>
           {t("NEW_DOCUMENT_TEXT")}
         </Link>
       </Card>

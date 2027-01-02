@@ -183,6 +183,11 @@
   overflow: visible;
 }
 
+/* Property inbox: the search and the list take the width beside the filters */
+.pt-desktop-inbox-flex-1 {
+  flex: 1;
+}
+
 /* Tanker inbox: filters above the list on phones and tablets */
 .wt-sidebar-toggle-label {
   display: none;

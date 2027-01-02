@@ -82,7 +82,7 @@ const Response = (props) => {
           />
         </div>
       )}
-      <Link to="/upyog-ui/citizen">
+      <Link to="/digit-ui/citizen">
         <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} />
       </Link>
     </Card>

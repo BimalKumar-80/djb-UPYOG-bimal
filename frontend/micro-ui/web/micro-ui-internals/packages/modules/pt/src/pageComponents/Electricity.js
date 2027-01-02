@@ -63,6 +63,7 @@ const Electricity = ({ t, config, onSelect, value, userType, formData, setError:
   const inputs = [
     {
       label: "PT_ELECTRICITY_LABEL",
+      defaultLabel: "Electricity Number",
       type: "text",
       name: "electricity",
       isMandatory: "",
@@ -92,7 +93,7 @@ const Electricity = ({ t, config, onSelect, value, userType, formData, setError:
         <React.Fragment key={input.name || index}>
           <LabelFieldPair key={input.name ? `field-${input.name}` : index}>
             <CardLabel className="card-label-smaller">
-              {t(input.label)}
+              {t(input.label, input.defaultLabel)}
               <span className="check-page-link-button"> *</span>
             </CardLabel>
             <div className="field">

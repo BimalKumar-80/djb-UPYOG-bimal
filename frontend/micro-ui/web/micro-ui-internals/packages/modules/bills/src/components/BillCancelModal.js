@@ -49,7 +49,7 @@ const BillCancelModal = ({ t, action, tenantId, closeModal, submitAction, applic
   }, [data]);
 
   function submit(data) {
-    navigate("/upyog-ui/employee/receipts/response", {
+    navigate("/digit-ui/employee/receipts/response", {
       replace: true,
       state: {
         paymentWorkflow: {

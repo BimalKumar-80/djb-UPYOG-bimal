@@ -179,45 +179,10 @@ const getModuleIcon = (moduleName, kpis, links, originalIcon) => {
   return originalIcon;
 };
 
-const getIconColorClass = (moduleName, kpis, links) => {
-  let path = "";
-
-  if (kpis && kpis.length > 0 && kpis[0].link) path = kpis[0].link;
-  else if (links && links.length > 0 && links[0].link) path = links[0].link;
-
-  path = path.toLowerCase();
-  const name = String(moduleName || "").toLowerCase();
-
-  if (
-    path.includes("/ws/") ||
-    path.includes("/sw/") ||
-    (name.includes("water") && (name.includes("sew") || name.includes("sw")))
-  )
-    return "icon-blue";
-
-  if (path.includes("/wt/") || (name.includes("water") && name.includes("tanker"))) return "icon-orange";
-  if (path.includes("/ekyc/") || name.includes("kyc")) return "icon-green";
-  if (path.includes("/fsm/") || name.includes("fsm") || name.includes("sludge") || name.includes("faecal"))
-    return "icon-brown";
-  if (path.includes("/vendor/") || name.includes("vendor")) return "icon-violet";
-  if (path.includes("/hrms/") || name.includes("user management") || name.includes("employee"))
-    return "icon-teal";
-  if (path.includes("/asset/") || name.includes("asset")) return "icon-purple";
-  if (path.includes("/pt/") || name.includes("property")) return "icon-purple";
-  if (path.includes("/tl/") || name.includes("trade")) return "icon-orange";
-  if (path.includes("/mcollect/") || name.includes("collect")) return "icon-violet";
-  if (path.includes("/receipts/") || name.includes("receipt")) return "icon-teal";
-  if (path.includes("/obps/") || name.includes("obps") || name.includes("building")) return "icon-blue";
-  if (path.includes("/pgr/") || name.includes("pgr") || name.includes("complaint")) return "icon-brown";
-  if (path.includes("/ptr/") || name.includes("ptr") || name.includes("pet")) return "icon-green";
-  if (path.includes("/bills/") || name.includes("bill") || name.includes("payment")) return "icon-orange";
-  if (path.includes("/chb/") || name.includes("chb") || name.includes("hall")) return "icon-violet";
-  if (path.includes("/ads/") || name.includes("ads") || name.includes("advertisement")) return "icon-teal";
-  if (path.includes("/dss/") || name.includes("dss") || name.includes("dashboard")) return "icon-purple";
-  if (path.includes("/engagement/") || name.includes("engagement")) return "icon-blue";
-
-  return "icon-default";
-};
+/* "+" opens the module's own "new application" page, "View Reports" its report page */
+const findLink = (links, pattern) => (links || []).find(({ link } = {}) => pattern.test(String(link || "").split("?")[0]));
+const NEW_RECORD_LINK = /\/(create|create-application|request-service|new-(application|vendor|assets|event|doc))$/;
+const REPORT_LINK = /\/[a-z-]*report$/;
 
 /* ─────────────────────────────────────────────────────────────
    EMPLOYEE MODULE CARD
@@ -266,7 +231,9 @@ const EmployeeModuleCard = ({ Icon, moduleName, kpis = [], links = [], className
     );
   }
 
-  const iconColorClass = getIconColorClass(moduleName, kpis, links);
+
+  const reportLink = findLink(links, REPORT_LINK);
+  const newRecordLink = findLink(links, NEW_RECORD_LINK);
 
   return (
     <Fragment>
@@ -276,7 +243,7 @@ const EmployeeModuleCard = ({ Icon, moduleName, kpis = [], links = [], className
         style={{ cursor: "pointer" }}
       >
         <div className="card-header-row">
-          <div className={`module-icon-wrap ${iconColorClass}`}>
+          <div className="module-icon-wrap">
             {getModuleIcon(moduleName, kpis, links, Icon)}
           </div>
           <h2 className="module-title">{moduleName}</h2>
@@ -286,7 +253,7 @@ const EmployeeModuleCard = ({ Icon, moduleName, kpis = [], links = [], className
           <div className="kpi-tiles-grid">
             {kpis.map((kpi, index) => {
               const kpiContent = (
-                <div key={index} className={`kpi-tile kpi-tile--${iconColorClass}`}>
+                <div key={index} className="kpi-tile">
                   <div className="kpi-tile__accent" />
                   <span className="kpi-tile__label">{kpi.label}</span>
                   <span className="kpi-tile__count">{kpi.count ?? "0"}</span>
@@ -322,14 +289,24 @@ const EmployeeModuleCard = ({ Icon, moduleName, kpis = [], links = [], className
 
         <div className="card-footer-row">
           <div className="footer-links">
-            <span className="pill-link" style={{ cursor: "pointer" }} onClick={(e) => e.stopPropagation()}>
-              {t("View Reports")}
-              <ArrowForward />
-            </span>
+            {reportLink && (
+              <Link to={reportLink.link} className="pill-link" onClick={(e) => e.stopPropagation()}>
+                {t("View Reports")}
+                <ArrowForward />
+              </Link>
+            )}
 
-            <span className="pill-link" style={{ cursor: "pointer" }} onClick={(e) => e.stopPropagation()}>
-              +
-            </span>
+            {newRecordLink && (
+              <Link
+                to={newRecordLink.link}
+                className="pill-link"
+                aria-label={newRecordLink.label}
+                title={newRecordLink.label}
+                onClick={(e) => e.stopPropagation()}
+              >
+                +
+              </Link>
+            )}
           </div>
 
           <button
@@ -369,13 +346,12 @@ const ModuleCardFullWidth = ({ Icon, moduleName, kpis = [], links = [], classNam
     });
   };
 
-  const iconColorClass = getIconColorClass(moduleName, kpis, links);
 
   return (
     <div className={`new-employee-card ${className || ""}`} style={styles || {}}>
       <div className="card-header-row">
         {Icon && (
-          <div className={`module-icon-wrap ${iconColorClass}`}>
+          <div className="module-icon-wrap">
             {getModuleIcon(moduleName, kpis, links, Icon)}
           </div>
         )}
@@ -386,7 +362,7 @@ const ModuleCardFullWidth = ({ Icon, moduleName, kpis = [], links = [], classNam
         <div className="kpi-tiles-grid">
           {kpis.map((kpi, index) => {
             const kpiContent = (
-              <div key={index} className={`kpi-tile kpi-tile--${iconColorClass}`}>
+              <div key={index} className="kpi-tile">
                 <div className="kpi-tile__accent" />
                 <span className="kpi-tile__label">{kpi.label}</span>
                 <span className="kpi-tile__count">{kpi.count ?? "0"}</span>
@@ -440,4 +416,4 @@ const ModuleCardFullWidth = ({ Icon, moduleName, kpis = [], links = [], classNam
   );
 };
 
-export { EmployeeModuleCard, ModuleCardFullWidth };
+export { EmployeeModuleCard, ModuleCardFullWidth, getModuleIcon };

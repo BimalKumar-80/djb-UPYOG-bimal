@@ -148,15 +148,15 @@ const SurveyList = () => {
   // );
 
   // const handleCardClick = (details) => {
-  //     navigate("/upyog-ui/citizen/engagement/surveys/fill-survey", details);
+  //     navigate("/digit-ui/citizen/engagement/surveys/fill-survey", details);
   // };
 
   //trying to implement like this-> If user already responded then open ShowSurvey
   const handleCardClick = (details) => {
     if (!details.hasResponded) {
-      navigate(`/upyog-ui/citizen/engagement/surveys/fill-survey?applicationNumber=${details?.code}&tenantId=${details?.tenantId}`, details);
+      navigate(`/digit-ui/citizen/engagement/surveys/fill-survey?applicationNumber=${details?.code}&tenantId=${details?.tenantId}`, details);
     } else {
-      navigate("/upyog-ui/citizen/engagement/surveys/show-survey", details);
+      navigate("/digit-ui/citizen/engagement/surveys/show-survey", details);
     }
   };
 

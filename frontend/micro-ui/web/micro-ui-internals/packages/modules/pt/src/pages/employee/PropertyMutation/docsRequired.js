@@ -12,7 +12,7 @@ const RequiredDoc = () => {
   const [docs, setDocs] = useState([]);
   const { isLoading, data: Documentsob } = Digit.Hooks.pt.usePropertyMDMS(stateId, "PropertyTax", ["MutationDocuments"]);
   const OnSubmit = () => {
-    navigate(`/upyog-ui/employee/pt/property-mutate/${id}`);
+    navigate(`/digit-ui/employee/pt/property-mutate/${id}`);
   };
   useEffect(() => {
     if (Documentsob) setDocs(Documentsob?.PropertyTax?.MutationDocuments);

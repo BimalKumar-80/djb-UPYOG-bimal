@@ -55,7 +55,7 @@ const PropertyInformation = () => {
     customFunctionToExecute: (data) => {
       //const navigate = Digit.Hooks.useCustomNavigate();
       delete data.customFunctionToExecute;
-      navigate(`/upyog-ui/citizen/pt/assessment-details/${property.propertyId}`, { replace: true, state: { ...data } });
+      navigate(`/digit-ui/citizen/pt/assessment-details/${property.propertyId}`, { replace: true, state: { ...data } });
     },
     tenantId: Digit.ULBService.getStateId(),
   };
@@ -237,7 +237,7 @@ const PropertyInformation = () => {
     sessionStorage.setItem("localityCode", data?.Properties?.[0]?.address?.locality?.code);
     sessionStorage.setItem("landmark", data?.Properties?.[0]?.address?.landmark);
     sessionStorage.setItem("propertyid", data?.Properties?.[0]?.propertyId);
-    navigate(`/upyog-ui/citizen/pgr/create-complaint/complaint-type?propertyId=${property?.propertyId}`);
+    navigate(`/digit-ui/citizen/pgr/create-complaint/complaint-type?propertyId=${property?.propertyId}`);
   };
 
   const statusClass = property?.status ? property.status.toLowerCase() : "active";
@@ -264,7 +264,7 @@ const PropertyInformation = () => {
             <div className="pt-prop-kpi-val val-due">₹{t(getBillAmount(fetchBillData))}</div>
           </div>
           <div className="pt-prop-hero-actions">
-            <Link to={`/upyog-ui/citizen/pt/payment-details/${property?.propertyId}`} className="pt-prop-view-payment-btn">
+            <Link to={`/digit-ui/citizen/pt/payment-details/${property?.propertyId}`} className="pt-prop-view-payment-btn">
               {t("PT_VIEW_PAYMENT")}
             </Link>
           </div>
@@ -415,7 +415,7 @@ const PropertyInformation = () => {
                     <span className="pt-prop-owner-badge">
                       {owners.length > 1 ? `${t("PT_OWNER_SUB_HEADER")} ${index + 1}` : t("PT_OWNER_DETAILS_LABEL")}
                     </span>
-                    <ActionButton jumpTo={`/upyog-ui/citizen/pt/property/owner-history/${property.tenantId}/${property.propertyId}`} />
+                    <ActionButton jumpTo={`/digit-ui/citizen/pt/property/owner-history/${property.tenantId}/${property.propertyId}`} />
                   </div>
                   <div className="pt-prop-data-grid">
                     {property?.institution?.name && (
@@ -539,7 +539,7 @@ const PropertyInformation = () => {
             </button>
           </div>
           <div className="pt-prop-action-item">
-            <Link to={{ pathname: `/upyog-ui/citizen/pt/property/edit-application/action=UPDATE/${property.propertyId}` }}>
+            <Link to={{ pathname: `/digit-ui/citizen/pt/property/edit-application/action=UPDATE/${property.propertyId}` }}>
               <button className="submit-bar btn-update" type="button">
                 {t("PT_UPDATE_PROPERTY_BUTTON")}
               </button>

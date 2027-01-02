@@ -1,4 +1,4 @@
-import { Card, ShippingTruck } from "@djb25/digit-ui-react-components";
+import { Card, PropertyHouse } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -9,7 +9,7 @@ const ApplicationLinks = ({ linkPrefix, classNameForMobileView = "" }) => {
   const allLinks = [
     {
       text: t("ES_TITLE_NEW_REGISTRATION"),
-      link: "/upyog-ui/employee/pt/new-application",
+      link: "/digit-ui/employee/pt/new-application",
     },
     {
       text: t("ES_TITILE_SEARCH_APPLICATION"),
@@ -42,7 +42,7 @@ const ApplicationLinks = ({ linkPrefix, classNameForMobileView = "" }) => {
   const GetLogo = () => (
     <div className="header">
       <span className="logo">
-        <ShippingTruck />
+        <PropertyHouse />
       </span>{" "}
       <span className="text">{t("ES_TITLE_PROPERTY_TAX")}</span>
     </div>

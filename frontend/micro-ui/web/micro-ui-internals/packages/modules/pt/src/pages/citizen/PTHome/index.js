@@ -75,7 +75,7 @@ const PTCitizenHomeScreen = () => {
       id: "search-pay",
       title: getTranslated("PT_SEARCH_AND_PAY", "Search & Pay Property Tax"),
       desc: "Find property by ID, owner name, or mobile number to view dues and make instant payments.",
-      link: "/upyog-ui/citizen/pt/property/citizen-search",
+      link: "/digit-ui/citizen/pt/property/citizen-search",
       tag: "Instant Pay",
       tagType: "blue",
       icon: (
@@ -89,7 +89,7 @@ const PTCitizenHomeScreen = () => {
       id: "my-bills",
       title: getTranslated("CS_TITLE_MY_BILLS", "My Property Bills & Dues"),
       desc: "Check current and pending property tax demands, payment history, and annual statements.",
-      link: "/upyog-ui/citizen/payment/my-bills/PT",
+      link: "/digit-ui/citizen/payment/my-bills/PT",
       tag: "Demands",
       tagType: "amber",
       icon: (
@@ -104,7 +104,7 @@ const PTCitizenHomeScreen = () => {
       id: "register-property",
       title: getTranslated("PT_CREATE_PROPERTY", "Register New Property"),
       desc: "Submit self-assessment for newly acquired, built, or previously unassessed properties.",
-      link: "/upyog-ui/citizen/pt/property/new-application",
+      link: "/digit-ui/citizen/pt/property/new-application",
       tag: "Assessment",
       tagType: "green",
       icon: (
@@ -120,7 +120,7 @@ const PTCitizenHomeScreen = () => {
       id: "my-properties",
       title: getTranslated("PT_MY_PROPERTIES", "My Registered Properties"),
       desc: "View properties registered under your mobile number, unit structures, and assessment orders.",
-      link: "/upyog-ui/citizen/pt/property/my-properties",
+      link: "/digit-ui/citizen/pt/property/my-properties",
       tag: "Ownership",
       tagType: "purple",
       icon: (
@@ -136,7 +136,7 @@ const PTCitizenHomeScreen = () => {
       id: "mutation",
       title: getTranslated("PT_PROPERTY_MUTATION", "Property Mutation / Transfer"),
       desc: "Apply for legal ownership transfer of property due to sale deed, inheritance, or gift.",
-      link: "/upyog-ui/citizen/pt/property/property-mutation",
+      link: "/digit-ui/citizen/pt/property/property-mutation",
       tag: "Mutation",
       tagType: "orange",
       icon: (
@@ -152,7 +152,7 @@ const PTCitizenHomeScreen = () => {
       id: "my-applications",
       title: getTranslated("PT_MY_APPLICATION", "Track PT Applications"),
       desc: "Monitor real-time workflow status and field inspection progress for submitted applications.",
-      link: "/upyog-ui/citizen/pt/property/my-applications",
+      link: "/digit-ui/citizen/pt/property/my-applications",
       tag: "Status",
       tagType: "sky",
       icon: (
@@ -166,7 +166,7 @@ const PTCitizenHomeScreen = () => {
       id: "my-payments",
       title: getTranslated("PT_MY_PAYMENTS_HEADER", "Payment Receipts & History"),
       desc: "Download verified municipal tax receipts, payment acknowledgements, and No Due Certificates.",
-      link: "/upyog-ui/citizen/pt/property/my-payments",
+      link: "/digit-ui/citizen/pt/property/my-payments",
       tag: "Receipts",
       tagType: "rose",
       icon: (
@@ -181,7 +181,7 @@ const PTCitizenHomeScreen = () => {
       id: "how-it-works",
       title: getTranslated("PT_HOW_IT_WORKS", "How Property Tax Works"),
       desc: "Understand property assessment rules, rebate schemes, tax computation, and payment steps.",
-      link: "/upyog-ui/citizen/pt-how-it-works",
+      link: "/digit-ui/citizen/pt-how-it-works",
       tag: "Guide",
       tagType: "indigo",
       icon: (
@@ -196,7 +196,7 @@ const PTCitizenHomeScreen = () => {
       id: "faqs",
       title: getTranslated("PT_FAQ_S", "Frequently Asked Questions"),
       desc: "Quick answers to common questions regarding tax calculation, due dates, mutations, and receipts.",
-      link: "/upyog-ui/citizen/pt-faq",
+      link: "/digit-ui/citizen/pt-faq",
       tag: "Help",
       tagType: "teal",
       icon: (
@@ -213,7 +213,7 @@ const PTCitizenHomeScreen = () => {
     <div className="pt-portal-view">
       {/* 1. Hero Banner with Image Clearly Visible */}
       <div className="pt-portal-hero">
-        <img src="/upyog-ui/images/dashboard-banner.jpg" alt="Property Tax Banner" className="pt-portal-hero-img" />
+        <img src="/digit-ui/images/dashboard-banner.jpg" alt="Property Tax Banner" className="pt-portal-hero-img" />
         <div className="pt-portal-hero-shade" />
 
         <div className="pt-portal-hero-content">
@@ -234,7 +234,7 @@ const PTCitizenHomeScreen = () => {
 
       {/* 2. Seamless Activity Metrics Strip (No Cards) */}
       <div className="pt-portal-metrics-bar">
-        <Link to="/upyog-ui/citizen/pt/property/my-properties" className="pt-metric-link">
+        <Link to="/digit-ui/citizen/pt/property/my-properties" className="pt-metric-link">
           <div className="pt-metric-icon icon--properties">
             <svg viewBox="0 0 24 24" fill="currentColor">
               <path d="M19 9.3V4h-3v2.6L12 3 2 12h3v8h5v-6h4v6h5v-8h3l-3-2.7z" />
@@ -248,7 +248,7 @@ const PTCitizenHomeScreen = () => {
 
         <span className="pt-metric-sep" />
 
-        <Link to="/upyog-ui/citizen/payment/my-bills/PT" className="pt-metric-link">
+        <Link to="/digit-ui/citizen/payment/my-bills/PT" className="pt-metric-link">
           <div className="pt-metric-icon icon--bills">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <rect x="2" y="5" width="20" height="14" rx="2" />
@@ -263,7 +263,7 @@ const PTCitizenHomeScreen = () => {
 
         <span className="pt-metric-sep" />
 
-        <Link to="/upyog-ui/citizen/pt/property/my-applications" className="pt-metric-link">
+        <Link to="/digit-ui/citizen/pt/property/my-applications" className="pt-metric-link">
           <div className="pt-metric-icon icon--applications">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -278,7 +278,7 @@ const PTCitizenHomeScreen = () => {
 
         <span className="pt-metric-sep" />
 
-        <Link to="/upyog-ui/citizen/pt/property/my-payments" className="pt-metric-link">
+        <Link to="/digit-ui/citizen/pt/property/my-payments" className="pt-metric-link">
           <div className="pt-metric-icon icon--receipts">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />

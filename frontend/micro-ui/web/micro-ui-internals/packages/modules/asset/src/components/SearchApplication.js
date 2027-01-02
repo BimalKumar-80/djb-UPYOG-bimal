@@ -163,7 +163,7 @@ const ASSETSearchApplication = ({
         },
       });
       if (applicationDetails)
-        navigate("/upyog-ui/employee/asset/assetservice/asset-process-depreciation-response", {
+        navigate("/digit-ui/employee/asset/assetservice/asset-process-depreciation-response", {
           replace: true,
           state: { ProcessDepreciation: applicationDetails, applicationNo },
         });
@@ -185,7 +185,7 @@ const ASSETSearchApplication = ({
           return (
             <div>
               <span className="link">
-                <Link to={`/upyog-ui/employee/asset/assetservice/applicationsearch/application-details/${row.original?.["applicationNo"]}`}>
+                <Link to={`/digit-ui/employee/asset/assetservice/applicationsearch/application-details/${row.original?.["applicationNo"]}`}>
                   {row.original?.["applicationNo"]}
                 </Link>
               </span>
@@ -255,16 +255,16 @@ const ASSETSearchApplication = ({
           //   {
           //     label: row?.original?.assetAssignment?.isAssigned ? t("AST_RETURN") : t("AST_ASSIGN"),
           //     link: row?.original?.assetAssignment?.isAssigned
-          //       ? `/upyog-ui/employee/asset/assetservice/return-assets/${row?.original?.["applicationNo"]}`
-          //       : `/upyog-ui/employee/asset/assetservice/assign-assets/${row?.original?.["applicationNo"]}`,
+          //       ? `/digit-ui/employee/asset/assetservice/return-assets/${row?.original?.["applicationNo"]}`
+          //       : `/digit-ui/employee/asset/assetservice/assign-assets/${row?.original?.["applicationNo"]}`,
           //   },
           //   {
           //     label: t("AST_DISPOSE"),
-          //     link: `/upyog-ui/employee/asset/assetservice/dispose-assets/${row?.original?.["applicationNo"]}`,
+          //     link: `/digit-ui/employee/asset/assetservice/dispose-assets/${row?.original?.["applicationNo"]}`,
           //   },
           //   {
           //     label: t("AST_DEPRECIATION"),
-          //     link: `/upyog-ui/employee/asset/assetservice/depreciate-assets/${row?.original?.["applicationNo"]}`,
+          //     link: `/digit-ui/employee/asset/assetservice/depreciate-assets/${row?.original?.["applicationNo"]}`,
           //   },
           // ];
 
@@ -361,7 +361,7 @@ const ASSETSearchApplication = ({
       console.log("comming data:- ", batch);
       const qrPromises = batch.map(async (row, index) => {
         // const url = `https://niuatt.niua.in/upyog-ui/employee/asset/assetservice/applicationsearch/application-details/${row.applicationNo}`;
-        const url = `${base_url}/upyog-ui/citizen/assets/services?tenantId=${tenantId}&applicationNo=${row.applicationNo}`;
+        const url = `${base_url}/digit-ui/citizen/assets/services?tenantId=${tenantId}&applicationNo=${row.applicationNo}`;
         const qrCodeURL = await generateQRCode(url);
         const yOffset = (index % batchSize) * 90;
 

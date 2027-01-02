@@ -70,7 +70,7 @@ const EditAsset = () => {
       {
         onSuccess: (response) => {
           queryClient.clear();
-          navigate("/upyog-ui/employee/asset/assetservice/edit-response", {
+          navigate("/digit-ui/employee/asset/assetservice/edit-response", {
             replace: true,
             state: {
               Assets: formData,
@@ -80,7 +80,7 @@ const EditAsset = () => {
           });
         },
         onError: (error) => {
-          navigate("/upyog-ui/employee/asset/assetservice/edit-response", {
+          navigate("/digit-ui/employee/asset/assetservice/edit-response", {
             replace: true,
             state: {
               Assets: formData,

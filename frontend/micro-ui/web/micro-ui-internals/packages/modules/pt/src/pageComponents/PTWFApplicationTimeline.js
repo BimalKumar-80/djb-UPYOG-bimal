@@ -36,7 +36,7 @@ const PTWFApplicationTimeline = (props) => {
     } else if (checkpoint.status === "ACTIVE" && props?.userType === "citizen") {
       return (
         <div>
-          <Link to={`/upyog-ui/citizen/pt/property/properties/${props?.application?.propertyId}`}>
+          <Link to={`/digit-ui/citizen/pt/property/properties/${props?.application?.propertyId}`}>
             <ActionLinks>{t("PT_VIEW_PROPERTY_DETAILS")}</ActionLinks>
           </Link>
         </div>
@@ -45,7 +45,7 @@ const PTWFApplicationTimeline = (props) => {
     // else if (checkpoint.state === "CORRECTIONPENDING") {
     //   return (
     //     <div>
-    //       <Link to={`/upyog-ui/citizen/pt/property/properties/${props?.application?.propertyId}`}>
+    //       <Link to={`/digit-ui/citizen/pt/property/properties/${props?.application?.propertyId}`}>
     //         <ActionLinks>{t("EDIT_PROPERTY")}</ActionLinks>
     //       </Link>
     //     </div>
@@ -74,7 +74,7 @@ const PTWFApplicationTimeline = (props) => {
           <div className="pt-ptwf-application-timeline-full-width">
             <Link
               to={{
-                pathname: `/upyog-ui/citizen/payment/my-bills/${businessService}/${props.id}`,
+                pathname: `/digit-ui/citizen/payment/my-bills/${businessService}/${props.id}`,
                 state: {
                   tenantId: props.application.tenantId,
                   propertyId: props?.application?.propertyId,
@@ -91,7 +91,7 @@ const PTWFApplicationTimeline = (props) => {
             {businessService != "PT.MUTATION" && (
               <Link
                 to={{
-                  pathname: `/upyog-ui/citizen/pt/property/edit-application/action=edit-${businessService}/${props.id}`,
+                  pathname: `/digit-ui/citizen/pt/property/edit-application/action=edit-${businessService}/${props.id}`,
                   state: {
                     tenantId: props.application.tenantId,
                   },
@@ -105,7 +105,7 @@ const PTWFApplicationTimeline = (props) => {
       case "SUBMIT_FEEDBACK":
         return (
           <div className="pt-ptwf-application-timeline-item">
-            <Link to={`/upyog-ui/citizen/fsm/rate/${props.id}`}>
+            <Link to={`/digit-ui/citizen/fsm/rate/${props.id}`}>
               <SubmitBar label={t("CS_APPLICATION_DETAILS_RATE")} />
             </Link>
           </div>

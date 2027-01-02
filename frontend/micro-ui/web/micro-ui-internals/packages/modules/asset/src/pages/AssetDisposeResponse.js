@@ -72,7 +72,7 @@ const AssetDisposeResponse = (props) => {
           <Banner message={t("CS_ASSET_DISPOSE_SUCCESS_DEFAULT")} info={t("CS_ASSET_DISPOSE_SUCCESS_LABEL")} successful={true} />
         </Card>
         <ActionBar>
-          <Link to={isEmployee ? "/upyog-ui/employee" : "/upyog-ui/citizen"}>
+          <Link to={isEmployee ? "/digit-ui/employee" : "/digit-ui/citizen"}>
             <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} />
           </Link>
         </ActionBar>
@@ -86,7 +86,7 @@ const AssetDisposeResponse = (props) => {
         {successData ? <BannerPicker t={t} data={successData} action={action} isSuccess={isSuccess} isEmployee={isEmployee} /> : <Loader />}
       </Card>
       <ActionBar>
-        <Link to={"/upyog-ui/employee"}>
+        <Link to={"/digit-ui/employee"}>
           <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} />
         </Link>
       </ActionBar>

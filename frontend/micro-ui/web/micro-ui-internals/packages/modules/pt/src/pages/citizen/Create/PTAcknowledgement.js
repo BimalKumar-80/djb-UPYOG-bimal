@@ -93,7 +93,7 @@ const PTAcknowledgement = ({ ackData, isPending, error, onSuccess }) => {
       {/* Download button — shown for ALL flows on success */}
       {isSuccess && <SubmitBar label={t("PT_DOWNLOAD_ACK_FORM")} onSubmit={handleDownloadPdf} />}
 
-      <Link to={`/upyog-ui/citizen`}>
+      <Link to={`/digit-ui/citizen`}>
         <LinkButton label={t("CORE_COMMON_GO_TO_HOME")} onClick={onSuccess} />
       </Link>
     </Card>

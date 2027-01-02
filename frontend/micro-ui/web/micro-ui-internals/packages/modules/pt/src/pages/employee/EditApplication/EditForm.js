@@ -113,7 +113,7 @@ const EditForm = ({ applicationData }) => {
       { Property: formData },
       {
         onSuccess: (responseData) => {
-          navigate("/upyog-ui/employee/pt/response", {
+          navigate("/digit-ui/employee/pt/response", {
             replace: true,
             state: {
               Property: formData,
@@ -125,7 +125,7 @@ const EditForm = ({ applicationData }) => {
           });
         },
         onError: (error) => {
-          navigate("/upyog-ui/employee/pt/response", {
+          navigate("/digit-ui/employee/pt/response", {
             replace: true,
             state: {
               Property: formData,

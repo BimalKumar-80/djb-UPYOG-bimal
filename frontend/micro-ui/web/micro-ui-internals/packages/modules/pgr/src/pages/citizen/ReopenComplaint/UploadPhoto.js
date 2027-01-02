@@ -33,12 +33,12 @@ const UploadPhoto = (props) => {
     if (verificationDocuments === null) {
       setValid(false);
     } else {
-      navigate(`/upyog-ui/citizen/pgr/reopen/addional-details/${id}`);
+      navigate(`/digit-ui/citizen/pgr/reopen/addional-details/${id}`);
     }
   }
 
   function skip() {
-    navigate(`/upyog-ui/citizen/pgr/reopen/addional-details/${id}`);
+    navigate(`/digit-ui/citizen/pgr/reopen/addional-details/${id}`);
   }
 
   useEffect(() => {

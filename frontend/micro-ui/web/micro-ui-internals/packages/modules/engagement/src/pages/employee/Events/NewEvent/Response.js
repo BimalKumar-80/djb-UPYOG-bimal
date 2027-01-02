@@ -51,7 +51,7 @@ const Response = () => {
               : t("ENGAGEMENT_EVENT_DELETED_FAILED")}
         </CardText>
         <ActionBar>
-          <Link to={"/upyog-ui/employee"}>
+          <Link to={"/digit-ui/employee"}>
             <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} />
           </Link>
         </ActionBar>
@@ -80,7 +80,7 @@ const Response = () => {
           : null}
       </CardText>
       <ActionBar>
-        <Link to={"/upyog-ui/employee"}>
+        <Link to={"/digit-ui/employee"}>
           <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} />
         </Link>
       </ActionBar>

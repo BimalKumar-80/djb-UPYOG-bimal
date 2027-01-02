@@ -12,16 +12,11 @@ const CommonPTCard = () => {
   const propsForModuleCard = {
     Icon: <PropertyHouse />,
     moduleName: t("ACTION_TEST_COMMON_PROPERTY_TAX"),
-    kpis: [
-      {
-        label: t("PT_TOTAL_APPLICATIONS", "Total Applications"),
-        value: 0,
-      },
-    ],
     links: [
       {
         label: t("PT_SEARCH"),
         link: `/digit-ui/employee/commonpt/search`,
+        description: t("CPT_EMP_SEARCH_DESC", "Find a property and its details"),
       },
     ],
   };
@@ -31,6 +26,7 @@ const CommonPTCard = () => {
     propsForModuleCard.links.push({
       label: t("PT_CREATE_PROPERTY"),
       link: `/digit-ui/employee/commonpt/new-application`,
+      description: t("CPT_HOME_NEW_PROPERTY_DESC", "Register a new property"),
     });
   }
 

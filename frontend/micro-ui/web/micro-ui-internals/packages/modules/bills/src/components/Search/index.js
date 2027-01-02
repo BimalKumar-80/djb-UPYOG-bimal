@@ -155,7 +155,7 @@ const SearchApplication = ({ showTable, showLoader, isLoading, tenantId, t, onSu
     [],
   );
   const getActionItem = (status, row) => {
-    if (window.location.href.includes("/upyog-ui/employee/bills/group-bill")) {
+    if (window.location.href.includes("/digit-ui/employee/bills/group-bill")) {
       return null;
     }
     switch (status) {
@@ -164,7 +164,7 @@ const SearchApplication = ({ showTable, showLoader, isLoading, tenantId, t, onSu
           <div>
             <span className="link">
               <Link
-                to={`/upyog-ui/employee/payment/collect/${row.original?.["businessService"]}/${
+                to={`/digit-ui/employee/payment/collect/${row.original?.["businessService"]}/${
                   row.original?.["consumerCode"]?.includes("WS") || row.original?.["consumerCode"]?.includes("SW")
                     ? encodeURIComponent(row.original?.["consumerCode"], "/", "+")
                     : row.original?.["consumerCode"]
@@ -183,7 +183,7 @@ const SearchApplication = ({ showTable, showLoader, isLoading, tenantId, t, onSu
           <div>
             <span className="link">
               <Link
-                to={`/upyog-ui/employee/payment/collect/${row.original?.["businessService"]}/${
+                to={`/digit-ui/employee/payment/collect/${row.original?.["businessService"]}/${
                   row.original?.["consumerCode"]?.includes("WS") || row.original?.["consumerCode"]?.includes("SW")
                     ? encodeURIComponent(row.original?.["consumerCode"], "/", "+")
                     : row.original?.["consumerCode"]

@@ -59,7 +59,7 @@ export const MyProperties = () => {
           <Header className="pt-citizen-my-properties-title">{t("PT_MY_PROPERTIES_HEADER")}</Header>
           {applicationsList && <span className="pt-citizen-my-properties-count-badge">{applicationsList.length}</span>}
         </div>
-        <Link to="/upyog-ui/citizen/pt/property/new-application/info" className="pt-citizen-register-prop-btn">
+        <Link to="/digit-ui/citizen/pt/property/new-application/info" className="pt-citizen-register-prop-btn">
           <svg
             width="18"
             height="18"
@@ -102,7 +102,7 @@ export const MyProperties = () => {
           </div>
           <h3 className="pt-citizen-empty-title">{t("PT_NO_PROP_FOUND_MSG")}</h3>
           <p className="pt-citizen-empty-subtitle">{t("PT_TEXT_NOT_ABLE_TO_FIND_THE_APPLICATION")}</p>
-          <Link to="/upyog-ui/citizen/pt/property/new-application/info" className="pt-citizen-register-prop-btn">
+          <Link to="/digit-ui/citizen/pt/property/new-application/info" className="pt-citizen-register-prop-btn">
             {t("PT_COMMON_CLICK_HERE_TO_REGISTER_NEW_PROPERTY")}
           </Link>
         </div>
@@ -111,13 +111,13 @@ export const MyProperties = () => {
       {applicationsList?.length > 0 && (
         <div className="pt-citizen-properties-footer-card">
           <div className="pt-citizen-load-more-wrap">
-            <Link to={`/upyog-ui/citizen/pt/property/my-properties/${t1}`} className="pt-citizen-load-more-btn">
+            <Link to={`/digit-ui/citizen/pt/property/my-properties/${t1}`} className="pt-citizen-load-more-btn">
               {t("PT_LOAD_MORE_MSG")}
             </Link>
           </div>
           <div className="pt-citizen-help-text">
             <span>{t("PT_TEXT_NOT_ABLE_TO_FIND_THE_APPLICATION")}</span>{" "}
-            <Link to="/upyog-ui/citizen/pt/property/new-application/info" className="pt-citizen-help-link">
+            <Link to="/digit-ui/citizen/pt/property/new-application/info" className="pt-citizen-help-link">
               {t("PT_COMMON_CLICK_HERE_TO_REGISTER_NEW_PROPERTY")}
             </Link>
           </div>

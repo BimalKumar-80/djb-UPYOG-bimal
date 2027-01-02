@@ -157,7 +157,7 @@ const MobileSearchApplication = ({
         <DetailsCard
           {...{
             data: propsMobileInboxCards,
-            linkPrefix: `/upyog-ui/employee/pt/applicationsearch/application-details/`,
+            linkPrefix: `/digit-ui/employee/pt/applicationsearch/application-details/`,
             serviceRequestIdKey: t("PT_SEARCHPROPERTY_TABEL_PID"),
           }}
         />

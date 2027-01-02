@@ -41,7 +41,7 @@ export const PTMyPayments = () => {
             </span>
           )}
         </div>
-        <Link to="/upyog-ui/citizen/pt/property/my-properties" className="pt-citizen-pay-property-btn">
+        <Link to="/digit-ui/citizen/pt/property/my-properties" className="pt-citizen-pay-property-btn">
           <svg
             width="18"
             height="18"
@@ -86,7 +86,7 @@ export const PTMyPayments = () => {
           <p className="pt-citizen-empty-subtitle">
             {t("PT_NO_PAYMENTS_FOUND_SUBTITLE") || "No payment receipts found for your registered properties."}
           </p>
-          <Link to="/upyog-ui/citizen/pt/property/my-properties" className="pt-citizen-pay-property-btn">
+          <Link to="/digit-ui/citizen/pt/property/my-properties" className="pt-citizen-pay-property-btn">
             {t("PT_MY_PROPERTIES_HEADER")}
           </Link>
         </div>

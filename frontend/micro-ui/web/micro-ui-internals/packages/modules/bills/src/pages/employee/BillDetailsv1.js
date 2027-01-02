@@ -60,7 +60,7 @@ const BillDetailsv1 = (props) => {
         reasonMessage: t(_data?.reason?.message),
       },
     };
-    navigate("/upyog-ui/employee/bills/response-cancelBill", { filters, bill });
+    navigate("/digit-ui/employee/bills/response-cancelBill", { filters, bill });
   };
 
   const getTranslatedValues = (dataValue, isNotTranslated) => {

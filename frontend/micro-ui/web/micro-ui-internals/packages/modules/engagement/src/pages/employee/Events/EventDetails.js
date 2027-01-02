@@ -50,7 +50,7 @@ const EventDetails = () => {
   function onActionSelect(action) {
     // setSelectedAction(action);
     if (action === "EDIT") {
-      navigate(`/upyog-ui/employee/engagement/event/edit-event/${id}`);
+      navigate(`/digit-ui/employee/engagement/event/edit-event/${id}`);
     }
     if (action === "DELETE") {
       setShowModal(true);
@@ -70,10 +70,10 @@ const EventDetails = () => {
     updateEventMutation.mutate(details, {
       onSuccess: (responseData) => {
         queryClient.clear();
-        navigate("/upyog-ui/employee/engagement/event/response?delete=true", { state: { isSuccess: true, data: responseData } });
+        navigate("/digit-ui/employee/engagement/event/response?delete=true", { state: { isSuccess: true, data: responseData } });
       },
       onError: (error) => {
-        navigate("/upyog-ui/employee/engagement/event/response?delete=true", { state: { isSuccess: false, error } });
+        navigate("/digit-ui/employee/engagement/event/response?delete=true", { state: { isSuccess: false, error } });
       },
     });
   };

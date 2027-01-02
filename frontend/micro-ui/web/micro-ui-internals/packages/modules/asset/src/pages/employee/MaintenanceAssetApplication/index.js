@@ -42,7 +42,7 @@ const MaintenanceAssetApplication = () => {
       {
         onSuccess: (response) => {
           queryClient.clear();
-          navigate("/upyog-ui/employee/asset/assetservice/maintenance", {
+          navigate("/digit-ui/employee/asset/assetservice/maintenance", {
             replace: true,
             state: {
               Assets: formData,
@@ -52,7 +52,7 @@ const MaintenanceAssetApplication = () => {
           });
         },
         onError: (error) => {
-          navigate("/upyog-ui/employee/asset/assetservice/maintenance", {
+          navigate("/digit-ui/employee/asset/assetservice/maintenance", {
             replace: true,
             state: {
               Assets: formData,

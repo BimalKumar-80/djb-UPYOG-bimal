@@ -203,7 +203,7 @@ const CheckPage = ({ onSubmit, value = {} }) => {
         </div>
         <div className="pt-check-page-row-between-flex">
           <CardSubHeader style={getCardSubHeadrStyles()}>{t("PT_MUTATION_TRANSFEREE_DETAILS")}</CardSubHeader>
-          <LinkButton label={<EditIcon />} onClick={() => routeTo(`/upyog-ui/citizen/pt/property/property-mutation/owner-ship-details@0`)} />
+          <LinkButton label={<EditIcon />} onClick={() => routeTo(`/digit-ui/citizen/pt/property/property-mutation/owner-ship-details@0`)} />
         </div>
         {ownershipCategory?.code?.includes("INSTITUTIONAL") ? (
           <div>
@@ -271,7 +271,7 @@ const CheckPage = ({ onSubmit, value = {} }) => {
         )}
         <div className="pt-check-page-row-between-flex">
           <CardSubHeader style={getCardSubHeadrStyles()}>{t("PT_MUTATION_DETAILS")}</CardSubHeader>
-          <LinkButton label={<EditIcon />} onClick={() => routeTo(`/upyog-ui/citizen/pt/property/property-mutation/is-mutatation-pending`)} />
+          <LinkButton label={<EditIcon />} onClick={() => routeTo(`/digit-ui/citizen/pt/property/property-mutation/is-mutatation-pending`)} />
         </div>
         <div>
           <StatusTable>
@@ -287,7 +287,7 @@ const CheckPage = ({ onSubmit, value = {} }) => {
         </div>
         <div className="pt-check-page-row-between-flex">
           <CardSubHeader style={getCardSubHeadrStyles()}>{t("PT_REGISTRATION_DETAILS")}</CardSubHeader>
-          <LinkButton label={<EditIcon />} onClick={() => routeTo(`/upyog-ui/citizen/pt/property/property-mutation/reason`)} />
+          <LinkButton label={<EditIcon />} onClick={() => routeTo(`/digit-ui/citizen/pt/property/property-mutation/reason`)} />
         </div>
         <StatusTable>
           <Row
@@ -303,7 +303,7 @@ const CheckPage = ({ onSubmit, value = {} }) => {
         </StatusTable>
         <div className="pt-check-page-row-between-flex">
           <CardSubHeader style={getCardSubHeadrStyles()}>{t("PT_COMMON_DOCS")}</CardSubHeader>
-          <LinkButton label={<EditIcon />} onClick={() => routeTo(`/upyog-ui/citizen/pt/property/property-mutation/transfer-reason-doc`)} />
+          <LinkButton label={<EditIcon />} onClick={() => routeTo(`/digit-ui/citizen/pt/property/property-mutation/transfer-reason-doc`)} />
         </div>
         <div className="pt-check-page-subheader-2">
           {Array.isArray(property?.documents) ? (

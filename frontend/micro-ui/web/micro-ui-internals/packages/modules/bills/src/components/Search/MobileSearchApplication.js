@@ -129,7 +129,7 @@ const MobileSearchApplication = ({ Controller, register, control, t, reset, prev
           <div>
             <span className="link">
               <Link
-                to={`/upyog-ui/employee/payment/collect/${original?.["businessService"]}/${
+                to={`/digit-ui/employee/payment/collect/${original?.["businessService"]}/${
                   original?.["consumerCode"]?.includes("WS") || original?.["consumerCode"]?.includes("SW")
                     ? encodeURIComponent(original?.["consumerCode"], "/", "+")
                     : original?.["consumerCode"]
@@ -147,7 +147,7 @@ const MobileSearchApplication = ({ Controller, register, control, t, reset, prev
           <div>
             <span className="link">
               <Link
-                to={`/upyog-ui/employee/payment/collect/${original?.["businessService"]}/${
+                to={`/digit-ui/employee/payment/collect/${original?.["businessService"]}/${
                   original?.["consumerCode"]?.includes("WS") || original?.["consumerCode"]?.includes("SW")
                     ? encodeURIComponent(original?.["consumerCode"], "/", "+")
                     : original?.["consumerCode"]

@@ -30,20 +30,20 @@ const ASSETCard = () => {
     {
       count: isLoading ? "0" : total?.totalCount,
       label: t("Inbox"),
-      link: `/upyog-ui/employee/asset/assetservice/inbox`,
+      link: `/digit-ui/employee/asset/assetservice/inbox`,
     },
     {
       label: t("ASSET_ADD"),
-      link: `/upyog-ui/employee/asset/assetservice/new-assets`,
+      link: `/digit-ui/employee/asset/assetservice/new-assets`,
       role: "ASSET_INITIATOR",
     },
     {
       label: t("MY_ASSET_APPLICATION"),
-      link: `/upyog-ui/employee/asset/assetservice/my-asset`,
+      link: `/digit-ui/employee/asset/assetservice/my-asset`,
     },
     // {
     //   label: t("AST_REPORT"),
-    //   link: `/upyog-ui/employee/asset/assetservice/report`,
+    //   link: `/digit-ui/employee/asset/assetservice/report`,
     // }
   ];
   const ASSETRole = Digit.UserService.hasAccess(["ASSET_INITIATOR"]) || false;
@@ -54,7 +54,7 @@ const ASSETCard = () => {
       {
         count: total?.totalCount,
         label: t("Inbox"),
-        link: `/upyog-ui/employee/asset/assetservice/inbox`,
+        link: `/digit-ui/employee/asset/assetservice/inbox`,
       },
     ],
     links: links.filter((link) => !link?.role || ASSETRole),

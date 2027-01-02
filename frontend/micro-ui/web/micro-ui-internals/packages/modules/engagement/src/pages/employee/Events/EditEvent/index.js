@@ -56,10 +56,10 @@ const EditEvents = () => {
     updateEventMutation.mutate(details, {
       onSuccess: (responseData) => {
         queryClient.clear();
-        navigate("/upyog-ui/employee/engagement/event/response?update=true", { state: { isSuccess: true, data: responseData } });
+        navigate("/digit-ui/employee/engagement/event/response?update=true", { state: { isSuccess: true, data: responseData } });
       },
       onError: (error) => {
-        navigate("/upyog-ui/employee/engagement/event/response?update=true", { state: { isSuccess: false, error } });
+        navigate("/digit-ui/employee/engagement/event/response?update=true", { state: { isSuccess: false, error } });
       },
     });
   };

@@ -195,7 +195,7 @@ const PropertyDetails = () => {
         asSectionHeader: true,
         belowComponent: () => (
           <LinkLabel
-            onClick={() => navigate({ pathname: `/upyog-ui/employee/pt/payment-details/${applicationNumber}` })}
+            onClick={() => navigate({ pathname: `/digit-ui/employee/pt/payment-details/${applicationNumber}` })}
             style={isMobile ? { marginTop: "15px", marginLeft: "0px" } : { marginTop: "15px" }}
           >
             {t("PT_VIEW_PAYMENT")}
@@ -238,7 +238,7 @@ const PropertyDetails = () => {
                   showFinancialYearsModal: true,
                   customFunctionToExecute: (data) => {
                     delete data.customFunctionToExecute;
-                    navigate(`/upyog-ui/employee/pt/ptsearch/assessment-details/${applicationNumber}`, { replace: true, state: { ...data } });
+                    navigate(`/digit-ui/employee/pt/ptsearch/assessment-details/${applicationNumber}`, { replace: true, state: { ...data } });
                   },
                   tenantId: Digit.ULBService.getStateId(),
                 },
@@ -249,8 +249,8 @@ const PropertyDetails = () => {
                   isWarningPopUp: !fetchBillData?.Bill[0]?.totalAmount ? false : true,
                   redirectionUrl: {
                     pathname: !fetchBillData?.Bill[0]?.totalAmount
-                      ? `/upyog-ui/employee/pt/property-mutate-docs-required/${applicationNumber}`
-                      : `/upyog-ui/employee/payment/collect/PT/${applicationNumber}`,
+                      ? `/digit-ui/employee/pt/property-mutate-docs-required/${applicationNumber}`
+                      : `/digit-ui/employee/payment/collect/PT/${applicationNumber}`,
                     // state: { workflow: { action: "OPEN", moduleName: "PT", businessService } },
                     state: null,
                   },
@@ -267,7 +267,7 @@ const PropertyDetails = () => {
                       },
                       {
                         onError: (error) => {
-                          navigate("/upyog-ui/employee/pt/response", {
+                          navigate("/digit-ui/employee/pt/response", {
                             replace: true,
                             state: {
                               Property: data.Property,
@@ -280,7 +280,7 @@ const PropertyDetails = () => {
                           });
                         },
                         onSuccess: (responseData) => {
-                          navigate("/upyog-ui/employee/pt/response", {
+                          navigate("/digit-ui/employee/pt/response", {
                             replace: true,
                             state: {
                               Property: data.Property,
@@ -302,8 +302,8 @@ const PropertyDetails = () => {
                   //isWarningPopUp: !fetchBillData?.Bill[0]?.totalAmount ? true : true,
                   // redirectionUrl: {
                   //   pathname: !fetchBillData?.Bill[0]?.totalAmount
-                  //     ? `/upyog-ui/employee/pt/property-mutate-docs-required/${applicationNumber}`
-                  //     : `/upyog-ui/employee/payment/collect/PT/${applicationNumber}`,
+                  //     ? `/digit-ui/employee/pt/property-mutate-docs-required/${applicationNumber}`
+                  //     : `/digit-ui/employee/payment/collect/PT/${applicationNumber}`,
                   //   // state: { workflow: { action: "OPEN", moduleName: "PT", businessService } },
                   //   state: null,
                   // },
@@ -321,7 +321,7 @@ const PropertyDetails = () => {
       workflowDetails?.data?.actionState?.nextActions?.push({
         action: "UPDATE",
         redirectionUrl: {
-          pathname: `/upyog-ui/employee/pt/modify-application/${applicationNumber}`,
+          pathname: `/digit-ui/employee/pt/modify-application/${applicationNumber}`,
           state: {
             workflow: {
               action: "OPEN",

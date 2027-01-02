@@ -47,7 +47,7 @@ const Inbox = () => {
     links: [
       {
         text: "TL_NEW_APPLICATION",
-        link: "/upyog-ui/employee/engagement/messages/create",
+        link: "/digit-ui/employee/engagement/messages/create",
         businessService: "TL",
         roles: ["TL_CEMP"],
       },

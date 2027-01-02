@@ -1,4 +1,4 @@
-import { PrivateRoute, BreadCrumb } from "@djb25/digit-ui-react-components";
+import { PrivateRoute, ModuleHeader, ArrowLeft, HomeIcon } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, Routes, Route } from "react-router-dom";
@@ -14,7 +14,6 @@ const EmployeeApp = ({ path, url, userType }) => {
   const location = useLocation();
   const mobileView = innerWidth <= 640;
   sessionStorage.removeItem("revalidateddone");
-  const isMobile = window.Digit.Utils.browser.isMobile();
 
   const inboxInitialState = {
     searchParams: {
@@ -74,7 +73,7 @@ const EmployeeApp = ({ path, url, userType }) => {
     const { from: fromScreen2 } = Digit.Hooks.useQueryParams();
     const crumbs = [
       {
-        path: "/upyog-ui/employee",
+        path: "/digit-ui/employee",
         content: t("ES_COMMON_HOME"),
         show: true,
       },
@@ -82,6 +81,11 @@ const EmployeeApp = ({ path, url, userType }) => {
         path: `${path}/inbox`,
         content: t("ES_TITLE_INBOX"),
         show: location.pathname.includes("pt/inbox") ? true : false,
+      },
+      {
+        path: `${path}/new-application`,
+        content: t("ES_TITLE_NEW_PROPERTY_APPLICATION"),
+        show: location.pathname.includes("pt/new-application"),
       },
       {
         path: `${path}/search`,
@@ -154,7 +158,25 @@ const EmployeeApp = ({ path, url, userType }) => {
       },
     ];
 
-    return <BreadCrumb className={`${isMobile ? "pt-employee-breadcrumb-mobile" : ""}`} spanStyle={{ maxWidth: "min-content" }} crumbs={crumbs} />;
+    const [home, ...pages] = crumbs.filter((crumb) => crumb.show);
+    const breadcrumbs = [
+      { icon: HomeIcon, path: home.path },
+      { label: t("ES_TITLE_PROPERTY_TAX") },
+      ...pages.map(({ content, path, isBack }) => (isBack ? { label: content, onClick: () => window.history.back() } : { label: content, path })),
+    ];
+
+    return (
+      <ModuleHeader
+        leftContent={
+          <React.Fragment>
+            <ArrowLeft className="icon" />
+            {t("CS_COMMON_BACK")}
+          </React.Fragment>
+        }
+        onLeftClick={() => window.history.back()}
+        breadcrumbs={breadcrumbs}
+      />
+    );
   };
 
   const NewApplication = Digit?.ComponentRegistryService?.getComponent("PTNewApplication");
@@ -168,18 +190,10 @@ const EmployeeApp = ({ path, url, userType }) => {
   const isRes = window.location.href.includes("pt/response");
   const isLocation = window.location.href.includes("pt") || window.location.href.includes("application");
   const EnhancedReport = Digit?.ComponentRegistryService?.getComponent("EnhancedReport");
-  const isNewRegistration =
-    window.location.href.includes("new-application") ||
-    window.location.href.includes("modify-application") ||
-    window.location.href.includes("pt/application-details");
   return (
     <React.Fragment>
-      <div className="ground-container">
-        {!isRes ? (
-          <div style={isNewRegistration ? { marginLeft: "12px" } : { marginLeft: "-4px" }}>
-            <PTBreadCrumbs location={location} />
-          </div>
-        ) : null}
+      <div className="ground-container employee-app-container form-container">
+        {!isRes ? <PTBreadCrumbs location={location} /> : null}
         <Routes>
           <Route
             path={`*`}

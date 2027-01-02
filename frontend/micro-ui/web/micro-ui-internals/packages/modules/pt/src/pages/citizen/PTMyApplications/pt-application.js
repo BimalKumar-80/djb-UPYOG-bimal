@@ -106,7 +106,7 @@ const PTApplication = ({ application, tenantId, buttonLabel }) => {
 
       <div className="pt-citizen-app-card-actions">
         <Link
-          to={`/upyog-ui/citizen/pt/property/application/${application?.acknowldgementNumber}/${application?.tenantId}`}
+          to={`/digit-ui/citizen/pt/property/application/${application?.acknowldgementNumber}/${application?.tenantId}`}
           className="pt-citizen-app-action-btn"
         >
           {buttonLabel || t("CS_CF_TRACK")}

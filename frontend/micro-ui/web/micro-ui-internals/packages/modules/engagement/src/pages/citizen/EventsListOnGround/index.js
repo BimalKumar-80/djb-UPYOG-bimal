@@ -21,7 +21,7 @@ const EventsListOnGround = ({ variant, parentRoute }) => {
   if (!Digit.UserService?.getUser()?.access_token) {
     localStorage.clear();
     sessionStorage.clear();
-    navigate("/upyog-ui/citizen/login", { state: { from: location.pathname + location.search }, replace: true });
+    navigate("/digit-ui/citizen/login", { state: { from: location.pathname + location.search }, replace: true });
     return null;
   }
 

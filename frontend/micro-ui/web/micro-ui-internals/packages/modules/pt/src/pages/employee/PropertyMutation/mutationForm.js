@@ -154,7 +154,7 @@ const MutationForm = ({ applicationData, tenantId }) => {
     }
     mutation.mutate(submitData, {
       onSuccess: (responseData) => {
-        navigate("/upyog-ui/employee/pt/response", {
+        navigate("/digit-ui/employee/pt/response", {
           replace: true,
           state: {
             Property: submitData.Property,
@@ -166,7 +166,7 @@ const MutationForm = ({ applicationData, tenantId }) => {
         });
       },
       onError: (error) => {
-        navigate("/upyog-ui/employee/pt/response", {
+        navigate("/digit-ui/employee/pt/response", {
           replace: true,
           state: {
             Property: submitData.Property,

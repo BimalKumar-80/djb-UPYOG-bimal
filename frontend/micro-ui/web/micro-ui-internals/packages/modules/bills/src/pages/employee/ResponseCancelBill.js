@@ -32,7 +32,7 @@ const ResponseCancelBill = () => {
           />
           {!hookLoading && data?.Message ? <CardText>{t("COMMON_RESPONSE_SUCCESS_MESSAGE_CANCEL_BILL")}</CardText> : null}
           <ActionBar className="bills-bill-detailsv1-flex-row">
-            <Link to={`/upyog-ui/employee`} className="bills-response-cancel-bill-spacing">
+            <Link to={`/digit-ui/employee`} className="bills-response-cancel-bill-spacing">
               <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} />
             </Link>
           </ActionBar>

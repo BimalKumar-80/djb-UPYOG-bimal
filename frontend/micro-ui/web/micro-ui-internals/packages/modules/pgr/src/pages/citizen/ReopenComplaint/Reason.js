@@ -23,7 +23,7 @@ const ReasonPage = (props) => {
     if (selected === null) {
       setValid(false);
     } else {
-      navigate(`/upyog-ui/citizen/pgr/reopen/upload-photo/${id}`);
+      navigate(`/digit-ui/citizen/pgr/reopen/upload-photo/${id}`);
     }
   }
 

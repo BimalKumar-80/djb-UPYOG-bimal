@@ -149,7 +149,7 @@ const NoSurveyFoundPage = ({ t }) => {
         <h className="eng-no-survey-found-page-spacing">{t("SURVEY_ENDED_MESSAGE")}</h>
       </div>
       <ActionBar>
-        <Link to={"/upyog-ui/citizen"}>
+        <Link to={"/digit-ui/citizen"}>
           <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} />
         </Link>
       </ActionBar>

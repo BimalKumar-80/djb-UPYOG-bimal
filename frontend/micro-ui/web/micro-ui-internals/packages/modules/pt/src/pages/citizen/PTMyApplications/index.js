@@ -135,7 +135,7 @@ export const PTMyApplications = () => {
           <Header className="pt-citizen-my-apps-title">{t("CS_TITLE_MY_APPLICATIONS")}</Header>
           {applications && applications.length > 0 && <span className="pt-citizen-my-apps-count-badge">{applications.length}</span>}
         </div>
-        <Link to="/upyog-ui/citizen/pt/property/new-application/info" className="pt-citizen-register-app-btn">
+        <Link to="/digit-ui/citizen/pt/property/new-application/info" className="pt-citizen-register-app-btn">
           <svg
             width="18"
             height="18"
@@ -186,7 +186,7 @@ export const PTMyApplications = () => {
           </div>
           <h3 className="pt-citizen-empty-title">{t("PT_NO_APPLICATION_FOUND_MSG")}</h3>
           <p className="pt-citizen-empty-subtitle">{t("PT_TEXT_NOT_ABLE_TO_FIND_THE_APPLICATION")}</p>
-          <Link to="/upyog-ui/citizen/pt/property/new-application/info" className="pt-citizen-register-app-btn">
+          <Link to="/digit-ui/citizen/pt/property/new-application/info" className="pt-citizen-register-app-btn">
             {t("PT_COMMON_CLICK_HERE_TO_REGISTER_NEW_PROPERTY")}
           </Link>
         </div>
@@ -203,7 +203,7 @@ export const PTMyApplications = () => {
           )}
           <div className="pt-citizen-help-text">
             <span>{t("PT_TEXT_NOT_ABLE_TO_FIND_THE_APPLICATION")}</span>{" "}
-            <Link to="/upyog-ui/citizen/pt/property/new-application/info" className="pt-citizen-help-link">
+            <Link to="/digit-ui/citizen/pt/property/new-application/info" className="pt-citizen-help-link">
               {t("PT_COMMON_CLICK_HERE_TO_REGISTER_NEW_PROPERTY")}
             </Link>
           </div>

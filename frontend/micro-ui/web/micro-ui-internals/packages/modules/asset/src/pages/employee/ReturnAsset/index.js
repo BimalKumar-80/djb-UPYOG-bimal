@@ -41,7 +41,7 @@ const ReturnAsset = () => {
       {
         onSuccess: (response) => {
           queryClient.clear();
-          navigate("/upyog-ui/employee/asset/assetservice/return-response", {
+          navigate("/digit-ui/employee/asset/assetservice/return-response", {
             replace: true,
             state: {
               Assets: formData,
@@ -51,7 +51,7 @@ const ReturnAsset = () => {
           });
         },
         onError: (error) => {
-          navigate("/upyog-ui/employee/asset/assetservice/return-response", {
+          navigate("/digit-ui/employee/asset/assetservice/return-response", {
             replace: true,
             state: {
               Assets: formData,

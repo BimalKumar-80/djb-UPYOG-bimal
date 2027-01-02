@@ -455,7 +455,7 @@ export const ModuleCarousel = ({ modules, title, renderCard, className }) => {
           <button className="carousel-arrow left" onClick={() => scroll("left")} aria-label="Previous" disabled={!showLeftArrow}>
             <LeftArrowIcon />
           </button>
-          <span className="carousel-pagination-text" style={{ fontSize: "14px", fontWeight: "500", color: "#505A5F" }}>
+          <span className="carousel-pagination-text" style={{ fontSize: "14px", fontWeight: "500" }}>
             {currentPage} / {totalPages}
           </span>
           <button className="carousel-arrow right" onClick={() => scroll("right")} aria-label="Next" disabled={!showRightArrow}>

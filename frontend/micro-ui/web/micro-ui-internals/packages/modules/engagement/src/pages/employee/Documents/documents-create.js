@@ -39,12 +39,12 @@ const Documents = () => {
     mutation.mutate(DocumentEntity, {
       onSuccess: (responseData) => {
         queryClient.clear();
-        navigate("/upyog-ui/employee/engagement/documents/response", {
+        navigate("/digit-ui/employee/engagement/documents/response", {
           state: { isSuccess: true, data: responseData },
         });
       },
       onError: (error) => {
-        navigate("/upyog-ui/employee/engagement/documents/response", {
+        navigate("/digit-ui/employee/engagement/documents/response", {
           state: { isSuccess: false, error },
         });
       },

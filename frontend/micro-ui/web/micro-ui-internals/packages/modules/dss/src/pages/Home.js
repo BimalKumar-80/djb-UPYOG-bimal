@@ -616,7 +616,7 @@ const Home = ({ stateCode }) => {
                           : { backgroundColor: colors[index].light, padding: "20px", paddingBottom: "40px", position: "relative" }
                       }
                       key={index}
-                      // onClick={() => routeTo(`/upyog-ui/employee/dss/dashboard/${item.ref.url}`)}
+                      // onClick={() => routeTo(`/digit-ui/employee/dss/dashboard/${item.ref.url}`)}
                     >
                       <div className="dss-home-flex-row-2">
                         <div className="dss-card-header dss-home-bottom-spacing">
@@ -653,7 +653,7 @@ const Home = ({ stateCode }) => {
                               : { background: colors?.[index]?.dark }
                           }
                           className="dss-card-landing-btn"
-                          onClick={() => routeTo(`/upyog-ui/employee/dss/dashboard/${item.ref.url}`)}
+                          onClick={() => routeTo(`/digit-ui/employee/dss/dashboard/${item.ref.url}`)}
                         >
                           <div className="dss-home-flex-row-3">
                             <span className="dss-home-spacing-5">{`${t("COMMON_DSS_VIEW_DASH_BOARD_LABEL")} `}</span>

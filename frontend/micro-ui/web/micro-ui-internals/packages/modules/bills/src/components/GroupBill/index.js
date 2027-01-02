@@ -38,7 +38,7 @@ const GroupBills = ({ tenantId, onSubmit, data, count, isLoading, resultOk, serv
 
   const handleBillLinkClick = (row) => {
     navigate(
-      `/upyog-ui/employee/bills/bill-details?connectionNumber=${row?.consumerCode}&tenantId=${tenantId}&service=${row?.businessService}&from=ABG_CANCEL_BILL`,
+      `/digit-ui/employee/bills/bill-details?connectionNumber=${row?.consumerCode}&tenantId=${tenantId}&service=${row?.businessService}&from=ABG_CANCEL_BILL`,
       row,
     );
   };
@@ -161,7 +161,7 @@ const GroupBills = ({ tenantId, onSubmit, data, count, isLoading, resultOk, serv
       },
     };
     //here do navigate to the response page and send filters there
-    navigate("/upyog-ui/employee/bills/response-cancelBill", { filters, currentBill });
+    navigate("/digit-ui/employee/bills/response-cancelBill", { filters, currentBill });
     //call the cancel bill api from response page and show appropriate response
   };
 

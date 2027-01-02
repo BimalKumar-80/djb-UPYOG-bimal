@@ -102,7 +102,7 @@ const PTPayments = ({ application }) => {
       <div className="pt-citizen-payment-card-actions">
         {propertyId && (
           <Link
-            to={`/upyog-ui/citizen/pt/property/properties/${propertyId}`}
+            to={`/digit-ui/citizen/pt/property/properties/${propertyId}`}
             className="pt-citizen-payment-action-btn btn-view-prop"
           >
             {t("PT_VIEW_DETAILS")}

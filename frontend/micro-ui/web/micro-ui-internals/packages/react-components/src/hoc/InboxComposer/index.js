@@ -234,7 +234,7 @@ const InboxComposer = ({
           ) : null}
         </div>
         <div style={propsForInboxTable?.tableStyle ? { flex: 1, ...propsForInboxTable?.tableStyle } : { flex: 1 }}>
-          {Array.isArray(cards) && cards.length && (
+          {Array.isArray(cards) && cards.length > 0 && (
             <SummaryCards
               cards={cards}
               searchParams={searchParams}
@@ -297,7 +297,7 @@ const InboxComposer = ({
           ) : null}
         </div>
         <div className="employee-form-content">
-          {Array.isArray(cards) && cards.length && (
+          {Array.isArray(cards) && cards.length > 0 && (
             <SummaryCards
               cards={cards}
               searchParams={searchParams}
@@ -357,7 +357,7 @@ const InboxComposer = ({
         </div>
       ) : null}
       <div className="employee-form-content" style={{ flex: 1, minWidth: 0, overflow: "visible" }}>
-        {Array.isArray(cards) && cards.length && (
+        {Array.isArray(cards) && cards.length > 0 && (
           <SummaryCards
             cards={cards}
             searchParams={searchParams}

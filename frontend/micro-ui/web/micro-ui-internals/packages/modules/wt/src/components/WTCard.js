@@ -55,40 +55,49 @@ const WTCard = () => {
       label: t("ES_COMMON_INBOX_CITIZEN"),
       // subLabel: t("CITIZEN"),
       link: `${APPLICATION_PATH}/employee/wt/inbox`,
+      description: t("WT_HOME_INBOX_DESC", "Check and act on requests"),
     },
     {
       count: fixedPointInboxCount,
       label: t("ES_COMMON_INBOX_FIXED_POINT"),
       // subLabel: t("FIXED_POINT"),
       link: `${APPLICATION_PATH}/employee/wt/fixed-point/inbox`,
+      description: t("WT_EMP_EMERGENCY_INBOX_DESC", "Check and act on emergency requests"),
     },
     {
       label: t("ES_COMMON_APPLICATION_SEARCH"),
       link: `${APPLICATION_PATH}/employee/wt/my-bookings`,
+      description: t("WT_HOME_SEARCH_DESC", "Find a booking"),
     },
     {
       label: t("WT_APPLICATION_CREATE"),
       link: `${APPLICATION_PATH}/employee/wt/request-service`,
+      description: t("WT_EMP_REQUEST_DESC", "Book a water tanker for a citizen"),
     },
     {
       label: emergencyRequestLabel,
       link: `${APPLICATION_PATH}/employee/wt/fixed-point/request-service`,
+      description: t("WT_EMP_EMERGENCY_REQUEST_DESC", "Ask for a tanker in an emergency"),
     },
     {
       label: t("WT_FIXED_POINT_SCHEDULE_MANAGEMENT"),
       link: `${APPLICATION_PATH}/employee/wt/fixed-point-schedule`,
+      description: t("WT_EMP_SCHEDULE_DESC", "Plan tanker trips to fixed points"),
     },
     {
       label: t("WT_LIVE_TRACKING_SYSTEM"),
       link: `${APPLICATION_PATH}/employee/wt/live-tracking`,
+      description: t("WT_EMP_TRACKING_DESC", "See tankers on the map"),
     },
     {
       label: t("WT_SEARCH_FIX_POINT"),
       link: `${APPLICATION_PATH}/employee/wt/search-filling-fix-point`,
+      description: t("WT_EMP_FIX_POINT_DESC", "Find filling points and fixed points"),
     },
     {
       label: t("Vendor_Assign"),
       link: `${APPLICATION_PATH}/employee/wt/vendor-assignment`,
+      description: t("WT_EMP_VENDOR_ASSIGN_DESC", "Give work to vendors"),
     },
     // Water Tanker Report Link uncomment this when apis for this will be completed
     // {

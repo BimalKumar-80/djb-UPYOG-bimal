@@ -50,7 +50,7 @@ const ReturnResponse = (props) => {
         <CardText>{DisplayText(action, isSuccess, isEmployee, t)}</CardText>
       </Card>
       <ActionBar>
-        <Link to={"/upyog-ui/employee"}>
+        <Link to={"/digit-ui/employee"}>
           <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} />
         </Link>
       </ActionBar>

@@ -46,7 +46,7 @@ const BillsMobileInbox = ({
           <div>
             <span className="link">
               <Link
-                to={`/upyog-ui/citizen/payment/collect/${original?.["businessService"]}/${original?.["consumerCode"]}/tenantId=${original?.["tenantId"]}?workflow=mcollect`}
+                to={`/digit-ui/citizen/payment/collect/${original?.["businessService"]}/${original?.["consumerCode"]}/tenantId=${original?.["tenantId"]}?workflow=mcollect`}
               >
                 {t(`${"ABG_COLLECT"}`)}
               </Link>
@@ -58,7 +58,7 @@ const BillsMobileInbox = ({
           <div>
             <span className="link">
               <Link
-                to={`/upyog-ui/employee/payment/collect/${original?.["businessService"]}/${original?.["consumerCode"]}/tenantId=${original?.["tenantId"]}?workflow=mcollect`}
+                to={`/digit-ui/employee/payment/collect/${original?.["businessService"]}/${original?.["consumerCode"]}/tenantId=${original?.["tenantId"]}?workflow=mcollect`}
               >
                 {t(`${"ABG_GENERATE_NEW_BILL"}`)}
               </Link>

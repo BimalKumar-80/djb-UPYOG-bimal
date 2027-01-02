@@ -199,7 +199,7 @@ const PropertyStructureDetails = ({ t, config, onSelect, userType, formData }) =
       <React.Fragment>
         <LabelFieldPair key={0}>
           <CardLabel>
-            {`${t("PT_STRUCTURE_TYPE")}`}
+            {`${t("PT_STRUCTURE_TYPE", "Structure Type")}`}
             <span className="check-page-link-button"> *</span>
           </CardLabel>
           <div className="field">
@@ -216,7 +216,7 @@ const PropertyStructureDetails = ({ t, config, onSelect, userType, formData }) =
         </LabelFieldPair>
         <LabelFieldPair key={1}>
           <CardLabel>
-            {`${t("PT_AGE_OF_PROPERTY")}`}
+            {`${t("PT_AGE_OF_PROPERTY", "Age of Property")}`}
             <span className="check-page-link-button"> *</span>
           </CardLabel>
           <div className="field">
@@ -269,7 +269,7 @@ const PropertyStructureDetails = ({ t, config, onSelect, userType, formData }) =
               ""
             )}
             <CardLabel>
-              {`${t("PT_STRUCTURE_TYPE")}`}
+              {`${t("PT_STRUCTURE_TYPE", "Structure Type")}`}
               <span className="check-page-link-button"> *</span>
             </CardLabel>
             <div className={"form-pt-dropdown-only"}>
@@ -284,7 +284,7 @@ const PropertyStructureDetails = ({ t, config, onSelect, userType, formData }) =
               />
             </div>
             <CardLabel>
-              {`${t("PT_AGE_OF_PROPERTY")}`}
+              {`${t("PT_AGE_OF_PROPERTY", "Age of Property")}`}
               <span className="check-page-link-button"> *</span>
             </CardLabel>
             <div className={"form-pt-dropdown-only"}>

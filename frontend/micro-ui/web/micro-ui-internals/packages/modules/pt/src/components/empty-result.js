@@ -7,7 +7,7 @@ const EmptyResultInbox = (props) => {
   const navigate = Digit.Hooks.useCustomNavigate();
 
   const addNewProprty = () => {
-    navigate("/upyog-ui/employee/pt/new-application");
+    navigate("/digit-ui/employee/pt/new-application");
   };
   return (
     <React.Fragment>

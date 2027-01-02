@@ -118,7 +118,7 @@ const Filter = ({ searchParams, paginationParms, onFilterChange, onSearch, remov
                   mergedRoleDetails={mergedRoleDetails}
                   statusMap={props?.applications?.statuses}
                 />
-              ) : !location.pathname.includes("fstp-fsm-request") ? (
+              ) : props.isLoading && !location.pathname.includes("fstp-fsm-request") ? (
                 <Loader />
               ) : (
                 ""

@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowForward } from "../atoms/svgindex";
+import ModuleLinkIcon from "./ModuleLinkIcon";
 
 const shouldRenderLinkCount = (count) => count !== undefined && count !== null && count !== "";
 
@@ -19,12 +20,13 @@ const ModuleLinksView = ({ links = [], moduleName }) => {
         {links && links.length > 0 ? (
           links.map((linkItem, index) => {
             const label = linkItem.label;
-            const subLabel = linkItem.subLabel;
+            const subLabel = linkItem.subLabel || linkItem.description;
             const count = linkItem.count;
             const url = linkItem.link;
 
             const Content = (
               <div className="module-link-card">
+                <div className="link-card-icon">{linkItem.icon || <ModuleLinkIcon link={url} fallback={String(label || "").substring(0, 2).toUpperCase()} />}</div>
                 <div className="link-card-info">
                   <div className="link-card-copy">
                     <span className="link-card-label">{label}</span>

@@ -22,7 +22,7 @@ const AddtionalDetails = (props) => {
     async (complaintDetails) => {
       try {
         await dispatch(updateComplaints(complaintDetails));
-        navigate(`/upyog-ui/citizen/pgr/reopen/response/${id}`);
+        navigate(`/digit-ui/citizen/pgr/reopen/response/${id}`);
       } catch (e) {
         setShowToast({ isError: false, isWarning: true, key: "error", message: e?.response?.data?.Errors[0]?.message });
         setError(e?.response?.data?.Errors[0]?.message);

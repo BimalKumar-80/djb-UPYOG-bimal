@@ -32,7 +32,7 @@ const ReceiptsDesktopInbox = ({ tableConfig, filterComponent, ...props }) => {
           return (
             <span className="link">
               <Link
-                to={`/upyog-ui/employee/receipts/details/${row.original?.paymentDetails[0]?.businessService}/${encodeURIComponent(row.original?.paymentDetails[0]?.receiptNumber)}`}
+                to={`/digit-ui/employee/receipts/details/${row.original?.paymentDetails[0]?.businessService}/${encodeURIComponent(row.original?.paymentDetails[0]?.receiptNumber)}`}
               >
                 {row.original?.paymentDetails[0]?.receiptNumber}
               </Link>
@@ -132,13 +132,13 @@ const ReceiptsDesktopInbox = ({ tableConfig, filterComponent, ...props }) => {
             allLinks={[
               {
                 text: "CR_COMMON_DASHBOARD_HEADER",
-                link: "/upyog-ui/employee/receipts/inprogress",
+                link: "/digit-ui/employee/receipts/inprogress",
                 businessService: "receipts",
                 roles: ["CR_PT"],
               },
               {
                 text: "CR_COMMON_REPORTS_HEADER",
-                link: "/upyog-ui/employee/receipts/inprogress",
+                link: "/digit-ui/employee/receipts/inprogress",
                 businessService: "receipts",
                 roles: ["CR_PT"],
               },

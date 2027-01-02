@@ -53,7 +53,7 @@ const DocumentCategories = ({ t, parentRoute }) => {
   );
 
   if (!Digit.UserService?.getUser()?.access_token) {
-    navigate("/upyog-ui/citizen/login", { state: { from: location.pathname + location.search }, replace: true });
+    navigate("/digit-ui/citizen/login", { state: { from: location.pathname + location.search }, replace: true });
     return null;
   }
 

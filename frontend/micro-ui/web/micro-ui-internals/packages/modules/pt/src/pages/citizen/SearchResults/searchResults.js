@@ -89,7 +89,7 @@ const PropertySearchResults = ({ template, header, actionButtonLabel, isMutation
   const navigate = Digit.Hooks.useCustomNavigate();
 
   const proceedToPay = (data) => {
-    navigate(`/upyog-ui/citizen/payment/my-bills/PT/${data.property_id}`, { tenantId });
+    navigate(`/digit-ui/citizen/payment/my-bills/PT/${data.property_id}`, { tenantId });
   };
   if (paymentDetails.isLoading || result.isLoading) {
     return <Loader />;
@@ -107,7 +107,7 @@ const PropertySearchResults = ({ template, header, actionButtonLabel, isMutation
       if (Number(data.total_due) > 0) {
         setShowModal(data);
       } else onSelect(config.key, { data, property });
-    } else navigate(`/upyog-ui/citizen/payment/my-bills/PT/${data.property_id}`, { tenantId });
+    } else navigate(`/digit-ui/citizen/payment/my-bills/PT/${data.property_id}`, { tenantId });
   };
   const payment = {};
   paymentDetails?.data?.Bill?.forEach((element) => {
@@ -190,7 +190,7 @@ const PropertySearchResults = ({ template, header, actionButtonLabel, isMutation
             <span className="link">
               {
                 <Link
-                  to={`/upyog-ui/citizen/pt/property/search-results?mobileNumber=${mobileNumber ? mobileNumber : ""}&propertyIds=${propertyIds ? propertyIds : ""}&oldPropertyIds=${oldPropertyIds ? oldPropertyIds : ""}&doorNo=${doorNo ? doorNo : ""}&name=${name ? name : ""}&city=${city ? city : ""}&locality=${locality ? locality : ""}&PToffset=${t1}`}
+                  to={`/digit-ui/citizen/pt/property/search-results?mobileNumber=${mobileNumber ? mobileNumber : ""}&propertyIds=${propertyIds ? propertyIds : ""}&oldPropertyIds=${oldPropertyIds ? oldPropertyIds : ""}&doorNo=${doorNo ? doorNo : ""}&name=${name ? name : ""}&city=${city ? city : ""}&locality=${locality ? locality : ""}&PToffset=${t1}`}
                 >
                   {t("PT_COMMON_CLICK_HERE")}
                 </Link>

@@ -59,7 +59,7 @@ const SearchPTID = ({ tenantId, t, payload, showToast, setShowToast, ptSearchCon
       setSelectedProperty(val);
     } else {
       revalidate();
-      navigate(`/upyog-ui/employee/payment/collect/PT/${val?.["propertyId"]}`);
+      navigate(`/digit-ui/employee/payment/collect/PT/${val?.["propertyId"]}`);
     }
   };
   const Close = () => (
@@ -76,7 +76,7 @@ const SearchPTID = ({ tenantId, t, payload, showToast, setShowToast, ptSearchCon
     );
   };
   const skipNContinue = () => {
-    navigate(`/upyog-ui/employee/payment/collect/PT/${selectedProperty?.["propertyId"]}`);
+    navigate(`/digit-ui/employee/payment/collect/PT/${selectedProperty?.["propertyId"]}`);
   };
 
   const updateMobileNumber = () => {
@@ -97,7 +97,7 @@ const SearchPTID = ({ tenantId, t, payload, showToast, setShowToast, ptSearchCon
           return (
             <div>
               <span className="link">
-                <Link to={`/upyog-ui/employee/pt/ptsearch/property-details/${row.original["propertyId"]}`}>{row.original["propertyId"]}</Link>
+                <Link to={`/digit-ui/employee/pt/ptsearch/property-details/${row.original["propertyId"]}`}>{row.original["propertyId"]}</Link>
               </span>
             </div>
           );

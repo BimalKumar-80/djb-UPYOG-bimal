@@ -23,11 +23,11 @@ const SurveyDetailsView = ({ surveyTitle, surveyDesc, t, surveyId }) => {
         {/* <button
           type={"button"}
           className="custom-style"
-          onClick={() => navigate(`/upyog-ui/employee/engagement/surveys/inbox/details/${surveyId}`)}
+          onClick={() => navigate(`/digit-ui/employee/engagement/surveys/inbox/details/${surveyId}`)}
         >
           <header className="custom-style">{t("SURVEY_QUESTIONS")}</header>
         </button> */}
-        <LinkLabel onClick={() => navigate(`/upyog-ui/employee/engagement/surveys/inbox/details/${surveyTitle}`)}>
+        <LinkLabel onClick={() => navigate(`/digit-ui/employee/engagement/surveys/inbox/details/${surveyTitle}`)}>
           {t("VIEW_SURVEY_QUESTIONS")}
         </LinkLabel>
       </span>

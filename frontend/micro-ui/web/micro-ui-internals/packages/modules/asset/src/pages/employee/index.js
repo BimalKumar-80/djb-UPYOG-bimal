@@ -33,17 +33,17 @@ const EmployeeApp = ({ path, url, userType }) => {
     const isDetails = location.pathname.includes("application-details");
     const crumbs = [
       {
-        path: "/upyog-ui/employee",
+        path: "/digit-ui/employee",
         content: t("ES_COMMON_HOME"),
         show: true,
       },
       {
-        path: "/upyog-ui/employee/asset/assetservice/inbox",
+        path: "/digit-ui/employee/asset/assetservice/inbox",
         content: t("ES_TITLE_INBOX"),
         show: isInbox ? true : false,
       },
       {
-        path: "/upyog-ui/employee/asset/assetservice/new-assets",
+        path: "/digit-ui/employee/asset/assetservice/new-assets",
         content: t("ES_TITLE_NEW_ASSET_APPLICATION"),
         show: isNew ? true : false,
       },

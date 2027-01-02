@@ -38,7 +38,7 @@ const ApplicationCard = ({ searchFields, searchParams, onFilterChange, onSearch,
     );
   } else if (data && data?.length > 0) {
     result = (
-      <DetailsCard data={data} linkPrefix={"/upyog-ui/employee/engagement/event/inbox/event-details/"} serviceRequestIdKey={serviceRequestIdKey} />
+      <DetailsCard data={data} linkPrefix={"/digit-ui/employee/engagement/event/inbox/event-details/"} serviceRequestIdKey={serviceRequestIdKey} />
     );
   }
   return (

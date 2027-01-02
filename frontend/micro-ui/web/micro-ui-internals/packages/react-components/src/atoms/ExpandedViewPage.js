@@ -5,6 +5,7 @@ import { ArrowLeft, HomeIcon } from "./svgindex";
 import { useTranslation } from "react-i18next";
 import ExpandedViewContext from "./ExpandedViewContext";
 import ModuleLinksView from "./ModuleLinksView";
+import { getModuleIcon } from "./EmployeeModuleCard";
 
 const engagementModuleCodes = [
   "ENGAGEMENT",
@@ -16,6 +17,15 @@ const engagementModuleCodes = [
   "Broadcast",
   "Surveys",
 ];
+
+/* For a module that has no icon of its own */
+const moduleIcon = (
+  <svg className="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+    <path d="M12 2l8 4.5v11L12 22l-8-4.5v-11L12 2z" />
+    <path d="M12 22v-9.5" />
+    <path d="M20 6.5l-8 4.5-8-4.5" />
+  </svg>
+);
 
 const ExpandedViewPage = ({ modules = [] }) => {
   const { t } = useTranslation();
@@ -51,7 +61,7 @@ const ExpandedViewPage = ({ modules = [] }) => {
 
     if (moduleName) {
       const found = sidebarList.find((m) => {
-        return m.code === moduleName || t(`ACTION_TEST_${m.code}`) === moduleName || m.name === moduleName;
+        return m.code?.toUpperCase() === moduleName.toUpperCase() || t(`ACTION_TEST_${m.code}`) === moduleName || m.name === moduleName;
       });
 
       if (found) {
@@ -131,7 +141,7 @@ const ExpandedViewPage = ({ modules = [] }) => {
 
           <div className={`expanded-sidebar ${isMobileMenuOpen ? "open" : ""}`}>
             <div className="sidebar-header">
-              <span className="sidebar-title">ALL MODULES</span>
+              <span className="sidebar-title">{t("CS_COMMON_ALL_MODULES", "All Modules")}</span>
               {/* Close button for mobile */}
               <button className="mobile-close-btn" onClick={() => setIsMobileMenuOpen(false)}>
                 ✕
@@ -145,17 +155,16 @@ const ExpandedViewPage = ({ modules = [] }) => {
                 return (
                   <div
                     key={idx}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => e.key === "Enter" && handleClick(mod)}
                     className={`sidebar-item ${isActive ? "active" : ""}`}
                     onClick={() => {
                       handleClick(mod);
                     }}
                   >
                     <div className="sidebar-icon-placeholder">
-                      <svg className="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                        <path d="M12 2l8 4.5v11L12 22l-8-4.5v-11L12 2z" />
-                        <path d="M12 22v-9.5" />
-                        <path d="M20 6.5l-8 4.5-8-4.5" />
-                      </svg>
+                      {getModuleIcon(displayName, [{ link: `/${mod.code}/` }], [], moduleIcon)}
                     </div>
 
                     <span className="sidebar-text">{displayName}</span>

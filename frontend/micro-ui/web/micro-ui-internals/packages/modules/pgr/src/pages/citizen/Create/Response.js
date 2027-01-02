@@ -76,7 +76,7 @@ const Response = (props) => {
   // ── 4. Redirect to home if there is no response data at all ─────────────
   useEffect(() => {
     if (!apiResponse) {
-      navigate("/upyog-ui/citizen", { replace: true });
+      navigate("/digit-ui/citizen", { replace: true });
     }
   }, [apiResponse, navigate]);
 
@@ -107,7 +107,7 @@ const Response = (props) => {
           <SubmitBar label={t("PT_DOWNLOAD_ACK_FORM")} onSubmit={handleDownloadPdf} />
         </div>
       )}
-      <Link to="/upyog-ui/citizen" onClick={handleGoHome}>
+      <Link to="/digit-ui/citizen" onClick={handleGoHome}>
         <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} />
       </Link>
     </Card>

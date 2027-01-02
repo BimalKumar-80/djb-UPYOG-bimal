@@ -89,7 +89,7 @@ const EditAssetMaintenance = () => {
       },
     };
 
-    navigate("/upyog-ui/employee/asset/assetservice/edit-maintenance", { replace: true, state: { AssetMaintenance: formData, applicationNo } });
+    navigate("/digit-ui/employee/asset/assetservice/edit-maintenance", { replace: true, state: { AssetMaintenance: formData, applicationNo } });
   };
 
   const configs = editMaintenanceConfig;

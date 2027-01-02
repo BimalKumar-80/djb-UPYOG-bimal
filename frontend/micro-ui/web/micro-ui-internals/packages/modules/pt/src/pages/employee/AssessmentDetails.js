@@ -133,7 +133,7 @@ const AssessmentDetails = () => {
             // queryClient.clear();
             // queryClient.setQueryData(["PT_ASSESSMENT", propertyId, location?.state?.Assessment?.financialYear], true);
             if (userType?.value?.info?.type == "CITIZEN") {
-              navigate(`/upyog-ui/citizen/payment/my-bills/PT/${propertyId}`);
+              navigate(`/digit-ui/citizen/payment/my-bills/PT/${propertyId}`);
             } else {
               proceeedToPay();
             }
@@ -143,7 +143,7 @@ const AssessmentDetails = () => {
     }
   };
   const proceeedToPay = () => {
-    navigate(`/upyog-ui/employee/payment/collect/PT/${propertyId}`);
+    navigate(`/digit-ui/employee/payment/collect/PT/${propertyId}`);
   };
   if (ptCalculationEstimateLoading || assessmentLoading || !applicationDetails?.applicationDetails) {
     return <Loader />;

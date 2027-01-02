@@ -123,7 +123,7 @@ const ApplicationDetails = () => {
             {
               action: "VIEW_DETAILS",
               redirectionUrl: {
-                pathname: `/upyog-ui/employee/pt/property-details/${propertyId}`,
+                pathname: `/digit-ui/employee/pt/property-details/${propertyId}`,
               },
               tenantId: Digit.ULBService.getStateId(),
             },
@@ -141,7 +141,7 @@ const ApplicationDetails = () => {
     workflowDetails?.data?.actionState?.nextActions.push({
       action: "UPDATE",
       redirectionUrl: {
-        pathname: `/upyog-ui/employee/pt/modify-application/${propertyId}`,
+        pathname: `/digit-ui/employee/pt/modify-application/${propertyId}`,
         state: {
           workflow: {
             action: "REOPEN",
@@ -183,7 +183,7 @@ const ApplicationDetails = () => {
           action: "PAY",
           forcedName: "WF_EMPLOYEE_PT.MUTATION_PAY",
           redirectionUrl: {
-            pathname: `/upyog-ui/employee/payment/collect/PT.MUTATION/${appDetailsToShow?.applicationData?.acknowldgementNumber}`,
+            pathname: `/digit-ui/employee/payment/collect/PT.MUTATION/${appDetailsToShow?.applicationData?.acknowldgementNumber}`,
           },
         };
       }

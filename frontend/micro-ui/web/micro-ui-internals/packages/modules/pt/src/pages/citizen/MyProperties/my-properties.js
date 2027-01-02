@@ -130,14 +130,14 @@ const MyProperty = ({ application }) => {
 
       <div className="pt-citizen-prop-card-actions">
         <Link
-          to={`/upyog-ui/citizen/pt/property/properties/${application?.propertyId}`}
+          to={`/digit-ui/citizen/pt/property/properties/${application?.propertyId}`}
           className="pt-citizen-action-btn view-details"
         >
           {t("PT_VIEW_DETAILS")}
         </Link>
         {billData?.Bill?.length > 0 && totalDue > 0 ? (
           <Link
-            to={`/upyog-ui/citizen/payment/my-bills/PT/${application?.propertyId}`}
+            to={`/digit-ui/citizen/payment/my-bills/PT/${application?.propertyId}`}
             className="pt-citizen-action-btn make-payment"
           >
             {t("COMMON_MAKE_PAYMENT")}

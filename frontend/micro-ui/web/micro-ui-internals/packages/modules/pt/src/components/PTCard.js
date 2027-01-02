@@ -30,20 +30,24 @@ const PTCard = () => {
     {
       count: isLoading ? "-" : total?.totalCount,
       label: t("ES_COMMON_INBOX"),
-      link: `/upyog-ui/employee/pt/inbox`,
+      link: `/digit-ui/employee/pt/inbox`,
+      description: t("PT_EMP_INBOX_DESC", "Check and act on applications"),
     },
     {
       label: t("ES_TITLE_NEW_REGISTRATION"),
-      link: `/upyog-ui/employee/pt/new-application`,
+      link: `/digit-ui/employee/pt/new-application`,
+      description: t("PT_HOME_NEW_PROPERTY_DESC", "Register a new property"),
       role: "PT_CEMP",
     },
     {
       label: t("SEARCH_PROPERTY"),
-      link: `/upyog-ui/employee/pt/search`,
+      link: `/digit-ui/employee/pt/search`,
+      description: t("PT_EMP_SEARCH_DESC", "Find a property and its details"),
     },
     {
       label: t("ES_COMMON_APPLICATION_SEARCH"),
-      link: `/upyog-ui/employee/pt/application-search`,
+      link: `/digit-ui/employee/pt/application-search`,
+      description: t("PT_EMP_APPLICATION_SEARCH_DESC", "Find an application and its status"),
     },
   ];
   const PT_CEMP = Digit.UserService.hasAccess(["PT_CEMP"]) || false;
@@ -54,12 +58,12 @@ const PTCard = () => {
       {
         count: total?.totalCount,
         label: t("ES_TITLE_INBOX"),
-        link: `/upyog-ui/employee/pt/inbox`,
+        link: `/digit-ui/employee/pt/inbox`,
       },
       {
         count: total?.nearingSlaCount,
         label: t("TOTAL_NEARING_SLA"),
-        link: `/upyog-ui/employee/pt/inbox`,
+        link: `/digit-ui/employee/pt/inbox`,
       },
     ],
     links: links.filter((link) => !link?.role || PT_CEMP),

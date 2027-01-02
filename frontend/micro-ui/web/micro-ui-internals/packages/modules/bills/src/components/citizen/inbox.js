@@ -93,7 +93,7 @@ const CitizenInbox = ({ tableConfig, filterComponent, ...props }) => {
           <div>
             <span className="link">
               <Link
-                to={`/upyog-ui/citizen/payment/my-bills/${row.original?.["businessService"]}/${row.original?.["consumerCode"]}/tenantId=${row.original?.["tenantId"]}?workflow=mcollect`}
+                to={`/digit-ui/citizen/payment/my-bills/${row.original?.["businessService"]}/${row.original?.["consumerCode"]}/tenantId=${row.original?.["tenantId"]}?workflow=mcollect`}
               >
                 {t(`${"ABG_PAY"}`)}
               </Link>
@@ -106,7 +106,7 @@ const CitizenInbox = ({ tableConfig, filterComponent, ...props }) => {
           <div>
             <span className="link">
               <Link
-                to={`/upyog-ui/citizen/payment/my-bills/${row.original?.["businessService"]}/${row.original?.["consumerCode"]}/tenantId=${row.original?.["tenantId"]}?workflow=mcollect`}
+                to={`/digit-ui/citizen/payment/my-bills/${row.original?.["businessService"]}/${row.original?.["consumerCode"]}/tenantId=${row.original?.["tenantId"]}?workflow=mcollect`}
               >
                 {t(`${"ABG_GENERATE_NEW_BILL"}`)}
               </Link>
