@@ -8,15 +8,11 @@ import CustomUserDropdown from "./CustomUserDropdown";
 import AccessibilityWidget from "./AccessibilityWidget";
 import { SWACHH_BHARAT_LOGO } from "../../config/brandImages";
 
-/* The second name is the organisation's name in the other language: Hindi on an English page, English on a Hindi one */
 const Brand = ({ t, homeLink, isCitizen }) => (
   <Link className="topbar-brand" to={homeLink}>
     <img className="topbar-brand__logo" src={DJB_LOGO} alt="" width="49" height="56" />
     <span className="topbar-brand__text">
-      <span className="topbar-brand__names">
-        <span className="topbar-brand__title">{t("CS_HEADER_ORGANISATION_NAME", "Delhi Jal Board")}</span>
-        <span className="topbar-brand__title topbar-brand__title--other">{t("CS_HEADER_ORGANISATION_NAME_OTHER", "दिल्ली जल बोर्ड")}</span>
-      </span>
+      <span className="topbar-brand__title">{t("CS_HEADER_ORGANISATION_NAME", "Delhi Jal Board")}</span>
       <span className="topbar-brand__tagline">
         {isCitizen
           ? t("CS_HEADER_TAGLINE_CITIZEN", "Government of NCT of Delhi")
