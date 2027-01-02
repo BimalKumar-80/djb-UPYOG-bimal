@@ -1,5 +1,5 @@
 import React, { useState, useRef } from "react";
-import { Card, CardText, SubmitBar, TextInput, Toast, Modal, CloseSvg } from "@djb25/digit-ui-react-components";
+import { Card, CardText, SubmitBar, TextInput, Modal, CloseSvg } from "@djb25/digit-ui-react-components";
 import { useNavigate } from "react-router-dom";
 
 const RMS_PAYMENT_URL = process.env.REACT_APP_DJB_RMS_PAYMENT_URL || "https://djb.gov.in/DJBRMSPortal/portal/payOnline.html";
@@ -20,18 +20,90 @@ const CloseBtn = (props) => {
   );
 };
 
+const K_NUMBER_FIELD_ID = "mutation-k-number";
+
+const LineIcon = ({ children }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {children}
+  </svg>
+);
+
+const BillIcon = () => (
+  <LineIcon>
+    <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" />
+    <path d="M9 8h6M9 12h6" />
+  </LineIcon>
+);
+
+const IdentityIcon = () => (
+  <LineIcon>
+    <rect x="3" y="5" width="18" height="14" rx="2" />
+    <circle cx="8.5" cy="11" r="2" />
+    <path d="M5.5 16c.6-1.6 5.4-1.6 6 0M14.5 10h4M14.5 14h4" />
+  </LineIcon>
+);
+
+const ProofIcon = () => (
+  <LineIcon>
+    <path d="M14 3H6v18h12V7z" />
+    <path d="M14 3v4h4M9 14l2 2 4-4" />
+  </LineIcon>
+);
+
+const MobileIcon = () => (
+  <LineIcon>
+    <rect x="7" y="3" width="10" height="18" rx="2" />
+    <path d="M11 18h2" />
+  </LineIcon>
+);
+
+// What the later steps of this application ask for
+const KEEP_READY = [
+  { code: "DUES", title: "No pending dues", text: "All bills on the connection must be paid first.", Icon: BillIcon },
+  { code: "IDENTITY", title: "Identity proof of the new consumer", text: "The document and its number.", Icon: IdentityIcon },
+  {
+    code: "PROOF",
+    title: "Proof for the name change",
+    text: "Sale deed, inheritance papers or will. For inheritance or a will, also the death certificate. For a son or daughter, also the survival member certificate.",
+    Icon: ProofIcon,
+  },
+  { code: "MOBILE", title: "New consumer's mobile phone", text: "We send an OTP to this number at the last step.", Icon: MobileIcon },
+];
+
+const NoticeDetail = ({ label, value }) => (
+  <div>
+    <div className="mutation-notice-label">{label}</div>
+    <div className="mutation-notice-value">{value}</div>
+  </div>
+);
+
+const ConnectionNotice = ({ tone, role, title, subtitle, connectionNo, statusText, message, children, t }) => (
+  <div className={`mutation-notice ${tone}`} role={role}>
+    <div className="mutation-notice-title">{title}</div>
+    <div className="mutation-notice-subtitle">{subtitle}</div>
+    <div className="mutation-notice-details">
+      <NoticeDetail label={t("WS_MUTATION_K_NUMBER", "K Number")} value={connectionNo} />
+      <NoticeDetail label={t("WS_MUTATION_RECORD_SOURCE", "Record Source")} value={t("WS_MUTATION_OLD_SYSTEM", "Existing Old System")} />
+      <NoticeDetail label={t("WS_MUTATION_STATUS", "Status")} value={statusText} />
+    </div>
+    <p className="mutation-notice-message">{message}</p>
+    <div className="mutation-notice-actions">{children}</div>
+  </div>
+);
+
 const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
   const navigate = useNavigate();
   const kNumberInputRef = useRef(null);
   const [kNumber, setKNumber] = useState(defaultKNumber || "");
   const [isLoading, setIsLoading] = useState(false);
   const [loadingLabel, setLoadingLabel] = useState("Proceeding...");
-  const [showToast, setShowToast] = useState(null);
+  const [message, setMessage] = useState(null);
   const [showDuesModal, setShowDuesModal] = useState(false);
   const [duesInfo, setDuesInfo] = useState(null);
 
   const handleKNumberChange = (e) => {
     setKNumber(e.target.value);
+    if (message) setMessage(null);
     if (duesInfo) setDuesInfo(null);
     if (showDuesModal) setShowDuesModal(false);
   };
@@ -73,10 +145,11 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
   const handleSendOtp = async () => {
     const trimmedKNo = String(kNumber || "").trim();
     if (!trimmedKNo) {
-      setShowToast({ key: "warning", message: "Please enter K Number / Connection ID" });
+      setMessage({ key: "warning", message: "Please enter K Number / Connection ID" });
       return;
     }
 
+    setMessage(null);
     setDuesInfo(null);
     setShowDuesModal(false);
     setIsLoading(true);
@@ -103,19 +176,20 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
         let rmsRes = null;
         try {
           rmsRes = await Digit.WSService.validateRmsKno(trimmedKNo, tenantId);
+          // The shared Request util returns a failed call as an Error instead of throwing it
+          if (rmsRes instanceof Error) throw rmsRes;
         } catch (rmsErr) {
           console.error("RMS ValidateKNO error:", rmsErr);
           setIsLoading(false);
-          const backendMsg = rmsErr?.response?.data?.Errors?.[0]?.message;
           const status = rmsErr?.response?.status || rmsErr?.status;
+          const errorCode = rmsErr?.response?.data?.Errors?.[0]?.code;
           const msg =
-            backendMsg ||
-            (status === 401 || status === 403
-              ? "Authentication failed while validating K Number. Please login again."
-              : status
-                ? `Unable to verify connection from RMS (HTTP ${status}). Please try again later.`
-                : "Unable to verify connection from RMS right now. Please try again later.");
-          setShowToast({ key: "error", message: msg });
+            errorCode === "INVALID_KNO"
+              ? t("WS_MUTATION_K_NUMBER_INVALID", "This K Number does not look right. Please check it and try again.")
+              : status === 401 || status === 403
+                ? t("WS_MUTATION_LOGIN_AGAIN", "Authentication failed while validating K Number. Please login again.")
+                : t("WS_MUTATION_CHECK_FAILED", "We could not check this K Number right now. Please try again later.");
+          setMessage({ key: "error", message: msg });
           return;
         }
 
@@ -127,7 +201,7 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
 
         if (!isValidRmsKno || rmsStatus === "INVALID_KNO") {
           setIsLoading(false);
-          setShowToast({ key: "error", message: rmsRes?.message || "Active connection not found for the given K Number" });
+          setMessage({ key: "error", message: rmsRes?.message || "Active connection not found for the given K Number" });
           return;
         }
 
@@ -164,7 +238,7 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
         }
 
         setIsLoading(false);
-        setShowToast({
+        setMessage({
           key: "error",
           message: rmsRes?.message || "Unable to determine payment due status for this K Number. Please try again later.",
         });
@@ -192,7 +266,7 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
 
         if (pendingStatusApp) {
           setIsLoading(false);
-          setShowToast({
+          setMessage({
             key: "error",
             message: `Application (${pendingStatusApp.applicationNo}) already exists in Workflow for Connection No. ${connection?.connectionNo || trimmedKNo}. Cannot modify connection.`,
           });
@@ -231,7 +305,7 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
 
             if (activeProcess) {
               setIsLoading(false);
-              setShowToast({
+              setMessage({
                 key: "error",
                 message: `Application (${activeProcess.businessId}) already exists in Workflow for Connection No. ${connection?.connectionNo || trimmedKNo}. Cannot modify connection.`,
               });
@@ -247,7 +321,7 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
 
       if (!fetchedMobileNumber || fetchedMobileNumber.length !== 10) {
         setIsLoading(false);
-        setShowToast({ key: "error", message: "No valid registered mobile number found for this connection" });
+        setMessage({ key: "error", message: "No valid registered mobile number found for this connection" });
         return;
       }
 
@@ -280,7 +354,7 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
       onNext({ kNumber, mobileNumber: fetchedMobileNumber, serviceType: detectedServiceType, activeConnection: connection });
     } catch (err) {
       setIsLoading(false);
-      setShowToast({ key: "error", message: err?.response?.data?.Errors?.[0]?.message || "Failed to search connection" });
+      setMessage({ key: "error", message: err?.response?.data?.Errors?.[0]?.message || "Failed to search connection" });
     }
   };
 
@@ -288,363 +362,105 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
   const isRmsDues = duesInfo?.source === "RMS" && duesInfo?.status === "DUES_PENDING";
   const isRmsNoDues = duesInfo?.source === "RMS" && duesInfo?.status === "NO_DUES_WAIT_24H";
 
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!isLoading) handleSendOtp();
+  };
+
   return (
-    <Card style={{ marginBottom: "20px", padding: isMobileView ? "16px" : "24px" }}>
-      <div style={{ display: "flex", alignItems: "center", marginBottom: "8px", flexWrap: "wrap", gap: "8px" }}>
-        <h2 style={{ fontSize: isMobileView ? "17px" : "20px", fontWeight: "700", margin: 0, color: "#0b0c0c" }}>1. Connection Authentication</h2>
-      </div>
-      <CardText style={{ fontSize: isMobileView ? "13px" : "14px", color: "#505a5f", marginBottom: "16px" }}>
-        {isEditFlow
-          ? "Please verify the K Number to proceed with the mutation edit."
-          : "Enter your K Number to proceed with the mutation application."}
-      </CardText>
+    <div className="mutation-start">
+      <Card className="mutation-start-card">
+        <h2 className="mutation-start-title">{t("WS_MUTATION_START_TITLE", "Change the name on a connection")}</h2>
+        <CardText className="mutation-start-text">
+          {isEditFlow
+            ? t("WS_MUTATION_START_EDIT_TEXT", "Please verify the K Number to proceed with the mutation edit.")
+            : t("WS_MUTATION_START_TEXT", "This is called mutation. Enter the K Number of the connection to begin.")}
+        </CardText>
 
-      <div
-        style={{
-          marginBottom: duesInfo ? "20px" : "8px",
-          padding: isMobileView ? "16px" : "20px",
-          backgroundColor: "#f8fafc",
-          borderRadius: "8px",
-          border: "1px solid #e2e8f0",
-          borderLeft: "4px solid #00497e",
-        }}
-      >
-        <div
-          style={{ marginBottom: "20px" }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !isLoading) {
-              e.preventDefault();
-              handleSendOtp();
-            }
-          }}
-        >
-          <div style={{ fontWeight: "700", marginBottom: "8px", fontSize: isMobileView ? "14px" : "15px", color: "#1e293b" }}>
-            K Number / Connection ID *
+        <form className="mutation-start-form" onSubmit={handleSubmit}>
+          <label className="mutation-start-label" htmlFor={K_NUMBER_FIELD_ID}>
+            {t("WS_MUTATION_K_NUMBER_LABEL", "K Number / Connection ID")}
+            <span className="mandatory-mark"> *</span>
+          </label>
+          <div className="mutation-start-row">
+            <TextInput
+              id={K_NUMBER_FIELD_ID}
+              inputRef={kNumberInputRef}
+              value={kNumber}
+              onChange={handleKNumberChange}
+              placeholder={t("WS_MUTATION_K_NUMBER_PLACEHOLDER", "Enter K Number")}
+              disabled={isEditFlow || isLoading}
+              autoFocus={!isMobileView}
+            />
+            <SubmitBar submit disabled={isLoading} label={isLoading ? loadingLabel : t("WS_MUTATION_PROCEED", "Proceed")} />
           </div>
-          <TextInput
-            inputRef={kNumberInputRef}
-            value={kNumber}
-            onChange={handleKNumberChange}
-            placeholder="Enter K Number"
-            style={{ width: "100%", marginBottom: "6px" }}
-            disabled={isEditFlow}
-          />
-          <div style={{ fontSize: "12px", color: "#64748b" }}>Supports both new connections and existing DJB RMS K Numbers.</div>
-        </div>
-
-        <div
-          style={{
-            display: "flex",
-            flexDirection: isMobileView ? "column" : "row",
-            justifyContent: "flex-end",
-            alignItems: isMobileView ? "stretch" : "center",
-            gap: "12px",
-            paddingTop: "12px",
-            borderTop: "1px solid #e2e8f0",
-          }}
-        >
-          <button
-            type="button"
-            onClick={handleSendOtp}
-            disabled={isLoading}
-            style={{
-              padding: isMobileView ? "12px 16px" : "10px 24px",
-              backgroundColor: "#00497e",
-              color: "#ffffff",
-              border: "none",
-              borderRadius: "4px",
-              cursor: isLoading ? "not-allowed" : "pointer",
-              fontWeight: "700",
-              opacity: isLoading ? 0.75 : 1,
-              width: isMobileView ? "100%" : "auto",
-              minWidth: isMobileView ? "100%" : "160px",
-              height: "40px",
-              fontSize: "14px",
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "8px",
-            }}
-          >
-            {isLoading ? loadingLabel : "Proceed →"}
-          </button>
-        </div>
-      </div>
-
-      {/* Persistent Inline Dues Blocked Alert (RMS only; remains visible even if modal is closed) */}
-      {isRmsDues && (
-        <div
-          role="alert"
-          style={{
-            padding: isMobileView ? "16px" : "20px",
-            backgroundColor: "#fff5f5",
-            border: "1px solid #f5c2c7",
-            borderLeft: "4px solid #dc2626",
-            borderRadius: "8px",
-            marginBottom: "8px",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: "10px", marginBottom: "14px" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-              <span
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  width: "28px",
-                  height: "28px",
-                  borderRadius: "50%",
-                  backgroundColor: "#fee2e2",
-                  color: "#b91c1c",
-                  fontWeight: "700",
-                  fontSize: "15px",
-                  flexShrink: 0,
-                }}
-              >
-                !
-              </span>
-              <div>
-                <div style={{ fontSize: isMobileView ? "15px" : "16px", fontWeight: "700", color: "#991b1b" }}>
-                  Pending Dues Found — Mutation Blocked
-                </div>
-                <div style={{ fontSize: "12px", color: "#7f1d1d", marginTop: "2px" }}>
-                  Clear all outstanding dues before proceeding with this connection.
-                </div>
-              </div>
+          {message ? (
+            <div className={`mutation-start-message ${message.key}`} role="alert">
+              {message.message}
             </div>
-            <span
-              style={{
-                backgroundColor: "#fee2e2",
-                color: "#991b1b",
-                border: "1px solid #fca5a5",
-                borderRadius: "999px",
-                padding: "4px 10px",
-                fontSize: "11px",
-                fontWeight: "700",
-                letterSpacing: "0.03em",
-                textTransform: "uppercase",
-              }}
-            >
-              Dues Pending
-            </span>
-          </div>
-
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: isMobileView ? "1fr 1fr" : "repeat(auto-fit, minmax(150px, 1fr))",
-              gap: "12px",
-              padding: "12px 14px",
-              backgroundColor: "#ffffff",
-              borderRadius: "6px",
-              border: "1px solid #fecaca",
-              marginBottom: "14px",
-            }}
-          >
-            <div>
-              <div style={{ fontSize: "11px", color: "#64748b", textTransform: "uppercase", fontWeight: "600", marginBottom: "2px" }}>K Number</div>
-              <div style={{ fontSize: "14px", fontWeight: "700", color: "#0f172a", wordBreak: "break-all" }}>{duesInfo.connectionNo}</div>
+          ) : (
+            <div className="mutation-start-hint">
+              {t("WS_MUTATION_K_NUMBER_HINT", "The K Number is printed on the water bill. Old DJB K Numbers also work.")}
             </div>
-            <div>
-              <div style={{ fontSize: "11px", color: "#64748b", textTransform: "uppercase", fontWeight: "600", marginBottom: "2px" }}>Record Source</div>
-              <div style={{ fontSize: "14px", fontWeight: "700", color: "#0f172a" }}>{isRmsDues ? "Existing Old System" : "UPYOG Database"}</div>
-            </div>
-            {duesInfo.amount !== null && duesInfo.amount !== undefined && (
-              <div>
-                <div style={{ fontSize: "11px", color: "#64748b", textTransform: "uppercase", fontWeight: "600", marginBottom: "2px" }}>
-                  {t("WS_COMMON_TABLE_COL_AMT_DUE_LABEL")}
-                </div>
-                <div style={{ fontSize: "14px", fontWeight: "700", color: "#b91c1c" }}>₹{Number(duesInfo.amount).toFixed(2)}</div>
-              </div>
-            )}
-            <div>
-              <div style={{ fontSize: "11px", color: "#64748b", textTransform: "uppercase", fontWeight: "600", marginBottom: "2px" }}>Status</div>
-              <div style={{ fontSize: "14px", fontWeight: "700", color: "#b91c1c" }}>Pending Dues</div>
-            </div>
-          </div>
+          )}
+        </form>
 
-          <div
-            style={{
-              padding: "12px 14px",
-              backgroundColor: "#fffbeb",
-              border: "1px solid #fde68a",
-              borderRadius: "6px",
-              color: "#92400e",
-              fontSize: isMobileView ? "13px" : "14px",
-              fontWeight: "600",
-              lineHeight: "1.5",
-              marginBottom: "16px",
-            }}
+        {isRmsDues && (
+          <ConnectionNotice
+            tone="danger"
+            role="alert"
+            title={t("WS_MUTATION_DUES_TITLE", "Pending dues found")}
+            subtitle={t("WS_MUTATION_DUES_SUBTITLE", "Clear all outstanding dues before proceeding with this connection.")}
+            connectionNo={duesInfo.connectionNo}
+            statusText={t("WS_MUTATION_DUES_STATUS", "Pending Dues")}
+            message={duesInfo.message}
+            t={t}
           >
-            {duesInfo.message}
-          </div>
-
-          <div
-            style={{
-              display: "flex",
-              flexDirection: isMobileView ? "column" : "row",
-              justifyContent: "flex-end",
-              gap: "10px",
-            }}
-          >
-            <button
-              type="button"
-              onClick={handleChangeKNumber}
-              style={{
-                padding: "9px 18px",
-                backgroundColor: "#ffffff",
-                color: "#00497e",
-                border: "1px solid #00497e",
-                borderRadius: "4px",
-                cursor: "pointer",
-                fontWeight: "600",
-                fontSize: "14px",
-                width: isMobileView ? "100%" : "auto",
-              }}
-            >
-              Change K Number
+            <button type="button" className="mutation-start-secondary" onClick={handleChangeKNumber}>
+              {t("WS_MUTATION_CHANGE_K_NUMBER", "Change K Number")}
             </button>
-            <button
-              type="button"
-              onClick={handlePaymentRedirect}
-              style={{
-                padding: "9px 20px",
-                backgroundColor: "#00497e",
-                color: "#ffffff",
-                border: "none",
-                borderRadius: "4px",
-                cursor: "pointer",
-                fontWeight: "700",
-                fontSize: "14px",
-                width: isMobileView ? "100%" : "auto",
-              }}
-            >
-              {isRmsDues ? "Check Due Details & Pay" : t("COMMON_MAKE_PAYMENT")}
-            </button>
-          </div>
-        </div>
-      )}
+            <SubmitBar label={t("WS_MUTATION_CHECK_DUES", "Check Due Details & Pay")} onSubmit={handlePaymentRedirect} />
+          </ConnectionNotice>
+        )}
 
-      {/* Persistent Inline No-Dues / 24-Hour Migration Notice (RMS only) */}
-      {isRmsNoDues && (
-        <div
-          role="status"
-          style={{
-            padding: isMobileView ? "16px" : "20px",
-            backgroundColor: "#f0f9ff",
-            border: "1px solid #bae6fd",
-            borderLeft: "4px solid #00497e",
-            borderRadius: "8px",
-            marginBottom: "8px",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: "10px", marginBottom: "14px" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-              <span
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  width: "28px",
-                  height: "28px",
-                  borderRadius: "50%",
-                  backgroundColor: "#dcfce7",
-                  color: "#15803d",
-                  fontWeight: "700",
-                  fontSize: "15px",
-                  flexShrink: 0,
-                }}
-              >
-                ✓
-              </span>
-              <div>
-                <div style={{ fontSize: isMobileView ? "15px" : "16px", fontWeight: "700", color: "#00497e" }}>
-                  No Pending Dues — Apply After 24 Hours
-                </div>
-                <div style={{ fontSize: "12px", color: "#334155", marginTop: "2px" }}>
-                  We are currently moving the old connection data to the new system. This process is still going on.
-                </div>
-              </div>
-            </div>
-            <span
-              style={{
-                backgroundColor: "#dcfce7",
-                color: "#166534",
-                border: "1px solid #86efac",
-                borderRadius: "999px",
-                padding: "4px 10px",
-                fontSize: "11px",
-                fontWeight: "700",
-                letterSpacing: "0.03em",
-                textTransform: "uppercase",
-              }}
-            >
-              No Dues
-            </span>
-          </div>
-
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: isMobileView ? "1fr 1fr" : "repeat(auto-fit, minmax(150px, 1fr))",
-              gap: "12px",
-              padding: "12px 14px",
-              backgroundColor: "#ffffff",
-              borderRadius: "6px",
-              border: "1px solid #bae6fd",
-              marginBottom: "14px",
-            }}
+        {isRmsNoDues && (
+          <ConnectionNotice
+            tone="info"
+            role="status"
+            title={t("WS_MUTATION_WAIT_TITLE", "No pending dues. Please apply after 24 hours")}
+            subtitle={t("WS_MUTATION_WAIT_SUBTITLE", "We are moving this connection from the old system to the new one.")}
+            connectionNo={duesInfo.connectionNo}
+            statusText={t("WS_MUTATION_WAIT_STATUS", "No Pending Dues")}
+            message={duesInfo.message}
+            t={t}
           >
-            <div>
-              <div style={{ fontSize: "11px", color: "#64748b", textTransform: "uppercase", fontWeight: "600", marginBottom: "2px" }}>K Number</div>
-              <div style={{ fontSize: "14px", fontWeight: "700", color: "#0f172a", wordBreak: "break-all" }}>{duesInfo.connectionNo}</div>
-            </div>
-            <div>
-              <div style={{ fontSize: "11px", color: "#64748b", textTransform: "uppercase", fontWeight: "600", marginBottom: "2px" }}>Record Source</div>
-              <div style={{ fontSize: "14px", fontWeight: "700", color: "#0f172a" }}>Existing Old System</div>
-            </div>
-            <div>
-              <div style={{ fontSize: "11px", color: "#64748b", textTransform: "uppercase", fontWeight: "600", marginBottom: "2px" }}>Status</div>
-              <div style={{ fontSize: "14px", fontWeight: "700", color: "#15803d" }}>No Pending Dues</div>
-            </div>
-          </div>
-
-          <div
-            style={{
-              padding: "12px 14px",
-              backgroundColor: "#eff6ff",
-              border: "1px solid #bfdbfe",
-              borderRadius: "6px",
-              color: "#1e3a8a",
-              fontSize: isMobileView ? "13px" : "14px",
-              fontWeight: "600",
-              lineHeight: "1.5",
-              marginBottom: "16px",
-            }}
-          >
-            {duesInfo.message}
-          </div>
-
-          <div style={{ display: "flex", justifyContent: "flex-end" }}>
-            <button
-              type="button"
-              onClick={handleChangeKNumber}
-              style={{
-                padding: "9px 20px",
-                backgroundColor: "#00497e",
-                color: "#ffffff",
-                border: "none",
-                borderRadius: "4px",
-                cursor: "pointer",
-                fontWeight: "700",
-                fontSize: "14px",
-                width: isMobileView ? "100%" : "auto",
-              }}
-            >
-              Change K Number
+            <button type="button" className="mutation-start-secondary" onClick={handleChangeKNumber}>
+              {t("WS_MUTATION_CHANGE_K_NUMBER", "Change K Number")}
             </button>
-          </div>
-        </div>
+          </ConnectionNotice>
+        )}
+      </Card>
+
+      {!isEditFlow && (
+        <Card className="mutation-start-card">
+          <h3 className="mutation-start-subtitle">{t("WS_MUTATION_KEEP_READY", "Keep these ready")}</h3>
+          <ul className="mutation-ready-list">
+            {KEEP_READY.map(({ code, title, text, Icon }) => (
+              <li key={code} className="mutation-ready-item">
+                <span className="mutation-ready-icon">
+                  <Icon />
+                </span>
+                <div>
+                  <div className="mutation-ready-title">{t(`WS_MUTATION_READY_${code}`, title)}</div>
+                  <div className="mutation-ready-text">{t(`WS_MUTATION_READY_${code}_TEXT`, text)}</div>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p className="mutation-start-hint">
+            {t("WS_MUTATION_READY_FILES", "Clear scans or photos are fine: PDF, PNG or JPEG, up to 5 MB each.")}
+          </p>
+        </Card>
       )}
 
       {
@@ -793,18 +609,7 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
         ) : null
       }
 
-      {
-        showToast && (
-          <Toast
-            error={showToast.key === "error"}
-            warning={showToast.key === "warning"}
-            label={showToast.message}
-            onClose={() => setShowToast(null)}
-            isDleteBtn={true}
-          />
-        )
-      }
-    </Card >
+    </div>
   );
 };
 

@@ -709,6 +709,16 @@ const MutationApplication = () => {
           <VerticalTimeline config={timelineConfig} currentActiveIndex={currentStep - 1} showFinalStep={false} onSelect={handleTimelineSelect} />
         )}
 
+        {currentStep !== 7 && isMobile && (
+          <div className="mutation-step-progress">
+            <div className="mutation-step-progress-text">
+              <span>{`${t("WS_MUTATION_STEP", "Step")} ${currentStep} / ${timelineConfig.length}`}</span>
+              <strong>{t(timelineConfig[currentStep - 1]?.actions)}</strong>
+            </div>
+            <progress value={currentStep} max={timelineConfig.length} aria-label={t("WS_MUTATION_STEP", "Step")} />
+          </div>
+        )}
+
         <div style={{ flex: "1", minWidth: 0 }}>
           <Routes>
             <Route
