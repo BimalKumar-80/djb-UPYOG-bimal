@@ -10,7 +10,7 @@ import { SWACHH_BHARAT_LOGO } from "../../config/brandImages";
 
 const Brand = ({ t, homeLink, isCitizen }) => (
   <Link className="topbar-brand" to={homeLink}>
-    <img className="topbar-brand__logo" src={DJB_LOGO} alt="" width="49" height="56" />
+    <img className="topbar-brand__logo" src={DJB_LOGO} alt="" width="40" height="56" />
     <span className="topbar-brand__text">
       <span className="topbar-brand__title">{t("CS_HEADER_ORGANISATION_NAME", "Delhi Jal Board")}</span>
       <span className="topbar-brand__tagline">

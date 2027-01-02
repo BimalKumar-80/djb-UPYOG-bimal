@@ -54,8 +54,8 @@
   .topbar-brand__logo {
     width: auto;
     height: 56px;
-    /* The picture has an empty strip on its right, and the board colours cover the top of the header */
-    margin: 4px -10px 0 0;
+    /* The board colours cover the top of the header */
+    margin-top: 3px;
   }
 
   .topbar-brand__text {
@@ -132,7 +132,7 @@
 
     .topbar-brand__logo {
       height: 44px;
-      margin: 2px 0 0;
+      margin-top: 2px;
     }
 
     .topbar-brand__text {

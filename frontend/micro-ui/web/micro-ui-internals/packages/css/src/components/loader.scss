@@ -90,7 +90,7 @@
 .loader-face {
   position: absolute;
   inset: 0;
-  background: var(--loader-logo) calc(50% + 0.06em) calc(50% + 0.012em) / auto 72% no-repeat, #ffffff;
+  background: var(--loader-logo) 50% 50% / auto 72% no-repeat, #ffffff;
   border-radius: 50%;
 }
 
