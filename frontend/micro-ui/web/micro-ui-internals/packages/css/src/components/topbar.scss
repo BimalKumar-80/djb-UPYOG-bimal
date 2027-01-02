@@ -47,14 +47,14 @@
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    gap: 16px;
+    gap: 12px;
     border-radius: 8px;
   }
 
   /* Raised like a metal badge: two thin gold edges below the picture, then its shadow */
   .topbar-brand__logo {
     width: auto;
-    height: 60px;
+    height: 57.6px;
     filter: drop-shadow(0.5px 1px 0 #8f6526) drop-shadow(0 1px 0 #6b4a18) drop-shadow(0 3px 3px rgba(11, 46, 91, 0.35));
   }
 
@@ -168,7 +168,7 @@
     }
 
     .topbar-brand__logo {
-      height: 48px;
+      height: 46px;
     }
 
     .topbar-brand__mark {
@@ -192,7 +192,7 @@
     }
 
     .topbar-brand__logo {
-      height: 38px;
+      height: 36.5px;
     }
   }
 }

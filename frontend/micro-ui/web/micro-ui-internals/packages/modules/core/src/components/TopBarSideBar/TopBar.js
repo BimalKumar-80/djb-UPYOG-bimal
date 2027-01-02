@@ -18,7 +18,7 @@ const Brand = ({ t, homeLink, isCitizen }) => {
   return (
     <Link className="topbar-brand" to={homeLink}>
       <span className="topbar-brand__mark">
-        <img className="topbar-brand__logo" src={DJB_LOGO} alt="" width="43" height="60" />
+        <img className="topbar-brand__logo" src={DJB_LOGO} alt="" width="42" height="58" />
         <span className="topbar-brand__shine" style={{ "--brand-logo": `url("${DJB_LOGO}")` }} aria-hidden="true" />
       </span>
       <span className="topbar-brand__text">
