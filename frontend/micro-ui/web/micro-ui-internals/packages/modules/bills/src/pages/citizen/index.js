@@ -7,9 +7,6 @@ import { useTranslation } from "react-i18next";
 const App = () => {
   const { path, url, ...match } = Digit.Hooks.useModuleBasePath();
   const { t } = useTranslation();
-  const inboxInitialState = {
-    searchParams: {},
-  };
   const breadcrumbs = [
     { path: "/digit-ui/citizen", icon: HomeIcon },
     { path: "/digit-ui/citizen/bills-home", label: t("ACTION_TEST_BILLGENIE") || "Bill Genie" },
@@ -36,7 +33,7 @@ const App = () => {
                   path="billSearch"
                   element={
                     <PrivateRoute>
-                      <Inbox filterComponent="CITIZEN_SEARCH_FILTER" initialStates={inboxInitialState} isInbox={true} />
+                      <Inbox />
                     </PrivateRoute>
                   }
                 />

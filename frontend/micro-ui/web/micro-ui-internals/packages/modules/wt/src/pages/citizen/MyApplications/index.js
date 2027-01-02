@@ -162,10 +162,10 @@ export const WTMyApplications = () => {
   return (
     <React.Fragment>
       <Header>{`${t("MY_BOOKINGS")} (${filteredData.length})`}</Header>
-      <Card>
-        <div style={{ marginLeft: "16px" }}>
-          <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: "16px" }}>
-            <div style={{ flex: 1 }}>
+      <Card className="wt-booking-search-card">
+        <div className="wt-booking-search">
+          <div className="wt-booking-search__fields">
+            <div>
               <CardLabel>{t("SERVICE_TYPE")}</CardLabel>
               <Dropdown
                 selected={serviceOptions.find((option) => option.code === tempServiceType)}
@@ -179,42 +179,37 @@ export const WTMyApplications = () => {
                 t={t}
               />
             </div>
-            <div style={{ flex: 1 }}>
+            <div>
               <CardLabel>{t("BOOKING_NO")}</CardLabel>
               <TextInput placeholder={t("Enter Booking No.")} value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
             </div>
-            <div style={{ flex: 1 }}>
-              <div style={{ display: "flex", flexDirection: "column" }}>
-                <CardLabel>{t("PT_COMMON_TABLE_COL_STATUS_LABEL")}</CardLabel>
-                <Dropdown
-                  className="form-field"
-                  selected={status}
-                  select={setStatus}
-                  option={tempServiceType === "treePruning" ? statusOptionForTreePruning : statusOptions}
-                  placeholder={t("Select Status")}
-                  optionKey="value"
-                  style={{ width: "100%" }}
-                  t={t}
-                />
-              </div>
-            </div>
             <div>
-              <div style={{ marginTop: "17%" }}>
-                <SubmitBar label={t("ES_COMMON_SEARCH")} onSubmit={handleSearch} />
-                <p
-                  className="link"
-                  style={{ marginLeft: "30%", marginTop: "10px", display: "block" }}
-                  onClick={() => {
-                    (setSearchTerm(""), setStatus(""));
-                  }}
-                >
-                  {t(`ES_COMMON_CLEAR_ALL`)}
-                </p>
-              </div>
+              <CardLabel>{t("PT_COMMON_TABLE_COL_STATUS_LABEL")}</CardLabel>
+              <Dropdown
+                selected={status}
+                select={setStatus}
+                option={tempServiceType === "treePruning" ? statusOptionForTreePruning : statusOptions}
+                placeholder={t("Select Status")}
+                optionKey="value"
+                t={t}
+              />
+            </div>
+            <div className="wt-booking-search__actions">
+              <button
+                type="button"
+                className="wt-booking-search__clear"
+                onClick={() => {
+                  setSearchTerm("");
+                  setStatus("");
+                }}
+              >
+                {t(`ES_COMMON_CLEAR_ALL`)}
+              </button>
+              <SubmitBar label={t("ES_COMMON_SEARCH")} onSubmit={handleSearch} />
             </div>
           </div>
-          <Link to={`request-service/service-type`}>
-            <SubmitBar style={{ borderRadius: "30px", width: "20%" }} label={t("NEW_REQUEST") + " +"} />
+          <Link className="wt-booking-search__new" to={`request-service/service-type`}>
+            <SubmitBar label={t("NEW_REQUEST") + " +"} />
           </Link>
         </div>
       </Card>

@@ -1,192 +1,155 @@
-import { Header } from "@djb25/digit-ui-react-components";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import CitizenMobileInbox from "../../../components/citizen/CitizenMobileInbox";
-import CitizenInbox from "../../../components/citizen/inbox";
+import { CardLabel, Dropdown, Header, Loader, SubmitBar, TextInput } from "@djb25/digit-ui-react-components";
+import BillCard from "./BillCard";
 
-const Inbox = ({ parentRoute, initialStates, businessService, filterComponent, isInbox }) => {
-  const tenantId = Digit.ULBService.getCurrentTenantId();
-  const [enableSarch, setEnableSearch] = useState(() => (isInbox ? {} : { enabled: false }));
+const PAGE_SIZE = 10;
+const EMPTY_FORM = { service: null, billNo: "", consumerCode: "" };
 
+const Message = ({ title, text }) => (
+  <div className="bill-search__message" role="status">
+    <p className="bill-search__message-title">{title}</p>
+    {text && <p>{text}</p>}
+  </div>
+);
+
+/* One form for the whole search. The mobile number is always the one of the signed-in citizen */
+const SearchBill = () => {
   const { t } = useTranslation();
-  const [pageOffset, setPageOffset] = useState(0);
-  const [totalRecords, setTotalRecords] = useState(0);
+  const user = Digit.UserService.getUser()?.info;
+  /* Bills belong to a city, never to the state itself */
+  const cities = (Digit.Hooks.useTenantsBills() || []).filter(({ code }) => code !== Digit.ULBService.getStateId());
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [city, setCity] = useState(null);
+  const [filters, setFilters] = useState(null);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
-  const [pageSize, setPageSize] = useState(10);
-  const [sortParams, setSortParams] = useState(initialStates?.sortParams || [{ id: "applicationDate", desc: false }]);
-  const [setSearchFieldsBackToOriginalState, setSetSearchFieldsBackToOriginalState] = useState(false);
-  const [searchParams, setSearchParams] = useState(() => {
-    return initialStates?.searchParams || {};
-  });
+  /* With a single city there is nothing to choose */
+  const selectedCity = city || (cities.length === 1 ? cities[0] : null);
 
-  let isMobile = window.Digit.Utils.browser.isMobile();
-  let paginationParams = isMobile
-    ? { limit: 10, offset: 0, sortBy: sortParams?.[0]?.id, sortOrder: sortParams?.[0]?.desc ? "DESC" : "ASC" }
-    : {
-        limit: pageSize,
-        mobileNumber: Digit.SessionStorage.get("User")?.info?.mobileNumber,
-        offset: pageOffset,
-        sortBy: sortParams?.[0]?.id,
-        sortOrder: sortParams?.[0]?.desc ? "DESC" : "ASC",
-      };
+  const { isLoading: servicesLoading, data: mdms } = Digit.Hooks.useCommonMDMS(user?.tenantId, "BillingService", "BillsGenieKey");
+  const services = useMemo(
+    () =>
+      (mdms?.BillingService?.BusinessService || [])
+        .filter(({ billGineiURL, isActive }) => billGineiURL && isActive !== false)
+        .map(({ code, billGineiURL }) => ({
+          code,
+          url: billGineiURL,
+          name: Digit.Utils.locale.getTransformedLocale(`BILLINGSERVICE_BUSINESSSERVICE_${code}`),
+        })),
+    [mdms],
+  );
 
-  const {
-    isFetching,
-    isLoading: hookLoading,
-    searchResponseKey,
-    data,
-    searchFields,
-    ...rest
-  } = Digit.Hooks.useBillSearch({
-    tenantId,
-    filters: { ...searchParams, businessService, ...paginationParams, sortParams },
-    config: {
-      enabled: false,
-    },
-  });
+  const { isLoading, error, data, revalidate } = Digit.Hooks.useBillSearch({ filters: filters || {} });
+  const bills = data?.Bills || [];
 
-  useEffect(() => {
-    setTotalRecords(data?.Bills?.length);
-  }, [data]);
+  const setField = (name, value) => setForm((current) => ({ ...current, [name]: value }));
 
-  useEffect(() => {
-    setPageOffset(0);
-  }, [searchParams]);
-
-  const fetchNextPage = () => {
-    setPageOffset((prevState) => prevState + pageSize);
+  const onSearch = (event) => {
+    event.preventDefault();
+    const next = {
+      tenantId: selectedCity.code,
+      businesService: form.service.code,
+      url: form.service.url,
+      mobileNumber: user?.mobileNumber,
+      ...(form.billNo.trim() && { billNo: form.billNo.trim() }),
+      ...(form.consumerCode.trim() && { consumerCode: form.consumerCode.trim() }),
+    };
+    setVisibleCount(PAGE_SIZE);
+    if (JSON.stringify(next) === JSON.stringify(filters)) revalidate();
+    else setFilters(next);
   };
 
-  const fetchPrevPage = () => {
-    setPageOffset((prevState) => prevState - pageSize);
+  const onReset = () => {
+    setForm(EMPTY_FORM);
+    setCity(null);
+    setFilters(null);
   };
 
-  const fetchFirstPage = () => {
-    setPageOffset((prevState) => 0);
-  };
-
-  const fetchLastPage = () => {
-    setPageOffset(totalRecords && Math.ceil(totalRecords / 10) * 10 - pageSize);
-  };
-
-  const handleFilterChange = (filterParam) => {
-    let keys_to_delete = filterParam?.delete;
-    let _new = {};
-    if (isMobile) {
-      _new = { ...filterParam };
-    } else {
-      _new = { ...searchParams, ...filterParam };
-    }
-
-    if (keys_to_delete) keys_to_delete.forEach((key) => delete _new[key]);
-    delete _new?.delete;
-    delete filterParam?.delete;
-    setSetSearchFieldsBackToOriginalState(true);
-    setSearchParams({ ..._new });
-    setEnableSearch({ enabled: true });
-  };
-
-  const handleSort = useCallback((args) => {
-    if (args.length === 0) return;
-    setSortParams(args);
-  }, []);
-
-  const handlePageSizeChange = (e) => {
-    setPageSize(Number(e.target.value));
-  };
-
-  const getSearchFields = () => {
-    return [
-      {
-        label: t("ABG_BILL_NUMBER_LABEL"),
-        name: "billNo",
-      },
-      {
-        label: t("ABG_CONSUMER_ID_LABEL"),
-        name: "consumerCode",
-      },
-      {
-        label: t("ABG_MOBILE_NO_LABEL"),
-        name: "mobileNumber",
-        maxlength: 10,
-
-        pattern: Digit.Utils.getPattern("MobileNo"),
-        title: t("ES_SEARCH_APPLICATION_MOBILE_INVALID"),
-        componentInFront: "+91",
-      },
-    ];
-  };
-
-  //DONOT DELETE NEEDS IMPOVEMENT
-  // const tenantId = Digit.ULBService.getCurrentTenantId();
-  // const { t } = useTranslation();
-
-  // const isMobile = window.Digit.Utils.browser.isMobile();
-
-  // // let paginationParams = isMobile
-  // //   ? { limit: 100, offset: 0, sortOrder: sortParams?.[0]?.desc ? "DESC" : "ASC" }
-  // //   : { limit: pageSize, offset: pageOffset, sortOrder: sortParams?.[0]?.desc ? "DESC" : "ASC" };
-
-  // const [ filters, setFilters, clearFilter ] = Digit.Hooks.useSessionStorage(`${businessService}.${tenantId}`, {
-  //   offset: 0,
-  //   limit: 10,
-  //   applicationType: "NEW"
-  // })
-
-  // const { inbox: inboxData, wf: wfData, isLoading: dataLoading } = Digit.Hooks.tl.useInbox({
-  //   tenantId,
-  //   filters,
-  //   config:{}
-  // })
-
-  if (isMobile) {
-    return (
-      <CitizenMobileInbox
-        data={data}
-        isLoading={hookLoading}
-        searchFields={getSearchFields()}
-        onFilterChange={handleFilterChange}
-        onSearch={handleFilterChange}
-        onSort={handleSort}
-        parentRoute={parentRoute}
-        searchParams={searchParams}
-        sortParams={sortParams}
-        totalRecords={totalRecords}
-      />
-    );
-  } else {
-    return (
-      <div>
-        {isInbox && <Header>{t("ABG_SEARCH_BILL_COMMON_HEADER")}</Header>}
-        <CitizenInbox
-          data={data}
-          tableConfig={rest?.tableConfig}
-          isLoading={hookLoading}
-          defaultSearchParams={initialStates.searchParams}
-          isSearch={!isInbox}
-          onFilterChange={handleFilterChange}
-          searchFields={getSearchFields()}
-          setSearchFieldsBackToOriginalState={setSearchFieldsBackToOriginalState}
-          setSetSearchFieldsBackToOriginalState={setSetSearchFieldsBackToOriginalState}
-          onSearch={handleFilterChange}
-          onSort={handleSort}
-          onNextPage={fetchNextPage}
-          onPrevPage={fetchPrevPage}
-          onFirstPage={fetchFirstPage}
-          onLastPage={fetchLastPage}
-          currentPage={Math.floor(pageOffset / pageSize)}
-          pageSizeLimit={10}
-          disableSort={false}
-          onPageSizeChange={handlePageSizeChange}
-          parentRoute={parentRoute}
-          searchParams={searchParams}
-          sortParams={sortParams}
-          totalRecords={totalRecords}
-          filterComponent={filterComponent}
+  const renderResult = () => {
+    if (!filters) return null;
+    if (isLoading) return <Loader />;
+    if (error) return <Message title={t("ABG_CITIZEN_SEARCH_ERROR", "Bills could not be loaded. Please try again.")} />;
+    if (!bills.length)
+      return (
+        <Message
+          title={t("ABG_CITIZEN_NO_BILLS", "No bills found")}
+          text={t("ABG_CITIZEN_NO_BILLS_HINT", "Check the service, bill number and consumer ID, then search again.")}
         />
-      </div>
+      );
+    return (
+      <React.Fragment>
+        <h2 className="bill-search__count">{t("ABG_CITIZEN_BILLS_FOUND", { defaultValue: "Bills found: {TOTAL}", TOTAL: bills.length })}</h2>
+        <div className="bill-search__list">
+          {bills.slice(0, visibleCount).map((bill) => (
+            <BillCard key={bill.id || bill.billNumber} bill={bill} />
+          ))}
+        </div>
+        {bills.length > visibleCount && (
+          <button type="button" className="bill-search__more" onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}>
+            {t("ABG_CITIZEN_SHOW_MORE", "Show more")}
+          </button>
+        )}
+      </React.Fragment>
     );
-  }
+  };
+
+  if (servicesLoading) return <Loader />;
+
+  return (
+    <div className="bill-search">
+      <form className="bill-search__form" onSubmit={onSearch}>
+        <Header>{t("ABG_SEARCH_BILL_COMMON_HEADER")}</Header>
+        <p className="bill-search__hint">
+          {t("ABG_CITIZEN_SEARCH_HINT", "Choose a service to see your bills. Bill number and consumer ID are optional.")}
+        </p>
+        <div className="bill-search__fields">
+          {cities.length > 1 && (
+            <div>
+              <CardLabel>{`${t("LABEL_FOR_ULB")} *`}</CardLabel>
+              <Dropdown t={t} option={cities} optionKey="i18nKey" selected={selectedCity} select={setCity} />
+            </div>
+          )}
+          <div>
+            <CardLabel>{`${t("ABG_SERVICE_CATEGORY_LABEL")} *`}</CardLabel>
+            <Dropdown
+              t={t}
+              option={services}
+              optionKey="name"
+              selected={form.service}
+              select={(service) => setField("service", service)}
+              placeholder={t("ABG_CITIZEN_SELECT_SERVICE", "Select a service")}
+            />
+          </div>
+          <div>
+            <CardLabel>{t("ABG_BILL_NUMBER_LABEL")}</CardLabel>
+            <TextInput name="billNo" value={form.billNo} onChange={(e) => setField("billNo", e.target.value)} />
+          </div>
+          <div>
+            <CardLabel>{t("ABG_CONSUMER_ID_LABEL")}</CardLabel>
+            <TextInput name="consumerCode" value={form.consumerCode} onChange={(e) => setField("consumerCode", e.target.value)} />
+          </div>
+        </div>
+        <div className="bill-search__footer">
+          <p className="bill-search__note">
+            {t("ABG_CITIZEN_SEARCH_MOBILE_NOTE", {
+              defaultValue: "Only bills linked to your mobile number {MOBILE} are shown.",
+              MOBILE: user?.mobileNumber,
+            })}
+          </p>
+          <div className="bill-search__actions">
+            <button type="button" className="bill-search__reset" onClick={onReset}>
+              {t("ABG_RESET_BUTTON")}
+            </button>
+            <SubmitBar label={t("ABG_SEARCH_BUTTON")} submit disabled={!form.service || !selectedCity} />
+          </div>
+        </div>
+      </form>
+      <div className="bill-search__result" aria-live="polite">
+        {renderResult()}
+      </div>
+    </div>
+  );
 };
 
-export default Inbox;
+export default SearchBill;

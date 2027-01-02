@@ -1,0 +1,239 @@
+/* Citizen: search a bill and pay it */
+.bill-search {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-top: 16px;
+}
+
+.bill-search__form,
+.bill-card,
+.bill-search__message {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(15, 42, 80, 0.06);
+}
+
+.bill-search__form {
+  padding: 24px;
+}
+
+.bill-search__form > header,
+.bill-search__form > .h1 {
+  margin: 0 0 8px;
+  padding: 0;
+}
+
+.bill-search__hint,
+.bill-search__note,
+.bill-search__message {
+  color: #475569;
+  font-size: 0.875rem;
+}
+
+.bill-search__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+
+  > div {
+    min-width: 0;
+  }
+
+  .select-wrap,
+  .text-input,
+  .employee-select-wrap {
+    width: 100%;
+    max-width: none;
+    margin-bottom: 0;
+  }
+}
+
+.bill-search__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.bill-search__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bill-search__reset,
+.bill-search__more,
+.bill-card__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 20px;
+  color: #1f5fa8;
+  font-size: 0.875rem;
+  font-weight: 600;
+  background: #ffffff;
+  border: 1px solid #1f5fa8;
+  border-radius: 8px;
+  cursor: pointer;
+
+  &:hover {
+    background: #eff6ff;
+  }
+}
+
+.bill-card__action--primary {
+  color: #ffffff;
+  background: #1f5fa8;
+
+  &:hover {
+    color: #ffffff;
+    background: #17497f;
+  }
+}
+
+.bill-search__reset:focus-visible,
+.bill-search__more:focus-visible,
+.bill-card__action:focus-visible,
+.bill-card__number:focus-visible {
+  outline: 2px solid #1f5fa8;
+  outline-offset: 2px;
+}
+
+.bill-search__more {
+  display: flex;
+  margin: 20px auto 0;
+}
+
+.bill-search__count {
+  margin-bottom: 12px;
+  color: #0b2e5b;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.bill-search__message {
+  padding: 32px 24px;
+  text-align: center;
+}
+
+.bill-search__message-title {
+  color: #0b2e5b;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.bill-search__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.bill-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px;
+}
+
+.bill-card__head,
+.bill-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bill-card__number {
+  padding: 0;
+  color: #1f5fa8;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.bill-card__status {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  color: #334155;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: #f1f5f9;
+  border-radius: 999px;
+}
+
+.bill-card__status--active {
+  color: #1e4e8c;
+  background: #e0edfb;
+}
+
+.bill-card__status--paid {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.bill-card__status--expired {
+  color: #92400e;
+  background: #fef3c7;
+}
+
+.bill-card__rows {
+  display: grid;
+  flex: 1;
+  gap: 8px;
+  font-size: 0.875rem;
+
+  > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  dt {
+    color: #64748b;
+  }
+
+  dd {
+    font-weight: 600;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+}
+
+.bill-card__foot {
+  padding-top: 14px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.bill-card__amount {
+  color: #0b2e5b;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+@media (max-width: 480px) {
+  .bill-search__form {
+    padding: 16px;
+  }
+
+  .bill-search__actions {
+    width: 100%;
+
+    > * {
+      flex: 1;
+    }
+  }
+
+  .bill-search__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

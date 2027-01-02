@@ -1,0 +1,49 @@
+/* Citizen: search among the water tanker bookings */
+.wt-booking-search-card {
+  flex-shrink: 0;
+}
+
+.wt-booking-search__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  align-items: end;
+  gap: 16px;
+  margin-bottom: 16px;
+
+  > div {
+    min-width: 0;
+  }
+
+  .select-wrap,
+  .text-input {
+    width: 100%;
+    max-width: none;
+    margin-bottom: 0;
+  }
+}
+
+.wt-booking-search__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
+.wt-booking-search__clear {
+  min-height: 40px;
+  color: #1f5fa8;
+  white-space: nowrap;
+  font-weight: 600;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid #1f5fa8;
+    outline-offset: 2px;
+  }
+}
+
+.wt-booking-search__new {
+  display: inline-block;
+}
