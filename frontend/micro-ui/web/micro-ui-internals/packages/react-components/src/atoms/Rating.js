@@ -3,7 +3,7 @@ import PropTypes from "prop-types";
 import { StarEmpty, StarFilled } from "./svgindex";
 
 /* Stars up to maxRating. A rating such as 3.5 fills its last star only in part */
-const Rating = ({ currentRating, maxRating, onFeedback, starStyles, styles, text, withText }) => {
+const Rating = ({ currentRating = 0, maxRating = 5, onFeedback = () => {}, starStyles, styles, text, withText }) => {
   const id = useId().replace(/:/g, "");
 
   const stars = Array.from({ length: maxRating }, (_, index) => {
@@ -24,12 +24,6 @@ Rating.propTypes = {
   maxRating: PropTypes.number,
   currentRating: PropTypes.number,
   onFeedback: PropTypes.func,
-};
-
-Rating.defaultProps = {
-  maxRating: 5,
-  currentRating: 0,
-  onFeedback: () => {},
 };
 
 export default Rating;

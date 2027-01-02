@@ -11,7 +11,7 @@ import SubmitBar from "../atoms/SubmitBar";
 import RadioButtons from "../atoms/RadioButtons";
 import Dropdown from "../atoms/Dropdown";
 
-const RatingCard = ({ config, onSelect, t }) => {
+const RatingCard = ({ config = {}, onSelect, t = (value) => value }) => {
   const [comments, setComments] = useState("");
   const [rating, setRating] = useState(0);
   const [checkedValues, setCheckedValues] = useState({});
@@ -38,7 +38,7 @@ const RatingCard = ({ config, onSelect, t }) => {
       return (
         <React.Fragment key={index}>
           <CardLabel>{t(input.label)}</CardLabel>
-          {input?.error}
+          {rating === 0 && input?.error}
           <Rating currentRating={rating} maxRating={input.maxRating} onFeedback={(e, ref, i) => feedback(e, ref, i)} />
         </React.Fragment>
       );
@@ -50,7 +50,7 @@ const RatingCard = ({ config, onSelect, t }) => {
       return (
         <React.Fragment key={index}>
           <CardLabel>{t(input.label)}</CardLabel>
-          {input?.error}
+          {selectedList.length === 0 && input?.error}
           {input.checkLabels &&
             input.checkLabels.map((label, idx) => (
               <CheckBox
@@ -118,12 +118,6 @@ RatingCard.propTypes = {
   config: PropTypes.object,
   onSubmit: PropTypes.func,
   t: PropTypes.func,
-};
-
-RatingCard.defaultProps = {
-  config: {},
-  onSubmit: undefined,
-  t: (value) => value,
 };
 
 export default RatingCard;

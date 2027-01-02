@@ -5,7 +5,7 @@ import Axios from "axios";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
-const ChallanSearchResults = ({ template, header, actionButtonLabel }) => {
+const ChallanSearchResults = ({ template = [], header, actionButtonLabel }) => {
   const { t } = useTranslation();
   const navigate = Digit.Hooks.useCustomNavigate();
   const { mobileNumber, challanNo, Servicecategory, tenantId } = Digit.Hooks.useQueryParams();

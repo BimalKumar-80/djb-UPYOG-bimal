@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import {
   Card,
   CardSubHeader,
-  CardSectionHeader,
   StatusTable,
   Row,
   SubmitBar,
@@ -115,6 +114,11 @@ const ApplicationDetails = (props) => {
     );
   }
 
+  // only what is known about the request; a section without any value is left out
+  const filledDetails = applicationDetails.applicationDetails
+    .map((detail) => ({ ...detail, values: detail?.values?.filter((item) => item?.value && item.value !== "N/A") }))
+    .filter((detail) => detail.values?.length > 0 || detail.Component);
+
   return (
     <React.Fragment>
       <div
@@ -150,20 +154,17 @@ const ApplicationDetails = (props) => {
         {/* Right Column: Application Details */}
         <div style={{ flex: "2 1 500px", minWidth: "300px" }}>
           <Card className="employeeCard-override">
-            {applicationDetails?.applicationDetails?.map((detail, index) => (
+            {filledDetails.map((detail, index) => (
               <React.Fragment key={index}>
                 <div style={{ lineHeight: "19px", maxWidth: "100%", minWidth: "280px" }}>
-                  {detail?.title?.trim() &&
-                    (index === 0 && !detail.asSectionHeader ? (
-                      <CardSubHeader style={{ marginBottom: "16px", fontSize: "24px" }}>{t(detail.title)}</CardSubHeader>
-                    ) : (
-                      <CardSectionHeader style={{ marginBottom: "16px", marginTop: "16px", fontSize: "24px" }}>
-                        {t(detail.title)}
-                        {detail?.Component ? <detail.Component /> : null}
-                      </CardSectionHeader>
-                    ))}
+                  {detail?.title?.trim() && (
+                    <CardSubHeader>
+                      {t(detail.title)}
+                      {detail?.Component ? <detail.Component /> : null}
+                    </CardSubHeader>
+                  )}
 
-                  <StatusTable style={{ position: "relative", marginTop: "19px" }}>
+                  <StatusTable>
                     {detail?.values?.map((value, valIndex) => {
                       if (value === null || value === undefined) return null;
                       if (value.map === true && value.value !== "N/A") {
@@ -215,9 +216,9 @@ const ApplicationDetails = (props) => {
 
             {applicationData?.pitDetail?.additionalDetails?.fileStoreId?.CITIZEN?.length ? (
               <div style={{ lineHeight: "19px", maxWidth: "100%", minWidth: "280px" }}>
-                <CardSectionHeader style={{ marginBottom: "16px", marginTop: "16px", fontSize: "24px" }}>
+                <CardSubHeader>
                   {t("ES_FSM_SUB_HEADING_CITIZEN_UPLOADS")}
-                </CardSectionHeader>
+                </CardSubHeader>
                 <ViewImages
                   fileStoreIds={applicationData?.pitDetail?.additionalDetails?.fileStoreId?.CITIZEN}
                   tenantId={state}
@@ -228,9 +229,9 @@ const ApplicationDetails = (props) => {
 
             {applicationData?.pitDetail?.additionalDetails?.fileStoreId?.FSM_DSO?.length ? (
               <div style={{ lineHeight: "19px", maxWidth: "100%", minWidth: "280px" }}>
-                <CardSectionHeader style={{ marginBottom: "16px", marginTop: "16px", fontSize: "24px" }}>
+                <CardSubHeader>
                   {t("ES_FSM_SUB_HEADING_DSO_UPLOADS")}
-                </CardSectionHeader>
+                </CardSubHeader>
                 <ViewImages
                   fileStoreIds={applicationData?.pitDetail?.additionalDetails?.fileStoreId?.FSM_DSO}
                   tenantId={tenantId}

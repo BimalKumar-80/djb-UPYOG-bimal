@@ -13,7 +13,7 @@ const Details = ({ label, name, onClick }) => {
   );
 };
 
-const DetailsCard = ({ data, serviceRequestIdKey, linkPrefix, handleSelect, selectedItems, keyForSelected, handleDetailCardClick, isTwoDynamicPrefix=false,getRedirectionLink ,handleClickEnabled =true}) => {
+const DetailsCard = ({ data = [], serviceRequestIdKey, linkPrefix, handleSelect, selectedItems, keyForSelected, handleDetailCardClick, isTwoDynamicPrefix=false,getRedirectionLink ,handleClickEnabled =true}) => {
   if (linkPrefix && serviceRequestIdKey) {
     return (
       <div>
@@ -78,10 +78,6 @@ const DetailsCard = ({ data, serviceRequestIdKey, linkPrefix, handleSelect, sele
 
 DetailsCard.propTypes = {
   data: PropTypes.array,
-};
-
-DetailsCard.defaultProps = {
-  data: [],
 };
 
 export default DetailsCard;

@@ -15,11 +15,11 @@ const ImageOrPDFIcon = ({source, index, last=false, onClick}) => {
   <img key={index} src={source} {...last ? {className:"last"} : {}} alt="issue thumbnail" onClick={() => onClick(source, index)}></img>
 }
 
-const DisplayPhotos = (props) => {
+const DisplayPhotos = ({ srcs = [], ...props }) => {
   return (
     <div className="photos-wrap">
-      {props.srcs.map((source, index) => {
-        return <ImageOrPDFIcon {...{source, index, ...props}} last={++index !== props.srcs.length ? false : true}/>
+      {srcs.map((source, index) => {
+        return <ImageOrPDFIcon {...{source, index, ...props}} last={++index !== srcs.length ? false : true}/>
       })}
     </div>
   );
@@ -34,10 +34,6 @@ DisplayPhotos.propTypes = {
    * optional click handler
    */
   onClick: PropTypes.func,
-};
-
-DisplayPhotos.defaultProps = {
-  srcs: [],
 };
 
 export default DisplayPhotos;

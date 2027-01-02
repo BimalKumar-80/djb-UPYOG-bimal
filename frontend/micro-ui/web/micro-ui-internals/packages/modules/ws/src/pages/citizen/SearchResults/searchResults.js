@@ -6,7 +6,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { stringReplaceAll } from "../../../utils/index";
 
-const ChallanSearchResults = ({ template, header, actionButtonLabel }) => {
+const ChallanSearchResults = ({ template = [], header, actionButtonLabel }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { mobileNumber, consumerNumber, oldconsumerNumber, tenantId, propertyId, locality, doorNumber, consumerName, PToffset } =

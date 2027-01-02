@@ -114,7 +114,7 @@ const translateDummy = (text) => {
   return text;
 };
 
-const Dropdown = (props) => {
+const Dropdown = ({ showArrow = true, ...props }) => {
   const [dropdownStatus, setDropdownStatus] = useState(false);
   const [selectedOption, setSelectedOption] = useState(props.selected ? props.selected : null);
   const [filterVal, setFilterVal] = useState("");
@@ -420,7 +420,7 @@ const Dropdown = (props) => {
     <div className={`employee-select-wrap ${props?.className ? props?.className : ""}`} style={{ ...props.style }} ref={triggerRef}>
       {hasCustomSelector && (
         <div
-          className={props.showArrow ? "cp flex-right column-gap-5" : "cp"}
+          className={showArrow ? "cp flex-right column-gap-5" : "cp"}
           onClick={dropdownSwitch}
           onKeyDown={onSelectorKeyDown}
           role="button"
@@ -430,7 +430,7 @@ const Dropdown = (props) => {
           aria-label={props.ariaLabel}
         >
           {props.customSelector}
-          {props.showArrow && <ArrowDown onClick={dropdownSwitch} className={props.disable ? "disabled" : ""} />}
+          {showArrow && <ArrowDown onClick={dropdownSwitch} className={props.disable ? "disabled" : ""} />}
         </div>
       )}
       {!hasCustomSelector && (
@@ -485,12 +485,6 @@ Dropdown.propTypes = {
   isSearchable: PropTypes.bool,
   searchPlaceholder: PropTypes.string,
   disableSort: PropTypes.bool,
-};
-
-Dropdown.defaultProps = {
-  customSelector: null,
-  showArrow: true,
-  isSearchable: true,
 };
 
 export default Dropdown;

@@ -6,7 +6,7 @@ import PropTypes from "prop-types";
 import CitizenInfoLabel  from "../atoms/CitizenInfoLabel";
 import { useTranslation } from "react-i18next";
 
-const ResponseComposer = ({ data, template, actionButtonLabel, onSubmit }) => {
+const ResponseComposer = ({ data = [], template = [], actionButtonLabel = "", onSubmit = () => {} }) => {
   const { t } = useTranslation();
   return (
     <div>
@@ -54,13 +54,6 @@ ResponseComposer.propTypes = {
   template: PropTypes.array,
   actionButtonLabel: PropTypes.string,
   onSubmit: PropTypes.func,
-};
-
-ResponseComposer.defaultProps = {
-  data: [],
-  template: [],
-  actionButtonLabel: "",
-  onSubmit: () => {},
 };
 
 export default ResponseComposer;

@@ -21,7 +21,7 @@ const ImageOrPDFIcon = ({source, index, last=false, onClick, selectedIndex, draw
   </div>
 }
 
-const DisplayPhotosnew = (props) => {
+const DisplayPhotosnew = ({ srcs = [], ...props }) => {
   const [selectedIndex, setSelectedIndex] = useState(null);
   const handleImageClick = (source, index) => {
     setSelectedIndex(index);
@@ -31,8 +31,8 @@ const DisplayPhotosnew = (props) => {
   };
   return (
     <div className="photos-wrap rc-display-photos-grid-container">
-      {props.srcs.thumbs.map((source, index) => {
-        return <ImageOrPDFIcon {...{source, index, ...props}} last={index === props.srcs.length - 1} selectedIndex={selectedIndex} onClick={handleImageClick} drawingNo={props.srcs.drawingNo[index]}/>   
+      {srcs.thumbs.map((source, index) => {
+        return <ImageOrPDFIcon {...{source, index, ...props}} last={index === srcs.length - 1} selectedIndex={selectedIndex} onClick={handleImageClick} drawingNo={srcs.drawingNo[index]}/>   
       })}
     </div>
   );
@@ -47,10 +47,6 @@ DisplayPhotosnew.propTypes = {
    * optional click handler
    */
   onClick: PropTypes.func,
-};
-
-DisplayPhotosnew.defaultProps = {
-  srcs: [],
 };
 
 export default DisplayPhotosnew;

@@ -4,7 +4,7 @@ import PropTypes from "prop-types";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
-const PropertySearchResults = ({ template, header, actionButtonLabel, isMutation, onSelect, config, clearParams = () => {} }) => {
+const PropertySearchResults = ({ template = [], header, actionButtonLabel, isMutation, onSelect, config, clearParams = () => {} }) => {
   const { t } = useTranslation();
   const modalRef = useRef();
   const { mobileNumber, propertyIds, oldPropertyIds, locality, city, doorNo, name, PToffset } = Digit.Hooks.useQueryParams();

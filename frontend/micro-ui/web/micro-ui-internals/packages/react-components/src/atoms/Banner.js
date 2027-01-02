@@ -38,8 +38,8 @@ const Error = (props) => {
   );
 };
 
-const Banner = (props) => {
-  return props.successful ? <Successful props={props} /> : <Error props={props} />;
+const Banner = ({ successful, ...props }) => {
+  return successful ? <Successful props={props} /> : <Error props={props} />;
 };
 
 Banner.propTypes = {
@@ -55,10 +55,6 @@ Banner.propTypes = {
    * If banner is successful, then show the complaint number
    */
   complaintNumber: PropTypes.any,
-};
-
-Banner.defaultProps = {
-  successful: true,
 };
 
 export default Banner;

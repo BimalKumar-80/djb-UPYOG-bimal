@@ -86,7 +86,7 @@ const translateDummy = (text) => {
   return text;
 };
 
-const CustomNameDropdown = (props) => {
+const CustomNameDropdown = ({ showArrow = true, ...props }) => {
   const user_type = Digit.SessionStorage.get("userType");
   const [dropdownStatus, setDropdownStatus] = useState(false);
   const [selectedOption, setSelectedOption] = useState(props.selected ? props.selected : null);
@@ -199,9 +199,9 @@ const CustomNameDropdown = (props) => {
       style={{ ...props.style }}
     >
       {hasCustomSelector && (
-        <div className={props.showArrow ? "cp flex-right column-gap-5" : "cp"} onClick={dropdownSwitch}>
+        <div className={showArrow ? "cp flex-right column-gap-5" : "cp"} onClick={dropdownSwitch}>
           {props.customSelector}
-          {props.showArrow && <ArrowDown onClick={dropdownSwitch} className={props.disable && "disabled"} />}
+          {showArrow && <ArrowDown onClick={dropdownSwitch} className={props.disable && "disabled"} />}
         </div>
       )}
       {!hasCustomSelector && (
@@ -349,11 +349,6 @@ CustomNameDropdown.propTypes = {
   optionKey: PropTypes.any,
   select: PropTypes.any,
   t: PropTypes.func,
-};
-
-CustomNameDropdown.defaultProps = {
-  customSelector: null,
-  showArrow: true,
 };
 
 export default CustomNameDropdown;

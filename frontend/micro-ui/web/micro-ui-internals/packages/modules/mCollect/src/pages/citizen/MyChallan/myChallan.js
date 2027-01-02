@@ -5,7 +5,7 @@ import Axios from "axios";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
-const MyChallanResult = ({ template, header, actionButtonLabel }) => {
+const MyChallanResult = ({ template = [], header, actionButtonLabel }) => {
   const { t } = useTranslation();
   const navigate = Digit.Hooks.useCustomNavigate();
   const filters = {};

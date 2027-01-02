@@ -17,8 +17,8 @@ import PropTypes from "prop-types";
     <Button label={t("Disabled")} onButtonClick={()=>{}} type="button" style={{ marginLeft: "10px" }} isDisabled={true} />
  */
 
-const Button = (props) => {
-  let className = props?.variation !== "primary" ? `jk-digit-secondary-btn` : `jk-digit-primary-btn`;
+const Button = ({ variation = "primary", ...props }) => {
+  let className = variation !== "primary" ? `jk-digit-secondary-btn` : `jk-digit-primary-btn`;
   return (
     <button
       className={`${className} ${(props?.className && props?.className) || ""} ${(props?.isDisabled && "jk-digit-disabled-btn") || ""}`}
@@ -65,12 +65,6 @@ Button.propTypes = {
    * Custom label style or h2 style
    */
   textStyles: PropTypes.object,
-};
-
-Button.defaultProps = {
-  label: "TEST",
-  variation: "primary",
-  onButtonClick: () => {},
 };
 
 export default Button;

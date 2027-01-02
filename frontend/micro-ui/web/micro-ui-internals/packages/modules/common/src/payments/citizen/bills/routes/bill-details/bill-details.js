@@ -345,11 +345,11 @@ const BillDetails = ({ paymentRules, businessService }) => {
           )}
           {businessService === "FSM.TRIP_CHARGES" ? (
             <div>
-              <KeyNote keyValue={t("ES_PAYMENT_DETAILS_TOTAL_AMOUNT")} note={application?.pdfData?.totalAmount} />
-              <KeyNote keyValue={t("ES_PAYMENT_DETAILS_ADV_AMOUNT")} note={application?.pdfData?.advanceAmount} />
+              <KeyNote keyValue={t("ES_PAYMENT_DETAILS_TOTAL_AMOUNT")} note={`₹ ${application?.pdfData?.totalAmount ?? 0}`} />
+              <KeyNote keyValue={t("ES_PAYMENT_DETAILS_ADV_AMOUNT")} note={`₹ ${application?.pdfData?.advanceAmount ?? 0}`} />
               {application?.pdfData?.applicationStatus !== "PENDING_APPL_FEE_PAYMENT_CITIZEN" ||
                 application?.pdfData?.applicationStatus !== "PENDING_APPL_FEE_PAYMENT" ? (
-                <KeyNote keyValue={t("FSM_DUE_AMOUNT_TO_BE_PAID")} note={application?.pdfData?.totalAmount - application?.pdfData?.advanceAmount} />
+                <KeyNote keyValue={t("FSM_DUE_AMOUNT_TO_BE_PAID")} note={`₹ ${application?.pdfData?.totalAmount - application?.pdfData?.advanceAmount || 0}`} />
               ) : null}
             </div>
           ) : (
