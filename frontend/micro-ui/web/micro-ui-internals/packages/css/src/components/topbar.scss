@@ -100,6 +100,8 @@
     flex-direction: column;
     justify-content: center;
     min-height: 44px;
+    /* The lines are centred, so they move down by half of this */
+    padding-top: 3px;
     padding-left: 13.8px;
     border-left: 1px solid #cbd5e1;
     line-height: 1.15;
@@ -177,6 +179,7 @@
 
     .topbar-brand__text {
       min-height: 0;
+      padding-top: 0;
       padding-left: 0;
       border-left: 0;
     }
