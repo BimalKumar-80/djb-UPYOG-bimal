@@ -12,12 +12,12 @@
 .module-nav__list {
   position: relative;
   display: flex;
-  gap: 2px;
+  gap: 4px;
   padding: 5px;
   overflow-x: auto;
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  border-radius: 14px;
+  border-radius: 999px;
   box-shadow: 0 2px 10px rgba(15, 42, 80, 0.06);
   scrollbar-width: none;
 
@@ -26,24 +26,26 @@
   }
 }
 
+/* One pill is on, the others are off */
 .module-nav__item {
   display: flex;
-  flex-shrink: 0;
+  flex: 1 0 auto;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  min-height: 44px;
-  padding: 5px 8px 5px 6px;
+  min-height: 42px;
+  padding: 0 11px;
   color: #3f4f66;
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.25;
   white-space: nowrap;
-  border-radius: 10px;
-  transition: background-color var(--motion-fast) var(--motion-ease);
+  border-radius: 999px;
+  transition: color var(--motion-fast) ease, background-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease;
 
   &:hover {
     color: #0b2e5b;
-    background: #f1f6fc;
+    background: #eaf3fd;
   }
 
   &:focus-visible {
@@ -52,26 +54,20 @@
   }
 
   &[aria-current] {
-    color: #0b2e5b;
-    font-weight: 700;
-    background: #e9f1fb;
+    color: #ffffff;
+    background: linear-gradient(120deg, #0b2e5b, #1f5fa8);
+    box-shadow: 0 4px 12px rgba(11, 46, 91, 0.28);
   }
 }
 
 .module-nav__icon {
   display: flex;
   flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
   color: theme(colors.primary.main);
-  background: #eef4fb;
-  border-radius: 8px;
 
   svg {
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
     fill: currentColor;
 
     path:not([fill="none"]) {
@@ -80,8 +76,7 @@
   }
 
   [aria-current] & {
-    color: #ffffff;
-    background: linear-gradient(135deg, theme(colors.primary.main), #0b2e5b);
+    color: inherit;
   }
 }
 
