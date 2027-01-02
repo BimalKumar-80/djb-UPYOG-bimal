@@ -9,10 +9,11 @@ import {
   DocumentIcon,
   HelpIcon,
   WhatsNewCard,
-  CHBIcon,
   PTIcon,
   CollectionIcon,
   CitizenTruck,
+  TankerIcon,
+  ArrowForward,
 } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -142,8 +143,8 @@ const Home = () => {
     },
     {
       name: t("WT_MODULE_NAME"),
-      description: t("Request water tanker services"),
-      Icon: <CHBIcon className="fill-path-primary-main" />,
+      description: t("Request a water tanker"),
+      Icon: <TankerIcon />,
       onClick: () => handleCardClick("/digit-ui/citizen/wt-home"),
     },
     {
@@ -156,7 +157,7 @@ const Home = () => {
     },
     {
       name: t("ACTION_TEST_WATER_AND_SEWERAGE"),
-      description: t("Apply for new water connection"),
+      description: t("Apply for a new water connection"),
       Icon: <DropIcon className="fill-path-primary-main" />,
       onClick: () => handleCardClick("/digit-ui/citizen/ws-home"),
     },
@@ -167,7 +168,7 @@ const Home = () => {
           : t("ES_TITLE_FAECAL_SLUDGE_MGMT") !== "ES_TITLE_FAECAL_SLUDGE_MGMT"
             ? t("ES_TITLE_FAECAL_SLUDGE_MGMT")
             : "Septic Tank Cleaning (FSM)",
-      description: t("CS_HOME_FSM_DESC") !== "CS_HOME_FSM_DESC" ? t("CS_HOME_FSM_DESC") : "Apply for septic tank desludging services",
+      description: t("CS_HOME_FSM_DESC") !== "CS_HOME_FSM_DESC" ? t("CS_HOME_FSM_DESC") : "Request septic tank cleaning",
       Icon: <CitizenTruck className="fill-path-primary-main" />,
       onClick: () => handleCardClick("/digit-ui/citizen/fsm-home"),
     },
@@ -175,7 +176,7 @@ const Home = () => {
       ? [
           {
             name: t("ACTION_VENDOR_MANAGEMENT"),
-            description: t("Apply for new water connection"),
+            description: t("Manage vendor services"),
             Icon: <VendorManagementIcon className="fill-path-primary-main" />,
             onClick: () => handleCardClick("/digit-ui/citizen/vendor"),
             isRoleCard: true,
@@ -233,7 +234,7 @@ const Home = () => {
       },
       {
         name: t(infoAndUpdatesObj?.props?.[3]?.label),
-        description: t("Get assistance and find answers to questions"),
+        description: t("Take part in surveys and share your opinion"),
         Icon: <HelpIcon className="fill-path-primary-main" />,
         onClick: () => handleCardClick(infoAndUpdatesObj?.props?.[3]?.navigationUrl),
       },
@@ -289,8 +290,9 @@ const Home = () => {
     const ticks = Array.from({ length: 60 }, (_, i) => i);
 
     return (
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", position: "relative", zIndex: 1 }}>
+      <div className="citizen-header-clock">
         <div
+          className="citizen-header-clock__dial"
           style={{
             width: "64px",
             height: "64px",
@@ -406,12 +408,12 @@ const Home = () => {
           {/* Blue Header Bar */}
           <div className="citizen-module-header">
             <div className="citizen-header-top-section">
-              <div style={{ position: "relative", zIndex: 1 }}>
+              <div className="citizen-header-text">
+                <p className="citizen-header-date">{getFormattedDate()}</p>
                 <p className="citizen-header-title">
-                  <span style={{ marginRight: "8px" }}>{greeting.emoji}</span>
-                  {t(greeting.text)}! {name}
+                  {t(greeting.text)}, {name} <span aria-hidden="true">{greeting.emoji}</span>
                 </p>
-                <p style={{ margin: 0, fontSize: "13px", color: "rgba(255,255,255,0.7)", marginTop: "5px" }}>{getFormattedDate()}</p>
+                <p className="citizen-header-subtitle">{t("CS_HOME_GREETING_SUBTITLE", "How can we help you today?")}</p>
               </div>
               <AnalogClock />
             </div>
@@ -426,12 +428,21 @@ const Home = () => {
                     className={`citizen-service-card ${opt.isHighlighted ? "citizen-service-card--highlighted" : ""}`}
                     key={`${prefix}-${idx}`}
                     onClick={opt.onClick}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        opt.onClick();
+                      }
+                    }}
                   >
                     <div className="citizen-service-card__icon">{opt.Icon}</div>
                     <div className="citizen-service-card__content">
                       <p className="citizen-service-card__label">{opt.name}</p>
                       <p className="citizen-service-card__description">{opt.description}</p>
                     </div>
+                    <ArrowForward className="citizen-service-card__arrow" />
                   </div>
                 ))}
               </div>
