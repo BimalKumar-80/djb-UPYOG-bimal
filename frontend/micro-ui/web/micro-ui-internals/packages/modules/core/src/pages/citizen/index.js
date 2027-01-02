@@ -9,7 +9,7 @@ import {
   AppContainer,
 } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
-import { Route, Routes, useNavigate } from "react-router-dom";
+import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import ErrorBoundary from "../../components/ErrorBoundaries";
 import { AppHome, processLinkData } from "../../components/Home";
 import TopBarSideBar from "../../components/TopBarSideBar";
@@ -37,6 +37,8 @@ import CreateAnonymousEDCR from "./Home/EDCR";
 import EDCRAcknowledgement from "./Home/EDCR/EDCRAcknowledgement";
 import { APPLICATION_PATH } from "./Home/EDCR/utils";
 import LogoutDialog from "../../components/Dialog/LogoutDialog";
+import AppFooter from "../../components/AppFooter";
+import useCompactView from "../../hooks/useCompactView";
 const sidebarHiddenFor = [
   "digit-ui/citizen/register",
   "digit-ui/citizen/register/name",
@@ -132,6 +134,7 @@ const Home = ({
   const { path } = Digit.Hooks.useModuleBasePath();
   sourceUrl = "https://s3.ap-south-1.amazonaws.com/egov-qa-assets";
   const navigate = useNavigate();
+  const location = useLocation();
   useEffect(() => {
     const userType = userDetails?.info?.type?.toUpperCase();
     if (userType === "EMPLOYEE") {
@@ -145,6 +148,9 @@ const Home = ({
   // let { data: newConfig } = Digit.Hooks.obps.SearchMdmsTypes.getFormConfig(stateId, []);
   // newConfig = newConfig?.EdcrConfig ? newConfig?.EdcrConfig : newConfigEDCR;
 
+  const isCompact = useCompactView(mobileView);
+  /* These pages scroll as a whole, so their footer comes at the end of the page */
+  const hasPageFooter = /^\/digit-ui\/citizen\/?$|-home\/?$/.test(location.pathname);
   const hideSidebar = sidebarHiddenFor.some((e) => window.location.href.includes(e));
 
   // Patch modules to include modules from linkData that might be missing from initData.modules
@@ -295,6 +301,7 @@ const Home = ({
                     </div>
                   )}
                   <StaticDynamicCard moduleCode={code?.toUpperCase()} />
+                  <AppFooter variant="page" />
                 </div>
               </AppContainer>
             </div>
@@ -333,15 +340,14 @@ const Home = ({
         mobileView={mobileView}
         handleUserDropdownSelection={handleUserDropdownSelection}
         logoUrl={logoUrl}
-        showSidebar={mobileView}
         linkData={linkData}
         islinkDataLoading={islinkDataLoading}
       />
 
-      <div className={`main ${hideSidebar ? "fullWidth" : "center-container"} citizen-home-container`}>
+      <div className={`main ${hideSidebar ? "fullWidth" : "center-container"} citizen-home-container ${hasPageFooter ? "has-page-footer" : ""}`}>
         <div className="employee-app-wrapper">
           <div style={{ display: "flex", width: "100vw", height: "100%" }}>
-            {hideSidebar ? null : (
+            {hideSidebar || isCompact ? null : (
               <div className="collapsible-sidebar-container">
                 <StaticCitizenSideBar linkData={linkData} islinkDataLoading={islinkDataLoading} logout={handleLogout} />
               </div>
@@ -427,43 +433,7 @@ const Home = ({
             </ErrorBoundary>
           </div>
         </div>
-        <div
-          style={{
-            width: "100%",
-            height: "30px",
-            position: "fixed",
-            bottom: 0,
-            backgroundColor: "#FFF",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: "100000",
-          }}
-        >
-          <div style={{ display: "flex", justifyContent: "center", color: "black", opacity: "0.5" }}>
-            <span
-              className="upyog-copyright-footer"
-              style={{ cursor: "pointer", fontSize: window.Digit.Utils.browser.isMobile() ? "12px" : "14px", fontWeight: "600" }}
-              onClick={() => {
-                window.open("https://delhijalboard.delhi.gov.in/", "_blank").focus();
-              }}
-            >
-              Copyright © 2026 Delhi Jal Board
-            </span>
-            <span className="upyog-copyright-footer" style={{ margin: "0 10px", fontSize: window.Digit.Utils.browser.isMobile() ? "12px" : "14px" }}>
-              |
-            </span>
-            <span
-              className="upyog-copyright-footer"
-              style={{ cursor: "pointer", fontSize: window.Digit.Utils.browser.isMobile() ? "12px" : "14px", fontWeight: "600" }}
-              onClick={() => {
-                window.open("https://nitcon.org/", "_blank").focus();
-              }}
-            >
-              Designed & Developed By NITCON Ltd
-            </span>
-          </div>
-        </div>
+        {!hasPageFooter && <AppFooter />}
       </div>
 
       {showDialog && <LogoutDialog onSelect={handleOnSubmit} onCancel={handleOnCancel} onDismiss={handleOnCancel} />}

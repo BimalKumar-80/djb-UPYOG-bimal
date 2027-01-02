@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { DJB_LOGO } from "../../config/brandImages";
 import { useNavigate } from "react-router-dom";
 import headerConfig from "./configs/headerConfig";
 import ChangeLanguage from "../../components/ChangeLanguage";
@@ -281,7 +282,7 @@ const HeaderBar = ({ logoUrl, stateInfo }) => {
       <div className="upyog-header">
         <div className="branding" onClick={() => { setMobileMenuOpen(false); window.location.href = "/digit-ui/home"; }} style={{ cursor: "pointer" }}>
           <div className="brand-mark">
-            <img src="https://objectstorage.ap-mumbai-1.oraclecloud.com/n/bmycsh2g2wu7/b/DJB-EDP-LZ-UPYOG-DEV-ASSET-BUCKET-BOM/o/djb_logo.png" alt="DJB Logo" />
+            <img src={DJB_LOGO} alt="DJB Logo" />
           </div>
           <div className="btx">
             <h1 className="brand-title">Delhi Jal Board</h1>

@@ -1799,6 +1799,17 @@ const SurveyIconSolid = () => (
   </svg>
 );
 
+const SepticTankIcon = ({ className }) => (
+  <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path
+      fill="#1f5fa8"
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M9 2h6v2h-1v3h6a1 1 0 0 1 1 1v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a1 1 0 0 1 1-1h6V4H9V2zM5.5 11.5v2c1.6 0 1.6 1 3.25 1s1.6-1 3.25-1 1.6 1 3.25 1 1.6-1 3.25-1v-2c-1.6 0-1.6 1-3.25 1s-1.6-1-3.25-1-1.6 1-3.25 1-1.6-1-3.25-1z"
+    />
+  </svg>
+);
+
 const TankerIcon = () => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
     <defs>
@@ -2389,6 +2400,7 @@ export {
   ForwardIcon,
   FSMIcon,
   FsmIconComp,
+  SepticTankIcon,
   GalleryIcon,
   GenericFileIcon,
   GetApp,

@@ -166,9 +166,8 @@ html[data-theme="dark"] svg,
 html[data-theme="dark"] canvas,
 html[data-theme="dark"] iframe,
 html[data-theme="dark"] .brand-mark,
-html[data-theme="dark"] .user-profile-avatar,
-html[data-theme="dark"] .spect-icon,
-html[data-theme="dark"] .state {
+html[data-theme="dark"] .topbar-profile-avatar,
+html[data-theme="dark"] .profile-photo--initial {
   filter: invert(1) hue-rotate(180deg);
 }
 

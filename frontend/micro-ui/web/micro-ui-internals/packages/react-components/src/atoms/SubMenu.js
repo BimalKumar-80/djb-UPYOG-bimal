@@ -61,7 +61,14 @@ const SubMenu = ({ item, t, isEmployee }) => {
   return (
     <React.Fragment>
       <div className="submenu-container">
-        <div onClick={item.links && showSubnav} className={`sidebar-link ${subnav === true ? "active" : ""}`}>
+        <div
+          onClick={item.links && showSubnav}
+          onKeyDown={(e) => e.key === "Enter" && item.links && showSubnav()}
+          role="button"
+          tabIndex={0}
+          aria-expanded={subnav}
+          className={`sidebar-link ${subnav === true ? "active" : ""}`}
+        >
           <div className="actions">
             {isEmployee ? leftIconEmployee : leftIconCitizen}
             <span>{isEmployee ? item.moduleName : t(Digit.Utils.locale.getTransformedLocale(`ACTION_TEST_${item.moduleName}`))}</span>

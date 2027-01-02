@@ -1,23 +1,18 @@
 import React, { useEffect, useState, Fragment } from "react";
 import {
   Loader,
-  ComplaintIcon,
-  DropIcon,
-  VendorManagementIcon,
   HomeIcon,
   Calender,
   DocumentIcon,
   HelpIcon,
   WhatsNewCard,
-  PTIcon,
-  CollectionIcon,
-  CitizenTruck,
-  TankerIcon,
   ArrowForward,
 } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useLocation } from "react-router-dom";
 import ChatBot from "./ChatBot";
+import AppFooter from "../../../components/AppFooter";
+import { getCitizenServices, getComplaintService } from "../../../config/citizenServices";
 
 const Home = () => {
   const navigate = useNavigate();
@@ -134,6 +129,8 @@ const Home = () => {
     }
   };
 
+  const toCard = ({ link, ...card }) => ({ ...card, onClick: () => handleCardClick(link) });
+
   const citizenServiceOptions = [
     {
       name: t(infoAndUpdatesObj?.props?.[0]?.label),
@@ -141,60 +138,7 @@ const Home = () => {
       Icon: <HomeIcon className="fill-path-primary-main" width="40" height="40" />,
       onClick: () => handleCardClick(infoAndUpdatesObj?.props?.[0]?.navigationUrl),
     },
-    {
-      name: t("WT_MODULE_NAME"),
-      description: t("Request a water tanker"),
-      Icon: <TankerIcon />,
-      onClick: () => handleCardClick("/digit-ui/citizen/wt-home"),
-    },
-    {
-      name: t("EKYC_MODULE_NAME"),
-      description: t("Verify your identity and connection details"),
-      Icon: <DocumentIcon className="fill-path-primary-main" />,
-      onClick: () => handleCardClick("/digit-ui/citizen/ekyc"),
-      // isHighlighted: isEkycRoleUser,
-      isRoleCard: true,
-    },
-    {
-      name: t("ACTION_TEST_WATER_AND_SEWERAGE"),
-      description: t("Apply for a new water connection"),
-      Icon: <DropIcon className="fill-path-primary-main" />,
-      onClick: () => handleCardClick("/digit-ui/citizen/ws-home"),
-    },
-    {
-      name:
-        t("CS_HOME_FSM_SERVICES") !== "CS_HOME_FSM_SERVICES"
-          ? t("CS_HOME_FSM_SERVICES")
-          : t("ES_TITLE_FAECAL_SLUDGE_MGMT") !== "ES_TITLE_FAECAL_SLUDGE_MGMT"
-            ? t("ES_TITLE_FAECAL_SLUDGE_MGMT")
-            : "Septic Tank Cleaning (FSM)",
-      description: t("CS_HOME_FSM_DESC") !== "CS_HOME_FSM_DESC" ? t("CS_HOME_FSM_DESC") : "Request septic tank cleaning",
-      Icon: <CitizenTruck className="fill-path-primary-main" />,
-      onClick: () => handleCardClick("/digit-ui/citizen/fsm-home"),
-    },
-    ...(Digit.UserService.hasAccess(["WT_VENDOR", "EKYC_VENDOR", "EKYC_SUPERVISOR"])
-      ? [
-          {
-            name: t("ACTION_VENDOR_MANAGEMENT"),
-            description: t("Manage vendor services"),
-            Icon: <VendorManagementIcon className="fill-path-primary-main" />,
-            onClick: () => handleCardClick("/digit-ui/citizen/vendor"),
-            isRoleCard: true,
-          },
-        ]
-      : []),
-    {
-      name: t("ACTION_TEST_COMMON_PROPERTY_TAX"),
-      description: t("Search and pay property tax"),
-      Icon: <PTIcon className="fill-path-primary-main" />,
-      onClick: () => handleCardClick("/digit-ui/citizen/commonpt-home"),
-    },
-    {
-      name: t("ACTION_TEST_BILLGENIE"),
-      description: t("Search and pay your bills"),
-      Icon: <CollectionIcon className="fill-path-primary-main" />,
-      onClick: () => handleCardClick("/digit-ui/citizen/bills-home"),
-    },
+    ...getCitizenServices(t).map(toCard),
   ];
 
   const allCitizenServicesProps = {
@@ -214,12 +158,7 @@ const Home = () => {
       onClick: () => handleCardClick(infoAndUpdatesObj?.sideOption?.navigationUrl),
     },
     options: [
-      {
-        name: t(citizenServicesObj?.props?.[0]?.label),
-        description: t("File and track your grievances and complaints"),
-        Icon: <ComplaintIcon className="fill-path-primary-main" width="40" height="40" />,
-        onClick: () => handleCardClick(citizenServicesObj?.props?.[0]?.navigationUrl),
-      },
+      toCard(getComplaintService(t, uiHomePage)),
       {
         name: t(infoAndUpdatesObj?.props?.[1]?.label),
         description: t("View events, holidays, and important dates"),
@@ -485,6 +424,7 @@ const Home = () => {
         ) : null}
         <ChatBot />
       </div>
+      <AppFooter variant="page" />
     </div>
   );
 };

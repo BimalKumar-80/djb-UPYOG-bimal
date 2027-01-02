@@ -76,6 +76,8 @@ const NavBar = ({ open, toggleSidebar, profileItem, menuItems, onClose, Footer, 
     document.getElementById("sideBarMenu").scrollTo(0, 0);
   }
 
+  const isCurrent = (item) => (item.isActive === undefined ? pathname === item.link : item.isActive);
+
   const MenuItem = ({ item }) => {
     let itemComponent;
     if (item.type === "component") {
@@ -84,9 +86,14 @@ const NavBar = ({ open, toggleSidebar, profileItem, menuItems, onClose, Footer, 
       itemComponent = item.text;
     }
     const leftIconArray = item.icon || item.icon?.type?.name;
-    const leftIcon = leftIconArray ? IconsObject[leftIconArray] : IconsObject.BillsIcon;
+    const namedIcon = leftIconArray ? IconsObject[leftIconArray] : IconsObject.BillsIcon;
+    const leftIcon = React.isValidElement(item.icon) ? item.icon : namedIcon;
+    const onClick = item.populators?.onClick;
+    /* Items that run an action instead of opening a link must work from the keyboard too */
+    const actionProps =
+      onClick && !item.link ? { role: "button", tabIndex: 0, onKeyDown: (e) => e.key === "Enter" && onClick(e) } : {};
     const Item = () => (
-      <span className="menu-item" {...item.populators}>
+      <span className="menu-item" {...item.populators} {...actionProps}>
         {leftIcon}
         <div className="menu-label">{itemComponent}</div>
       </span>
@@ -109,7 +116,7 @@ const NavBar = ({ open, toggleSidebar, profileItem, menuItems, onClose, Footer, 
         );
       }
       return (
-        <Link to={item.link}>
+        <Link to={item.link} onClick={onClose} aria-current={isCurrent(item) ? "page" : undefined}>
           <Item />
         </Link>
       );
@@ -147,45 +154,13 @@ const NavBar = ({ open, toggleSidebar, profileItem, menuItems, onClose, Footer, 
   return (
     <React.Fragment>
       <div>
-        <div
-          style={{
-            position: "fixed",
-            height: "100%",
-            width: "100%",
-            top: "0px",
-            left: `${open ? "0px" : "-100%"}`,
-            opacity: "1",
-            backgroundColor: "rgba(0, 0, 0, 0.54)",
-            willChange: "opacity",
-            transform: "translateZ(0px)",
-            transition: "left 0ms cubic-bezier(0.23, 1, 0.32, 1) 0ms, opacity 400ms cubic-bezier(0.23, 1, 0.32, 1) 0ms",
-            zIndex: "1200",
-            pointerzevents: "auto",
-          }}
-        ></div>
-        <div
-          ref={node}
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            marginTop: "56px",
-            height: "calc(100vh - 56px)",
-            position: "fixed",
-            top: 0,
-            left: 0,
-            transition: "transform 0.3s ease-in-out",
-            background: "#fff",
-            zIndex: "1999",
-            width: "280px",
-            transform: `${open ? "translateX(0)" : "translateX(-450px)"}`,
-            boxShadow: "rgb(0 0 0 / 16%) 8px 0px 16px",
-          }}
-        >
+        <div className={`menu-drawer-backdrop ${open ? "menu-drawer-backdrop--open" : ""}`}></div>
+        <div ref={node} className={`menu-drawer ${open ? "menu-drawer--open" : ""}`} aria-hidden={!open}>
           {profileItem}
           <div className="drawer-list" id="sideBarMenu">
             {isEmployee ? renderSearch() : null}
             {menuItems?.map((item, index) => (
-              <div className={`sidebar-list ${pathname === item.link ? "active" : ""}`} key={index}>
+              <div className={`sidebar-list ${isCurrent(item) ? "active" : ""}`} key={index}>
                 <MenuItem item={item} />
               </div>
             ))}

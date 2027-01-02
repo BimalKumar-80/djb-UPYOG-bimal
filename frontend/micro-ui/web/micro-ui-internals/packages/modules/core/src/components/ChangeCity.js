@@ -66,7 +66,7 @@ const ChangeCity = (prop) => {
         freeze={true}
         showArrow={false}
         customSelector={
-          <div className="topbar-item-wrapper">
+          <div className="topbar-control">
             <span className="city-label">{prop?.t(`TENANT_TENANTS_DL_DJB`)}</span>
             <ArrowDown className="chevron-icon" />
           </div>

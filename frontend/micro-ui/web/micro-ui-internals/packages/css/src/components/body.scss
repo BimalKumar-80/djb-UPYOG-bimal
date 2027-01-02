@@ -825,15 +825,3 @@ body {
     opacity: 1;
   }
 }
-
-/* Keep the fixed footer on one line on phones */
-@media (max-width: 640px) {
-  .upyog-copyright-footer {
-    font-size: clamp(8px, 2.45vw, 12px) !important;
-    white-space: nowrap;
-
-    &:nth-child(2) {
-      margin: 0 6px !important;
-    }
-  }
-}

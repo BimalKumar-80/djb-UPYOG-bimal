@@ -350,6 +350,26 @@ const Dropdown = (props) => {
     [filteredOption, onSelect]
   );
 
+  /* A custom trigger has no text box, so it handles the keys itself */
+  const onSelectorKeyDown = (event) => {
+    if (props.disable) return;
+    const total = filteredOption.length;
+    if (event.key === "Escape") {
+      setDropdownStatus(false);
+    } else if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      if (!dropdownStatus) openDropdown();
+      else if (total) {
+        selectOption(optionIndex);
+        setDropdownStatus(false);
+      }
+    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      if (!dropdownStatus) openDropdown();
+      else if (total) setOptionIndex((prev) => (prev + (event.key === "ArrowDown" ? 1 : -1) + total) % total);
+    }
+  };
+
   const dropdownContent = (
     <div
       className={`options-card ${openUpward ? "open-up" : ""}`}
@@ -399,7 +419,16 @@ const Dropdown = (props) => {
   return (
     <div className={`employee-select-wrap ${props?.className ? props?.className : ""}`} style={{ ...props.style }} ref={triggerRef}>
       {hasCustomSelector && (
-        <div className={props.showArrow ? "cp flex-right column-gap-5" : "cp"} onClick={dropdownSwitch}>
+        <div
+          className={props.showArrow ? "cp flex-right column-gap-5" : "cp"}
+          onClick={dropdownSwitch}
+          onKeyDown={onSelectorKeyDown}
+          role="button"
+          tabIndex={props.disable ? -1 : 0}
+          aria-haspopup="listbox"
+          aria-expanded={dropdownStatus}
+          aria-label={props.ariaLabel}
+        >
           {props.customSelector}
           {props.showArrow && <ArrowDown onClick={dropdownSwitch} className={props.disable ? "disabled" : ""} />}
         </div>

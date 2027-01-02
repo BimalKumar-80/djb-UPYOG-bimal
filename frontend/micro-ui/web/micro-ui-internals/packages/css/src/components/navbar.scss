@@ -343,3 +343,138 @@
     @apply mr-sm;
   }
 }
+
+/* Menu opened from the header button on phones: above the page tabs, below the header */
+.menu-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000000;
+  background: rgba(11, 46, 91, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-base) var(--motion-ease);
+}
+
+.menu-drawer-backdrop--open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.menu-drawer {
+  position: fixed;
+  top: 72px;
+  bottom: 0;
+  left: 0;
+  z-index: 1000001;
+  display: flex;
+  flex-direction: column;
+  width: min(300px, 84vw);
+  background: theme(colors.white);
+  box-shadow: 8px 0 24px rgba(11, 46, 91, 0.18);
+  transform: translateX(-105%);
+  visibility: hidden;
+  transition: transform var(--motion-base) var(--motion-ease), visibility 0s linear 0.3s;
+
+  @media (max-width: 780px) {
+    top: 60px;
+  }
+
+  .profile-section {
+    flex-shrink: 0;
+    padding-top: 16px;
+  }
+
+  .profile-photo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 8px;
+    object-fit: cover;
+    border-radius: 50%;
+  }
+
+  .profile-photo--initial {
+    color: theme(colors.white);
+    font-size: 1.75rem;
+    font-weight: 700;
+    background: theme(colors.primary.main);
+  }
+
+  .drawer-list {
+    flex: 1;
+    min-height: 0;
+    padding-top: 8px !important;
+  }
+
+  .sidebar-list {
+    padding: 0 8px;
+  }
+
+  .sidebar-list.active {
+    border-left: none;
+
+    .menu-item {
+      background: #e6effa;
+      box-shadow: inset 3px 0 0 theme(colors.primary.main);
+    }
+  }
+
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 46px;
+    padding: 0 12px;
+    color: #475569;
+    line-height: 1.3;
+    border-radius: 10px;
+
+    .icon {
+      float: none;
+      margin: 0;
+      color: inherit;
+    }
+
+    .icon + .menu-label {
+      margin-left: 0;
+    }
+  }
+
+  .sidebar-list.active .menu-item {
+    color: theme(colors.primary.main);
+  }
+
+  .submenu-container {
+    margin: 0;
+    overflow: visible;
+  }
+
+  .submenu-container .sidebar-link {
+    min-height: 46px;
+    padding: 0 12px !important;
+    border-radius: 10px;
+  }
+
+  .submenu-container .actions {
+    flex: 1;
+    gap: 14px;
+    color: #475569;
+
+    span,
+    input {
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      color: inherit;
+      line-height: 1.3;
+    }
+  }
+}
+
+.menu-drawer--open {
+  transform: none;
+  visibility: visible;
+  transition: transform var(--motion-base) var(--motion-ease), visibility 0s;
+}

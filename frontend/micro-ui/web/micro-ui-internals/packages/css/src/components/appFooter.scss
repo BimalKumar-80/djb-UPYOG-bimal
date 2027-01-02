@@ -1,0 +1,84 @@
+.app-footer {
+  color: #475569;
+  background: theme(colors.white);
+  border-top: 1px solid #e2e8f0;
+
+  a {
+    color: inherit;
+    border-radius: 4px;
+
+    &:hover {
+      color: theme(colors.primary.main);
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 2px solid theme(colors.primary.main);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.app-footer__credits {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 20px;
+}
+
+/* Thin line under forms and lists; action bars rest on it */
+.app-footer--bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 30px;
+  font-size: 0.75rem;
+
+  @media (max-width: 480px) {
+    font-size: clamp(0.625rem, 2.9vw, 0.75rem);
+
+    .app-footer__credits {
+      flex-wrap: nowrap;
+      gap: 10px;
+      white-space: nowrap;
+    }
+  }
+}
+
+/* Full footer at the end of the home and service pages */
+.app-footer--page {
+  margin-top: 32px;
+  padding: 16px 24px;
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.app-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 24px;
+  margin-bottom: 8px;
+  font-weight: 600;
+
+  strong {
+    color: theme(colors.primary.main);
+    font-size: 1rem;
+  }
+}
+
+/* No thin line on these pages, so the content may use the whole height */
+.has-page-footer .employee-app-wrapper {
+  height: calc(100vh - 72px);
+
+  @media (max-width: 780px) {
+    height: calc(100vh - 60px);
+  }
+}

@@ -63,18 +63,14 @@ const AccessibilityWidget = () => {
   return (
     <div className="accessibility-dropdown-wrapper" ref={dropdownRef} style={{ position: "relative" }}>
       <button 
-        className="accessibility-dropdown-trigger" 
+        className="accessibility-dropdown-trigger topbar-control"
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
         aria-label="Accessibility options"
-        style={{
-          display: "flex", alignItems: "center", gap: "6px",
-          background: "transparent", border: "1px solid #e5e7eb", borderRadius: "20px", 
-          padding: "4px 10px", cursor: "pointer", color: "#374151"
-        }}
+        title="Accessibility"
       >
         <AccessibilityIcon />
-        <span style={{ fontSize: "12px", fontWeight: "600" }}>Accessibility</span>
+        <span className="topbar-control__label">Accessibility</span>
       </button>
 
       {isOpen && (

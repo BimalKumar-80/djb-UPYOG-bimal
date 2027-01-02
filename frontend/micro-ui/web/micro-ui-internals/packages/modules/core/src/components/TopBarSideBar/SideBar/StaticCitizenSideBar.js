@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import {
   HomeIcon,
   EditPencilIcon,
@@ -21,76 +21,16 @@ import {
   LoginIcon,
   CHBIcon,
   LocationIcon,
-  GridIcon,
   CollapseIcon,
 } from "@djb25/digit-ui-react-components";
-import { Link, useLocation } from "react-router-dom";
-import SideBarMenu from "../../../config/sidebar-menu";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
-import ChangeCity from "../../ChangeCity";
+import SideBarMenu from "../../../config/sidebar-menu";
+import { isCurrentItem, withCitizenServices } from "../../../config/citizenMenu";
 import { APPLICATION_PATH } from "../../../pages/citizen/Home/EDCR/utils";
 
-const defaultImage =
-  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAO4AAADUCAMAAACs0e/bAAAAM1BMVEXK0eL" +
-  "/" +
-  "/" +
-  "/" +
-  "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";
-/* 
-Feature :: Citizen Webview sidebar
-*/
+const MENU_OPEN_KEY = "CITIZEN.SIDE_MENU_OPEN";
 
-// static side bar shows user profile and menu items and redirects to the user profile on click
-const Profile = ({ info, stateName, t }) => {
-  const navigate = useNavigate();
-
-  const redirectToProfile = () => {
-    navigate(`${APPLICATION_PATH}/citizen/user/profile`);
-  };
-  return (
-    <div className="profile-section">
-      <div
-        className="imageloader imageloader-loaded"
-        onClick={redirectToProfile} // Redirects to the profile page when clicked
-        style={{ cursor: "pointer" }}
-      >
-        <img className="img-responsive img-circle img-Profile" src={info?.photo ? info?.photo : defaultImage} alt="" />
-      </div>
-      <div id="profile-location" className="label-container loc-Profile" onClick={redirectToProfile} style={{ cursor: "pointer" }}>
-        <div className="label-text"> {info?.name} </div>
-      </div>
-      <div id="profile-location" className="label-container loc-Profile" onClick={redirectToProfile} style={{ cursor: "pointer" }}>
-        <div className="label-text"> {info?.mobileNumber} </div>
-      </div>
-      {info?.emailId && (
-        <div id="profile-emailid" className="label-container loc-Profile" onClick={redirectToProfile} style={{ cursor: "pointer" }}>
-          <div className="label-text"> {info.emailId} </div>
-        </div>
-      )}
-      <div className="profile-divider"></div>
-      {window.location.href.includes("/employee") &&
-        !window.location.href.includes("/user/login") &&
-        !window.location.href.includes("employee/user/language-selection") && <ChangeCity t={t} mobileView={true} />}
-    </div>
-  );
-};
 const IconsObject = {
   CommonPTIcon: <PTIcon className="icon" />,
   OBPSIcon: <OBPSIcon className="icon" />,
@@ -113,196 +53,112 @@ const IconsObject = {
   AddressBookIcon: <AddressBookIcon className="icon" />,
   LocationIcon: <LocationIcon className="icon" />,
 };
+
+const getIcon = (icon) => (React.isValidElement(icon) ? icon : IconsObject[icon] || IconsObject.BillsIcon);
+
+const MenuItem = ({ item, isActive, isCollapsed }) => {
+  const label = typeof item.text === "string" ? item.text : item.label;
+  const itemProps = {
+    className: `menu-item ${isActive ? "menu-item--active" : ""}`,
+    title: isCollapsed ? label : undefined,
+    "aria-label": label,
+    "aria-current": isActive ? "page" : undefined,
+  };
+  const content = (
+    <React.Fragment>
+      <span className="menu-icon">{getIcon(item.icon)}</span>
+      <span className="menu-label">{item.text}</span>
+    </React.Fragment>
+  );
+
+  if (item.type === "link") {
+    return (
+      <Link to={item.link} {...itemProps}>
+        {content}
+      </Link>
+    );
+  }
+  if (item.link) {
+    return (
+      <a href={item.link} {...itemProps}>
+        {content}
+      </a>
+    );
+  }
+  return (
+    <button type="button" onClick={item.populators?.onClick} {...itemProps}>
+      {content}
+    </button>
+  );
+};
+
+/* Citizen side menu on tablets and desktops; phones use the drawer opened from the header */
 const StaticCitizenSideBar = ({ linkData, islinkDataLoading, logout }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const location = useLocation();
-  const { pathname } = location;
+  const { pathname } = useLocation();
   const { data: storeData, isFetched } = Digit.Hooks.useStore.getInitData();
-  const { stateInfo } = storeData || {};
   const user = Digit.UserService.getUser();
-  const [isCollapsed, setIsCollapsed] = useState(true);
-  const [isMobileOpen, setIsMobileOpen] = useState(false);
-
-  useEffect(() => {
-    setIsMobileOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      const sidebar = document.getElementById("citizen-static-sidebar-id");
-      const toggleBtn = document.getElementById("citizen-mobile-toggle");
-      if (isMobileOpen && sidebar && !sidebar.contains(event.target) && toggleBtn && !toggleBtn.contains(event.target)) {
-        setIsMobileOpen(false);
-      }
-    };
-    if (isMobileOpen) document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [isMobileOpen]);
+  const [isCollapsed, setIsCollapsed] = useState(() => !Digit.SessionStorage.get(MENU_OPEN_KEY));
 
   if (islinkDataLoading || !isFetched) {
     return <Loader />;
   }
 
-  const redirectToLoginPage = () => {
-    // localStorage.clear();
-    // sessionStorage.clear();
-    navigate(`${APPLICATION_PATH}/citizen/login`);
+  const goTo = (path) => () => navigate(`${APPLICATION_PATH}/citizen/${path}`);
+  const toggleMenu = () => {
+    Digit.SessionStorage.set(MENU_OPEN_KEY, isCollapsed);
+    setIsCollapsed(!isCollapsed);
   };
-  // Function to redirect the user to the EDCR scrutiny page
-  const redirectToScrutinyPage = () => {
-    // localStorage.clear();
-    // sessionStorage.clear();
-    navigate(`${APPLICATION_PATH}/citizen/core/edcr/scrutiny`);
-  };
-  const redirectToRegisterPage = () => {
-    navigate(`${APPLICATION_PATH}/citizen/register/mobile-number`);
-  };
-  const showProfilePage = () => {
-    navigate(`${APPLICATION_PATH}/citizen/user/profile`);
-  };
+
   const tenantId = Digit.ULBService.getCitizenCurrentTenant();
-  const filteredTenantContact = storeData?.tenants?.filter((e) => e.code === tenantId)[0]?.contactNumber || storeData?.tenants?.[0]?.contactNumber;
+  const helpline = (storeData?.tenants?.find((tenant) => tenant.code === tenantId) || storeData?.tenants?.[0])?.contactNumber;
 
-  let menuItems = [...SideBarMenu(t, showProfilePage, redirectToLoginPage, redirectToRegisterPage, redirectToScrutinyPage, storeData, tenantId)];
+  const isLoggedIn = user && window.keycloak?.authenticated;
+  const hiddenItems = ["LANGUAGE", "Helpline", ...(isLoggedIn ? ["LOGIN", "REGISTER"] : [])];
+  const baseItems = SideBarMenu(t, undefined, goTo("login"), goTo("register/mobile-number")).filter((item) => !hiddenItems.includes(item.element));
 
-  menuItems = menuItems.filter((item) => item.element !== "LANGUAGE");
-
-  const MenuItem = ({ item }) => {
-    const leftIconArray = item?.icon || item.icon?.type?.name;
-    const leftIcon = leftIconArray ? IconsObject[leftIconArray] : IconsObject.BillsIcon;
-    let itemComponent;
-    if (item.type === "component") {
-      itemComponent = item.action;
-    } else {
-      itemComponent = item.text;
-    }
-    const Item = () => (
-      <span className="menu-item" {...item.populators}>
-        {leftIcon}
-        <div className="menu-label">{itemComponent}</div>
-      </span>
-    );
-    if (item.type === "external-link") {
-      return (
-        <a href={item.link}>
-          <Item />
-        </a>
-      );
-    }
-    if (item.type === "link") {
-      return (
-        <Link to={item?.link}>
-          <Item />
-        </Link>
-      );
-    }
-
-    return <Item />;
+  const menuItems = withCitizenServices({ t, menuItems: baseItems, linkData, uiHomePage: storeData?.uiHomePage });
+  const accountItems = isLoggedIn
+    ? [
+        { type: "link", text: t("EDIT_PROFILE"), icon: "EditPencilIcon", link: `${APPLICATION_PATH}/citizen/user/profile` },
+        { text: t("CORE_COMMON_LOGOUT"), icon: "LogoutIcon", populators: { onClick: logout } },
+      ]
+    : [];
+  const helplineItem = {
+    type: "external-link",
+    link: `tel:${helpline}`,
+    label: `${t("CS_COMMON_HELPLINE")} ${helpline}`,
+    icon: "Phone",
+    text: (
+      <React.Fragment>
+        <span className="menu-helpline__title">{t("CS_COMMON_HELPLINE")}</span>
+        <span className="menu-helpline__number">{helpline}</span>
+      </React.Fragment>
+    ),
   };
-  let profileItem;
-  const kc = window.keycloak;
 
-  if (isFetched && user && kc.authenticated) {
-    profileItem = <Profile info={user?.info} stateName={stateInfo?.name} t={t} />;
-    menuItems = menuItems.filter((item) => item?.id !== "login-btn" && item?.id !== "register-btn" && item?.id !== "help-line");
-    menuItems = [
-      ...menuItems,
-      {
-        text: t("EDIT_PROFILE"),
-        element: "PROFILE",
-        icon: "EditPencilIcon",
-        populators: {
-          onClick: showProfilePage,
-        },
-      },
-      {
-        text: t("CORE_COMMON_LOGOUT"),
-        element: "LOGOUT",
-        icon: "LogoutIcon",
-        populators: { onClick: logout },
-      },
-      {
-        text: (
-          <React.Fragment>
-            {t("CS_COMMON_HELPLINE")}
-            <div className="telephone">
-              <div className="link">
-                <a href={`tel:${filteredTenantContact}`}>{filteredTenantContact}</a>
-              </div>
-            </div>
-          </React.Fragment>
-        ),
-        element: "Helpline",
-        icon: "Phone",
-      },
-    ];
-  }
-  Object.keys(linkData)
-    .filter((key) => !linkData[key][0]?.sidebarURL?.includes("wt-home"))
-    .sort((a, b) => b.localeCompare(a))
-    .forEach((key) => {
-      const item = linkData[key][0];
-
-      if (item?.sidebar === "digit-ui-links") {
-        menuItems.splice(1, 0, {
-          type: item?.sidebarURL?.includes("digit-ui") ? "link" : "external-link",
-          text: t(`ACTION_TEST_${Digit.Utils.locale.getTransformedLocale(key)}`),
-          links: linkData[key],
-          icon: item?.leftIcon,
-          link: item?.sidebarURL,
-        });
-      }
-    });
+  const toggleLabel = isCollapsed ? t("CS_COMMON_OPEN_MENU", "Open menu") : t("CS_COMMON_CLOSE_MENU", "Close menu");
+  const renderItems = (items) =>
+    items.map((item) => (
+      <MenuItem key={item.link || item.text} item={item} isActive={isCurrentItem(pathname, item.link)} isCollapsed={isCollapsed} />
+    ));
 
   return (
-    <React.Fragment>
-      <button id="citizen-mobile-toggle" className={`citizen-mobile-toggle ${isMobileOpen ? "hidden" : ""}`} onClick={() => setIsMobileOpen(true)}>
-        <GridIcon />
-        <span className="toggle-label">Dash</span>
-      </button>
-
-      <div className={`citizen-sidebar-backdrop ${isMobileOpen ? "visible" : ""}`} onClick={() => setIsMobileOpen(false)} />
-
-      <div
-        id="citizen-static-sidebar-id"
-        className={`citizen-static-sidebar ${isCollapsed ? "collapsed" : "expanded"} ${isMobileOpen ? "mobile-open" : ""}`}
+    <nav className={`citizen-static-sidebar ${isCollapsed ? "collapsed" : "expanded"}`} aria-label={t("CS_COMMON_MENU", "Menu")}>
+      <button
+        type="button"
+        className="citizen-sidebar-toggle"
+        onClick={toggleMenu}
+        aria-label={toggleLabel}
+        aria-expanded={!isCollapsed}
+        title={toggleLabel}
       >
-        <div className="citizen-sidebar-header">
-          <div className="citizen-sidebar-brand">
-            <span className="citizen-sidebar-brand-dot" aria-hidden="true"></span>
-            <span className="citizen-sidebar-brand-text">{t("MENU")}</span>
-          </div>
-          <button
-            type="button"
-            className="citizen-sidebar-toggle"
-            onClick={() => setIsCollapsed((prev) => !prev)}
-            aria-label="Toggle sidebar"
-            title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-          >
-            <CollapseIcon isCollapsed={isCollapsed} />
-          </button>
-        </div>
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            zIndex: 99,
-            flex: 1,
-            minHeight: 0,
-          }}
-        >
-          {profileItem}
-          <div className="drawer-desktop no-scrollbar">
-            {menuItems?.map((item, index) => (
-              <div className={`sidebar-list ${pathname === item?.link || pathname === item?.sidebarURL ? "active" : ""}`} key={index}>
-                <MenuItem item={item} />
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </React.Fragment>
+        <CollapseIcon isCollapsed={isCollapsed} />
+      </button>
+      <div className="citizen-sidebar-items no-scrollbar">{renderItems(menuItems)}</div>
+      <div className="citizen-sidebar-items citizen-sidebar-items--account">{renderItems([...accountItems, ...(helpline ? [helplineItem] : [])])}</div>
+    </nav>
   );
 };
 

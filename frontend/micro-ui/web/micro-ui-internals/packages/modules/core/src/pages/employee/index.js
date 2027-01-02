@@ -4,6 +4,7 @@ import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-
 
 import { AppModules } from "../../components/AppModules";
 import ErrorBoundary from "../../components/ErrorBoundaries";
+import AppFooter from "../../components/AppFooter";
 import TopBarSideBar from "../../components/TopBarSideBar";
 
 import ChangePassword from "./ChangePassword";
@@ -138,63 +139,7 @@ const EmployeeApp = ({
                   </ErrorBoundary>
                 </div>
 
-                {/* Footer */}
-                <div
-                  style={{
-                    width: "100%",
-                    height: "30px",
-                    position: "fixed",
-                    bottom: 0,
-                    backgroundColor: "#FFF",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    zIndex: 100000,
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "center",
-                      color: "black",
-                      opacity: "0.5",
-                    }}
-                  >
-                    <span
-                      className="upyog-copyright-footer"
-                      style={{
-                        cursor: "pointer",
-                        fontSize: window.Digit.Utils.browser.isMobile() ? "12px" : "14px",
-                        fontWeight: "600",
-                      }}
-                      onClick={() => window.open("https://delhijalboard.delhi.gov.in/", "_blank")?.focus()}
-                    >
-                      Copyright © 2026 Delhi Jal Board
-                    </span>
-
-                    <span
-                      className="upyog-copyright-footer"
-                      style={{
-                        margin: "0 10px",
-                        fontSize: window.Digit.Utils.browser.isMobile() ? "12px" : "14px",
-                      }}
-                    >
-                      |
-                    </span>
-
-                    <span
-                      className="upyog-copyright-footer"
-                      style={{
-                        cursor: "pointer",
-                        fontSize: window.Digit.Utils.browser.isMobile() ? "12px" : "14px",
-                        fontWeight: "600",
-                      }}
-                      onClick={() => window.open("https://nitcon.org/", "_blank")?.focus()}
-                    >
-                      Designed & Developed By NITCON Ltd
-                    </span>
-                  </div>
-                </div>
+                <AppFooter />
               </div>
             </>
           }

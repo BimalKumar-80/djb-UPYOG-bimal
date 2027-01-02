@@ -4,6 +4,8 @@ import TopBar from "./TopBar";
 import { useNavigate } from "react-router-dom";
 import SideBar from "./SideBar";
 import LogoutDialog from "../Dialog/LogoutDialog";
+import useCompactView from "../../hooks/useCompactView";
+
 const TopBarSideBar = ({
   t,
   stateInfo,
@@ -21,6 +23,7 @@ const TopBarSideBar = ({
   const [isSidebarOpen, toggleSidebar] = useState(false);
   const [isSideBarScroll, setSideBarScrollTop] = useState(false);
   const navigate = useNavigate();
+  const isCompact = useCompactView(mobileView);
   const [showDialog, setShowDialog] = useState(false);
   const handleLogout = () => {
     toggleSidebar(false);
@@ -75,14 +78,14 @@ const TopBarSideBar = ({
         userDetails={userDetails}
         CITIZEN={CITIZEN}
         cityDetails={cityDetails}
-        mobileView={mobileView}
+        mobileView={isCompact}
         userOptions={userOptions}
         handleUserDropdownSelection={handleUserDropdownSelection}
         logoUrl={logoUrl}
         showLanguageChange={showLanguageChange}
       />
       {showDialog && <LogoutDialog onSelect={handleOnSubmit} onCancel={handleOnCancel} onDismiss={handleOnCancel} />}
-      {showSidebar && (
+      {showSidebar && (!CITIZEN || isCompact) && (
         <SideBar
           t={t}
           CITIZEN={CITIZEN}
@@ -91,7 +94,7 @@ const TopBarSideBar = ({
           isSideBarScroll={isSideBarScroll}
           setSideBarScrollTop={setSideBarScrollTop}
           handleLogout={handleLogout}
-          mobileView={mobileView}
+          mobileView={isCompact}
           userDetails={userDetails}
           linkData={linkData}
           islinkDataLoading={islinkDataLoading}

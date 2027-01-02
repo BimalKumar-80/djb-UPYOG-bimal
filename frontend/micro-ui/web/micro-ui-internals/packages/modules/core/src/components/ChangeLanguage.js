@@ -1,19 +1,6 @@
-import { ActionBar, Button, Dropdown, ArrowDown } from "@djb25/digit-ui-react-components";
+import { Dropdown, ArrowDown, LanguageIcon } from "@djb25/digit-ui-react-components";
 import React, { useState } from "react";
-import { CustomButton, Menu } from "@djb25/digit-ui-react-components";
-
-const FlagIcon = () => (
-  <svg width="22" height="14" viewBox="0 0 90 60" xmlns="http://www.w3.org/2000/svg" style={{ borderRadius: "2px", border: "0.5px solid #e2e8f0" }}>
-    <rect width="90" height="20" fill="#f4a523" />
-    <rect y="20" width="90" height="20" fill="#fff" />
-    <rect y="40" width="90" height="20" fill="#128807" />
-    <g transform="translate(45 30)">
-      <circle r="9" fill="none" stroke="#000080" strokeWidth="0.5" />
-      <circle r="1.5" fill="#000080" />
-      <path d="M0-9V9M-9 0h18M-6.36-6.36l12.72 12.72M-6.36 6.36L6.36-6.36" stroke="#000080" strokeWidth="0.5" />
-    </g>
-  </svg>
-);
+import { CustomButton } from "@djb25/digit-ui-react-components";
 
 const ChangeLanguage = (prop) => {
   const isDropdown = prop.dropdown || false;
@@ -40,11 +27,10 @@ const ChangeLanguage = (prop) => {
           select={handleChangeLanguage}
           freeze={true}
           showArrow={false}
+          ariaLabel={`Language: ${languageCode}`}
           customSelector={
-            <div className="topbar-item-wrapper">
-              <div className="flag-container">
-                <FlagIcon />
-              </div>
+            <div className="topbar-control">
+              <LanguageIcon />
               <span className="language-code">{languageCode}</span>
               <ArrowDown className="chevron-icon" />
             </div>

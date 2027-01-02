@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Card, CustomButton, SubmitBar } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import AppFooter from "../../../components/AppFooter";
 import Background from "../../../components/Background";
 
 const LanguageSelection = () => {
@@ -37,40 +38,7 @@ const LanguageSelection = () => {
         <SubmitBar style={{ width: "100%" }} label={t(`CORE_COMMON_CONTINUE`)} onSubmit={handleSubmit} />
       </Card>
 
-      <div style={{ width: "100%", height: "25px", position: "fixed", bottom: 0, backgroundColor: "white", textAlign: "center" }}>
-        <div style={{ display: "flex", justifyContent: "center", color: "black" }}>
-          {/* <span style={{ cursor: "pointer", fontSize: window.Digit.Utils.browser.isMobile()?"12px":"12px", fontWeight: "400"}} onClick={() => { window.open('https://www.digit.org/', '_blank').focus();}} >Powered by DIGIT</span>
-          <span style={{ margin: "0 10px" ,fontSize: window.Digit.Utils.browser.isMobile()?"12px":"12px"}}>|</span> */}
-          {/* <a style={{ cursor: "pointer", fontSize: window.Digit.Utils.browser.isMobile()?"12px":"12px", fontWeight: "400"}} href="#" target='_blank'>UPYOG License</a> */}
-
-          {/* <span  className="upyog-copyright-footer" style={{ margin: "0 10px",fontSize:"12px" }} >|</span> */}
-          <span
-            className="upyog-copyright-footer"
-            style={{ cursor: "pointer", fontSize: window.Digit.Utils.browser.isMobile() ? "12px" : "14px", fontWeight: "700" }}
-            onClick={() => {
-              window.open("https://delhijalboard.delhi.gov.in/", "_blank").focus();
-            }}
-          >
-            Copyright © 2026 Delhi Jal Board
-          </span>
-          <span className="upyog-copyright-footer" style={{ margin: "0 10px", fontSize: "14px" }}>
-            |
-          </span>
-          <span
-            className="upyog-copyright-footer"
-            style={{ cursor: "pointer", fontSize: window.Digit.Utils.browser.isMobile() ? "12px" : "14px", fontWeight: "700" }}
-            onClick={() => {
-              window.open("https://nitcon.org/", "_blank").focus();
-            }}
-          >
-            Designed & Developed By NITCON Ltd
-          </span>
-          {/* <a style={{ cursor: "pointer", fontSize: "16px", fontWeight: "400"}} href="#" target='_blank'>UPYOG License</a> */}
-        </div>
-        {/* <div className="upyog-copyright-footer-web">
-          <span className="" style={{ cursor: "pointer", fontSize:  window.Digit.Utils.browser.isMobile()?"14px":"16px", fontWeight: "400"}} onClick={() => { window.open('https://mcdonline.nic.in/', '_blank').focus();}} >Copyright © 2025 Municipal Corporation of Delhi</span>
-          </div> */}
-      </div>
+      <AppFooter />
     </Background>
   );
 };

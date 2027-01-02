@@ -65,6 +65,8 @@ const CollapsibleModuleSidebar = ({ links = [], moduleName = "Dashboard", Icon }
             </div>
         );
 
+        const linkProps = { "aria-label": labelText, "aria-current": isActive ? "page" : undefined };
+
         const className = `nav-item ${isActive ? "active" : ""} ${extraClass}`;
         const navLinkStyle = {
             borderRadius: "10px",
@@ -77,9 +79,9 @@ const CollapsibleModuleSidebar = ({ links = [], moduleName = "Dashboard", Icon }
             <div key={index} className={className} title={isCollapsed ? labelText : ""}>
                 {linkItem.link ? (
                     linkItem.link.includes("digit-ui") ? (
-                        <Link to={linkItem.link} className="nav-link" style={navLinkStyle}>{LinkContent}</Link>
+                        <Link to={linkItem.link} className="nav-link" style={navLinkStyle} {...linkProps}>{LinkContent}</Link>
                     ) : (
-                        <a href={linkItem.link} className="nav-link" style={navLinkStyle}>{LinkContent}</a>
+                        <a href={linkItem.link} className="nav-link" style={navLinkStyle} {...linkProps}>{LinkContent}</a>
                     )
                 ) : (
                     <div className="nav-link disabled" style={{ borderRadius: "10px", display: "block" }}>{LinkContent}</div>
@@ -128,7 +130,9 @@ const CollapsibleModuleSidebar = ({ links = [], moduleName = "Dashboard", Icon }
                 e.stopPropagation();
                 setIsCollapsed(!isCollapsed);
             }}
-            aria-label="Toggle Sidebar"
+            aria-label={isCollapsed ? "Open side menu" : "Close side menu"}
+            aria-expanded={!isCollapsed}
+            title={isCollapsed ? "Open side menu" : "Close side menu"}
             type="button"
             style={{
                 background: "#f8fafc",
