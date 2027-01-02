@@ -149,6 +149,8 @@ export const getConsumerNames = ({ connectionHolders, property }) => {
   return (connectionHolders?.length ? connectionHolders : owners).map(getFullName).filter(Boolean).join(", ");
 };
 
+export const formatAmount = (amount) => `₹${Number(amount || 0).toLocaleString("en-IN")}`;
+
 /* Settings that let a masked address be opened with the eye button */
 export const getAddressPrivacy = (property, requestParam) => ({
   uuid: property?.owners?.[0]?.uuid,

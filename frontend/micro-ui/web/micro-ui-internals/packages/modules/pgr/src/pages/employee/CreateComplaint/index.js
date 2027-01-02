@@ -27,7 +27,7 @@ export const CreateComplaint = ({ parentUrl }) => {
   const [description, setDescription] = useState("");
   const { data: fetchedLocalities } = Digit.Hooks.useBoundaryLocalities(
     getCities()[0]?.code,
-    "admin",
+    "revenue",
     {
       enabled: !!getCities()[0],
     },

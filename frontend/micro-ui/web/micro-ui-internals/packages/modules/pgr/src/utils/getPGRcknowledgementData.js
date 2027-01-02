@@ -1,5 +1,3 @@
-import { ComplaintDetails } from "../pages/employee/ComplaintDetails";
-
  const getMohallaLocale = (value = "", tenantId = "") => {
   let convertedValue = convertDotValues(tenantId);
   if (convertedValue == "NA" || !checkForNotNull(value)) {
@@ -41,7 +39,6 @@ import { ComplaintDetails } from "../pages/employee/ComplaintDetails";
 const capitalize = (text) => text.substr(0, 1).toUpperCase() + text.substr(1);
 const ulbCamel = (ulb) => ulb.toLowerCase().split(" ").map(capitalize).join(" ");
 const getPGRcknowledgementData = async (complaintDetails,tenantInfo, t) => {
-   console.log("complaintDetails?.details?.CS_ADDCOMPLAINT_COMPLAINT_TYPE",complaintDetails?.details?.CS_ADDCOMPLAINT_COMPLAINT_TYPE)
       return {
         t: t,
         tenantId: tenantInfo?.code,

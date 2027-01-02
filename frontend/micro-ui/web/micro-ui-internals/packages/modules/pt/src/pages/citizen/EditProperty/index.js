@@ -472,7 +472,7 @@ const EditProperty = ({ parentRoute }) => {
   const match = Digit.Hooks.useModuleBasePath();
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const navigate = Digit.Hooks.useCustomNavigate();
+  const navigate = Digit.Hooks.useStepNavigate();
   let config = [];
   const [params, setParams, clearParams] = Digit.Hooks.useSessionStorage("PT_CREATE_PROPERTY", {});
   const [ackData, setAckData, clearAckData] = Digit.Hooks.useSessionStorage("PT_CREATE_PROPERTY_RESPONSE", null);

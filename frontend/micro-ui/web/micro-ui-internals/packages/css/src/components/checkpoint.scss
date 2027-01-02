@@ -1,63 +1,96 @@
+/* Steps of a record: the newest first, each with a dot joined by a line */
 .checkpoint-connect-wrap {
-  padding-bottom: 40px;
-  @apply relative;
+  position: relative;
+  padding-bottom: 24px;
 }
+
+.checkpoint,
 .checkpoint-done {
-  @apply flex;
+  display: flex;
+  gap: 14px;
 
   h2 {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    @apply border-b border-solid border-primary-main bg-primary-main;
   }
 
   header {
-    @apply text-heading-s ml-md;
+    flex: 1;
+    min-width: 0;
+    color: #1e293b;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 24px;
 
     p {
-      margin-top: 4px;
-      @apply text-heading-s text-text-secondary;
+      margin-top: 2px;
+      color: #475569;
+      font-size: 0.875rem;
+      font-weight: 400;
     }
   }
 }
 
-.checkpoint {
-  @apply flex;
+/* A step that is over carries a tick */
+.checkpoint h2 {
+  background: #16a34a;
 
-  h2 {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    --text-opacity: 1;
-    @apply border-b border-solid border-border bg-border;
+  &::after {
+    position: absolute;
+    top: 5px;
+    left: 9px;
+    width: 6px;
+    height: 11px;
+    border: solid #ffffff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    content: "";
+  }
+}
+
+/* The step the record is at now */
+.checkpoint-done {
+  header {
+    color: #0b2e5b;
+    font-weight: 700;
   }
 
-  header {
-    @apply text-heading-s ml-md;
-
-    p {
-      margin-top: 4px;
-      @apply text-heading-s text-text-secondary;
-    }
+  h2 {
+    background: #ffffff;
+    border: 7px solid #1f5fa8;
+    box-shadow: 0 0 0 4px rgba(31, 95, 168, 0.18);
   }
 }
 
 .checkpoint-connect {
-  margin-left: 12px;
-  margin-top: 22px;
-  @apply absolute top-0 left-0 h-full border-l border-solid border-border;
+  position: absolute;
+  top: 24px;
+  bottom: 0;
+  left: 11px;
+  width: 2px;
+  background: #cbd5e1;
 }
 
 .checkpoint-comments-wrap {
   max-width: 560px;
-  @apply bg-grey-mid p-sm mt-sm;
+  margin-top: 8px;
+  padding: 10px 14px;
+  background: #f5f9fe;
+  border-left: 3px solid #2b7cc9;
+  border-radius: 0 8px 8px 0;
 
-  h4{
-    @apply text-text-primary text-heading-s;
+  h4 {
+    color: #0b2e5b;
+    font-size: 0.8125rem;
+    font-weight: 700;
   }
 
-  p{
-    @apply text-text-secondary text-body-s-dt;
+  p {
+    color: #1e293b;
+    font-size: 0.875rem;
   }
 }

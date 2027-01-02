@@ -2,7 +2,7 @@ import { Loader, VerticalTimeline, SubmitBar, CollapsibleCardPage } from "@djb25
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
-import { Route, Routes, useNavigate, useLocation, useParams, Link } from "react-router-dom";
+import { Route, Routes, useLocation, useParams, Link } from "react-router-dom";
 import { newConfig as newConfigWS } from "../../../config/wsCreateConfig";
 import { getNormalizedBankDetails } from "../../../utils/index";
 
@@ -381,7 +381,7 @@ const EditApplication = ({ parentRoute }) => {
   const applicationNumberParam = searchParams.get("applicationNumber");
   let tenantId = tenantIdFromUrl || searchParams.get("tenantId") || Digit.ULBService.getCurrentTenantId();
   const { pathname, state } = useLocation();
-  const navigate = useNavigate();
+  const navigate = Digit.Hooks.useStepNavigate();
   let applicationNumber = applicationNumberParam || state?.id || sessionStorage.getItem("ApplicationNoState");
   let config = [];
   let waterapplication = {};
@@ -747,7 +747,7 @@ const EditApplication = ({ parentRoute }) => {
     params.workflowAction = isPropUpdated ? "RESUBMIT_FOR_INFRA_PAYMENT" : "RESUBMIT_APPLICATION";
     sessionStorage.setItem("WS_WORKFLOW_ACTION", params.workflowAction);
 
-    navigate("acknowledgement", { relative: "path" });
+    navigate("acknowledgement");
   };
 
   const handleSelect = (key, data, skipStep, isFromCreateApi) => {

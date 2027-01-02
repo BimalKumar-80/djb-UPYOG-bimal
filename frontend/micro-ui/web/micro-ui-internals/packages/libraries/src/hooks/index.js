@@ -3,6 +3,7 @@ import useWorkflowDetails from "./workflow";
 import useSessionStorage from "./useSessionStorage";
 import useQueryParams from "./useQueryParams";
 import useModuleBasePath from "./useModuleBasePath";
+import useStepNavigate from "./useStepNavigate";
 import useCustomNavigate from "./useCustomNavigate";
 import useDocumentSearch from "./useDocumentSearch";
 import useClickOutside from "./useClickOutside";
@@ -804,6 +805,7 @@ const Hooks = {
   useSessionStorage,
   useQueryParams,
   useModuleBasePath,
+  useStepNavigate,
   useFetchPayment,
   useAssetQrCode,
   usePaymentUpdate,

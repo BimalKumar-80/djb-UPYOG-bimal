@@ -9,7 +9,6 @@ import {
   CardSectionHeader,
   MultiLink,
   CardText,
-  CardHeader,
   SubmitBar,
   GenericFileIcon,
   Modal,
@@ -1127,9 +1126,9 @@ const WSApplicationDetails = () => {
 
                 return (
                   <React.Fragment>
-                    <CardHeader styles={{ fontSize: "28px", marginTop: "20px" }}>
+                    <CardSubHeader>
                       {t(isDisconnectionApp ? "Disconnection Appointment Details" : "Connection Appointment Details")}
-                    </CardHeader>
+                    </CardSubHeader>
                     <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
                       <Row label={t("Request Type")} text={requestTypeLabel} textStyle={{ wordBreak: "break-word" }} />
                       <Row label={t("Appointment Status")} text={appt.status || t("NA")} textStyle={{ wordBreak: "break-word" }} />
@@ -1156,7 +1155,7 @@ const WSApplicationDetails = () => {
 
               {!isMutation ? (
                 <React.Fragment>
-                  <CardHeader styles={{ fontSize: "28px" }}>{t("WS_COMMON_CONNECTION_DETAIL")}</CardHeader>
+                  <CardSubHeader>{t("WS_COMMON_CONNECTION_DETAIL")}</CardSubHeader>
                   <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
                     <Row label={t("WS_SERVICE_TYPE")} text={getServiceTypeDisplay(applicationData, t)} />
                     {/* <Row
@@ -1287,7 +1286,7 @@ const WSApplicationDetails = () => {
 
                   {data?.WaterConnection?.[0]?.connectionHolders?.length > 0 || data?.SewerageConnections?.[0]?.connectionHolders?.length > 0 ? (
                     <React.Fragment>
-                      <CardHeader styles={{ fontSize: "28px" }}>
+                      <CardSubHeader>
                         {(() => {
                           const appTypeVal =
                             connectionDetails?.applicantType?.code ||
@@ -1302,7 +1301,7 @@ const WSApplicationDetails = () => {
                           }
                           return t("WS_CONNECTION_HOLDER_DETAILS");
                         })()}
-                      </CardHeader>
+                      </CardSubHeader>
                       <StatusTable>
                         <Row
                           label={t("WS_OWN_DETAIL_MOBILE_NO_LABEL")}
@@ -1544,7 +1543,7 @@ const WSApplicationDetails = () => {
                     </div>
                   )}
                   <React.Fragment>
-                    <CardHeader styles={{ fontSize: "28px" }}>{t("WS_COMMON_PROPERTY_DETAILS")}</CardHeader>
+                    <CardSubHeader>{t("WS_COMMON_PROPERTY_DETAILS")}</CardSubHeader>
                     <StatusTable>
                       {/* <Row
                     label={t("WS_PROPERTY_ID_LABEL")}
@@ -1593,7 +1592,7 @@ const WSApplicationDetails = () => {
                     </StatusTable>
                   </React.Fragment>
 
-                  <CardHeader styles={{ fontSize: "28px" }}>{t("PT_LOCATION_DETAILS")}</CardHeader>
+                  <CardSubHeader>{t("PT_LOCATION_DETAILS")}</CardSubHeader>
                   <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
                     {/* <Row
                   label={t("WS_ZRO_LOCATION")}
@@ -1720,7 +1719,7 @@ const WSApplicationDetails = () => {
                     <Row label={t("LANDMARK")} text={`${t(checkForNA(propertyAddress?.landmark))}`} />
                   </StatusTable>
 
-                  <CardHeader styles={{ fontSize: "28px" }}>{t("WS_PROPERTY_AND_WATER_CONNECTION_USE_DETAILS")}</CardHeader>
+                  <CardSubHeader>{t("WS_PROPERTY_AND_WATER_CONNECTION_USE_DETAILS")}</CardSubHeader>
                   <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
                     <Row
                       label={t("WS_CATEGORY_TYPE")}
@@ -2091,9 +2090,9 @@ const WSApplicationDetails = () => {
 
                     return (
                       <div style={{ marginTop: "20px", marginBottom: "30px" }}>
-                        <CardHeader styles={{ fontSize: "24px", marginBottom: "12px" }}>
+                        <CardSubHeader>
                           {t("WS_MIXED_OCCUPANCY_DETAILS") || "Mixed Occupancy Details"}
-                        </CardHeader>
+                        </CardSubHeader>
                         <div style={{ overflowX: "auto", border: "1px solid #e0e0e0", borderRadius: "4px", marginTop: "10px" }}>
                           <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "14px" }}>
                             <thead>
@@ -2137,11 +2136,11 @@ const WSApplicationDetails = () => {
                     if (isAuthRep) return null;
                     return (
                       <React.Fragment>
-                        <CardHeader styles={{ fontSize: "28px" }}>
+                        <CardSubHeader>
                           {t("WS_DJB_EMPLOYEE_INFORMATION") && t("WS_DJB_EMPLOYEE_INFORMATION") !== "WS_DJB_EMPLOYEE_INFORMATION"
                             ? t("WS_DJB_EMPLOYEE_INFORMATION")
                             : "DJB Employee Information"}
-                        </CardHeader>
+                        </CardSubHeader>
                         <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
                           <Row
                             label={
@@ -2175,11 +2174,11 @@ const WSApplicationDetails = () => {
                     );
                   })()}
 
-                  <CardHeader styles={{ fontSize: "28px" }}>
+                  <CardSubHeader>
                     {t("WS_RAIN_WATER_HARVESTING_INFORMATION") && t("WS_RAIN_WATER_HARVESTING_INFORMATION") !== "WS_RAIN_WATER_HARVESTING_INFORMATION"
                       ? t("WS_RAIN_WATER_HARVESTING_INFORMATION")
                       : "Rain Water Harvesting Information"}
-                  </CardHeader>
+                  </CardSubHeader>
                   <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
                     <Row
                       label={
@@ -2314,11 +2313,11 @@ const WSApplicationDetails = () => {
                     })()}
                   </StatusTable>
 
-                  <CardHeader styles={{ fontSize: "28px" }}>
+                  <CardSubHeader>
                     {t("WS_SEWER_TREATMENT_PLANT_INFORMATION") && t("WS_SEWER_TREATMENT_PLANT_INFORMATION") !== "WS_SEWER_TREATMENT_PLANT_INFORMATION"
                       ? t("WS_SEWER_TREATMENT_PLANT_INFORMATION")
                       : "Sewer Treatment Plant (STP) Information"}
-                  </CardHeader>
+                  </CardSubHeader>
                   <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
                     <Row
                       label={
@@ -2464,7 +2463,7 @@ const WSApplicationDetails = () => {
 
                   {applicationData?.dueVerification?.length > 0 && (
                     <React.Fragment>
-                      <CardHeader styles={{ fontSize: "28px" }}>{t("WS_DUE_VERIFICATION_DETAILS")}</CardHeader>
+                      <CardSubHeader>{t("WS_DUE_VERIFICATION_DETAILS")}</CardSubHeader>
                       <div style={{ overflowX: "auto", marginTop: "10px", marginBottom: "30px" }}>
                         <table style={{ width: "100%", textAlign: "left", borderCollapse: "collapse", border: "1px solid #e0e0e0" }}>
                           <thead>
@@ -2513,7 +2512,7 @@ const WSApplicationDetails = () => {
 
                   {!isMutation && (
                     <React.Fragment>
-                      <CardHeader styles={{ fontSize: "28px" }}>{t("WS_BANK_DETAILS")}</CardHeader>
+                      <CardSubHeader>{t("WS_BANK_DETAILS")}</CardSubHeader>
                       <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
                         <Row label={t("WS_NAME_OF_BANK")} text={`${t(checkForNA(bankDetails?.bankName))}`} />
                         <Row label={t("WS_NAME_OF_BRANCH")} text={`${t(checkForNA(bankDetails?.bankBranchName || bankDetails?.branchName))}`} />
@@ -2536,11 +2535,11 @@ const WSApplicationDetails = () => {
                     connData?.connectionExecutionDate ||
                     connData?.additionalDetails?.connectionExecutionDate) && (
                     <React.Fragment>
-                      <CardHeader styles={{ fontSize: "28px", marginTop: "24px" }}>
+                      <CardSubHeader>
                         {t("WS_ACTIVATION_DETAILS") && t("WS_ACTIVATION_DETAILS") !== "WS_ACTIVATION_DETAILS"
                           ? t("WS_ACTIVATION_DETAILS")
                           : "Activate Connection Details"}
-                      </CardHeader>
+                      </CardSubHeader>
                       <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
                         {/* <Row
                           label={t("WS_SERV_DETAIL_CONN_TYPE")}
@@ -2750,9 +2749,9 @@ const WSApplicationDetails = () => {
               ) : (
                 <React.Fragment>
                   {/* Existing Consumer / Connection Details */}
-                  <CardHeader styles={{ fontSize: "28px" }}>
+                  <CardSubHeader>
                     {t("WS_EXISTING_CONSUMER_DETAILS_HEADER", "Existing Consumer / Connection Details")}
-                  </CardHeader>
+                  </CardSubHeader>
                   <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
                     <Row label={t("WS_ACK_COMMON_CONNECTION_NO", "Consumer Number")} text={applicationData?.connectionNo || t("NA")} />
                     <Row
@@ -2801,9 +2800,9 @@ const WSApplicationDetails = () => {
                   </StatusTable>
 
                   {/* Transferee (New Owner) Details */}
-                  <CardHeader styles={{ fontSize: "28px" }}>
+                  <CardSubHeader>
                     {t("WS_MUTATION_NEW_CONSUMER_DETAILS_HEADER", "Transferee (New Owner) Details")}
-                  </CardHeader>
+                  </CardSubHeader>
                   <StatusTable style={{ marginTop: "10px", marginBottom: "30px" }}>
                     <Row
                       label={t("WS_NEW_CONSUMER_NAME", "New Consumer Name")}
@@ -2845,7 +2844,7 @@ const WSApplicationDetails = () => {
 
               {!isDisconnectionExecuted && !isDisconnectionPaymentPending && (
                 <React.Fragment>
-                  <CardHeader styles={{ fontSize: "28px" }}>{t("WS_COMMON_DOCUMENT_DETAILS")}</CardHeader>
+                  <CardSubHeader>{t("WS_COMMON_DOCUMENT_DETAILS")}</CardSubHeader>
                   {data?.WaterConnection?.[0]?.documents &&
                     getEnrichedDocuments(data?.WaterConnection?.[0]?.documents)
                       .filter((doc) => {

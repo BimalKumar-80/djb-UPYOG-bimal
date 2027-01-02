@@ -58,7 +58,7 @@ const App = () => {
     } else if (pathname.includes("/status")) {
       crumbs.push({ label: t("MY_BOOKINGS") });
     } else if (pathname.includes("/booking/") || pathname.includes("/booking-details") || pathname.includes("/bookingsearch/booking-details")) {
-      crumbs.push({ label: t("ES_COMMON_INBOX"), path: pathname.includes("/mt/") ? `${path}/mt/inbox` : `${path}/inbox` });
+      crumbs.push({ label: t("MY_BOOKINGS"), path: `${path}/status` });
       crumbs.push({ label: t("WT_BOOKING_DETAILS") });
     }
 

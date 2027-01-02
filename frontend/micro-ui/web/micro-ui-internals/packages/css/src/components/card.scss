@@ -3,14 +3,6 @@
   border-radius: 4px;
   max-width: 960px;
 
-  .card-header {
-    @apply text-text-primary text-heading-xl font-bold font-rc align-middle text-left mb-md;
-  }
-
-  .card-sub-header {
-    @apply text-text-primary text-caption-xl font-bold align-middle text-left mb-sm;
-  }
-
   .card-caption {
     @apply text-text-secondary text-caption-xl mb-sm;
   }
@@ -48,6 +40,40 @@
   }
 }
 
+.card,
+.employeeCard {
+  .card-header {
+    margin-bottom: 16px;
+    color: #0b2e5b;
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .card-sub-header {
+    margin-bottom: 12px;
+    color: #0b2e5b;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  /* Buttons one after another, as on the result of a request */
+  > .submit-bar + .submit-bar,
+  > a + .submit-bar,
+  > .submit-bar + a,
+  > div:has(> .submit-bar) + a {
+    margin-top: 12px;
+  }
+
+  /* A button right under a choice or a text box needs air above it */
+  .radio-wrap + .submit-bar,
+  .cell-text + .submit-bar,
+  .cell-text + div > .submit-bar {
+    margin-top: 16px;
+  }
+}
+
 .validation-error {
   @apply block text-body-s text-error;
 }
@@ -73,11 +99,6 @@
   @apply bg-white shadow-card p-md;
   border-radius: 6px;
 
-  .card-header {
-    @apply text-text-primary text-heading-xl font-bold font-rc align-middle text-left mb-md;
-  }
-
-  .card-sub-header,
   .employee-card-sub-header {
     @apply text-text-primary text-caption-xl font-bold align-middle text-left;
   }
@@ -241,14 +262,6 @@
     display: flex;
     flex-direction: column;
 
-    .card-header {
-      @apply text-heading-xl-dt;
-    }
-
-    .card-sub-header {
-      @apply text-heading-l-dt;
-    }
-
     .card-caption {
       @apply text-caption-xl-dt;
     }
@@ -278,14 +291,6 @@
       margin-left: auto;
       margin-right: auto;
     } */
-
-    .card-header {
-      @apply text-heading-xl-dt;
-    }
-
-    .card-sub-header {
-      @apply text-heading-l-dt;
-    }
 
     .employee-card-sub-header {
       margin-bottom: 20px;
@@ -1434,5 +1439,27 @@
     border-radius: 8px;
     padding: 20px;
     transition: none;
+  }
+}
+
+/* The heading above the map, with its pin icon */
+.location-search-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+
+  svg {
+    flex-shrink: 0;
+
+    path {
+      fill: #1f5fa8;
+    }
+  }
+
+  .card-header {
+    margin: 0;
+    padding: 0;
+    border: 0;
   }
 }

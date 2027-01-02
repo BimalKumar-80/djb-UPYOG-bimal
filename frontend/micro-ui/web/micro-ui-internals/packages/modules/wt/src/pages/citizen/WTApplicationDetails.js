@@ -7,7 +7,7 @@ import { useParams } from "react-router-dom";
 import get from "lodash/get";
 import { size } from "lodash";
 import WFApplicationTimeline from "../../pageComponents/WFApplicationTimeline";
-import { convertTo12HourFormat, formatDate } from "../../utils";
+import { convertTo12HourFormat, formatDate, getLocalityName, WATER_TANKER_BILLING_SERVICE } from "../../utils";
 import getWTAcknowledgementData from "../../utils/getWTAcknowledgementData";
 
 /**
@@ -48,14 +48,14 @@ const WTApplicationDetails = () => {
   const application = wt_details;
 
   sessionStorage.setItem("wt", JSON.stringify(application));
-  let immediateRequired = wt_details?.extraCharge === "N" ? "No" : "Yes";
+  let immediateRequired = wt_details?.extraCharge === "N" ? t("WT_NO", "No") : t("WT_YES", "Yes");
 
   const mutation = Digit.Hooks.wt.useTankerCreateAPI(tenantId, false);
 
   const { data: reciept_data, isLoading: recieptDataLoading } = Digit.Hooks.useRecieptSearch(
     {
       tenantId: tenantId,
-      businessService: "request-service.water_tanker",
+      businessService: WATER_TANKER_BILLING_SERVICE,
       consumerCodes: acknowledgementIds,
       isEmployee: false,
     },
@@ -157,7 +157,7 @@ const WTApplicationDetails = () => {
             <Row className="border-none" label={t("WT_BOOKING_NO")} text={wt_details?.bookingNo} />
           </StatusTable>
 
-          <CardSubHeader style={{ fontSize: "24px" }}>{t("WT_APPLICANT_DETAILS")}</CardSubHeader>
+          <CardSubHeader>{t("WT_APPLICANT_DETAILS")}</CardSubHeader>
           <StatusTable>
             <Row className="border-none" label={t("WT_APPLICANT_NAME")} text={wt_details?.applicantDetail?.name || t("CS_NA")} />
             <Row className="border-none" label={t("WT_MOBILE_NUMBER")} text={wt_details?.applicantDetail?.mobileNumber || t("CS_NA")} />
@@ -165,11 +165,11 @@ const WTApplicationDetails = () => {
             <Row className="border-none" label={t("WT_EMAIL_ID")} text={wt_details?.applicantDetail?.emailId || t("CS_NA")} />
           </StatusTable>
 
-          <CardSubHeader style={{ fontSize: "24px" }}>{t("WT_ADDRESS_DETAILS")}</CardSubHeader>
+          <CardSubHeader>{t("WT_ADDRESS_DETAILS")}</CardSubHeader>
           <StatusTable>
             <Row className="border-none" label={t("WT_PINCODE")} text={wt_details?.address?.pincode || t("CS_NA")} />
             <Row className="border-none" label={t("WT_CITY")} text={wt_details?.address?.city || t("CS_NA")} />
-            <Row className="border-none" label={t("WT_LOCALITY")} text={wt_details?.address?.locality || t("CS_NA")} />
+            <Row className="border-none" label={t("WT_LOCALITY")} text={getLocalityName(wt_details?.address, wt_details?.localityCode, tenantId, t) || t("CS_NA")} />
             <Row className="border-none" label={t("WT_STREET_NAME")} text={wt_details?.address?.streetName || t("CS_NA")} />
             <Row className="border-none" label={t("WT_DOOR_NO")} text={wt_details?.address?.doorNo || t("CS_NA")} />
             <Row className="border-none" label={t("WT_HOUSE_NO")} text={wt_details?.address?.houseNo || t("CS_NA")} />
@@ -178,15 +178,15 @@ const WTApplicationDetails = () => {
             <Row className="border-none" label={t("WT_LANDMARK")} text={wt_details?.address?.landmark || t("CS_NA")} />
           </StatusTable>
 
-          <CardSubHeader style={{ fontSize: "24px" }}>{t("ES_REQUEST_DETAILS")}</CardSubHeader>
+          <CardSubHeader>{t("ES_REQUEST_DETAILS")}</CardSubHeader>
           <StatusTable>
-            <Row className="border-none" label={t("WT_TANKER_TYPE")} text={wt_details?.tankerType || t("CS_NA")} />
+            <Row className="border-none" label={t("WT_TANKER_TYPE")} text={t(wt_details?.tankerType) || t("CS_NA")} />
             <Row className="border-none" label={t("WT_WATER_TYPE")} text={t(wt_details?.waterType) || t("CS_NA")} />
             <Row className="border-none" label={t("WT_TANKER_QUANTITY")} text={wt_details?.tankerQuantity || t("CS_NA")} />
             <Row
               className="border-none"
               label={t("WT_WATER_QUANTITY")}
-              text={wt_details?.waterQuantity ? `${wt_details.waterQuantity} Ltr` : t("CS_NA")}
+              text={wt_details?.waterQuantity ? t("WT_LITRES", "{{quantity}} litres", { quantity: wt_details.waterQuantity }) : t("CS_NA")}
             />
             <Row className="border-none" label={t("WT_DELIVERY_DATE")} text={formatDate(wt_details?.deliveryDate) || t("CS_NA")} />
             <Row className="border-none" label={t("WT_DELIVERY_TIME")} text={convertTo12HourFormat(wt_details?.deliveryTime) || t("CS_NA")} />

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Card, Banner, CardText, SubmitBar } from "@djb25/digit-ui-react-components";
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -42,20 +42,13 @@ const Response = (props) => {
   const appState = useSelector((state) => state)["pgr"];
   const { data: storeData } = Digit.Hooks.useStore.getInitData();
   const { tenants } = storeData || {};
-  const [enable, setEnable] = useState(false);
   let id = appState?.complaints?.response?.ServiceWrappers?.[0]?.service?.serviceRequestId;
-  const {
-    isLoading,
-    error,
-    isError,
-    data: complaintDetails,
-    refetch: revalidate,
-  } = Digit.Hooks.pgr.useComplaintDetails({ tenantId: "pg.citya", id }, { enabled: enable ? true : false });
+  const tenantId = appState?.complaints?.response?.ServiceWrappers?.[0]?.service?.tenantId || Digit.ULBService.getCurrentTenantId();
+  const { data: complaintDetails } = Digit.Hooks.pgr.useComplaintDetails({ tenantId, id });
 
   const handleDownloadPdf = async (e) => {
-    const tenantInfo = tenants.find((tenant) => tenant.code === "pg.citya");
+    const tenantInfo = tenants.find((tenant) => tenant.code === tenantId);
     e.preventDefault();
-    setEnable(true);
     const data = await getPGRcknowledgementData({ ...complaintDetails }, tenantInfo, t);
     Digit.Utils.pdf.generate(data);
   };

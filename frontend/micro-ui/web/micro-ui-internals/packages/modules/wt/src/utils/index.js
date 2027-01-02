@@ -70,6 +70,9 @@ export const formatDate = (dateString) => {
 // for replacing digit-ui
 export const APPLICATION_PATH = "/digit-ui";
 
+/* The demand and the receipt of a tanker booking are kept under this business service */
+export const WATER_TANKER_BILLING_SERVICE = "watertanker";
+
 //Custom function which will return the formdata and inside formdata we are building the Payload.
 export const waterTankerPayload = (data) => {
   const formdata = {
@@ -443,4 +446,10 @@ export const updateEmergencyWaterTankerPayload = (data) => {
     },
   };
   return formdata;
+};
+
+/* Name of the place of a booking. Some bookings keep only its code */
+export const getLocalityName = (address, localityCode, tenantId, t) => {
+  const code = localityCode || address?.localityCode || (/^W\d+L\d+$/.test(address?.locality) ? address.locality : "");
+  return code ? t(Digit.Utils.locale.getRevenueLocalityCode(code, tenantId), address?.locality || code) : address?.locality;
 };

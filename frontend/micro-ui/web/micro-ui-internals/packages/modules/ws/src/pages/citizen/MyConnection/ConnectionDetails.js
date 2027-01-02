@@ -1,7 +1,6 @@
 import {
   Card,
   CardSubHeader,
-  CardHeader,
   Header,
   LinkButton,
   Loader,
@@ -25,9 +24,11 @@ import { Link, useLocation } from "react-router-dom";
 import WSWFApplicationTimeline from "../../../pageComponents/WSWFApplicationTimeline";
 import WSDocument from "../../../pageComponents/WSDocument";
 import getPDFData from "../../../utils/getWSAcknowledgementData";
-import { stringReplaceAll, checkForNA } from "../../../utils";
+import { getAddress, stringReplaceAll, checkForNA } from "../../../utils";
 import getConnectionDetailsPDF from "../../../utils/getConnectionDetails";
 import WSInfoLabel from "../../../pageComponents/WSInfoLabel";
+
+const getName = (option) => option?.i18nKey || option?.name || option?.code || (typeof option === "object" ? "" : option);
 
 const ConnectionDetails = () => {
   const { t } = useTranslation();
@@ -45,14 +46,6 @@ const ConnectionDetails = () => {
   const [showActionToast, setshowActionToast] = useState(null);
   const [activeAmendment, setActiveAmendment] = useState(null);
   const mobileView = Digit.Utils.browser.isMobile();
-  const getAddress = (address) => {
-    return `${address?.doorNo ? `${address?.doorNo}, ` : ""}${address?.street ? `${address?.street}, ` : ""}${
-      address?.landmark ? `${address?.landmark}, ` : ""
-    }${address?.locality?.code ? t(`TENANTS_MOHALLA_${address?.locality?.code}`) : ""}${
-      address?.city?.code || address?.city ? `, ${t(address?.city.code || address?.city)}` : ""
-    }${address?.pincode ? `, ${address.pincode}` : " "}`;
-  };
-
   let filter1 = { tenantId: tenantId, applicationNumber: applicationNobyData };
   var isSewerageConnections = false;
   var { isLoading, isError, error, data } = Digit.Hooks.ws.useMyApplicationSearch(
@@ -100,6 +93,10 @@ const ConnectionDetails = () => {
     { filters: { propertyIds: propertyId }, tenantId: propertyTenantId },
     { filters: { propertyIds: propertyId }, tenantId: propertyTenantId, enabled: !!propertyId, privacy: Digit.Utils.getPrivacyObject() },
   );
+
+  /* What the connection does not keep itself comes from its property */
+  const property = PTData?.Properties?.[0];
+  const details = { ...property?.additionalDetails, ...state?.additionalDetails };
 
   const checkifPrivacyenabled =
     Digit.Hooks.ws.useToCheckPrivacyEnablement({
@@ -219,6 +216,7 @@ const ConnectionDetails = () => {
   const paymentDetails = Digit.Hooks.useFetchBillsForBuissnessService(
     { businessService: isSW ? "SW" : "WS", ...fetchBillParams, tenantId: tenantId },
     {
+      enabled: Boolean(state?.connectionNo),
       retry: false,
     },
   );
@@ -243,6 +241,10 @@ const ConnectionDetails = () => {
         navigate(`${pathname}`);
       } else if (paymentDetails?.data?.Bill?.[0]?.totalAmount !== 0) {
         setshowModal(true);
+      } else if (paymentDetails?.data?.Bill?.[0]?.totalAmount === 0) {
+        /* The last bill is paid: nothing stands against closing the connection */
+        Digit.SessionStorage.set("WS_DISCONNECTION", { ...state, serviceType: isSW ? "SEWERAGE" : "WATER" });
+        navigate(`/digit-ui/citizen/ws/disconnect-application`);
       }
     }
   };
@@ -400,23 +402,23 @@ const ConnectionDetails = () => {
               text={t(`WS_APPLICATION_TYPE_${state?.applicationType}`)}
               textStyle={{ wordBreak: "break-word" }}
             />
-            <Row className="border-none" label={t("WS_STATUS")} text={state?.status || "NA"} textStyle={{ whiteSpace: "pre" }} />
+            <Row className="border-none" label={t("WS_STATUS")} text={state?.status || t("CS_NA")} textStyle={{ whiteSpace: "pre" }} />
           </StatusTable>
-          <CardHeader styles={{ fontSize: "28px" }}>{t("WS_COMMON_CONNECTION_DETAIL")}</CardHeader>
+          <CardSubHeader>{t("WS_COMMON_CONNECTION_DETAIL")}</CardSubHeader>
           <StatusTable>
             {state?.applicationType?.includes("WATER") && (
               <div>
                 <Row
                   className="border-none"
                   label={t("WS_COMMON_TABLE_COL_CONNECTIONTYPE_LABEL")}
-                  text={state?.connectionType || t("NA")}
+                  text={state?.connectionType || t("CS_NA")}
                   textStyle={{ whiteSpace: "pre" }}
                 />
                 <Row className="border-none" label={t("WS_SERV_DETAIL_NO_OF_TAPS")} text={state?.noOfTaps} textStyle={{ whiteSpace: "pre" }} />
                 <Row
                   className="border-none"
                   label={t("WS_PIPE_SIZE_IN_INCHES_LABEL")}
-                  text={state?.pipeSize || "NA"}
+                  text={state?.pipeSize || t("CS_NA")}
                   textStyle={{ whiteSpace: "pre" }}
                 />
               </div>
@@ -464,20 +466,20 @@ const ConnectionDetails = () => {
                 <Row
                   className="border-none"
                   label={t("WS_SERV_DETAIL_CONN_EXECUTION_DATE")}
-                  text={Digit.DateUtils.ConvertEpochToDate(state?.connectionExecutionDate) || t("NA")}
+                  text={Digit.DateUtils.ConvertEpochToDate(state?.connectionExecutionDate) || t("CS_NA")}
                   textStyle={{ whiteSpace: "pre" }}
                 />
                 <Row className="border-none" label={t("WS_SERV_DETAIL_METER_ID")} text={state?.meterId} textStyle={{ whiteSpace: "pre" }} />
                 <Row
                   className="border-none"
                   label={t("WS_ADDN_DETAIL_METER_INSTALL_DATE")}
-                  text={Digit.DateUtils.ConvertEpochToDate(state?.meterInstallationDate) || "NA"}
+                  text={Digit.DateUtils.ConvertEpochToDate(state?.meterInstallationDate) || t("CS_NA")}
                   textStyle={{ whiteSpace: "pre" }}
                 />
                 <Row
                   className="border-none"
                   label={t("WS_ADDN_DETAILS_INITIAL_METER_READING")}
-                  text={state?.additionalDetails?.initialMeterReading || "NA"}
+                  text={state?.additionalDetails?.initialMeterReading || t("CS_NA")}
                   textStyle={{ whiteSpace: "pre" }}
                 />
               </div>
@@ -487,31 +489,31 @@ const ConnectionDetails = () => {
                 <Row
                   className="border-none"
                   label={t("WS_WATER_DEMAND_TYPE")}
-                  text={state?.additionalDetails?.waterDemandType?.i18nKey ? t(state?.additionalDetails?.waterDemandType?.i18nKey) : "NA"}
+                  text={state?.additionalDetails?.waterDemandType?.i18nKey ? t(state?.additionalDetails?.waterDemandType?.i18nKey) : t("CS_NA")}
                   textStyle={{ whiteSpace: "pre" }}
                 />
                 <Row
                   className="border-none"
                   label={t("WS_CATEGORY_TYPE")}
-                  text={state?.additionalDetails?.categoryType || "NA"}
+                  text={t(state?.additionalDetails?.categoryType || "CS_NA")}
                   textStyle={{ whiteSpace: "pre" }}
                 />
                 <Row
                   className="border-none"
                   label={t("WS_ZRO_NAME")}
-                  text={state?.additionalDetails?.zro || "NA"}
+                  text={state?.additionalDetails?.zro || t("CS_NA")}
                   textStyle={{ whiteSpace: "pre" }}
                 />
                 <Row
                   className="border-none"
                   label={t("WS_CONNECTION_USAGE_TYPE")}
-                  text={state?.additionalDetails?.WaterConnectionUsageType?.name || "NA"}
+                  text={state?.additionalDetails?.WaterConnectionUsageType?.name || t("CS_NA")}
                   textStyle={{ whiteSpace: "pre" }}
                 />
                 <Row
                   className="border-none"
                   label={t("WS_TEMPORARY_CONNECTION")}
-                  text={state?.additionalDetails?.temporaryConnection || "NA"}
+                  text={state?.additionalDetails?.temporaryConnection || t("CS_NA")}
                   textStyle={{ whiteSpace: "pre" }}
                 />
               </div>
@@ -526,19 +528,19 @@ const ConnectionDetails = () => {
               </Link>
             )}
           </StatusTable>
-          <CardHeader styles={{ fontSize: "28px" }}>{t("WS_COMMON_PROPERTY_DETAILS")}</CardHeader>
+          <CardSubHeader>{t("WS_COMMON_PROPERTY_DETAILS")}</CardSubHeader>
           <StatusTable>
             {/* <Row className="border-none" label={t("WS_PROPERTY_ID_LABEL")} text={state?.propertyId} /> */}
             <Row
               className="border-none"
               label={t("WS_OWN_DETAIL_OWN_NAME_LABEL")}
-              text={state?.property?.owners?.map((owner) => owner.name).join(",")}
+              text={(PTData?.Properties?.[0]?.owners || state?.property?.owners)?.map((owner) => owner.name).join(", ") || t("CS_NA")}
               textStyle={{ whiteSpace: "pre" }}
             />
             <Row
               className="border-none"
               label={t("WS_OWN_DETAIL_PROPADD")}
-              text={getAddress(PTData?.Properties?.[0]?.address) || t("CS_NA")}
+              text={getAddress(PTData?.Properties?.[0]?.address, t) || t("CS_NA")}
               textStyle={{ wordBreak: "break-word" }}
               privacy={{
                 uuid: PTData?.Properties?.[0]?.owners?.[0]?.uuid,
@@ -565,11 +567,11 @@ const ConnectionDetails = () => {
                 },
               }}
             />
-            <Row className="border-none" label={t("WS_PROPERTY_TYPE")} text={state?.additionalDetails?.propertyType?.name || "NA"} />
-            <Row className="border-none" label={t("WS_PROPERTY_CATEGORY")} text={state?.additionalDetails?.propertyCategory?.name || "NA"} />
-            <Row className="border-none" label={t("WS_PLOT_AREA")} text={state?.additionalDetails?.plotArea || "NA"} />
-            <Row className="border-none" label={t("WS_BUILT_UP_AREA")} text={state?.additionalDetails?.builtUpArea || "NA"} />
-            <Row className="border-none" label={t("WS_NO_OF_FLOORS")} text={state?.additionalDetails?.noOfFloors || "NA"} />
+            <Row className="border-none" label={t("WS_PROPERTY_TYPE")} text={t(getName(details.propertyType) || property?.propertyType || "CS_NA")} />
+            <Row className="border-none" label={t("WS_PROPERTY_CATEGORY")} text={t(getName(details.propertyCategory) || property?.usageCategory || "CS_NA")} />
+            <Row className="border-none" label={t("WS_PLOT_AREA")} text={details.plotArea || property?.landArea || t("CS_NA")} />
+            <Row className="border-none" label={t("WS_BUILT_UP_AREA")} text={details.builtUpArea || property?.superBuiltUpArea || t("CS_NA")} />
+            <Row className="border-none" label={t("WS_NO_OF_FLOORS")} text={getName(details.noOfFloors) || property?.noOfFloors || t("CS_NA")} />
             {String(
               state?.additionalDetails?.propertyCategory?.code ||
                 state?.additionalDetails?.propertyCategory?.name ||
@@ -578,9 +580,9 @@ const ConnectionDetails = () => {
             )
               .toUpperCase()
               .includes("RESIDENTIAL") && (
-              <Row className="border-none" label={t("WS_NO_OF_DWELLING_UNITS")} text={state?.additionalDetails?.NumberofDwellingUnits || "NA"} />
+              <Row className="border-none" label={t("WS_NO_OF_DWELLING_UNITS")} text={state?.additionalDetails?.NumberofDwellingUnits || t("CS_NA")} />
             )}
-            <Row className="border-none" label={t("WS_LOCALITY")} text={state?.additionalDetails?.locality || "NA"} />
+            <Row className="border-none" label={t("WS_LOCALITY")} text={t(Digit.Utils.locale.getRevenueLocalityCode(details.locality || property?.address?.locality || "", state?.tenantId || tenantId), t("CS_NA"))} />
             {(Array.isArray(state?.additionalDetails?.questions || state?.additionalDetails?.questionAnswers)
               ? state?.additionalDetails?.questions || state?.additionalDetails?.questionAnswers
               : []
@@ -597,7 +599,7 @@ const ConnectionDetails = () => {
               <LinkButton style={{ textAlign: "left", marginBottom: "10px", marginTop: "5px" }} label={t("WS_VIEW_PROPERTY")} />
             </Link>
           </StatusTable>
-          <CardHeader styles={{ fontSize: "28px" }}>{t("WS_COMMON_CONNECTION_HOLDER_DETAILS_HEADER")}</CardHeader>
+          <CardSubHeader>{t("WS_COMMON_CONNECTION_HOLDER_DETAILS_HEADER")}</CardSubHeader>
           {state?.connectionHolders ? (
             <div>
               <StatusTable>
@@ -797,19 +799,19 @@ const ConnectionDetails = () => {
             <CardText>{t("WS_PROPERTY_OWNER_SAME_AS_CONN_HOLDERS")}</CardText>
           )}
 
-          {/* <CardHeader styles={{ fontSize: "28px" }}>{t("WS_COMMON_BANK_DETAILS")}</CardHeader>
+          {/* <CardHeader>{t("WS_COMMON_BANK_DETAILS")}</CardSubHeader>
           <StatusTable>
-            <Row className="border-none" label={t("WS_BANK_NAME")} text={state?.additionalDetails?.bankName || "NA"} />
-            <Row className="border-none" label={t("WS_BANK_BRANCH_NAME")} text={state?.additionalDetails?.bankBranchName || "NA"} />
+            <Row className="border-none" label={t("WS_BANK_NAME")} text={state?.additionalDetails?.bankName || t("CS_NA")} />
+            <Row className="border-none" label={t("WS_BANK_BRANCH_NAME")} text={state?.additionalDetails?.bankBranchName || t("CS_NA")} />
             <Row
               className="border-none"
               label={t("WS_BANK_ACCOUNT_NUMBER")}
-              text={state?.additionalDetails?.accountNumber || state?.additionalDetails?.bankAccountNumber || "NA"}
+              text={state?.additionalDetails?.accountNumber || state?.additionalDetails?.bankAccountNumber || t("CS_NA")}
             />
-            <Row className="border-none" label={t("WS_BANK_IFSC_CODE")} text={state?.additionalDetails?.ifscCode || "NA"} />
+            <Row className="border-none" label={t("WS_BANK_IFSC_CODE")} text={state?.additionalDetails?.ifscCode || t("CS_NA")} />
           </StatusTable>
 
-          <CardHeader styles={{ fontSize: "28px" }}>{t("WS_COMMON_BANK_DETAILS")}</CardHeader> */}
+          <CardSubHeader>{t("WS_COMMON_BANK_DETAILS")}</CardSubHeader> */}
 
           {state?.documents &&
             state?.documents.map((doc, index) => (

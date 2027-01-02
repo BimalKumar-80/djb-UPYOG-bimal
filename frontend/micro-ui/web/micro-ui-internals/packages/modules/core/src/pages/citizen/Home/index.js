@@ -7,7 +7,7 @@ import {
   WhatsNewCard,
 } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import ChatBot from "./ChatBot";
 import ServiceCard from "./ServiceCard";
 import useFavourites from "./useFavourites";
@@ -15,7 +15,7 @@ import AppFooter from "../../../components/AppFooter";
 import { getCitizenServices, getComplaintService } from "../../../config/citizenServices";
 
 const Home = () => {
-  const navigate = useNavigate();
+  const navigate = Digit.Hooks.useCustomNavigate();
   const location = useLocation();
 
   if (!Digit.SessionStorage.get("locale")) {

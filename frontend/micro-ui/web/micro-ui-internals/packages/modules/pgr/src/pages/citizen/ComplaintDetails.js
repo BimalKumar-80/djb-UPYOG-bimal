@@ -1,24 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { LinkButton } from "@djb25/digit-ui-react-components";
-
-import { LOCALIZATION_KEY } from "../../constants/Localization";
-
-import {
-  Card,
-  Header,
-  CardSubHeader,
-  StatusTable,
-  Row,
-  TextArea,
-  SubmitBar,
-  DisplayPhotos,
-  ImageViewer,
-  Loader,
-  Toast,
-} from "@djb25/digit-ui-react-components";
-
+import { Card, CardSubHeader, DisplayPhotos, EmptyState, ImageViewer, Loader, Row, StatusTable } from "@djb25/digit-ui-react-components";
 import TimeLine from "../../components/TimeLine";
 
 const WorkflowComponent = ({ complaintDetails, id, getWorkFlow, zoomImage }) => {
@@ -37,7 +20,6 @@ const WorkflowComponent = ({ complaintDetails, id, getWorkFlow, zoomImage }) => 
   return (
     !workFlowDetails.isLoading && (
       <TimeLine
-        // isLoading={workFlowDetails.isLoading}
         data={workFlowDetails.data}
         serviceRequestId={id}
         complaintWorkflow={complaintDetails.workflow}
@@ -50,151 +32,55 @@ const WorkflowComponent = ({ complaintDetails, id, getWorkFlow, zoomImage }) => 
   );
 };
 
-const ComplaintDetailsPage = (props) => {
-  let { t } = useTranslation();
-  let { id } = useParams();
+const ComplaintDetailsPage = () => {
+  const { t } = useTranslation();
+  const { id } = useParams();
+  const tenantId = Digit.SessionStorage.get("CITIZEN.COMMON.HOME.CITY")?.code || Digit.ULBService.getCurrentTenantId(); // ToDo: fetch from state
+  const { isLoading, isError, data: complaint, refetch } = Digit.Hooks.pgr.useComplaintDetails({ tenantId, id });
+  const [photos, setPhotos] = useState({});
+  const [openPhoto, setOpenPhoto] = useState(null);
 
-  let tenantId = Digit.SessionStorage.get("CITIZEN.COMMON.HOME.CITY")?.code || Digit.ULBService.getCurrentTenantId(); // ToDo: fetch from state
-  const { isLoading, error, isError, data: complaintDetails, refetch: revalidate } = Digit.Hooks.pgr.useComplaintDetails({ tenantId, id });
-
-  const [imageShownBelowComplaintDetails, setImageToShowBelowComplaintDetails] = useState({});
-
-  const [imageZoom, setImageZoom] = useState(null);
-
-  const [comment, setComment] = useState("");
-
-  const [toast, setToast] = useState(false);
-
-  const [commentError, setCommentError] = useState(null);
-
-  const [disableComment, setDisableComment] = useState(true);
-
-  const [loader, setLoader] = useState(false);
-  const [viewTimeline, setViewTimeline] = useState(false);
-
+  /* The officer may have acted since this page was last open */
   useEffect(() => {
-    (async () => {
-      if (complaintDetails) {
-        setLoader(true);
-        await revalidate();
-        setLoader(false);
-      }
-    })();
+    refetch();
   }, []);
 
-  function zoomImage(imageSource, index) {
-    setImageZoom(imageSource);
-  }
-  function zoomImageWrapper(imageSource, index) {
-    zoomImage(imageShownBelowComplaintDetails?.fullImage[index]);
-  }
-
-  function onCloseImageZoom() {
-    setImageZoom(null);
-  }
-
-  const handleViewTimeline = () => {
-    const timelineSection = document.getElementById("timeline");
-    if (timelineSection) {
-      timelineSection.scrollIntoView({ behavior: "smooth" });
-    }
-    setViewTimeline(true);
-  };
-  const onWorkFlowChange = (data) => {
-    let timeline = data?.timeline;
-    timeline && timeline[0].timeLineActions?.filter((e) => e === "COMMENT").length ? setDisableComment(false) : setDisableComment(true);
-    if (timeline) {
-      const actionByCitizenOnComplaintCreation = timeline.find((e) => e?.performedAction === "APPLY");
-      const { thumbnailsToShow } = actionByCitizenOnComplaintCreation;
-      setImageToShowBelowComplaintDetails(thumbnailsToShow);
-    }
+  /* The photos that the citizen added to the complaint are with its first step */
+  const onWorkFlowChange = (workflow) => {
+    setPhotos(workflow?.timeline?.find(({ performedAction }) => performedAction === "APPLY")?.thumbnailsToShow || {});
   };
 
-  const submitComment = async () => {
-    let detailsToSend = { ...complaintDetails };
-    delete detailsToSend.audit;
-    delete detailsToSend.details;
-    detailsToSend.workflow = { action: "COMMENT", comments: comment };
-    let tenantId = Digit.ULBService.getCurrentTenantId();
-    try {
-      setCommentError(null);
-      const res = await Digit.PGRService.update(detailsToSend, tenantId);
-      if (res.ServiceWrappers.length) setComment("");
-      else throw true;
-    } catch (er) {
-      setCommentError(true);
-    }
-    setToast(true);
-    setTimeout(() => {
-      setToast(false);
-    }, 30000);
-  };
-
-  if (isLoading || loader) {
+  if (isLoading) {
     return <Loader type="details" />;
   }
 
-  if (isError) {
-    return <h2>Error</h2>;
+  if (isError || !complaint?.service) {
+    return (
+      <EmptyState
+        title={t("PGR_COMPLAINT_NOT_FOUND", "Complaint not found")}
+        text={t("PGR_COMPLAINT_NOT_FOUND_HINT", "Open it again from My Complaints, or try after some time.")}
+      />
+    );
   }
 
+  const getText = (value) => (value ? t(value?.code || value) : "");
+
   return (
-    <React.Fragment>
-      <div className="complaint-summary">
-        <div className="pgr-complaint-details-flex-row">
-          <Header>{t(`${LOCALIZATION_KEY.CS_HEADER}_COMPLAINT_SUMMARY`)}</Header>
-          <div className="pgr-complaint-details-wrapper">
-            <LinkButton label={t("VIEW_TIMELINE")} onClick={handleViewTimeline}></LinkButton>
-          </div>
-        </div>
-        {Object?.keys(complaintDetails || {}).length > 0 ? (
-          <React.Fragment>
-            <Card>
-              <CardSubHeader>{t(`SERVICEDEFS.${complaintDetails.audit.serviceCode.toUpperCase()}`)}</CardSubHeader>
-              <StatusTable>
-                {Object?.keys(complaintDetails.details).map((flag, index, arr) => (
-                  <Row
-                    key={index}
-                    label={t(flag)}
-                    text={
-                      Array.isArray(complaintDetails.details[flag])
-                        ? complaintDetails.details[flag].map((val) => (typeof val === "object" ? t(val?.code) : t(val)))
-                        : t(complaintDetails.details[flag]) || "N/A"
-                    }
-                    last={index === arr.length - 1}
-                  />
-                ))}
-              </StatusTable>
-              {imageShownBelowComplaintDetails?.thumbs ? (
-                <DisplayPhotos srcs={imageShownBelowComplaintDetails?.thumbs} onClick={(source, index) => zoomImageWrapper(source, index)} />
-              ) : null}
-              {imageZoom ? <ImageViewer imageSrc={imageZoom} onClose={onCloseImageZoom} /> : null}
-            </Card>
-            <Card>
-              <div id="timeline">
-                {complaintDetails?.service && (
-                  <WorkflowComponent getWorkFlow={onWorkFlowChange} complaintDetails={complaintDetails} id={id} zoomImage={zoomImage} />
-                )}
-              </div>
-            </Card>
-            {/* <Card>
-      <CardSubHeader>{t(`${LOCALIZATION_KEY.CS_COMMON}_COMMENTS`)}</CardSubHeader>
-      <TextArea value={comment} onChange={(e) => setComment(e.target.value)} name="" />
-      <SubmitBar disabled={disableComment || comment.length < 1} onSubmit={submitComment} label={t("CS_PGR_SEND_COMMENT")} />
-    </Card> */}
-            {toast && (
-              <Toast
-                error={commentError}
-                label={!commentError ? t(`CS_COMPLAINT_COMMENT_SUCCESS`) : t(`CS_COMPLAINT_COMMENT_ERROR`)}
-                onClose={() => setToast(false)}
-              />
-            )}{" "}
-          </React.Fragment>
-        ) : (
-          <Loader />
-        )}
-      </div>
-    </React.Fragment>
+    <div className="record-page">
+      <Card>
+        <CardSubHeader>{t(`SERVICEDEFS.${complaint.audit.serviceCode.toUpperCase()}`)}</CardSubHeader>
+        <StatusTable>
+          {Object.entries(complaint.details).map(([label, value]) => (
+            <Row key={label} label={t(label)} text={(Array.isArray(value) ? value.map(getText).filter(Boolean).join(", ") : getText(value)) || t("CS_NA")} />
+          ))}
+        </StatusTable>
+        {photos.thumbs && <DisplayPhotos srcs={photos.thumbs} onClick={(source, index) => setOpenPhoto(photos.fullImage?.[index] || source)} />}
+        {openPhoto && <ImageViewer imageSrc={openPhoto} onClose={() => setOpenPhoto(null)} />}
+      </Card>
+      <Card>
+        <WorkflowComponent getWorkFlow={onWorkFlowChange} complaintDetails={complaint} id={id} zoomImage={setOpenPhoto} />
+      </Card>
+    </div>
   );
 };
 

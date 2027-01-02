@@ -2,7 +2,7 @@ import { TelePhone, CheckPoint } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
 
-const PendingAtLME = ({ name, isCompleted, mobile, text, customChild }) => {
+const PendingAtLME = ({ name, isCompleted, mobile, customChild }) => {
   let { t } = useTranslation();
   return (
     <CheckPoint
@@ -10,7 +10,7 @@ const PendingAtLME = ({ name, isCompleted, mobile, text, customChild }) => {
       isCompleted={isCompleted}
       customChild={
         <div>
-          {name && mobile ? <TelePhone mobile={mobile} text={`${text} ${name}`} /> : null}
+          {name && mobile ? <TelePhone mobile={mobile} text={name} /> : null}
           {customChild}
         </div>
       }

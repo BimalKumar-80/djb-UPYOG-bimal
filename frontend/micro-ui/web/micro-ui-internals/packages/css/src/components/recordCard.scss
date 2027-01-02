@@ -59,7 +59,7 @@
   .text-input,
   .select-wrap,
   .employee-select-wrap {
-    width: 200px;
+    width: 220px;
     max-width: none;
     margin-bottom: 0;
   }
@@ -285,6 +285,24 @@
     .caption {
       display: none;
     }
+  }
+}
+
+.record-card__amount {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 18px;
+  padding: 12px 0;
+  color: #475569;
+  font-size: 0.875rem;
+  border-top: 1px dashed #cbd5e1;
+
+  strong {
+    color: #0b2e5b;
+    font-size: 1.25rem;
+    font-weight: 700;
   }
 }
 

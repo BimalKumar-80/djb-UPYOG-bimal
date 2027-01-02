@@ -2,7 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { DropIcon, RecordCard } from "@djb25/digit-ui-react-components";
-import { getAddress, getAddressPrivacy, getConsumerNames, getServiceTypeDisplay } from "../../../utils";
+import { formatAmount, getAddress, getAddressPrivacy, getConsumerNames, getServiceTypeDisplay } from "../../../utils";
 
 const DAY = 24 * 60 * 60 * 1000;
 const DONE = ["APPROVED", "ACTIVE", "CONNECTION_ACTIVATED", "DISCONNECTION_EXECUTED"];
@@ -101,8 +101,8 @@ const WSApplication = ({ application, service, mobileNumber, onScheduleDisconnec
           label: t("WS_APPLIED_ON", "Applied On"),
           value: new Date(auditDetails.createdTime).toLocaleDateString("en-IN", { day: "2-digit", month: "2-digit", year: "numeric" }),
         },
-        slaDays && { label: t("WS_TIME_LEFT", "Time Left"), value: t("WS_SLA_DAYS", "{DAYS} days", { DAYS: slaDays }) },
-        dues.length > 0 && { label: t("WS_DUE_AMOUNT", "Due Amount"), value: dues.map((amount) => `₹${Number(amount).toLocaleString("en-IN")}`).join(", ") },
+        getTone(applicationStatus) === "pending" && slaDays && { label: t("WS_TIME_LEFT", "Time Left"), value: t("WS_SLA_DAYS", "{{days}} days", { days: slaDays }) },
+        dues.length > 0 && { label: t("WS_DUE_AMOUNT", "Due Amount"), value: dues.map(formatAmount).join(", ") },
       ]}
       link={
         isBillAmendment

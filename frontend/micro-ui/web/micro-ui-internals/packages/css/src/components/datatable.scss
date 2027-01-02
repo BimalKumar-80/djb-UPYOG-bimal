@@ -1,41 +1,47 @@
+/* Details of a record on the citizen pages: the label above its value, two or three in a line */
 .data-table {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px 24px;
+  margin-bottom: 24px;
   @apply text-text-primary;
 
+  /* Rows that a page groups in a plain div still take their own place in the grid */
+  > div:not([class]) {
+    display: contents;
+  }
+
+  > *:not(.row) {
+    grid-column: 1 / -1;
+  }
+
   .row {
-    @apply flex border-b border-border pb-sm mb-sm;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
 
-    .row-content {
-      width: 40%;
-      display: inline-block;
-    }
-
-    span {
-      width: 70%;
-      display: contents;
-    }
-
+    .row-content,
     h2 {
-      width: 40%;
-      @apply font-bold text-heading-s;
+      color: #64748b;
+      font-size: 0.8125rem;
+      font-weight: 400;
+      line-height: 1.4;
     }
 
     .value {
-      display: inline-block !important;
-      display: inline-block;
-      width: 50%;
-      @apply text-heading-s;
-      word-break: break-all;
+      color: #1e293b;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      line-height: 1.45;
+      white-space: normal !important;
+      overflow-wrap: anywhere;
     }
-    .caption {
-      width: 70%;
-      @apply text-heading-s text-text-secondary;
-    }
-  }
 
-  .last {
-    border: none;
-    padding: 0;
-    margin: 0;
+    .caption {
+      color: #64748b;
+      font-size: 0.8125rem;
+    }
   }
 }
 
@@ -151,14 +157,6 @@
     .row {
       display: grid;
       grid-template-columns: 1fr 68%;
-    }
-  }
-}
-
-.pt-citizen {
-  .data-table {
-    .row {
-      justify-content: space-between;
     }
   }
 }

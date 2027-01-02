@@ -12,7 +12,7 @@ const CreateProperty = ({ parentRoute }) => {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const [showToast, setShowToast] = useState(null);
-  const navigate = Digit.Hooks.useCustomNavigate();
+  const navigate = Digit.Hooks.useStepNavigate();
   const stateId = Digit.ULBService.getStateId();
   let config = [];
   const [params, setParams, clearParams] = Digit.Hooks.useSessionStorage("PT_CREATE_PROPERTY", {});

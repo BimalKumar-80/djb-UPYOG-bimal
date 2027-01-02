@@ -3,7 +3,7 @@ import React, { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import WFCaption from "./WFCaption";
-import { APPLICATION_PATH } from "../utils";
+import { APPLICATION_PATH, WATER_TANKER_BILLING_SERVICE } from "../utils";
 
 // This component WFApplicationTimeline displays the timeline of an application process.
 const WFApplicationTimeline = (props) => {
@@ -14,14 +14,9 @@ const WFApplicationTimeline = (props) => {
   const businessService =
     bookingCode === "WT" ? "watertanker" : bookingCode === "MT" ? "mobileToilet" : bookingCode === "TP" ? "treePruning" : "watertanker";
 
-  const moduleName =
-    bookingCode === "WT"
-      ? "request-service.water_tanker"
-      : bookingCode === "MT"
-        ? "request-service.mobile_toilet"
-        : bookingCode === "TP"
-          ? "request-service.tree_pruning"
-          : "request-service.water_tanker";
+  /* The business service the bill of the booking is made with */
+  const billingService =
+    bookingCode === "MT" ? "request-service.mobile_toilet" : bookingCode === "TP" ? "request-service.tree_pruning" : WATER_TANKER_BILLING_SERVICE;
 
   const tenantId =
     props?.application?.tenantId ||
@@ -85,10 +80,8 @@ const WFApplicationTimeline = (props) => {
         return props?.userType === "citizen" ? (
           <div style={{ marginTop: "1em", bottom: "0px", width: "100%", marginBottom: "1.2em" }}>
             <Link
-              to={{
-                pathname: `${APPLICATION_PATH}/citizen/payment/my-bills/${moduleName}/${bookingNo}`,
-                state: { tenantId, bookingNo },
-              }}
+              to={`${APPLICATION_PATH}/citizen/payment/my-bills/${billingService}/${bookingNo}?tenantId=${tenantId}`}
+              state={{ tenantId, bookingNo }}
             >
               <SubmitBar label={t("CS_APPLICATION_DETAILS_MAKE_PAYMENT")} />
             </Link>

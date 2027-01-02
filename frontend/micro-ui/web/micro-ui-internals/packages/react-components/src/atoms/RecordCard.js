@@ -4,9 +4,9 @@ import { Link } from "react-router-dom";
 import KeyNote from "./KeyNote";
 import { ArrowForward } from "./svgindex";
 
-/* One record of a citizen: a connection, an application, a booking or a complaint.
+/* One record of a citizen: a connection, an application, a booking, a complaint, a bill or a payment.
    tone colours the status: positive, negative or pending */
-const RecordCard = ({ Icon, accent, type, title, status, tone = "neutral", details = [], link, linkState, linkLabel, children }) => (
+const RecordCard = ({ Icon, accent, type, title, status, tone = "neutral", details = [], amountLabel, amount, link, linkState, linkLabel, children }) => (
   <article className="record-card">
     <div className="record-card__head">
       <span className={`record-card__icon ${accent ? `record-card__icon--${accent}` : ""}`} aria-hidden="true">
@@ -24,6 +24,13 @@ const RecordCard = ({ Icon, accent, type, title, status, tone = "neutral", detai
         <KeyNote key={label} keyValue={label} note={value} privacy={privacy} />
       ))}
     </div>
+
+    {amount && (
+      <p className="record-card__amount">
+        {amountLabel}
+        <strong>{amount}</strong>
+      </p>
+    )}
 
     <div className="record-card__foot">
       {link && (
@@ -45,6 +52,8 @@ RecordCard.propTypes = {
   status: PropTypes.string,
   tone: PropTypes.oneOf(["neutral", "pending", "positive", "negative"]),
   details: PropTypes.array,
+  amountLabel: PropTypes.string,
+  amount: PropTypes.string,
   link: PropTypes.string,
   linkState: PropTypes.object,
   linkLabel: PropTypes.string,

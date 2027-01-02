@@ -14,7 +14,7 @@ const MutationCitizen = (props) => {
   const [params, setParams, clearParams] = Digit.Hooks.useSessionStorage("PT_MUTATE_PROPERTY", {});
   const [ackData, setAckData, clearAckData] = Digit.Hooks.useSessionStorage("PT_MUTATE_PROPERTY_RESPONSE", null);
   const [ackError, setAckError, clearAckError] = Digit.Hooks.useSessionStorage("PT_MUTATE_PROPERTY_RESPONSE_ERROR", null);
-  const navigate = Digit.Hooks.useCustomNavigate();
+  const navigate = Digit.Hooks.useStepNavigate();
   const [submit, setSubmit] = useState(false);
   const [formData, setFormData] = useState(null);
 

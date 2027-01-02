@@ -14,7 +14,7 @@ export const CreateComplaint = () => {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const match = useMatch("*");
-  const navigate = Digit.Hooks.useCustomNavigate();
+  const navigate = Digit.Hooks.useStepNavigate();
   const registry = useContext(ComponentProvider);
   const dispatch = useDispatch();
   const { data: storeData, isLoading } = Digit.Hooks.useStore.getInitData();
@@ -36,8 +36,8 @@ export const CreateComplaint = () => {
     setParamState(params);
     if (nextStep === null) {
       wrapperSubmit();
-    } else {
-      navigate(`${nextStep}`);
+    } else if (nextStep) {
+      navigate(nextStep);
     }
   }, [params, nextStep]);
 
@@ -101,7 +101,7 @@ export const CreateComplaint = () => {
         sessionStorage.setItem("PGR_COMPLAINT_RESPONSE", JSON.stringify(response));
       }
       await client.refetchQueries(["complaintsList"]);
-      navigate(`response`);
+      navigate("response");
     }
   };
 
@@ -111,7 +111,6 @@ export const CreateComplaint = () => {
     {
       
       let data2 ={"complaintType":c}
-      console.log("handleSelect",data,data2)
       setParams({ ...params, ...data ,...data2 });
       goNext();
     }
@@ -130,13 +129,13 @@ export const CreateComplaint = () => {
   return (
     <Routes>
       {Object.keys(config.routes).map((route, index) => {
-        const { component, texts, inputs } = config.routes[route];
+        const { component, texts, inputs, noGrid } = config.routes[route];
         const Component = typeof component === "string" ? Digit.ComponentRegistryService.getComponent(component) : component;
         return (
           <Route
             path={`${route}/*`}
             key={index}
-            element={<Component config={{ texts, inputs }} onSelect={handleSelect} onSkip={handleSkip} value={params} t={t} />}
+            element={<Component config={{ texts, inputs, noGrid }} onSelect={handleSelect} onSkip={handleSkip} value={params} t={t} />}
           />
         );
       })}

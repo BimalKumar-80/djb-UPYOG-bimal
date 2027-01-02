@@ -45,25 +45,20 @@
 }
 
 .TLComments {
-  max-width: 360px;
-  @apply mb-sm p-sm bg-grey-light;
+  max-width: 560px;
+  margin: 8px 0;
+  padding: 10px 14px;
+  background: #f5f9fe;
+  border-left: 3px solid #2b7cc9;
+  border-radius: 0 8px 8px 0;
   h3 {
-    @apply font-bold text-caption-m;
+    color: #0b2e5b;
+    font-size: 0.8125rem;
+    font-weight: 700;
   }
   p {
-    @apply text-body-l;
-  }
-}
-
-@screen dt {
-  .TLComments {
-    width: 360px;
-    h3 {
-      @apply text-caption-m-dt;
-    }
-    p {
-      @apply text-body-l-dt;
-    }
+    color: #1e293b;
+    font-size: 0.875rem;
   }
 }
 

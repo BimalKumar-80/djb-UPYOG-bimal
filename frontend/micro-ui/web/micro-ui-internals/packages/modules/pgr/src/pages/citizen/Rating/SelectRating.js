@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from "react";
 import { useDispatch } from "react-redux";
-import { RatingCard, CardLabelError } from "@djb25/digit-ui-react-components";
-import { useParams, Navigate } from "react-router-dom";
+import { CardLabelError, RatingCard, Toast } from "@djb25/digit-ui-react-components";
+import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { updateComplaints } from "../../../redux/actions/index";
 
@@ -15,22 +15,23 @@ const SelectRating = ({ parentRoute }) => {
   const complaintDetails = Digit.Hooks.pgr.useComplaintDetails({ tenantId: tenantId, id: id }).data;
   const updateComplaint = useCallback((complaintDetails) => dispatch(updateComplaints(complaintDetails)), [dispatch]);
   const [submitError, setError] = useState(false);
+  const [failure, setFailure] = useState(null);
 
-  function log(data) {
-    if (complaintDetails && data.rating > 0) {
-      complaintDetails.service.rating = data.rating;
-      complaintDetails.service.additionalDetail = Array.isArray(data.CS_FEEDBACK_WHAT_WAS_GOOD)
-        ? data.CS_FEEDBACK_WHAT_WAS_GOOD.join(",")
-        : data.CS_FEEDBACK_WHAT_WAS_GOOD || "";
-      complaintDetails.workflow = {
-        action: "RATE",
-        comments: data.comments,
-        verificationDocuments: [],
-      };
-      updateComplaint({ service: complaintDetails.service, workflow: complaintDetails.workflow });
-      navigate(`${parentRoute}/response`);
-    } else {
+  async function log(data) {
+    if (!complaintDetails || data.rating === 0) {
       setError(true);
+      return;
+    }
+    const service = {
+      ...complaintDetails.service,
+      rating: data.rating,
+      additionalDetail: data.CS_FEEDBACK_WHAT_WAS_GOOD?.join(",") || "",
+    };
+    try {
+      await updateComplaint({ service, workflow: { action: "RATE", comments: data.comments, verificationDocuments: [] } });
+      navigate(`${parentRoute}/response`);
+    } catch (error) {
+      setFailure(error?.response?.data?.Errors?.[0]?.message || t("CS_COMMON_SOMETHING_WENT_WRONG", "Something went wrong. Please try again."));
     }
   }
 
@@ -58,6 +59,11 @@ const SelectRating = ({ parentRoute }) => {
       },
     ],
   };
-  return <RatingCard {...{ config: config }} t={t} onSelect={log} />;
+  return (
+    <React.Fragment>
+      <RatingCard config={config} t={t} onSelect={log} />
+      {failure && <Toast error label={failure} onClose={() => setFailure(null)} />}
+    </React.Fragment>
+  );
 };
 export default SelectRating;

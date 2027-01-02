@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
-import { Card, SubmitBar, BackButton, ImageUploadHandler, CardLabelError, LinkButton } from "@djb25/digit-ui-react-components";
+import { Card, CardHeader, SubmitBar, ImageUploadHandler, CardLabelError, LinkButton } from "@djb25/digit-ui-react-components";
 
 import { LOCALIZATION_KEY } from "../../../constants/Localization";
 
@@ -49,8 +49,8 @@ const UploadPhoto = (props) => {
   return (
     <React.Fragment>
       <Card>
+        <CardHeader>{t(`${LOCALIZATION_KEY.CS_ADDCOMPLAINT}_UPLOAD_PHOTO`)}</CardHeader>
         <ImageUploadHandler
-          header={t(`${LOCALIZATION_KEY.CS_ADDCOMPLAINT}_UPLOAD_PHOTO`)}
           tenantId={props?.complaintDetails?.service?.tenantId}
           cardText=""
           onPhotoChange={handleUpload}

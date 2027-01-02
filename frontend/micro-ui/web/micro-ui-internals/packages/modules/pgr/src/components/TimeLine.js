@@ -8,7 +8,7 @@ import {
   DisplayPhotos,
   LinkButton,
 } from "@djb25/digit-ui-react-components";
-import React, { Fragment, useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LOCALIZATION_KEY } from "../constants/Localization";
 import PendingAtLME from "./timelineInstances/pendingAtLme";
@@ -39,27 +39,13 @@ const TimeLine = ({ isLoading, data, serviceRequestId, complaintWorkflow, rating
     zoomImage((newIndex > -1 && thumbnailsToShow?.fullImage?.[newIndex]) || imageSource);
   }
 
-  let { timeline } = data;
-  const totalTimelineLength = useMemo(() => timeline?.length, [timeline]);
+  const totalTimelineLength = data?.timeline?.length;
 
-  useEffect(() => {
-    let filteredTimeline = timeline?.filter((status, index, array) => {
-      if (index === array.length - 1 && status.status === "PENDINGFORASSIGNMENT") {
-        return true;
-      } else {
-        return false;
-      }
-    });
-    const [{ auditDetails }] = filteredTimeline?.length > 0 ? filteredTimeline : [{}];
-
-    const onlyPendingForAssignmentStatusArray = timeline?.filter((e) => e?.status === "PENDINGFORASSIGNMENT");
-    const duplicateCheckpointOfPendingForAssignment = onlyPendingForAssignmentStatusArray.at(-1);
-    timeline?.push({
-      ...duplicateCheckpointOfPendingForAssignment,
-      performedAction: "FILED",
-      status: "COMPLAINT_FILED",
-    });
-  }, [timeline]);
+  /* The first step of every complaint is that the citizen filed it */
+  const timeline = useMemo(() => {
+    const filed = data?.timeline?.filter(({ status }) => status === "PENDINGFORASSIGNMENT").at(-1);
+    return filed ? [...data.timeline, { ...filed, performedAction: "FILED", status: "COMPLAINT_FILED" }] : data?.timeline;
+  }, [data?.timeline]);
   const [showAllTimeline, setShowAllTimeline] = useState(false);
   const getCommentsInCustomChildComponent = ({ comment, thumbnailsToShow, auditDetails, assigner, status }) => {
     const captionDetails = {
@@ -73,7 +59,7 @@ const TimeLine = ({ isLoading, data, serviceRequestId, complaintWorkflow, rating
         {comment ? (
           <div>
             {comment?.map((e) => (
-              <div className="TLComments">
+              <div className="TLComments" key={e}>
                 <h3>{t("WF_COMMON_COMMENTS")}</h3>
                 <p>{e}</p>
               </div>
@@ -150,14 +136,12 @@ const TimeLine = ({ isLoading, data, serviceRequestId, complaintWorkflow, rating
 
       case "PENDINGATLME":
         let { name, mobileNumber } = caption && caption.length > 0 ? caption[0] : { name: "", mobileNumber: "" };
-        const assignedTo = `${t(`CS_COMMON_${status}`)}`;
         return (
           <PendingAtLME
             isCompleted={isCurrent}
             key={index}
             name={name}
             mobile={mobileNumber}
-            text={assignedTo}
             customChild={getCommentsInCustomChildComponent({ comment, thumbnailsToShow, auditDetails, assigner })}
           />
         );
@@ -197,7 +181,7 @@ const TimeLine = ({ isLoading, data, serviceRequestId, complaintWorkflow, rating
           <CheckPoint
             isCompleted={isCurrent}
             key={index}
-            label={t(`CS_COMMON_${`CS_COMMON_${status}`}`)}
+            label={t(`CS_COMMON_${status}`)}
             customChild={
               <div>
                 {getCommentsInCustomChildComponent({ comment, thumbnailsToShow, auditDetails, assigner })}
@@ -267,7 +251,7 @@ const TimeLine = ({ isLoading, data, serviceRequestId, complaintWorkflow, rating
       ) : (
         <Loader />
       )}
-      {timeline?.length > 2 && <LinkButton label={showAllTimeline ? t("COLLAPSE") : t("VIEW_TIMELINE")} onClick={toggleTimeline}></LinkButton>}
+      {timeline?.length > 2 && <LinkButton label={showAllTimeline ? t("PGR_SHOW_LESS", "Show fewer steps") : t("PGR_SHOW_ALL_STEPS", "Show all steps")} onClick={toggleTimeline}></LinkButton>}
     </React.Fragment>
   );
 };

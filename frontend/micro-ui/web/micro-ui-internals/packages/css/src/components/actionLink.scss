@@ -1,3 +1,19 @@
 .action-link {
-  @apply text-primary-main text-text-btn mr-lg !important;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  margin: 6px 10px 6px 0;
+  padding: 0 16px;
+  color: #1f5fa8;
+  font-size: 0.875rem;
+  font-weight: 600;
+  background: #ffffff;
+  border: 1px solid #1f5fa8;
+  border-radius: 999px;
+  transition: color var(--motion-fast) ease, background-color var(--motion-fast) ease;
+
+  &:hover {
+    color: #ffffff;
+    background: #1f5fa8;
+  }
 }

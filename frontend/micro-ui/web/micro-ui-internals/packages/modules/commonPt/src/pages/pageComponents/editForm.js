@@ -1,7 +1,7 @@
 import { FormComposer, Loader, Toast, VerticalTimeline } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useLocation, useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { newConfig } from "../../config/Create/config";
 import _ from "lodash";
 
@@ -86,7 +86,7 @@ const EditPropertyForm = ({ config, onSelect, userType }) => {
   const [showToast, setShowToast] = useState(null);
   const { t } = useTranslation();
   const location = useLocation();
-  const navigate = useNavigate();
+  const navigate = Digit.Hooks.useCustomNavigate();
   const { propertyId: routePropertyId } = useParams();
 
   const basePath = location.pathname.replace(/\/$/, "");

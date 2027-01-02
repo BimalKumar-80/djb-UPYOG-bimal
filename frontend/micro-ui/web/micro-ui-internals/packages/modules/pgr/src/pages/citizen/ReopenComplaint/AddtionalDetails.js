@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
 
-import { BackButton, Card, CardHeader, CardText, TextArea, SubmitBar, Toast } from "@djb25/digit-ui-react-components";
+import { Card, CardHeader, CardText, TextArea, SubmitBar, Toast } from "@djb25/digit-ui-react-components";
 
 import { updateComplaints } from "../../../redux/actions/index";
 import { LOCALIZATION_KEY } from "../../../constants/Localization";
@@ -82,7 +82,7 @@ const AddtionalDetails = (props) => {
           <SubmitBar label={t(`${LOCALIZATION_KEY.CS_HEADER}_REOPEN_COMPLAINT`)} />
         </div>
       </Card>
-      <React.Fragment>{showToast && <Toast error={showToast.key === "error"} label={error} onClose={closeToast} />}</React.Fragment>;
+      {showToast && <Toast error={showToast.key === "error"} label={error} onClose={closeToast} />}
     </React.Fragment>
   );
 };

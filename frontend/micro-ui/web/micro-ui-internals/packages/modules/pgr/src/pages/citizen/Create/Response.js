@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo } from "react";
 import { Card, Banner, CardText, SubmitBar } from "@djb25/digit-ui-react-components";
 import { Link, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -47,7 +47,6 @@ const Response = (props) => {
   const { tenants } = storeData || {};
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [enable, setEnable] = useState(false);
 
   // ── 1. Try sessionStorage first (survives refresh) ──────────────────────
   const persistedResponse = useMemo(() => {
@@ -66,12 +65,8 @@ const Response = (props) => {
   const apiResponse = persistedResponse ?? reduxResponse ?? null;
 
   // ── 3. Derive the service request ID for PDF download ───────────────────
-  const serviceRequestId = apiResponse?.ServiceWrappers?.[0]?.service?.serviceRequestId;
-
-  const { data: complaintDetails } = Digit.Hooks.pgr.useComplaintDetails(
-    { tenantId: "pg.citya", id: serviceRequestId },
-    { enabled: enable && !!serviceRequestId },
-  );
+  const { serviceRequestId, tenantId = Digit.ULBService.getCurrentTenantId() } = apiResponse?.ServiceWrappers?.[0]?.service || {};
+  const { data: complaintDetails } = Digit.Hooks.pgr.useComplaintDetails({ tenantId, id: serviceRequestId });
 
   // ── 4. Redirect to home if there is no response data at all ─────────────
   useEffect(() => {
@@ -83,8 +78,7 @@ const Response = (props) => {
   // ── 5. PDF download ──────────────────────────────────────────────────────
   const handleDownloadPdf = async (e) => {
     e.preventDefault();
-    setEnable(true);
-    const tenantInfo = tenants?.find((tenant) => tenant.code === "pg.citya");
+    const tenantInfo = tenants?.find((tenant) => tenant.code === tenantId);
     const data = await getPGRcknowledgementData({ ...complaintDetails }, tenantInfo, t);
     Digit.Utils.pdf.generate(data);
   };

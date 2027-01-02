@@ -26,7 +26,7 @@ const EditForm = ({ applicationData, details, complaintDetails }) => {
   const [selectedCity, setSelectedCity] = useState(getCities()[0] ? getCities()[0] : null);
   const { data: fetchedLocalities } = Digit.Hooks.useBoundaryLocalities(
     getCities()[0]?.code,
-    "admin",
+    "revenue",
     {
       enabled: !!getCities()[0],
     },

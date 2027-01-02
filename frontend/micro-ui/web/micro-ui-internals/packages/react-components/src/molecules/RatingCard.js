@@ -1,9 +1,7 @@
 import React, { useState } from "react";
-import { useForm } from "react-hook-form";
 import PropTypes from "prop-types";
 
 import TextArea from "../atoms/TextArea";
-// import TextInput from "../atoms/TextInput";
 import CardLabel from "../atoms/CardLabel";
 import Rating from "../atoms/Rating";
 import CheckBox from "../atoms/CheckBox";
@@ -14,14 +12,13 @@ import RadioButtons from "../atoms/RadioButtons";
 import Dropdown from "../atoms/Dropdown";
 
 const RatingCard = ({ config, onSelect, t }) => {
-  const { register, watch, handleSubmit } = useForm();
   const [comments, setComments] = useState("");
   const [rating, setRating] = useState(0);
   const [checkedValues, setCheckedValues] = useState({});
-  // const [textInput, setTextInput] = useState(0);
 
-  const onSubmit = (data) => {
-    onSelect({ ...data, ...checkedValues, rating });
+  const onSubmit = (event) => {
+    event.preventDefault();
+    onSelect({ ...checkedValues, comments, rating });
   };
 
   const handleCheckboxChange = (fieldKey, value) => {
@@ -83,7 +80,7 @@ const RatingCard = ({ config, onSelect, t }) => {
       return (
         <React.Fragment key={index}>
           <CardLabel>{t(input.label)}</CardLabel>
-          <TextArea name={input.name} value={comments} onChange={(e) => setComments(e.target.value)} inputRef={register}></TextArea>
+          <TextArea name={input.name} value={comments} onChange={(e) => setComments(e.target.value)}></TextArea>
         </React.Fragment>
       );
     }
@@ -107,7 +104,7 @@ const RatingCard = ({ config, onSelect, t }) => {
     }
   });
   return (
-    <form onSubmit={handleSubmit(onSubmit)}>
+    <form onSubmit={onSubmit}>
       <Card>
         <CardHeader>{t(config.texts.header)}</CardHeader>
         {segments}

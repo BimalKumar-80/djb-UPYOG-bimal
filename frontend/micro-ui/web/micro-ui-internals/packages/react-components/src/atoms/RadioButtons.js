@@ -1,78 +1,48 @@
-import React from "react";
+import React, { useId } from "react";
 import PropTypes from "prop-types";
 import isEqual from "lodash/isEqual";
 import { useTranslation } from "react-i18next";
 
 const RadioButtons = (props) => {
   const { t } = useTranslation();
-  var selected = props.selectedOption;
-  function selectOption(value) {
-    //selected = value;
-    props.onSelect(value);
-  }
+  const id = useId();
+  const { selectedOption: selected, options, optionsKey, isDependent, labelKey } = props;
+
+  const isSelected = (option) => {
+    if (!optionsKey) return selected === option;
+    if (isDependent) return selected?.code === option.code || Boolean(props.isTLFlow && selected?.i18nKey === option.i18nKey);
+    return Boolean(props.isPTFlow && selected?.code === option.code) || isEqual(selected, option);
+  };
+
+  const getLabel = (option) => {
+    if (!optionsKey) return option;
+    if (isDependent) return labelKey ? `${labelKey}_${option.code}` : option.code;
+    return option[optionsKey];
+  };
 
   return (
-    <div style={props.style} className={`radio-wrap ${props?.additionalWrapperClass}`}>
-      {props?.options?.map((option, ind) => {
-        if (props?.optionsKey && !props?.isDependent) {
-          return (
-            <div className="radio-btn-outer-wrap" style={props.innerStyles} key={ind}>
-              <span className="radio-btn-wrap">
-                <input
-                  className="radio-btn"
-                  type="radio"
-                  value={option}
-                  checked={(props.isPTFlow && selected?.code === option.code) || isEqual(selected, option) ? 1 : 0}
-                  onChange={() => selectOption(option)}
-                  disabled={props?.disabled}
-                  name={props.name}
-                  ref={props.inputRef}
-                />
-                <span className="radio-btn-checkmark"></span>
-              </span>
-              <label style={props.inputStyle}>{t(option[props.optionsKey])}</label>
-            </div>
-          );
-        } else if (props?.optionsKey && props?.isDependent) {
-          return (
-            <div className="radio-btn-outer-wrap" style={props.innerStyles} key={ind}>
-              <span className="radio-btn-wrap">
-                <input
-                  className="radio-btn"
-                  type="radio"
-                  value={option}
-                  checked={props?.isTLFlow ? (selected?.code === option.code || selected?.i18nKey === option.i18nKey) : selected?.code === option.code ? 1 : 0}
-                  onChange={() => selectOption(option)}
-                  disabled={props?.disabled}
-                  name={props.name}
-                  ref={props.inputRef}
-                />
-                <span className="radio-btn-checkmark"></span>
-              </span>
-              <label style={props.inputStyle}>{t(props.labelKey ? `${props.labelKey}_${option.code}` : option.code)}</label>
-            </div>
-          );
-        } else {
-          return (
-            <div className="radio-btn-outer-wrap" style={props.innerStyles} key={ind}>
-              <span className="radio-btn-wrap">
-                <input
-                  className="radio-btn"
-                  type="radio"
-                  value={option}
-                  checked={selected === option ? 1 : 0}
-                  onChange={() => selectOption(option)}
-                  disabled={props?.disabled}
-                  name={props.name}
-                  ref={props.inputRef}
-                />
-                <span className="radio-btn-checkmark"></span>
-              </span>
-              <label style={props.inputStyle}>{t(option)}</label>
-            </div>
-          );
-        }
-      })}
+    <div style={props.style} className={`radio-wrap ${props.additionalWrapperClass || ""}`}>
+      {options?.map((option, index) => (
+        <div className="radio-btn-outer-wrap" style={props.innerStyles} key={index}>
+          <span className="radio-btn-wrap">
+            <input
+              className="radio-btn"
+              type="radio"
+              id={`${id}-${index}`}
+              value={option}
+              checked={isSelected(option)}
+              onChange={() => props.onSelect(option)}
+              disabled={props.disabled}
+              name={props.name}
+              ref={props.inputRef}
+            />
+            <span className="radio-btn-checkmark"></span>
+          </span>
+          <label htmlFor={`${id}-${index}`} style={props.inputStyle}>
+            {t(getLabel(option))}
+          </label>
+        </div>
+      ))}
     </div>
   );
 };

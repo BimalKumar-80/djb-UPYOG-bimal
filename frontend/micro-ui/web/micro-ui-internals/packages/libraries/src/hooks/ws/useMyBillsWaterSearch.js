@@ -74,6 +74,7 @@ const combineResponse = (WaterConnections = [], properties = [], billData = [], 
       DueDate: dueDate,
       BillingPeriod: billingPeriod,
       ServiceName: serviceName,
+      property: prop,
       hasBill: Boolean(matchingBill),
       bill: matchingBill,
       privacy: {

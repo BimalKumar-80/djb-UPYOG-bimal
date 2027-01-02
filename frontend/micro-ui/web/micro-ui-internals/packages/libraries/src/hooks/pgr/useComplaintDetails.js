@@ -20,7 +20,7 @@ const getDetailsRow = ({ id, service, complaintType }) => ({
   CS_COMPLAINT_FILED_DATE: Digit.DateUtils.ConvertTimestampToDate(service.auditDetails.createdTime),
   ES_CREATECOMPLAINT_ADDRESS: [
   service.address.landmark,
-  Digit.Utils.locale.getLocalityCode(service.address.locality, service.tenantId),
+  Digit.Utils.locale.getRevenueLocalityCode(service.address.locality, service.tenantId),
   service.address.city,
   service.address.pincode]
 
@@ -70,8 +70,8 @@ const fetchComplaintDetails = async (tenantId, id) => {
 
 const useComplaintDetails = ({ tenantId, id }) => {
   const queryClient = useQueryClient();
-  const { isLoading, error, data } = useQuery({ queryKey: ["complaintDetails", tenantId, id], queryFn: () => fetchComplaintDetails(tenantId, id) });
-  return { isLoading, error, complaintDetails: data, revalidate: () => queryClient.invalidateQueries({ queryKey: ["complaintDetails", tenantId, id] }) };
+  const { isLoading, isError, error, data, refetch } = useQuery({ queryKey: ["complaintDetails", tenantId, id], queryFn: () => fetchComplaintDetails(tenantId, id), enabled: Boolean(id) });
+  return { isLoading, isError, error, data, refetch, complaintDetails: data, revalidate: () => queryClient.invalidateQueries({ queryKey: ["complaintDetails", tenantId, id] }) };
 };
 
 export default useComplaintDetails;

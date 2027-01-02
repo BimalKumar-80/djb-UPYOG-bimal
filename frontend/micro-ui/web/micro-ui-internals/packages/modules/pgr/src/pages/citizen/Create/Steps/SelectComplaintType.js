@@ -22,7 +22,6 @@ const SelectComplaintType = ({ t, config, onSelect, value }) => {
     return priorityLevel ? priorityLevel : {};
   });
   const goNext = () => {
-    console.log("complaintType", complaintType);
     sessionStorage.setItem("complaintType", JSON.stringify(complaintType));
     onSelect({ subType, priorityLevel });
   };
@@ -52,6 +51,7 @@ const SelectComplaintType = ({ t, config, onSelect, value }) => {
     },
   ];
   const prioritylevel = priorityLevel.code;
+  const tenantId = Digit.SessionStorage.get("CITIZEN.COMMON.HOME.CITY")?.code || Digit.ULBService.getCurrentTenantId();
   const cities = Digit.Hooks.pgr.useTenants();
   const [subTypeMenu, setSubTypeMenu] = useState([]);
   const pttype = sessionStorage.getItem("type");
@@ -59,13 +59,12 @@ const SelectComplaintType = ({ t, config, onSelect, value }) => {
     (async () => {
       if (pttype == "PT") {
         setComplaintType(valuenew);
-        setSubTypeMenu(await serviceDefinitions.getSubMenu("pg.citya", valuenew, t));
+        setSubTypeMenu(await serviceDefinitions.getSubMenu(tenantId, valuenew, t));
       }
     })();
   }, []);
 
   function selectedSubType(value) {
-    console.log("selectedSubType", value);
     setSubType(value);
   }
   const config1 = [
@@ -94,7 +93,6 @@ const SelectComplaintType = ({ t, config, onSelect, value }) => {
       ],
     },
   ];
-  const tenantId = window.Digit.SessionStorage.get("Digit.Citizen.tenantId");
   async function selectedValue(value) {
     if (value.key !== complaintType.key) {
       if (value.key === "Others") {
@@ -103,7 +101,7 @@ const SelectComplaintType = ({ t, config, onSelect, value }) => {
       } else {
         setSubType({ name: "" });
         setComplaintType(value);
-        setSubTypeMenu(await serviceDefinitions.getSubMenu("pg.citya", value, t));
+        setSubTypeMenu(await serviceDefinitions.getSubMenu(tenantId, value, t));
       }
     }
   }
@@ -127,7 +125,7 @@ const SelectComplaintType = ({ t, config, onSelect, value }) => {
         !priorityLevel ||
         Object.keys(priorityLevel).length === 0
       }
-      label={"NEXT"}
+      label="CS_COMMON_NEXT"
     />
   );
 };

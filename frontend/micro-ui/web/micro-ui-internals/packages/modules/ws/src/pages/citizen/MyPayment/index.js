@@ -1,198 +1,92 @@
-import { Loader, Table, EmptyState } from "@djb25/digit-ui-react-components";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { EmptyState, Loader, RecordCard, RupeeSymbol } from "@djb25/digit-ui-react-components";
 import WSInfoLabel from "../../../pageComponents/WSInfoLabel";
-import { convertEpochToDate, DownloadReceipt } from "../../../utils/index";
+import { convertEpochToDate, DownloadReceipt, formatAmount, getConsumerNames } from "../../../utils";
 
+const getCodes = (connections) => connections?.map(({ connectionNo }) => connectionNo).filter(Boolean).join(",") || "";
+
+/* The payments made on the water and sewerage connections of the signed-in citizen, newest first */
 const WSMyPayments = ({ onCountChange }) => {
   const { t } = useTranslation();
-  const user = Digit.UserService.getUser();
   const tenantId = "dl.djb";
-  let filter = window.location.href.split("/").pop();
-  let t1;
-  let off;
-  if (!isNaN(parseInt(filter))) {
-    off = filter;
-    t1 = parseInt(filter) + 50;
-  } else {
-    t1 = 4;
-  }
+  const user = Digit.UserService.getUser()?.info;
+  const mobileNumber = user?.userName?.match(/^[0-9]{10}$/) ? user.userName : user?.mobileNumber;
+  const filters = { tenantId, mobileNumber, searchType: "CONNECTION" };
 
-  const userMobileNumber = user?.info?.userName?.match(/^[0-9]{10}$/) ? user?.info?.userName : user?.info?.mobileNumber;
+  const { isLoading: isWaterLoading, data: water } = Digit.Hooks.ws.useMyApplicationSearch({ filters }, { filters });
+  const { isLoading: isSewerageLoading, data: sewerage } = Digit.Hooks.ws.useMyApplicationSearch({ filters, BusinessService: "SW" }, { filters });
+  const waterCodes = getCodes(water?.WaterConnection);
+  const sewerageCodes = getCodes(sewerage?.SewerageConnections);
 
-  let filter1 = !isNaN(parseInt(filter))
-    ? { tenantId: tenantId, mobileNumber: userMobileNumber, searchType: "CONNECTION" }
-    : { tenantId: tenantId, mobileNumber: userMobileNumber, searchType: "CONNECTION" };
-
-  const { isLoading, isError, error, data } = Digit.Hooks.ws.useMyApplicationSearch({ filters: filter1 }, { filters: filter1 });
-
-  const {
-    isLoading: isSWLoading,
-    isError: isSWError,
-    error: SWerror,
-    data: SWdata,
-  } = Digit.Hooks.ws.useMyApplicationSearch({ filters: filter1, BusinessService: "SW" }, { filters: filter1 });
-  let totalApaplications = data?.WaterConnection?.concat(SWdata?.SewerageConnections);
-
-  let connectionNoWS = data && data?.WaterConnection?.length > 0 ? data?.WaterConnection?.map((ob) => ob.connectionNo).join(",") : null;
-  let connectionNoSW = SWdata && SWdata?.SewerageConnections?.length > 0 ? SWdata?.SewerageConnections?.map((ob) => ob.connectionNo).join(",") : null;
-  let propertyIdWS = data && data?.WaterConnection?.length > 0 ? data?.WaterConnection?.map((ob) => ob.propertyId).join(",") : null;
-  let propertyIdSW = SWdata && SWdata?.SewerageConnections?.length > 0 ? SWdata?.SewerageConnections?.map((ob) => ob.propertyId).join(",") : null;
-  let totalPropertyIds = propertyIdWS ? propertyIdWS?.concat(",", propertyIdSW) : propertyIdSW?.concat(",", propertyIdWS);
-  const { data: wspayments, isLoading: iswsLoading } = Digit.Hooks.ws.useMypaymentWS(
-    { tenantId: tenantId, filters: { consumerCodes: connectionNoWS }, BusinessService: "WS" },
-    { enabled: connectionNoWS !== null ? true : false },
+  const { isLoading: isWaterPaymentLoading, data: waterPayments } = Digit.Hooks.ws.useMypaymentWS(
+    { tenantId, filters: { consumerCodes: waterCodes }, BusinessService: "WS" },
+    { enabled: Boolean(waterCodes) },
   );
-  const { data: swpayments, isLoading: isswLoading } = Digit.Hooks.ws.useMypaymentWS(
-    { tenantId: tenantId, filters: { consumerCodes: connectionNoSW }, BusinessService: "SW" },
-    { enabled: connectionNoSW !== null ? true : false },
-  );
-  const { data: properties, isLoading: isPropertyLoading } = Digit.Hooks.ws.useWaterPropertySearch(
-    { tenantId: tenantId, filters: { mobileNumber: userMobileNumber } },
-    { enabled: userMobileNumber ? true : false },
+  const { isLoading: isSeweragePaymentLoading, data: seweragePayments } = Digit.Hooks.ws.useMypaymentWS(
+    { tenantId, filters: { consumerCodes: sewerageCodes }, BusinessService: "SW" },
+    { enabled: Boolean(sewerageCodes) },
   );
 
-  const [pageOffset, setPageOffset] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
-
-  const isDataLoading = isLoading || iswsLoading || isswLoading || isSWLoading || isPropertyLoading;
-
-  const wspayment = (wspayments && wspayments?.Payments) || [];
-  const swpayment = (swpayments && swpayments?.Payments) || [];
-
-  let applicationsList = wspayment.concat(swpayment);
-  applicationsList = applicationsList?.map((ob) => ({
-    ...ob,
-    details: totalApaplications?.filter((app) => app?.connectionNo === ob?.paymentDetails?.[0]?.bill?.consumerCode)?.[0],
-  }));
-  applicationsList = applicationsList?.map((ob) => ({
-    ...ob,
-    property: properties?.Properties?.filter((prop) => prop?.propertyId === ob?.details?.propertyId)?.[0],
-  }));
+  const isLoading = isWaterLoading || isSewerageLoading || isWaterPaymentLoading || isSeweragePaymentLoading;
+  const connections = [...(water?.WaterConnection || []), ...(sewerage?.SewerageConnections || [])];
+  const payments = [...(waterPayments?.Payments || []), ...(seweragePayments?.Payments || [])].sort((a, b) => b.transactionDate - a.transactionDate);
 
   useEffect(() => {
-    if (!isDataLoading && typeof onCountChange === "function") {
-      onCountChange(applicationsList?.length || 0);
-    }
-    return () => {
-      if (typeof onCountChange === "function") {
-        onCountChange(null);
-      }
-    };
-  }, [isDataLoading, applicationsList?.length, onCountChange]);
+    onCountChange?.(isLoading ? null : payments.length);
+    return () => onCountChange?.(null);
+  }, [isLoading, payments.length, onCountChange]);
 
-  const GetCell = (value) => <span className="cell-text">{value}</span>;
+  const renderPayment = (payment) => {
+    const { bill, businessService, receiptDate, receiptNumber, totalAmountPaid } = payment.paymentDetails?.[0] || {};
+    const connection = connections.find(({ connectionNo }) => connectionNo === bill?.consumerCode);
 
-  const columns = useMemo(
-    () => [
-      {
-        Header: t("WS_CONSUMER_CODE"),
-        disableSortBy: true,
-        Cell: ({ row }) => GetCell(t(row.original?.paymentDetails?.[0]?.bill?.consumerCode) || t("CS_NA")),
-      },
-      {
-        Header: t("WS_CONSUMER_NAME"),
-        disableSortBy: true,
-        Cell: ({ row }) => {
-          const application = row.original;
-          const name =
-            application?.property?.connectionHolders?.map((owner) => owner?.name).join(", ") ||
-            application?.property?.owners?.map((owner) => owner?.name).join(", ") ||
-            application?.payerName ||
-            t("CS_NA");
-          return GetCell(name);
-        },
-      },
-      {
-        Header: t("WS_SERVICE_NAME_LABEL"),
-        disableSortBy: true,
-        Cell: ({ row }) => GetCell(t(`WS_SERVICE_TYPE_${row.original?.paymentDetails?.[0]?.businessService}`)),
-      },
-      {
-        Header: t("WS_RECEIPT_NO_LABEL"),
-        disableSortBy: true,
-        Cell: ({ row }) => GetCell(t(row.original?.paymentDetails?.[0]?.receiptNumber) || t("CS_NA")),
-      },
-      {
-        Header: t("WS_RECEIPT_DATE_LABEL"),
-        disableSortBy: true,
-        Cell: ({ row }) => GetCell(convertEpochToDate(row.original?.paymentDetails?.[0]?.receiptDate) || t("CS_NA")),
-      },
-      {
-        Header: t("CS_PAYMENT_AMOUNT_DUE_WITHOUT_SYMBOL"),
-        disableSortBy: true,
-        Cell: ({ row }) => {
-          const amount = row.original?.paymentDetails?.[0]?.totalAmountPaid;
-          return GetCell(amount !== undefined && amount !== null ? `₹ ${amount}` : t("CS_NA"));
-        },
-      },
-      {
-        Header: t("WS_PAYMENT_STATUS"),
-        disableSortBy: true,
-        Cell: ({ row }) => GetCell(t(row.original?.paymentStatus) || t("CS_NA")),
-      },
-      {
-        Header: t("WS_DOWNLOAD_RECEIPT"),
-        disableSortBy: true,
-        Cell: ({ row }) => {
-          const application = row.original;
-          return (
-            <button
-              type="button"
-              onClick={() =>
-                DownloadReceipt(
-                  application,
-                  application?.paymentDetails?.[0]?.bill?.consumerCode,
-                  application?.tenantId,
-                  application?.paymentDetails?.[0]?.bill?.consumerCode?.includes("SW") ? "SW" : "WS",
-                )
-              }
-              className="submit-bar small"
-            >
-              {t("WS_DOWNLOAD_RECEIPT")}
-            </button>
-          );
-        },
-      },
-    ],
-    [t],
-  );
-
-  if (isDataLoading) {
-    return <Loader type="list" />;
-  }
-
-  const paginatedData = applicationsList.slice(pageOffset, pageOffset + pageSize);
+    return (
+      <RecordCard
+        key={payment.id}
+        Icon={<RupeeSymbol />}
+        accent={businessService === "SW" ? "sewerage" : "water"}
+        type={t(`WS_SERVICE_TYPE_${businessService}`)}
+        title={bill?.consumerCode}
+        status={payment.paymentStatus && t(`WS_PAYMENT_STATUS_${payment.paymentStatus}`, t(payment.paymentStatus))}
+        tone={payment.paymentStatus === "CANCELLED" || payment.paymentStatus === "DISHONOURED" ? "negative" : "positive"}
+        details={[
+          { label: t("WS_CONSUMER_NAME"), value: getConsumerNames(connection || {}) || payment.payerName || t("CS_NA") },
+          { label: t("WS_RECEIPT_NO_LABEL"), value: receiptNumber || t("CS_NA") },
+          { label: t("WS_RECEIPT_DATE_LABEL"), value: convertEpochToDate(receiptDate) || t("CS_NA") },
+        ]}
+        amountLabel={t("CS_PAYMENT_AMOUNT_DUE_WITHOUT_SYMBOL")}
+        amount={formatAmount(totalAmountPaid)}
+      >
+        <button
+          type="button"
+          className="record-card__action"
+          onClick={() => DownloadReceipt(payment, bill?.consumerCode, payment.tenantId, businessService === "SW" ? "SW" : "WS")}
+        >
+          {t("WS_DOWNLOAD_RECEIPT")}
+        </button>
+      </RecordCard>
+    );
+  };
 
   return (
-    <React.Fragment>
+    <div className="record-page">
       <WSInfoLabel t={t} />
-      <div>
-        {applicationsList?.length > 0 ? (
-          <Table
-            t={t}
-            data={paginatedData}
-            totalRecords={applicationsList.length}
-            columns={columns}
-            onPageSizeChange={(e) => {
-              setPageSize(Number(e.target.value));
-              setPageOffset(0);
-            }}
-            currentPage={Math.floor(pageOffset / pageSize)}
-            onNextPage={() => setPageOffset(pageOffset + pageSize)}
-            onPrevPage={() => setPageOffset(Math.max(0, pageOffset - pageSize))}
-            pageSizeLimit={pageSize}
-            disableSort={true}
-            autoSort={false}
-          />
-        ) : (
-          <EmptyState
-            title={t("CS_EMPTY_PAYMENTS", "No payments found")}
-            text={t("CS_EMPTY_PAYMENTS_HINT", "Your payments and receipts will appear here.")}
-          />
-        )}
-      </div>
-    </React.Fragment>
+      <section className="record-page__head">
+        <div>
+          <h1 className="record-page__title">{t("ACTION_TEST_MY_PAYMENTS")}</h1>
+          <p className="record-page__text">{t("WS_HOME_MY_PAYMENTS_DESC", "See your payments and receipts")}</p>
+        </div>
+      </section>
+
+      {isLoading && <Loader type="list" />}
+
+      {!isLoading && payments.length === 0 && (
+        <EmptyState title={t("CS_EMPTY_PAYMENTS", "No payments found")} text={t("CS_EMPTY_PAYMENTS_HINT", "Your payments and receipts will appear here.")} />
+      )}
+
+      {!isLoading && payments.length > 0 && <div className="record-page__list">{payments.map(renderPayment)}</div>}
+    </div>
   );
 };
 

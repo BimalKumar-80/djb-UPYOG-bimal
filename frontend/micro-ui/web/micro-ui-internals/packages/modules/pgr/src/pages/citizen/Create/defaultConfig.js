@@ -34,6 +34,7 @@ export const config = {
     },
     pincode: {
       component: SelectPincode,
+      noGrid: true,
       texts: {
         headerCaption: "CS_ADDCOMPLAINT_COMPLAINT_LOCATION",
         header: "CS_FILE_APPLICATION_PINCODE_LABEL",
@@ -57,6 +58,7 @@ export const config = {
     },
     address: {
       component: SelectAddress,
+      noGrid: true,
       texts: {
         headerCaption: "CS_ADDCOMPLAINT_COMPLAINT_LOCATION",
         header: "CS_ADDCOMPLAINT_PROVIDE_COMPLAINT_ADDRESS",
@@ -67,6 +69,7 @@ export const config = {
     },
     landmark: {
       component: SelectLandmark,
+      noGrid: true,
       texts: {
         headerCaption: "CS_ADDCOMPLAINT_COMPLAINT_LOCATION",
         header: "CS_FILE_APPLICATION_PROPERTY_LOCATION_PROVIDE_LANDMARK_TITLE",
@@ -85,6 +88,7 @@ export const config = {
     },
     "upload-photos": {
       component: SelectImages,
+      noGrid: true,
       texts: {
         header: "CS_ADDCOMPLAINT_UPLOAD_PHOTO",
         cardText: "CS_ADDCOMPLAINT_UPLOAD_PHOTO_TEXT",
@@ -95,6 +99,7 @@ export const config = {
     },
     "additional-details": {
       component: SelectDetails,
+      noGrid: true,
       texts: {
         header: "CS_ADDCOMPLAINT_PROVIDE_ADDITIONAL_DETAILS",
         cardText: "CS_ADDCOMPLAINT_ADDITIONAL_DETAILS_TEXT",
