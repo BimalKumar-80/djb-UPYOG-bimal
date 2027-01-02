@@ -18,6 +18,9 @@ import {
   LeftArrowIcon,
   RightArrowIcon,
   PresentationIcon,
+  DocumentIcon,
+  TankerIcon,
+  VendorManagementIcon,
 } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
@@ -33,6 +36,7 @@ export const processLinkData = (newData, code, t) => {
     obj.map((link) => {
       link.link = link["navigationURL"];
       link.i18nKey = t(link["name"]);
+      link.Icon = iconSelector(code);
       return link;
     });
     if (
@@ -66,12 +70,14 @@ export const processLinkData = (newData, code, t) => {
         newObj?.links?.push({
           link: from,
           i18nKey: t(dashoardLink),
+          Icon: <VendorManagementIcon />,
         });
       else
         newObj?.links?.push({
           link: `/digit-ui/user/login`,
           state: { role: "FSM_DSO", from },
           i18nKey: t(loginLink),
+          Icon: <VendorManagementIcon />,
         });
     });
   }
@@ -79,12 +85,32 @@ export const processLinkData = (newData, code, t) => {
     const fallbackLinks =
       code === "WT"
         ? [
-            { link: "/digit-ui/citizen/wt/request-service", i18nKey: t("WT_REQUEST_TANKER") },
-            { link: "/digit-ui/citizen/wt/status", i18nKey: t("WT_VIEW_APPLICATIONS") },
+            {
+              link: "/digit-ui/citizen/wt/request-service",
+              i18nKey: t("WT_REQUEST_TANKER"),
+              description: t("WT_HOME_REQUEST_DESC", "Book a water tanker for your address"),
+              Icon: <TankerIcon />,
+            },
+            {
+              link: "/digit-ui/citizen/wt/status",
+              i18nKey: t("WT_VIEW_APPLICATIONS"),
+              description: t("WT_HOME_STATUS_DESC", "Track the requests you made"),
+              Icon: <DocumentIcon />,
+            },
           ]
         : [
-            { link: "/digit-ui/citizen/wt/request-service", i18nKey: t("MT_REQUEST_TANKER") },
-            { link: "/digit-ui/citizen/wt/status", i18nKey: t("MT_VIEW_APPLICATIONS") },
+            {
+              link: "/digit-ui/citizen/wt/request-service",
+              i18nKey: t("MT_REQUEST_TANKER", "Request Mobile Toilet"),
+              description: t("MT_HOME_REQUEST_DESC", "Book a mobile toilet for your address"),
+              Icon: <CHBIcon />,
+            },
+            {
+              link: "/digit-ui/citizen/wt/status",
+              i18nKey: t("MT_VIEW_APPLICATIONS"),
+              description: t("WT_HOME_STATUS_DESC", "Track the requests you made"),
+              Icon: <DocumentIcon />,
+            },
           ];
 
     const role = code === "WT" ? "WT_VENDOR" : "MT_VENDOR";
@@ -95,12 +121,16 @@ export const processLinkData = (newData, code, t) => {
       fallbackLinks.push({
         link: from,
         i18nKey: t(loginLink),
+        description: t("WT_HOME_VENDOR_DESC", "For service vendors"),
+        Icon: <VendorManagementIcon />,
       });
     else
       fallbackLinks.push({
         link: `/digit-ui/user/login`,
         state: { role: role, from },
         i18nKey: t(loginLink),
+        description: t("WT_HOME_VENDOR_DESC", "For service vendors"),
+        Icon: <VendorManagementIcon />,
       });
 
     return {

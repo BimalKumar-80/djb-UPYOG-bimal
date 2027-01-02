@@ -1,4 +1,9 @@
-import { CitizenHomeCard, PTIcon } from "@djb25/digit-ui-react-components";
+import {
+  CitizenHomeCard,
+  PTIcon,
+  SearchIconSvg,
+  PropertyHouse,
+} from "@djb25/digit-ui-react-components";
 import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useMatch } from "react-router-dom";
@@ -61,10 +66,14 @@ export const CommonPTLinks = ({ matchPath, userType }) => {
     {
       link: `${matchPath}/property/citizen-search`,
       i18nKey: t("PT_SEARCH_AND_PAY"),
+      description: t("CPT_HOME_SEARCH_DESC", "Find your property and pay its bill"),
+      Icon: <SearchIconSvg />,
     },
     {
       link: `${matchPath}/property/new-application`,
       i18nKey: t("PT_CREATE_PROPERTY"),
+      description: t("CPT_HOME_NEW_PROPERTY_DESC", "Register a new property"),
+      Icon: <PropertyHouse />,
     },
   ];
 

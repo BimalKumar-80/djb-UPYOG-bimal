@@ -7,6 +7,11 @@ import {
   CitizenHomeCard,
   CHBIcon,
   PropertyHouse,
+  InboxIcon,
+  SearchIconSvg,
+  TankerIcon,
+  DocumentIcon,
+  VendorManagementIcon,
 } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
@@ -199,15 +204,15 @@ const App = () => {
                         <CitizenHomeCard
                           header={t("WT_MODULE_NAME")}
                           links={[
-                            { i18nKey: t("ES_COMMON_INBOX"), link: `${APPLICATION_PATH}/citizen/wt/inbox` },
-                            { i18nKey: t("ES_COMMON_APPLICATION_SEARCH"), link: `${APPLICATION_PATH}/citizen/wt/my-bookings` },
-                            { i18nKey: t("WT_REQUEST_TANKER"), link: `${APPLICATION_PATH}/citizen/wt/request-service` },
+                            { i18nKey: t("ES_COMMON_INBOX"), description: t("WT_HOME_INBOX_DESC", "Check and act on requests"), Icon: <InboxIcon />, link: `${APPLICATION_PATH}/citizen/wt/inbox` },
+                            { i18nKey: t("ES_COMMON_APPLICATION_SEARCH"), description: t("WT_HOME_SEARCH_DESC", "Find a booking"), Icon: <SearchIconSvg />, link: `${APPLICATION_PATH}/citizen/wt/my-bookings` },
+                            { i18nKey: t("WT_REQUEST_TANKER"), description: t("WT_HOME_REQUEST_DESC", "Book a water tanker for your address"), Icon: <TankerIcon />, link: `${APPLICATION_PATH}/citizen/wt/request-service` },
                           ]}
                           Icon={() => <CHBIcon className="fill-path-primary-main" />}
                         />
                         <CitizenHomeCard
                           header={t("TITLE_VENDOR_MANAGEMENT")}
-                          links={[{ i18nKey: t("SEARCH_VENDOR"), link: `${APPLICATION_PATH}/citizen/vendor/search-vendor` }]}
+                          links={[{ i18nKey: t("SEARCH_VENDOR", "Vendor Service Search"), description: t("VENDOR_HOME_SEARCH_DESC", "Search and manage vendors"), Icon: <VendorManagementIcon />, link: `${APPLICATION_PATH}/citizen/vendor/search-vendor` }]}
                           Icon={() => <PropertyHouse className="fill-path-primary-main" />}
                         />
                       </div>
@@ -229,15 +234,15 @@ const App = () => {
                         <CitizenHomeCard
                           header={t("ACTION_TEST_MT")}
                           links={[
-                            { i18nKey: t("ES_COMMON_INBOX"), link: `${APPLICATION_PATH}/citizen/wt/mt/inbox` },
-                            { i18nKey: t("ES_COMMON_APPLICATION_SEARCH"), link: `${APPLICATION_PATH}/citizen/wt/mt/my-bookings` },
-                            { i18nKey: t("MT_REQUEST_TANKER"), link: `${APPLICATION_PATH}/citizen/wt/request-service` },
+                            { i18nKey: t("ES_COMMON_INBOX"), description: t("WT_HOME_INBOX_DESC", "Check and act on requests"), Icon: <InboxIcon />, link: `${APPLICATION_PATH}/citizen/wt/mt/inbox` },
+                            { i18nKey: t("ES_COMMON_APPLICATION_SEARCH"), description: t("WT_HOME_SEARCH_DESC", "Find a booking"), Icon: <SearchIconSvg />, link: `${APPLICATION_PATH}/citizen/wt/mt/my-bookings` },
+                            { i18nKey: t("MT_REQUEST_TANKER", "Request Mobile Toilet"), description: t("MT_HOME_REQUEST_DESC", "Book a mobile toilet for your address"), Icon: <DocumentIcon />, link: `${APPLICATION_PATH}/citizen/wt/request-service` },
                           ]}
                           Icon={() => <CHBIcon className="fill-path-primary-main" />}
                         />
                         <CitizenHomeCard
                           header={t("TITLE_VENDOR_MANAGEMENT")}
-                          links={[{ i18nKey: t("SEARCH_VENDOR"), link: `${APPLICATION_PATH}/citizen/vendor/search-vendor` }]}
+                          links={[{ i18nKey: t("SEARCH_VENDOR", "Vendor Service Search"), description: t("VENDOR_HOME_SEARCH_DESC", "Search and manage vendors"), Icon: <VendorManagementIcon />, link: `${APPLICATION_PATH}/citizen/vendor/search-vendor` }]}
                           Icon={() => <PropertyHouse className="fill-path-primary-main" />}
                         />
                       </div>

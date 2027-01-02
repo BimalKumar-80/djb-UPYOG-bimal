@@ -1,4 +1,11 @@
-import { CitizenHomeCard, CitizenTruck, Loader } from "@djb25/digit-ui-react-components";
+import {
+  CitizenHomeCard,
+  CitizenTruck,
+  Loader,
+  SepticTankIcon,
+  DocumentIcon,
+  VendorManagementIcon,
+} from "@djb25/digit-ui-react-components";
 import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useResolvedPath } from "react-router-dom";
@@ -119,10 +126,14 @@ const FSMLinks = ({ matchPath, userType }) => {
       {
         link: `${matchPath}/new-application`,
         i18nKey: t("CS_HOME_APPLY_FOR_DESLUDGING"),
+        description: t("FSM_HOME_NEW_APPLICATION_DESC", "Ask for a septic tank or pit to be emptied"),
+        Icon: <SepticTankIcon />,
       },
       {
         link: `${matchPath}/my-applications`,
         i18nKey: t("CS_HOME_MY_APPLICATIONS"),
+        description: t("FSM_HOME_MY_APPLICATIONS_DESC", "Track the requests you made"),
+        Icon: <DocumentIcon />,
       },
     ];
 
@@ -131,12 +142,16 @@ const FSMLinks = ({ matchPath, userType }) => {
         links.push({
           link: from,
           i18nKey: t(dashoardLink),
+          description: t("FSM_HOME_DSO_DASHBOARD_DESC", "See the work given to you"),
+          Icon: <VendorManagementIcon />,
         });
       else
         links.push({
-          link: `/digit-ui/login`,
+          link: `/digit-ui/user/login`,
           state: { role: "FSM_DSO", from },
           i18nKey: t(loginLink),
+          description: t("FSM_HOME_DSO_LOGIN_DESC", "For desludging service operators"),
+          Icon: <VendorManagementIcon />,
         });
     });
 

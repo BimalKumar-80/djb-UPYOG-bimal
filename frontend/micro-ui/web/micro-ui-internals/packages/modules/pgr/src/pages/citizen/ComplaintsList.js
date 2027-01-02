@@ -28,7 +28,7 @@ export const ComplaintsList = (props) => {
 
   let complaints = data?.ServiceWrappers;
   let complaintsList;
-  if (error) {
+  if (error || !complaints) {
     complaintsList = (
       <Card>
         {t(LOCALE.ERROR_LOADING_RESULTS)

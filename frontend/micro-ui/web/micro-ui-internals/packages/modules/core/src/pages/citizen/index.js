@@ -158,13 +158,14 @@ const Home = ({
   if (linkData) {
     Object.keys(linkData).forEach((key) => {
       if (!allModules.find((m) => m.code.toUpperCase() === key.toUpperCase())) {
-        allModules.push({ code: key.toUpperCase(), tenants: [] });
+        allModules.push({ code: key.toUpperCase(), componentCode: key, tenants: [] });
       }
     });
   }
 
-  const appRoutes = allModules.map(({ code, tenants }, index) => {
-    const Module = Digit.ComponentRegistryService.getComponent(`${code}Module`);
+  const appRoutes = allModules.map(({ code, componentCode = code, tenants }, index) => {
+    const Module =
+      Digit.ComponentRegistryService.getComponent(`${code}Module`) || Digit.ComponentRegistryService.getComponent(`${componentCode}Module`);
     return Module ? (
       <Route
         key={index}

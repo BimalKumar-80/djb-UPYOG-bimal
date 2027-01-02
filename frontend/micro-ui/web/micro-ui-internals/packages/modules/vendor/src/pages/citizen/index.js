@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   HomeIcon,
   CitizenHomeCard,
+  VendorManagementIcon,
   PropertyHouse,
   LayoutWrapper,
   NotFound,
@@ -349,7 +350,9 @@ const CitizenVendorApp = () => {
                     header={t("TITLE_VENDOR_MANAGEMENT")}
                     links={[
                       {
-                        i18nKey: t("SEARCH_VENDOR"),
+                        i18nKey: t("SEARCH_VENDOR", "Vendor Service Search"),
+                        description: t("VENDOR_HOME_SEARCH_DESC", "Search and manage vendors"),
+                        Icon: <VendorManagementIcon />,
                         link: `${path}/search-vendor`,
                       },
                     ]}

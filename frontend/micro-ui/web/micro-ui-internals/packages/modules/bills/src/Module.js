@@ -15,7 +15,12 @@ import SearchCitizenFilter from "./components/citizen/SearchCitizenFilter";
 import CitizenInbox from "./components/citizen/inbox";
 import CitizenMobileInbox from "./components/citizen/CitizenMobileInbox";
 import CitizenApp from "./pages/citizen";
-import { CitizenHomeCard, CollectionIcon, Loader } from "@djb25/digit-ui-react-components";
+import {
+  CitizenHomeCard,
+  CollectionIcon,
+  Loader,
+  SearchIconSvg,
+} from "@djb25/digit-ui-react-components";
 import CancelBills from "./components/CancelBill";
 import GroupBills from "./components/GroupBill";
 
@@ -45,6 +50,8 @@ export const BillsLinks = ({ matchPath }) => {
     {
       link: `${matchPath}/billSearch`,
       i18nKey: t("ABG_SEARCH_BILL_COMMON_HEADER"),
+      description: t("BILLS_HOME_SEARCH_DESC", "Find a bill and pay it"),
+      Icon: <SearchIconSvg />,
     },
   ];
   return <CitizenHomeCard header={t("ACTION_TEST_BILLGENIE")} links={links} Icon={() => <CollectionIcon className="fill-path-primary-main" />} />;

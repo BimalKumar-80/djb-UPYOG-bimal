@@ -5,7 +5,12 @@ import getRootReducer from "./redux/reducers";
 import CitizenApp from "./pages/citizen";
 
 import EmployeeApp from "./EmployeeApp";
-import { ComplaintIcon, CitizenHomeCard, Loader } from "@djb25/digit-ui-react-components";
+import {
+  ComplaintIcon,
+  CitizenHomeCard,
+  Loader,
+  DocumentIcon,
+} from "@djb25/digit-ui-react-components";
 import { PGR_CITIZEN_CREATE_COMPLAINT } from "./constants/Citizen";
 import { useTranslation } from "react-i18next";
 import { LOCALE } from "./constants/Localization";
@@ -51,12 +56,16 @@ const PGRLinks = ({ matchPath }) => {
 
   const links = [
     {
-      link: `/create-complaint/complaint-type`,
+      link: `${matchPath}/create-complaint/complaint-type`,
       i18nKey: t("CS_COMMON_FILE_A_COMPLAINT"),
+      description: t("PGR_HOME_FILE_COMPLAINT_DESC", "Report a problem with a DJB service"),
+      Icon: <ComplaintIcon />,
     },
     {
-      link: `/complaints`,
+      link: `${matchPath}/complaints`,
       i18nKey: t(LOCALE.MY_COMPLAINTS),
+      description: t("PGR_HOME_MY_COMPLAINTS_DESC", "Track the complaints you made"),
+      Icon: <DocumentIcon />,
     },
   ];
 
