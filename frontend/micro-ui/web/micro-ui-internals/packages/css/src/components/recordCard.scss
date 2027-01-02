@@ -1,71 +1,114 @@
-/* Citizen: my water and sewerage connections */
-.my-connections {
+/* Lists of a citizen's own records: a heading with filters, then one card for each record */
+.record-page {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  width: 100%;
   padding-bottom: 16px;
 }
 
-.my-connections__head,
-.connection-card {
+.record-page__head,
+.record-card {
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 14px;
   box-shadow: 0 2px 10px rgba(15, 42, 80, 0.06);
 }
 
-.my-connections__head {
+.record-page__head {
   display: flex;
   flex-direction: column;
   gap: 16px;
   padding: 20px;
 }
 
-.my-connections__title {
+.record-page__title {
   color: #0b2e5b;
   font-size: 1.25rem;
   font-weight: 700;
   line-height: 1.3;
 }
 
-.my-connections__text {
+.record-page__text {
   margin-top: 2px;
   color: #475569;
   font-size: 0.875rem;
 }
 
-.my-connections__filters,
-.my-connections__search {
+.record-page__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.record-page__filters,
+.record-page__search {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
 }
 
-.my-connections__filters {
+.record-page__filters {
   justify-content: space-between;
 }
 
-.my-connections__search {
+.record-page__search {
   .text-input,
   .select-wrap,
   .employee-select-wrap {
-    width: 240px;
+    width: 200px;
     max-width: none;
     margin-bottom: 0;
   }
 }
 
-.my-connections__services {
-  display: flex;
-  gap: 4px;
-  padding: 4px;
-  background: #eef4fb;
-  border-radius: 12px;
+.record-page__clear,
+.record-page__more {
+  min-height: 40px;
+  padding: 0 12px;
+  color: #1f5fa8;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: 8px;
+
+  &:hover {
+    background: #eff6ff;
+  }
 }
 
-.my-connections__service {
+.record-page__more {
+  display: block;
+  margin: 20px auto 0;
+  padding: 0 20px;
+  background: #ffffff;
+  border: 1px solid #1f5fa8;
+}
+
+.record-page__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+/* ---------- Choices ---------- */
+
+.choice-chips {
   display: flex;
+  gap: 4px;
+  max-width: 100%;
+  padding: 4px;
+  overflow-x: auto;
+  background: #eef4fb;
+  border-radius: 12px;
+  scrollbar-width: none;
+}
+
+.choice-chips__item {
+  display: flex;
+  flex: 1 0 auto;
   align-items: center;
   justify-content: center;
   gap: 8px;
@@ -74,6 +117,7 @@
   color: #3f4f66;
   font-size: 0.875rem;
   font-weight: 600;
+  white-space: nowrap;
   border-radius: 9px;
   transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease;
 
@@ -88,7 +132,7 @@
   }
 }
 
-.my-connections__count {
+.choice-chips__count {
   min-width: 24px;
   padding: 2px 7px;
   font-size: 0.75rem;
@@ -103,35 +147,9 @@
   }
 }
 
-.my-connections__clear,
-.my-connections__more {
-  min-height: 40px;
-  padding: 0 12px;
-  color: #1f5fa8;
-  font-size: 0.875rem;
-  font-weight: 600;
-  border-radius: 8px;
+/* ---------- Card ---------- */
 
-  &:hover {
-    background: #eff6ff;
-  }
-}
-
-.my-connections__more {
-  display: block;
-  margin: 20px auto 0;
-  padding: 0 20px;
-  background: #ffffff;
-  border: 1px solid #1f5fa8;
-}
-
-.my-connections__list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 16px;
-}
-
-.connection-card {
+.record-card {
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -153,14 +171,14 @@
   }
 }
 
-.connection-card__head {
+.record-card__head {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 18px 18px 14px;
 }
 
-.connection-card__icon {
+.record-card__icon {
   display: flex;
   flex-shrink: 0;
   align-items: center;
@@ -182,22 +200,22 @@
   }
 }
 
-.connection-card__icon--sewerage {
+.record-card__icon--sewerage {
   background: linear-gradient(135deg, #2f9e8f, #14534b);
 }
 
-.connection-card__name {
+.record-card__name {
   flex: 1;
   min-width: 0;
 }
 
-.connection-card__service {
+.record-card__type {
   color: #64748b;
   font-size: 0.75rem;
   font-weight: 600;
 }
 
-.connection-card__number {
+.record-card__title {
   color: #0b2e5b;
   font-size: 1rem;
   font-weight: 700;
@@ -205,23 +223,33 @@
   overflow-wrap: anywhere;
 }
 
-.connection-card__status {
-  flex-shrink: 0;
-  align-self: flex-start;
-  padding: 3px 10px;
+.record-card__status {
+  justify-self: start;
+  padding: 4px 10px;
   color: #334155;
   font-size: 0.75rem;
   font-weight: 600;
+  line-height: 1.35;
   background: #f1f5f9;
-  border-radius: 999px;
+  border-radius: 12px;
 }
 
-.connection-card__status--active {
+.record-card__status--positive {
   color: #166534;
   background: #dcfce7;
 }
 
-.connection-card__details {
+.record-card__status--pending {
+  color: #854d0e;
+  background: #fef3c7;
+}
+
+.record-card__status--negative {
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+.record-card__details {
   display: grid;
   flex: 1;
   align-content: start;
@@ -260,19 +288,30 @@
   }
 }
 
-.connection-card__link {
+.record-card__foot {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
   min-height: 46px;
-  padding: 0 18px;
-  color: #1f5fa8;
-  font-size: 0.875rem;
-  font-weight: 700;
   background: #f5f9fe;
   border-top: 1px solid #e2e8f0;
+}
+
+.record-card__link,
+.record-card__action {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  padding: 8px 18px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.record-card__link {
+  justify-content: space-between;
+  color: #1f5fa8;
 
   svg {
+    flex-shrink: 0;
     width: 18px;
     height: 18px;
     fill: currentColor;
@@ -292,26 +331,44 @@
   }
 }
 
-.my-connections__service:focus-visible,
-.my-connections__clear:focus-visible,
-.my-connections__more:focus-visible,
-.connection-card__link:focus-visible {
+/* The next step the citizen has to take */
+.record-card__action {
+  justify-content: center;
+  color: #ffffff;
+  text-align: center;
+  background: #1f5fa8;
+
+  &:hover {
+    color: #ffffff;
+    background: #17497f;
+  }
+}
+
+.choice-chips__item:focus-visible,
+.record-page__clear:focus-visible,
+.record-page__more:focus-visible,
+.record-card__link:focus-visible,
+.record-card__action:focus-visible {
   outline: 2px solid #1f5fa8;
   outline-offset: -2px;
 }
 
+.record-card__action:focus-visible {
+  outline-color: #ffffff;
+}
+
 @media (max-width: 768px) {
-  .my-connections__head {
+  .record-page__head {
     padding: 16px;
   }
 
-  .my-connections__filters,
-  .my-connections__search {
+  .record-page__filters,
+  .record-page__search {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .my-connections__search {
+  .record-page__search {
     .text-input,
     .select-wrap,
     .employee-select-wrap {
@@ -319,12 +376,11 @@
     }
   }
 
-  .my-connections__service {
-    flex: 1;
-    padding: 0 8px;
+  .choice-chips__item {
+    padding: 0 10px;
   }
 
-  .my-connections__list {
+  .record-page__list {
     grid-template-columns: minmax(0, 1fr);
   }
 }

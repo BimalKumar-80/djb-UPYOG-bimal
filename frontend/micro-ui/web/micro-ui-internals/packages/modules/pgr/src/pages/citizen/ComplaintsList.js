@@ -1,67 +1,68 @@
 import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-
-import { Card, Header, Loader } from "@djb25/digit-ui-react-components";
+import { Link } from "react-router-dom";
+import { EmptyState, Loader, SubmitBar } from "@djb25/digit-ui-react-components";
 import { LOCALE } from "../../constants/Localization";
 import Complaint from "../../components/Complaint";
 
-export const ComplaintsList = (props) => {
-  const User = Digit.UserService.getUser();
-  const mobileNumber = User.mobileNumber || User?.info?.mobileNumber || User?.info?.userInfo?.mobileNumber;
-  const tenantId = Digit.SessionStorage.get("CITIZEN.COMMON.HOME.CITY")?.code || Digit.ULBService.getCurrentTenantId();
+/* These texts keep their line breaks as the two characters \n */
+const getLines = (text) => text.split("\\n").map((line) => line.trim());
+
+export const ComplaintsList = () => {
   const { t } = useTranslation();
-  const { path, url } = Digit.Hooks.useModuleBasePath();
-  let { isLoading, error, data, revalidate } = Digit.Hooks.pgr.useComplaintsListByMobile(tenantId, mobileNumber);
+  const { path } = Digit.Hooks.useModuleBasePath();
+  const user = Digit.UserService.getUser();
+  const mobileNumber = user.mobileNumber || user?.info?.mobileNumber || user?.info?.userInfo?.mobileNumber;
+  const tenantId = Digit.SessionStorage.get("CITIZEN.COMMON.HOME.CITY")?.code || Digit.ULBService.getCurrentTenantId();
+  const { isLoading, error, data, revalidate } = Digit.Hooks.pgr.useComplaintsListByMobile(tenantId, mobileNumber);
+  const complaints = data?.ServiceWrappers;
 
   useEffect(() => {
     revalidate();
   }, []);
 
-  if (isLoading) {
-    return (
-      <React.Fragment>
-        <Header>{t(LOCALE.MY_COMPLAINTS)}</Header>
-        <Loader />
-      </React.Fragment>
-    );
-  }
+  const fileButton = (
+    <Link to={`${path}/create-complaint/complaint-type`}>
+      <SubmitBar label={t("CS_COMMON_FILE_A_COMPLAINT")} />
+    </Link>
+  );
 
-  let complaints = data?.ServiceWrappers;
-  let complaintsList;
-  if (error || !complaints) {
-    complaintsList = (
-      <Card>
-        {t(LOCALE.ERROR_LOADING_RESULTS)
-          .split("\\n")
-          .map((text, index) => (
-            <p key={index} className="pgr-desktop-inbox-centered">
-              {text}
-            </p>
-          ))}
-      </Card>
+  const renderList = () => {
+    if (isLoading) return <Loader type="list" />;
+
+    if (error || !complaints) return <EmptyState title={getLines(t(LOCALE.ERROR_LOADING_RESULTS)).join(" ")} />;
+
+    if (!complaints.length) {
+      const [title, ...text] = getLines(t(LOCALE.NO_COMPLAINTS));
+      return (
+        <EmptyState title={title} text={text.join(" ")}>
+          {fileButton}
+        </EmptyState>
+      );
+    }
+
+    return (
+      <div className="record-page__list">
+        {complaints.map(({ service }) => (
+          <Complaint key={service.serviceRequestId} data={service} path={path} />
+        ))}
+      </div>
     );
-  } else if (complaints.length === 0) {
-    complaintsList = (
-      <Card>
-        {t(LOCALE.NO_COMPLAINTS)
-          .split("\\n")
-          .map((text, index) => (
-            <p key={index} className="pgr-desktop-inbox-centered">
-              {text}
-            </p>
-          ))}
-      </Card>
-    );
-  } else {
-    complaintsList = complaints.map(({ service }, index) => <Complaint key={index} data={service} path={path} />);
-  }
+  };
 
   return (
-    <React.Fragment>
-      <div className="applications-list-container">
-        <Header>{t(LOCALE.MY_COMPLAINTS)}</Header>
-        {complaintsList}
-      </div>
-    </React.Fragment>
+    <div className="record-page">
+      <section className="record-page__head">
+        <div className="record-page__row">
+          <div>
+            <h1 className="record-page__title">{t(LOCALE.MY_COMPLAINTS)}</h1>
+            <p className="record-page__text">{t("PGR_HOME_MY_COMPLAINTS_DESC", "Track the complaints you made")}</p>
+          </div>
+          {complaints?.length > 0 && fileButton}
+        </div>
+      </section>
+
+      {renderList()}
+    </div>
   );
 };

@@ -1,11 +1,12 @@
-import { AppContainer, BackButton, PrivateRoute } from "@djb25/digit-ui-react-components";
+import { AppContainer, BackButton, PrivateRoute, ModuleNav } from "@djb25/digit-ui-react-components";
 import React from "react";
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, useLocation } from "react-router-dom";
 import { shouldHideBackButton } from "../../utils";
 import Search from "../employee/Search";
 import { useTranslation } from "react-i18next";
 import { PTMyPayments } from "./MyPayments";
 import PaymentDetails from "../../utils/PaymentDetails";
+import { getCitizenLinks, isFormStep } from "../../config/citizenLinks";
 const hideBackButtonConfig = [
   { screenPath: "property/new-application/acknowledgement" },
   { screenPath: "property/edit-application/acknowledgement" },
@@ -15,6 +16,7 @@ const hideBackButtonConfig = [
 const App = () => {
   const { path, url, ...match } = Digit.Hooks.useModuleBasePath();
   const { t } = useTranslation();
+  const location = useLocation();
   const inboxInitialState = {
     searchParams: {},
   };
@@ -35,7 +37,8 @@ const App = () => {
   return (
     <span className={"pt-citizen pt-index-full-width"}>
       <AppContainer>
-        {!shouldHideBackButton(hideBackButtonConfig) ? <BackButton>Back</BackButton> : ""}
+        {!shouldHideBackButton(hideBackButtonConfig) ? <BackButton>{t("CS_COMMON_BACK")}</BackButton> : ""}
+        {!isFormStep(location.pathname) && <ModuleNav label={t("ACTION_TEST_PROPERTY_TAX")} links={getCitizenLinks(t, path)} />}
         <Routes>
           <Route path={`home`} element={<PTCitizenHomeScreen />} />
           <Route path={`property/home`} element={<PTCitizenHomeScreen />} />

@@ -1,12 +1,5 @@
 import React from "react";
-import {
-  AppContainer,
-  PrivateRoute,
-  ModuleHeader,
-  ArrowLeft,
-  HomeIcon,
-  LayoutWrapper,
-} from "@djb25/digit-ui-react-components";
+import { AppContainer, PrivateRoute, ModuleHeader, ArrowLeft, HomeIcon, LayoutWrapper, ModuleNav } from "@djb25/digit-ui-react-components";
 
 import { useTranslation } from "react-i18next";
 import { useLocation, Navigate, Routes, Route } from "react-router-dom";
@@ -21,6 +14,7 @@ import Inbox from "../../components/Inbox";
 import PermissionGuard from "../../components/PermissionGuard";
 import { EKYC_PERMISSIONS } from "../../config/accessControl";
 import DataReport from "../../components/DataReport";
+import { getCitizenLinks } from "../../config/citizenLinks";
 
 const CitizenApp = () => {
   const { t } = useTranslation();
@@ -102,6 +96,7 @@ const CitizenApp = () => {
           onLeftClick={() => window.history.back()}
           breadcrumbs={getDynamicBreadcrumbs()}
         />
+        <ModuleNav label={t("EKYC_MODULE_NAME")} links={getCitizenLinks(t)} />
 
         <Routes>
           {/* eKYC Home */}

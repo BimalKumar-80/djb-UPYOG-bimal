@@ -141,6 +141,33 @@ export const getQueryStringParams = (query) => {
     : {};
 };
 
+/* Names on a connection or application: the connection holders, otherwise the owners of the property */
+export const getConsumerNames = ({ connectionHolders, property }) => {
+  const getFullName = (person) => [person?.name, person?.middleName, person?.lastName].filter(Boolean).join(" ");
+  const owners = [...(property?.owners || [])].sort((a, b) => a?.additionalDetails?.ownerSequence - b?.additionalDetails?.ownerSequence);
+
+  return (connectionHolders?.length ? connectionHolders : owners).map(getFullName).filter(Boolean).join(", ");
+};
+
+/* Settings that let a masked address be opened with the eye button */
+export const getAddressPrivacy = (property, requestParam) => ({
+  uuid: property?.owners?.[0]?.uuid,
+  fieldName: ["doorNo", "street", "landmark"],
+  model: "Property",
+  showValue: true,
+  loadData: {
+    serviceName: "/property-services/property/_search",
+    requestBody: {},
+    requestParam,
+    jsonPath: "Properties[0].address.street",
+    isArray: false,
+    d: (response) => {
+      const { doorNo, street, landmark } = response?.Properties?.[0]?.address || {};
+      return [doorNo, street, landmark].filter(Boolean).join(", ");
+    },
+  },
+});
+
 export const getAddress = (address, t, property) => {
   if (!address && !property) return "";
   const addrObj = typeof address === "object" && address !== null ? address : {};

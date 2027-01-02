@@ -12,12 +12,14 @@ import {
   TankerIcon,
   DocumentIcon,
   VendorManagementIcon,
+  ModuleNav,
 } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { APPLICATION_PATH } from "../../utils";
 import SearchApp from "../employee/SearchApp";
+import { getCitizenLinks, isFormStep } from "../../config/citizenLinks";
 
 // Main Routing Page used for routing accorss the Water Tanker Module
 const App = () => {
@@ -89,6 +91,7 @@ const App = () => {
             onLeftClick={() => window.history.back()}
             breadcrumbs={getDynamicBreadcrumbs()}
           />
+          {!isFormStep(location.pathname) && <ModuleNav label={t("WT_MODULE_NAME")} links={getCitizenLinks(t, path, location.pathname)} />}
           <div className="employee-form-content abcd">
             <Routes>
               <Route

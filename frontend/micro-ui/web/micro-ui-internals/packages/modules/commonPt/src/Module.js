@@ -1,9 +1,4 @@
-import {
-  CitizenHomeCard,
-  PTIcon,
-  SearchIconSvg,
-  PropertyHouse,
-} from "@djb25/digit-ui-react-components";
+import { CitizenHomeCard, PTIcon } from "@djb25/digit-ui-react-components";
 import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useMatch } from "react-router-dom";
@@ -27,6 +22,7 @@ import CPTPropertyPreview from "./pages/pageComponents/PropertyPreview";
 import CPTAcknowledgement from "./pages/pageComponents/PTAcknowledgement";
 import CommonPTCard from "./components/CommonPTCard";
 import CPTEditPropertyForm from "./pages/pageComponents/editForm";
+import { getCitizenLinks } from "./config/citizenLinks";
 
 export const CommonPTModule = ({ userType, tenants }) => {
   const match = useMatch("/digit-ui/:userType/commonpt/*");
@@ -62,20 +58,7 @@ export const CommonPTModule = ({ userType, tenants }) => {
 export const CommonPTLinks = ({ matchPath, userType }) => {
   const { t } = useTranslation();
 
-  const links = [
-    {
-      link: `${matchPath}/property/citizen-search`,
-      i18nKey: t("PT_SEARCH_AND_PAY"),
-      description: t("CPT_HOME_SEARCH_DESC", "Find your property and pay its bill"),
-      Icon: <SearchIconSvg />,
-    },
-    {
-      link: `${matchPath}/property/new-application`,
-      i18nKey: t("PT_CREATE_PROPERTY"),
-      description: t("CPT_HOME_NEW_PROPERTY_DESC", "Register a new property"),
-      Icon: <PropertyHouse />,
-    },
-  ];
+  const links = getCitizenLinks(t, matchPath);
 
   return <CitizenHomeCard header={t("ACTION_TEST_COMMON_PROPERTY_TAX")} links={links} Icon={() => <PTIcon className="fill-path-primary-main" />} />;
 };

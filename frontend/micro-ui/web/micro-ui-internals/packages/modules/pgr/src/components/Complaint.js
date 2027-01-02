@@ -1,40 +1,29 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-
-import { Card, DateWrap, KeyNote } from "@djb25/digit-ui-react-components";
-import { CardSubHeader } from "@djb25/digit-ui-react-components";
+import { ComplaintIcon, RecordCard } from "@djb25/digit-ui-react-components";
 import { LOCALIZATION_KEY } from "../constants/Localization";
 
-// import { ConvertTimestampToDate } from "../@djb25/digit-utils/services/date";
+const TONES = { RESOLVED: "positive", CLOSEDAFTERRESOLUTION: "positive", REJECTED: "negative", CLOSEDAFTERREJECTION: "negative" };
 
+/* One complaint of the citizen */
 const Complaint = ({ data, path }) => {
-  let { serviceCode, serviceRequestId, applicationStatus } = data;
-
-  const navigate = Digit.Hooks.useCustomNavigate();
   const { t } = useTranslation();
-
-  const handleClick = () => {
-    navigate(`${serviceRequestId}`);
-  };
-
-  const closedStatus = ["RESOLVED", "REJECTED", "CLOSEDAFTERREJECTION", "CLOSEDAFTERRESOLUTION"];
+  const { applicationStatus, auditDetails, serviceCode, serviceRequestId } = data;
 
   return (
-    <React.Fragment>
-      <Card onClick={handleClick}>
-        <CardSubHeader>{t(`SERVICEDEFS.${serviceCode.toUpperCase()}`)}</CardSubHeader>
-
-        <DateWrap date={Digit.DateUtils.ConvertTimestampToDate(data.auditDetails.createdTime)} />
-
-        <KeyNote keyValue={t(`${LOCALIZATION_KEY.CS_COMMON}_COMPLAINT_NO`)} note={serviceRequestId} />
-
-        <div className={`status-highlight ${closedStatus.includes(applicationStatus) ? "success" : ""}`}>
-          <p>{(closedStatus.includes(applicationStatus) ? t("CS_COMMON_CLOSED") : t("CS_COMMON_OPEN")).toUpperCase()}</p>
-        </div>
-
-        {t(`${LOCALIZATION_KEY.CS_COMMON}_${applicationStatus}`)}
-      </Card>
-    </React.Fragment>
+    <RecordCard
+      Icon={<ComplaintIcon />}
+      type={TONES[applicationStatus] ? t("CS_COMMON_CLOSED") : t("CS_COMMON_OPEN")}
+      title={t(`SERVICEDEFS.${serviceCode.toUpperCase()}`)}
+      status={t(`${LOCALIZATION_KEY.CS_COMMON}_${applicationStatus}`)}
+      tone={TONES[applicationStatus] || "pending"}
+      details={[
+        { label: t(`${LOCALIZATION_KEY.CS_COMMON}_COMPLAINT_NO`), value: serviceRequestId },
+        { label: t("CS_COMPLAINT_FILED_DATE"), value: Digit.DateUtils.ConvertTimestampToDate(auditDetails.createdTime) },
+      ]}
+      link={`${path}/complaints/${serviceRequestId}`}
+      linkLabel={t("CS_COMMON_VIEW")}
+    />
   );
 };
 

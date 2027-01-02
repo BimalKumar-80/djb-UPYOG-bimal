@@ -131,6 +131,8 @@ import { ImageUploadHandler } from "./atoms/ImageUploadHandler";
 import { Loader } from "./atoms/Loader";
 import EmptyState from "./atoms/EmptyState";
 import ModuleNav from "./atoms/ModuleNav";
+import ChoiceChips from "./atoms/ChoiceChips";
+import RecordCard from "./atoms/RecordCard";
 import PrivateRoute from "./atoms/PrivateRoute";
 import { LastRow, MediaRow, Row, StatusTable } from "./atoms/StatusTable";
 export { default as useDynamicRouteConfig } from "./utilities/useDynamicRouteConfig";
@@ -492,6 +494,8 @@ export {
   Loader,
   EmptyState,
   ModuleNav,
+  ChoiceChips,
+  RecordCard,
   Localities,
   LocationIcon,
   LocationSearch,

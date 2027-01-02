@@ -1,11 +1,4 @@
-import {
-  CitizenHomeCard,
-  CitizenTruck,
-  Loader,
-  SepticTankIcon,
-  DocumentIcon,
-  VendorManagementIcon,
-} from "@djb25/digit-ui-react-components";
+import { CitizenHomeCard, CitizenTruck, Loader } from "@djb25/digit-ui-react-components";
 import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useResolvedPath } from "react-router-dom";
@@ -72,6 +65,7 @@ import EditVendor from "../../vendor/src/components/RegisterVendor/EditVendor";
 import SelectServiceType from "../../vendor/src/pageComponents/SelectServiceType";
 import SelectEkycDropdown from "../../vendor/src/pageComponents/SelectEkycDropdown";
 import { getFSMRolePermissions } from "./utils";
+import { getCitizenLinks } from "./config/citizenLinks";
 
 const FSMModule = ({ stateCode, userType, tenants }) => {
   const moduleCode = "FSM";
@@ -112,48 +106,8 @@ const FSMLinks = ({ matchPath, userType }) => {
       tenantId: Digit.ULBService.getCurrentTenantId(),
     });
   }, []);
-  const roleBasedLoginRoutes = [
-    {
-      role: "FSM_DSO",
-      from: "/digit-ui/citizen/fsm/dso-dashboard",
-      dashoardLink: "CS_LINK_DSO_DASHBOARD",
-      loginLink: "CS_LINK_LOGIN_DSO",
-    },
-  ];
-
   if (userType === "citizen") {
-    const links = [
-      {
-        link: `${matchPath}/new-application`,
-        i18nKey: t("CS_HOME_APPLY_FOR_DESLUDGING"),
-        description: t("FSM_HOME_NEW_APPLICATION_DESC", "Ask for a septic tank or pit to be emptied"),
-        Icon: <SepticTankIcon />,
-      },
-      {
-        link: `${matchPath}/my-applications`,
-        i18nKey: t("CS_HOME_MY_APPLICATIONS"),
-        description: t("FSM_HOME_MY_APPLICATIONS_DESC", "Track the requests you made"),
-        Icon: <DocumentIcon />,
-      },
-    ];
-
-    roleBasedLoginRoutes.forEach(({ role, from, loginLink, dashoardLink }) => {
-      if (Digit.UserService.hasAccess(role))
-        links.push({
-          link: from,
-          i18nKey: t(dashoardLink),
-          description: t("FSM_HOME_DSO_DASHBOARD_DESC", "See the work given to you"),
-          Icon: <VendorManagementIcon />,
-        });
-      else
-        links.push({
-          link: `/digit-ui/user/login`,
-          state: { role: "FSM_DSO", from },
-          i18nKey: t(loginLink),
-          description: t("FSM_HOME_DSO_LOGIN_DESC", "For desludging service operators"),
-          Icon: <VendorManagementIcon />,
-        });
-    });
+    const links = getCitizenLinks(t, matchPath);
 
     return <CitizenHomeCard header={t("CS_HOME_FSM_SERVICES")} links={links} Icon={CitizenTruck} />;
   } else {

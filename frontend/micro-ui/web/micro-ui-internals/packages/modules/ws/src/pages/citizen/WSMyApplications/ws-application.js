@@ -1,185 +1,118 @@
-import { Card, KeyNote, SubmitBar, Loader } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
-import { getAddress } from "../../../utils/index";
-import _ from "lodash";
-import { stringReplaceAll, convertEpochToDate, getServiceTypeDisplay } from "../../../utils";
+import { Link } from "react-router-dom";
+import { DropIcon, RecordCard } from "@djb25/digit-ui-react-components";
+import { getAddress, getAddressPrivacy, getConsumerNames, getServiceTypeDisplay } from "../../../utils";
 
-const WSApplication = ({ application, onScheduleDisconnection }) => {
-  const navigate = useNavigate();
+const DAY = 24 * 60 * 60 * 1000;
+const DONE = ["APPROVED", "ACTIVE", "CONNECTION_ACTIVATED", "DISCONNECTION_EXECUTED"];
+const STOPPED = ["REJECTED", "INACTIVE"];
+const PAYABLE = ["PENDING_FOR_PAYMENT", "PENDING_FOR_FINAL_PAYMENT", "PENDING_FOR_ADDITIONAL_PAYMENT"];
+
+const getTone = (status) => {
+  if (DONE.includes(status)) return "positive";
+  return STOPPED.includes(status) ? "negative" : "pending";
+};
+
+const isMutation = ({ additionalDetails, applicationType }) =>
+  Boolean(applicationType?.includes("MUTATION") || additionalDetails?.reasonForNameChange || additionalDetails?.relationshipWithExistingConsumer);
+
+const isDisconnection = ({ applicationNo, applicationType }) => Boolean(applicationNo?.includes("DC") || applicationType?.includes("DISCONNECT"));
+
+const isReconnection = ({ applicationNo, applicationType }) => Boolean(applicationType?.includes("RECONNECT") || applicationNo?.includes("RC"));
+
+const getBillingService = (application, service) => {
+  const prefix = service === "SEWERAGE" ? "SW" : "WS";
+  if (isDisconnection(application)) return `${prefix}.DISCONNECTION`;
+  if (isReconnection(application)) return `${prefix}Reconnection`;
+  return isMutation(application) ? `${prefix}.MUTATION` : `${prefix}.ONE_TIME_FEE`;
+};
+
+const getPaymentLink = (application, service) => {
+  const { applicationNo, connectionHolders, property, tenantId } = application;
+  const names = (connectionHolders?.length ? connectionHolders : property?.owners)?.map(({ name }) => name).join(",");
+
+  return {
+    pathname: `/digit-ui/citizen/payment/my-bills/${getBillingService(application, service)}/${applicationNo.replaceAll("/", "+")}`,
+    search: `?workflow=WNS&tenantId=${tenantId}&ConsumerName=${encodeURIComponent(names || "")}&isDisoconnectFlow=${applicationNo.includes("DC")}&consumerCode=${applicationNo}`,
+  };
+};
+
+const getVerificationLink = ({ applicationNo, tenantId }, service) => ({
+  pathname: "/digit-ui/citizen/ws/mutation-application/verification",
+  search: `?applicationNumber=${encodeURIComponent(applicationNo)}&tenantId=${tenantId || "dl.djb"}&service=${service}`,
+});
+
+/* One application of the citizen, with the step that waits for the citizen */
+const WSApplication = ({ application, service, mobileNumber, onScheduleDisconnection }) => {
   const { t } = useTranslation();
-  const user = Digit.UserService.getUser();
-  const userMobileNumber = user?.info?.userName?.match(/^[0-9]{10}$/) ? user?.info?.userName : user?.info?.mobileNumber;
-  let encodeApplicationNo = encodeURI(application.applicationNo);
-  // let workflowDetails = Digit.Hooks.useWorkflowDetails({
-  //    tenantId: application?.tenantId,
-  //    id: application?.applicationNo,
-  //    moduleCode: "WS",
-  //    config: {
-  //      enabled: !!application?.applicationNo
-  //    }
-  //  });
+  const { additionalDetails, applicationNo, applicationStatus, auditDetails, connectionNo, dueVerification, isBillAmendment, property, sla } = application;
 
-  let filter1 = { tenantId: application.tenantId, applicationNumber: application.applicationNo };
-  const { isLoading, isError, error, data } = Digit.Hooks.ws.useMyApplicationSearch(
-    { filters: filter1, BusinessService: application.applicationNo?.includes("SW") ? "SW" : "WS" },
-    { filters: filter1, privacy: Digit.Utils.getPrivacyObject(), enabled: !application?.isBillAmendment },
-  );
-  const {
-    isLoading: isPTLoading,
-    isError: isPTError,
-    error: PTerror,
-    data: PTData,
-  } = Digit.Hooks.pt.usePropertySearch(
-    { tenantId: application?.tenantId, filters: { propertyIds: application?.propertyId } },
-    {
-      filters: { propertyIds: application?.propertyId },
-      privacy: Digit.Utils.getPrivacyObject(),
-      enabled: !application?.isBillAmendment && !!application?.propertyId,
-    },
-  );
-  const isMutation =
-    application?.applicationType?.includes("MUTATION") ||
-    Boolean(application?.additionalDetails?.reasonForNameChange) ||
-    Boolean(application?.additionalDetails?.relationshipWithExistingConsumer);
-  const isReconnection = application?.applicationType?.includes("RECONNECT") || application?.applicationNo?.includes("RC");
-  const businessService =
-    application?.applicationNo?.includes("SW") || application?.serviceType === "SEWERAGE"
-      ? application?.applicationNo?.includes("DC") || application?.applicationType?.includes("DISCONNECT")
-        ? "SW.DISCONNECTION"
-        : isReconnection
-          ? "SWReconnection"
-          : isMutation
-            ? "SW.MUTATION"
-            : "SW.ONE_TIME_FEE"
-      : application?.applicationNo?.includes("DC") || application?.applicationType?.includes("DISCONNECT")
-        ? "WS.DISCONNECTION"
-        : isReconnection
-          ? "WSReconnection"
-          : isMutation
-            ? "WS.MUTATION"
-            : "WS.ONE_TIME_FEE";
-  const fetchBillParams = { consumerCode: application?.applicationNo };
-  if (isLoading) {
-    return <Loader />;
-  }
+  const slaDays = Math.round(sla / DAY);
+  const dues = (dueVerification || []).map(({ dueAmount }) => dueAmount).filter(Boolean);
+  const appointment = additionalDetails?.disconnectionAppointment;
+
+  const renderNextStep = () => {
+    if (isBillAmendment) return null;
+
+    if (applicationStatus === "INITIATED" && isMutation(application))
+      return (
+        <Link className="record-card__action" to={getVerificationLink(application, service)} state={{ applicationData: application }}>
+          {t("WS_VERIFY_WITH_OTP", "Verify with OTP")}
+        </Link>
+      );
+
+    if (applicationStatus === "PENDING_FOR_DISCONNECTION_EXECUTION" && isDisconnection(application))
+      return (
+        <button type="button" className="record-card__action" onClick={() => onScheduleDisconnection(application)}>
+          {appointment?.status === "SCHEDULED" || appointment?.isConfirmed
+            ? t("WS_RESCHEDULE_DISCONNECTION", "Reschedule Disconnection")
+            : t("WS_SCHEDULE_DISCONNECTION", "Schedule Disconnection")}
+        </button>
+      );
+
+    if (PAYABLE.includes(applicationStatus) || applicationStatus?.includes("PENDING_FOR_INFRA_PAYMENT"))
+      return (
+        <Link className="record-card__action" to={getPaymentLink(application, service)} state={{ fromMyApplications: true }}>
+          {t("MAKE_PAYMENT")}
+        </Link>
+      );
+
+    return null;
+  };
+
   return (
-    <Card>
-      <KeyNote keyValue={t("WS_MYCONNECTIONS_APPLICATION_NO")} note={application?.applicationNo} />
-      <KeyNote keyValue={t("WS_MYCONNECTIONS_CONSUMER_NO")} note={application?.connectionNo || "-"} />
-      <KeyNote keyValue={t("WS_SERVICE_NAME")} note={getServiceTypeDisplay(application, t)} />
-      <KeyNote
-        keyValue={t("WS_CONSUMER_NAME")}
-        note={
-          application?.isBillAmendment && application?.connectionNo
-            ? `${t("WS_CONSUMER_CODE")}: ${application?.connectionNo}`
-            : application?.connectionHolders?.map((owner) => owner.name).join(",") ||
-              application?.property?.owners
-                ?.sort((a, b) => a?.additionalDetails?.ownerSequence - b?.additionalDetails?.ownerSequence)
-                .map((owner) => owner.name)
-                .join(",") ||
-              t("CS_NA")
-        }
-      />
-      {/* <KeyNote keyValue={t("WS_PROPERTY_ID")} note={application?.propertyId || t("CS_NA")} /> */}
-      <KeyNote keyValue={t("WS_STATUS")} note={t(`CS_${application?.applicationStatus}`, application?.applicationStatus) || t("CS_NA")} />
-      <KeyNote
-        keyValue={t("WS_SLA")}
-        note={Math.round(application?.sla / (24 * 60 * 60 * 1000)) ? `${Math.round(application?.sla / (24 * 60 * 60 * 1000))} Days` : t("CS_NA")}
-      />
-      {!application?.isBillAmendment && (
-        <KeyNote
-          keyValue={t("WS_PROPERTY_ADDRESS")}
-          note={getAddress(application?.property?.address, t)}
-          privacy={{
-            uuid: application?.property?.owners?.[0]?.uuid,
-            fieldName: ["doorNo", "street", "landmark"],
-            model: "Property",
-            showValue: true,
-            loadData: {
-              serviceName: "/property-services/property/_search",
-              requestBody: {},
-              requestParam: { tenantId: application?.tenantId || "dl.djb", mobileNumber: userMobileNumber },
-              jsonPath: "Properties[0].address.street",
-              isArray: false,
-              d: (res) => {
-                let resultString =
-                  (_.get(res, "Properties[0].address.doorNo") ? `${_.get(res, "Properties[0].address.doorNo")}, ` : "") +
-                  (_.get(res, "Properties[0].address.street") ? `${_.get(res, "Properties[0].address.street")}, ` : "") +
-                  (_.get(res, "Properties[0].address.landmark") ? `${_.get(res, "Properties[0].address.landmark")}` : "");
-                return resultString;
-              },
-            },
-          }}
-        />
-      )}
-      <Link
-        to={
-          application?.isBillAmendment
-            ? `/digit-ui/citizen/ws/bill-amendment/application-details?applicationNumber=${encodeApplicationNo}`
-            : `/digit-ui/citizen/ws/connection/application/${encodeApplicationNo}`
-        }
-      >
-        <SubmitBar label={t("WS_VIEW_DETAILS_LABEL")} />
-      </Link>
-      {application?.applicationStatus === "INITIATED" && isMutation ? (
-        <div style={{ marginTop: "10px" }}>
-          <SubmitBar
-            label={t("Verify through OTP")}
-            onSubmit={() => {
-              const serviceParam = application?.applicationNo?.includes("SW") || application?.serviceType === "SEWERAGE" ? "SEWERAGE" : "WATER";
-              navigate(
-                {
-                  pathname: `/digit-ui/citizen/ws/mutation-application/verification`,
-                  search: `?applicationNumber=${encodeURIComponent(application?.applicationNo)}&tenantId=${application?.tenantId || "dl.djb"}&service=${serviceParam}`,
-                },
-                { state: { applicationData: application } },
-              );
-            }}
-          />
-        </div>
-      ) : null}
-      {(application?.applicationNo?.includes("DC") || application?.applicationType?.includes("DISCONNECT")) &&
-      application?.applicationStatus === "PENDING_FOR_DISCONNECTION_EXECUTION" ? (
-        <div style={{ marginTop: "10px" }}>
-          <SubmitBar
-            label={
-              application?.additionalDetails?.disconnectionAppointment?.status === "SCHEDULED" ||
-              application?.additionalDetails?.disconnectionAppointment?.isConfirmed
-                ? t("Reschedule Disconnection")
-                : t("Schedule Disconnection")
-            }
-            onSubmit={() => {
-              if (onScheduleDisconnection) {
-                onScheduleDisconnection(application);
-              }
-            }}
-          />
-        </div>
-      ) : null}
-      {application?.applicationStatus === "PENDING_FOR_PAYMENT" ||
-      application?.applicationStatus === "PENDING_FOR_FINAL_PAYMENT" ||
-      application?.applicationStatus === "PENDING_FOR_ADDITIONAL_PAYMENT" ||
-      application?.applicationStatus === "PENDING_FOR_INFRA_PAYMENT_ZRO" ||
-      application?.applicationStatus === "PENDING_FOR_INFRA_PAYMENT_EE" ||
-      application?.applicationStatus?.includes?.("PENDING_FOR_INFRA_PAYMENT") ? (
-        <div style={{ marginTop: "10px" }}>
-          <SubmitBar
-            label={t("MAKE_PAYMENT")}
-            onSubmit={() => {
-              navigate(
-                {
-                  pathname: `/digit-ui/citizen/payment/my-bills/${businessService}/${stringReplaceAll(application?.applicationNo, "/", "+") || stringReplaceAll(application?.applicationNo, "/", "+")}`,
-                  search: `?workflow=WNS&tenantId=${application?.tenantId}&ConsumerName=${application?.connectionHolders?.map((owner) => owner.name).join(",") || application?.connectionHolders?.map((owner) => owner.name).join(",") || PTData?.Properties?.[0]?.owners?.map((owner) => owner.name).join(",")}&isDisoconnectFlow=${application?.applicationNo?.includes("DC") ? true : false}&consumerCode=${application?.applicationNo}`,
-                },
-                { state: {} },
-              );
-            }}
-          />
-        </div>
-      ) : null}
-    </Card>
+    <RecordCard
+      Icon={<DropIcon />}
+      accent={service.toLowerCase()}
+      type={getServiceTypeDisplay(application, t)}
+      title={applicationNo}
+      status={applicationStatus && t(`CS_${applicationStatus}`, applicationStatus)}
+      tone={getTone(applicationStatus)}
+      details={[
+        connectionNo && { label: t("WS_MYCONNECTIONS_CONSUMER_NO"), value: connectionNo },
+        !isBillAmendment && { label: t("WS_CONSUMER_NAME"), value: getConsumerNames(application) || t("CS_NA") },
+        !isBillAmendment && {
+          label: t("WS_PROPERTY_ADDRESS"),
+          value: getAddress(property?.address, t) || t("CS_NA"),
+          privacy: getAddressPrivacy(property, { tenantId: application.tenantId || "dl.djb", mobileNumber }),
+        },
+        auditDetails?.createdTime && {
+          label: t("WS_APPLIED_ON", "Applied On"),
+          value: new Date(auditDetails.createdTime).toLocaleDateString("en-IN", { day: "2-digit", month: "2-digit", year: "numeric" }),
+        },
+        slaDays && { label: t("WS_TIME_LEFT", "Time Left"), value: t("WS_SLA_DAYS", "{DAYS} days", { DAYS: slaDays }) },
+        dues.length > 0 && { label: t("WS_DUE_AMOUNT", "Due Amount"), value: dues.map((amount) => `₹${Number(amount).toLocaleString("en-IN")}`).join(", ") },
+      ]}
+      link={
+        isBillAmendment
+          ? `/digit-ui/citizen/ws/bill-amendment/application-details?applicationNumber=${encodeURI(applicationNo)}`
+          : `/digit-ui/citizen/ws/connection/application/${encodeURI(applicationNo)}`
+      }
+      linkLabel={t("WS_VIEW_DETAILS_LABEL")}
+    >
+      {renderNextStep()}
+    </RecordCard>
   );
 };
 

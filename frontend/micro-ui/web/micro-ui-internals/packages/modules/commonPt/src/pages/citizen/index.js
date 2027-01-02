@@ -1,4 +1,4 @@
-import { AppContainer, ArrowLeft, BackButton, HomeIcon, ModuleHeader, LayoutWrapper } from "@djb25/digit-ui-react-components";
+import { AppContainer, ArrowLeft, BackButton, HomeIcon, ModuleHeader, LayoutWrapper, ModuleNav } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { Route, Routes, useMatch, useLocation, useNavigate } from "react-router-dom";
 import CreateProperty from "./Create";
@@ -9,6 +9,7 @@ import CitizenOtp from "./Otp";
 import ViewProperty from "../pageComponents/ViewProperty";
 import EditProperty from "./EditProperty";
 import { useTranslation } from "react-i18next";
+import { getCitizenLinks, isFormStep } from "../../config/citizenLinks";
 
 const App = ({ stateCode }) => {
   const { t } = useTranslation();
@@ -26,7 +27,7 @@ const App = ({ stateCode }) => {
     else if (pathname.includes("/edit-property")) return "PT_UPDATE_PROPERTY_BUTTON";
     if (pathname.includes("/property/new-application")) return "PT_CREATE_PROPERTY";
 
-    return "ES_COMMON_INBOX";
+    return "PT_SEARCH_AND_PAY";
   };
 
   const getDynamicBreadcrumbs = () => {
@@ -70,7 +71,8 @@ const App = ({ stateCode }) => {
           breadcrumbs={getDynamicBreadcrumbs()}
         />
 
-        <div className="employee-form">
+        <div className="employee-form employee-form--with-nav">
+          {!isFormStep(location.pathname) && <ModuleNav label={t("ACTION_TEST_COMMON_PROPERTY_TAX")} links={getCitizenLinks(t, path)} />}
           <div className="employee-form-content">
             {/* <span className={"pt-citizen"} style={{ width: "100%" }}> */}
 

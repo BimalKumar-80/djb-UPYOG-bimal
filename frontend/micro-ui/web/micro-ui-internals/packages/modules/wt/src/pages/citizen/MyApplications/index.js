@@ -1,241 +1,172 @@
-import React, { useState, useEffect } from "react";
-import { Header, Loader, TextInput, Dropdown, SubmitBar, CardLabel, Card, EmptyState } from "@djb25/digit-ui-react-components";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { ChoiceChips, Dropdown, EmptyState, Loader, SubmitBar, TextInput } from "@djb25/digit-ui-react-components";
 import WTApplication from "./wt-application";
 import { APPLICATION_PATH } from "../../../utils";
 
+const PAGE_SIZE = 10;
+const NO_FILTERS = { bookingNo: "", status: null };
+
+const BOOKING_STATUSES = [
+  { code: "BOOKING_CREATED", i18nKey: "WT_BOOKING_CREATED" },
+  { code: "APPROVED", i18nKey: "WT_BOOKING_APPROVED" },
+  { code: "ASSIGN_VENDOR", i18nKey: "WT_ASSIGN_VENDOR" },
+  { code: "TANKER_DELIVERED", i18nKey: "WT_TANKER_DELIVERED" },
+  { code: "REJECT", i18nKey: "WT_BOOKING_REJECTED" },
+];
+
+const TREE_PRUNING_STATUSES = [
+  "BOOKING_CREATED",
+  "PENDING_FOR_APPROVAL",
+  "PAYMENT_PENDING",
+  "TEAM_ASSIGNMENT_FOR_VERIFICATION",
+  "TEAM_ASSIGNMENT_FOR_EXECUTION",
+  "TREE_PRUNING_SERVICE_COMPLETED",
+].map((code) => ({ code, i18nKey: `TP_${code}` }));
+
 /**
- * `WTMyApplications` is a React component that displays a list of water tanker service applications for the current user.
- * The component:
- * - Fetches data related to water tanker applications using the `useTankerSearchAPI` hook.
- * - Displays a search form where users can filter applications by:
- *   - Booking Number (`searchTerm`).
- *   - Status (`status`), such as "Booked", "Cancelled", or "Pending for Payment".
- * - Handles pagination to show a limited number of applications at a time, with the ability to load more.
- * - Displays application details by mapping over the fetched data and rendering `WTApplication` components for each application.
- * - Includes UI elements like:
- *   - A search bar for filtering by Booking Number.
- *   - A dropdown for filtering by application status.
- *   - A "Search" button to trigger the search based on the provided filters.
- *   - A "Clear All" link to reset the filters.
- * - Provides a link to create a new water tanker service request.
- *
- * The component also handles:
- * - Displaying a loading spinner while fetching data.
- * - Showing a message if no applications match the search criteria.
- * - Rendering a "Load More" link if there are additional applications to display beyond the current set.
- *
- * @returns {JSX.Element} A list of filtered water tanker applications with search and filter options.
+ * The bookings of the signed-in citizen for one service at a time: water tanker, mobile toilet or tree pruning.
+ * The newest booking is first. A search by booking number or status goes to the service, so it covers every booking.
  */
 export const WTMyApplications = () => {
   const { t } = useTranslation();
   const tenantId = Digit.ULBService.getCitizenCurrentTenant(true) || Digit.ULBService.getCurrentTenantId();
-  const user = Digit.UserService.getUser().info;
+  const mobileNumber = Digit.UserService.getUser()?.info?.mobileNumber;
 
-  const [searchTerm, setSearchTerm] = useState("");
-  const [status, setStatus] = useState(null);
-  const [filters, setFilters] = useState(null);
-  const [serviceType, setServiceType] = useState("watertanker"); // `serviceType` stores the actual service type used in API calls and updates only when the search button is clicked.
+  const [service, setService] = useState("watertanker");
+  const [typed, setTyped] = useState(NO_FILTERS);
+  const [searched, setSearched] = useState(NO_FILTERS);
+  const [limit, setLimit] = useState(PAGE_SIZE);
 
-  const [tempServiceType, setTempServiceType] = useState("watertanker"); // Temporary state
-
-  let filter = window.location.href.split("/").pop();
-  let t1;
-  let off;
-  if (!isNaN(parseInt(filter))) {
-    off = filter;
-    t1 = parseInt(filter) + 50;
-  } else {
-    t1 = 4;
-  }
-
-  let initialFilters = !isNaN(parseInt(filter))
-    ? { limit: "50", sortOrder: "ASC", sortBy: "createdTime", offset: off, tenantId, MobileNumber: user?.mobileNumber }
-    : { limit: "4", sortOrder: "ASC", sortBy: "createdTime", offset: "0", tenantId, MobileNumber: user?.mobileNumber };
-
-  useEffect(() => {
-    setFilters(initialFilters);
-  }, [filter]);
-
-  // Conditionally enable hooks based on service type
-  const { isLoading: isLoadingTanker, data: dataTanker } = Digit.Hooks.wt.useTankerSearchAPI(
-    { filters },
-    { enabled: !!filters && serviceType === "watertanker" },
-  );
-  const { isLoading: isLoadingToilet, data: dataToilet } = Digit.Hooks.wt.useMobileToiletSearchAPI(
-    { filters },
-    { enabled: !!filters && serviceType === "mobileToilet" },
-  );
-  const { isLoading: isLoadingTreePruning, data: dataTreePruning } = Digit.Hooks.wt.useTreePruningSearchAPI(
-    { filters },
-    { enabled: !!filters && serviceType === "treePruning" },
-  );
-
-  // Use the results conditionally based on the `serviceType`
-  let isLoading = false;
-  let filteredData = [];
-
-  if (serviceType === "watertanker") {
-    isLoading = isLoadingTanker;
-    filteredData = dataTanker?.waterTankerBookingDetail || [];
-  } else if (serviceType === "mobileToilet") {
-    isLoading = isLoadingToilet;
-    filteredData = dataToilet?.mobileToiletBookingDetails || [];
-  } else if (serviceType === "treePruning") {
-    isLoading = isLoadingTreePruning;
-    filteredData = dataTreePruning?.treePruningBookingDetails;
-  } else {
-    isLoading = isLoadingTanker || isLoadingToilet || isLoadingTreePruning;
-    filteredData = [
-      ...(dataToilet?.mobileToiletBookingDetails || []),
-      ...(dataTanker?.waterTankerBookingDetail || []),
-      ...(dataTreePruning?.treePruningBookingDetails || []),
-    ];
-  }
-
-  const handleSearch = () => {
-    setServiceType(tempServiceType); // Apply service type selection only on search
-
-    const trimmedSearchTerm = searchTerm.trim();
-    const searchFilters = {
-      ...initialFilters,
-      bookingNo: trimmedSearchTerm || undefined,
-      status: status?.code || undefined,
-    };
-
-    // Update the filters state to trigger refetch
-    setFilters(searchFilters);
+  const filters = {
+    limit: String(limit),
+    offset: "0",
+    sortBy: "createdTime",
+    sortOrder: "DESC",
+    tenantId,
+    MobileNumber: mobileNumber,
+    bookingNo: searched.bookingNo.trim() || undefined,
+    status: searched.status?.code,
   };
 
-  if (isLoading) {
-    return <Loader type="list" />;
-  }
+  const searches = {
+    watertanker: Digit.Hooks.wt.useTankerSearchAPI({ filters }, { enabled: service === "watertanker" }),
+    mobileToilet: Digit.Hooks.wt.useMobileToiletSearchAPI({ filters }, { enabled: service === "mobileToilet" }),
+    treePruning: Digit.Hooks.wt.useTreePruningSearchAPI({ filters }, { enabled: service === "treePruning" }),
+  };
+  const { data, isLoading } = searches[service];
+  const answer = data?.waterTankerBookingDetail || data?.mobileToiletBookingDetails || data?.treePruningBookingDetails;
+  const bookings = answer || [];
+  const isFiltered = Boolean(searched.bookingNo.trim() || searched.status);
 
-  const serviceOptions = [
-    { label: t("MOBILE_TOILET"), code: "mobileToilet" },
-    { label: t("WATER_TANKER"), code: "watertanker" },
-    { label: t("TREE_PRUNING"), code: "treePruning" },
+  const search = (changes) => {
+    const next = { ...typed, ...changes };
+    setTyped(next);
+    setSearched(next);
+    setLimit(PAGE_SIZE);
+  };
+
+  const services = [
+    { code: "watertanker", name: t("WATER_TANKER") },
+    { code: "mobileToilet", name: t("MOBILE_TOILET") },
+    { code: "treePruning", name: t("TREE_PRUNING") },
   ];
 
-  const statusOptions = [
-    { i18nKey: "Booking Created", code: "BOOKING_CREATED", value: t("WT_BOOKING_CREATED") },
-    { i18nKey: "Booking Approved", code: "APPROVED", value: t("WT_BOOKING_APPROVED") },
-    { i18nKey: "Tanker Delivered", code: "TANKER_DELIVERED", value: t("WT_TANKER_DELIVERED") },
-    { i18nKey: "Vendor Assigned", code: "ASSIGN_VENDOR", value: t("WT_ASSIGN_VENDOR") },
-    { i18nKey: "Rejected", code: "REJECT", value: t("WT_BOOKING_REJECTED") },
-  ];
+  const newRequestButton = (
+    <Link to={`${APPLICATION_PATH}/citizen/wt/request-service/service-type`}>
+      <SubmitBar label={t("NEW_REQUEST")} />
+    </Link>
+  );
 
-  const statusOptionForTreePruning = [
-    {
-      i18nKey: "BOOKING_CREATED",
-      code: "BOOKING_CREATED",
-      value: t("TP_BOOKING_CREATED"),
-    },
-    {
-      i18nKey: "PENDING_FOR_APPROVAL",
-      code: "PENDING_FOR_APPROVAL",
-      value: t("TP_PENDING_FOR_APPROVAL"),
-    },
-    {
-      i18nKey: "PAYMENT_PENDING",
-      code: "PAYMENT_PENDING",
-      value: t("TP_PAYMENT_PENDING"),
-    },
-    {
-      i18nKey: "TEAM_ASSIGNMENT_FOR_VERIFICATION",
-      code: "TEAM_ASSIGNMENT_FOR_VERIFICATION",
-      value: t("TP_TEAM_ASSIGNMENT_FOR_VERIFICATION"),
-    },
-    {
-      i18nKey: "TEAM_ASSIGNMENT_FOR_EXECUTION",
-      code: "TEAM_ASSIGNMENT_FOR_EXECUTION",
-      value: t("TP_TEAM_ASSIGNMENT_FOR_EXECUTION"),
-    },
-    {
-      i18nKey: "TREE_PRUNING_SERVICE_COMPLETED",
-      code: "TREE_PRUNING_SERVICE_COMPLETED",
-      value: t("TP_TREE_PRUNING_SERVICE_COMPLETED"),
-    },
-  ];
+  const clearButton = (
+    <button type="button" className="record-page__clear" onClick={() => search(NO_FILTERS)}>
+      {t("WT_CLEAR_FILTERS", "Clear filters")}
+    </button>
+  );
+
+  const renderList = () => {
+    if (isLoading) return <Loader type="list" />;
+
+    if (!answer) return <EmptyState title={t("WT_BOOKINGS_ERROR", "Your bookings could not be loaded. Please try again.")} />;
+
+    if (!bookings.length)
+      return isFiltered ? (
+        <EmptyState title={t("NO_APPLICATION_FOUND_MSG")} text={t("CS_EMPTY_SEARCH_HINT", "Check the search details and try again.")}>
+          {clearButton}
+        </EmptyState>
+      ) : (
+        <EmptyState title={t("NO_APPLICATION_FOUND_MSG")} text={t("CS_EMPTY_BOOKINGS_HINT", "Bookings you make will appear here.")}>
+          {newRequestButton}
+        </EmptyState>
+      );
+
+    return (
+      <React.Fragment>
+        <div className="record-page__list">
+          {bookings.map((booking) => (
+            <WTApplication key={booking.bookingNo} application={booking} tenantId={tenantId} />
+          ))}
+        </div>
+        {(data.totalCount ?? data.count ?? 0) > bookings.length && (
+          <button type="button" className="record-page__more" onClick={() => setLimit(limit + PAGE_SIZE)}>
+            {t("WT_SHOW_MORE", "Show more")}
+          </button>
+        )}
+      </React.Fragment>
+    );
+  };
 
   return (
-    <React.Fragment>
-      <Header>{`${t("MY_BOOKINGS")} (${filteredData.length})`}</Header>
-      <Card className="wt-booking-search-card">
-        <div className="wt-booking-search">
-          <div className="wt-booking-search__fields">
-            <div>
-              <CardLabel>{t("SERVICE_TYPE")}</CardLabel>
-              <Dropdown
-                selected={serviceOptions.find((option) => option.code === tempServiceType)}
-                select={(option) => {
-                  setTempServiceType(option.code);
-                  setStatus("");
-                }}
-                option={serviceOptions}
-                placeholder={t("Select Service Type")}
-                optionKey="label"
-                t={t}
-              />
-            </div>
-            <div>
-              <CardLabel>{t("BOOKING_NO")}</CardLabel>
-              <TextInput placeholder={t("Enter Booking No.")} value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
-            </div>
-            <div>
-              <CardLabel>{t("PT_COMMON_TABLE_COL_STATUS_LABEL")}</CardLabel>
-              <Dropdown
-                selected={status}
-                select={setStatus}
-                option={tempServiceType === "treePruning" ? statusOptionForTreePruning : statusOptions}
-                placeholder={t("Select Status")}
-                optionKey="value"
-                t={t}
-              />
-            </div>
-            <div className="wt-booking-search__actions">
-              <button
-                type="button"
-                className="wt-booking-search__clear"
-                onClick={() => {
-                  setSearchTerm("");
-                  setStatus("");
-                }}
-              >
-                {t(`ES_COMMON_CLEAR_ALL`)}
-              </button>
-              <SubmitBar label={t("ES_COMMON_SEARCH")} onSubmit={handleSearch} />
-            </div>
-          </div>
-          <Link className="wt-booking-search__new" to={`request-service/service-type`}>
-            <SubmitBar label={t("NEW_REQUEST") + " +"} />
-          </Link>
-        </div>
-      </Card>
-      <div>
-        {filteredData.length > 0 &&
-          filteredData.map((application, index) => (
-            <div key={index}>
-              <WTApplication application={application} tenantId={tenantId} buttonLabel={t("SUMMARY")} />
-            </div>
-          ))}
-        {filteredData.length === 0 && !isLoading && (
-          <EmptyState
-            title={t("NO_APPLICATION_FOUND_MSG")}
-            text={filters?.bookingNo || filters?.status ? t("CS_EMPTY_SEARCH_HINT", "Check the search details and try again.") : t("CS_EMPTY_BOOKINGS_HINT", "Bookings you make will appear here.")}
-          />
-        )}
-        {filteredData.length !== 0 && (dataToilet?.count || 0) + (dataTanker?.count || 0) + (dataTreePruning?.count || 0) > t1 && (
+    <div className="record-page">
+      <section className="record-page__head">
+        <div className="record-page__row">
           <div>
-            <p style={{ marginLeft: "16px", marginTop: "16px" }}>
-              <span className="link">
-                <Link to={`${APPLICATION_PATH}/citizen/wt/status/${t1}`}>{t("LOAD_MORE_MSG")}</Link>
-              </span>
-            </p>
+            <h1 className="record-page__title">{t("MY_BOOKINGS")}</h1>
+            <p className="record-page__text">{t("WT_HOME_STATUS_DESC", "Track the requests you made")}</p>
           </div>
-        )}
-      </div>
-    </React.Fragment>
+          {bookings.length > 0 && newRequestButton}
+        </div>
+
+        <div className="record-page__filters">
+          <ChoiceChips
+            label={t("SERVICE_TYPE")}
+            options={services}
+            value={service}
+            onChange={(code) => {
+              setService(code);
+              search(NO_FILTERS);
+            }}
+          />
+
+          <form
+            className="record-page__search"
+            onSubmit={(event) => {
+              event.preventDefault();
+              search({});
+            }}
+          >
+            <Dropdown
+              t={t}
+              option={service === "treePruning" ? TREE_PRUNING_STATUSES : BOOKING_STATUSES}
+              optionKey="i18nKey"
+              selected={typed.status}
+              select={(status) => search({ status })}
+              placeholder={t("PT_COMMON_TABLE_COL_STATUS_LABEL")}
+            />
+            <TextInput
+              name="bookingNo"
+              value={typed.bookingNo}
+              onChange={(event) => setTyped({ ...typed, bookingNo: event.target.value })}
+              placeholder={t("BOOKING_NO")}
+            />
+            <SubmitBar label={t("ES_COMMON_SEARCH")} submit />
+            {isFiltered && clearButton}
+          </form>
+        </div>
+      </section>
+
+      <div aria-live="polite">{renderList()}</div>
+    </div>
   );
 };

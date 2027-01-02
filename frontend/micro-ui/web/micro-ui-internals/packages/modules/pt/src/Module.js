@@ -1,17 +1,4 @@
-import {
-  Header,
-  CitizenHomeCard,
-  PTIcon,
-  Loader,
-  SearchIconSvg,
-  BillsIcon,
-  RupeeSymbol,
-  PropertyHouse,
-  DocumentIcon,
-  EditIcon,
-  InfoIcon,
-  HelpIcon,
-} from "@djb25/digit-ui-react-components";
+import { CitizenHomeCard, PTIcon, Loader } from "@djb25/digit-ui-react-components";
 import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import Area from "./pageComponents/Area";
@@ -106,6 +93,7 @@ import SelectOtp from "../../core/src/pages/citizen/Login/SelectOtp";
 import CitizenFeedback from "../../core/src/components/CitizenFeedback";
 import AcknowledgementCF from "../../core/src/components/AcknowledgementCF";
 import { ReportSearchApplication, EnhancedReport } from "@djb25/digit-ui-module-reports";
+import { getCitizenLinks } from "./config/citizenLinks";
 // PTAcknowledgementCF from "@djb25/digit-ui-module-core/src/components/PTAcknowledgementCF";
 //import PTCitizenFeedbackPopUp from "./pageComponents/PTCitizenFeedbackPopUp";
 
@@ -247,62 +235,7 @@ export const PTLinks = ({ matchPath, userType }) => {
     clearParams();
   }, []);
 
-  const links = [
-    {
-      link: `${matchPath}/property/citizen-search`,
-      i18nKey: t("PT_SEARCH_AND_PAY"),
-      description: t("PT_HOME_SEARCH_DESC", "Find your property and pay its tax"),
-      Icon: <SearchIconSvg />,
-    },
-    {
-      link: `/digit-ui/citizen/payment/my-bills/PT`,
-      i18nKey: t("PT_HOME_MY_BILLS", "My Bills"),
-      description: t("PT_HOME_MY_BILLS_DESC", "See and pay your property tax bills"),
-      Icon: <BillsIcon />,
-    },
-    {
-      link: `${matchPath}/property/my-payments`,
-      i18nKey: t("PT_MY_PAYMENTS_HEADER"),
-      description: t("PT_HOME_MY_PAYMENTS_DESC", "See your payments and receipts"),
-      Icon: <RupeeSymbol />,
-    },
-    {
-      link: `${matchPath}/property/new-application`,
-      i18nKey: t("PT_CREATE_PROPERTY"),
-      description: t("PT_HOME_NEW_PROPERTY_DESC", "Register a new property"),
-      Icon: <PropertyHouse />,
-    },
-    {
-      link: `${matchPath}/property/my-properties`,
-      i18nKey: t("PT_MY_PROPERTY"),
-      description: t("PT_HOME_MY_PROPERTIES_DESC", "See your properties and their details"),
-      Icon: <PTIcon />,
-    },
-    {
-      link: `${matchPath}/property/my-applications`,
-      i18nKey: t("CS_HOME_MY_APPLICATIONS"),
-      description: t("PT_HOME_MY_APPLICATIONS_DESC", "Track the applications you made"),
-      Icon: <DocumentIcon />,
-    },
-    {
-      link: `${matchPath}/property/property-mutation`,
-      i18nKey: t("PT_PROPERTY_MUTATION"),
-      description: t("PT_HOME_MUTATION_DESC", "Change the owner of a property"),
-      Icon: <EditIcon />,
-    },
-    {
-      link: `${matchPath}-how-it-works`,
-      i18nKey: t("PT_HOW_IT_WORKS"),
-      description: t("PT_HOME_HOW_IT_WORKS_DESC", "Learn the steps, one by one"),
-      Icon: <InfoIcon />,
-    },
-    {
-      link: `${matchPath}-faq`,
-      i18nKey: t("PT_FAQ_S"),
-      description: t("PT_HOME_FAQ_DESC", "Answers to common questions"),
-      Icon: <HelpIcon />,
-    },
-  ];
+  const links = getCitizenLinks(t, matchPath);
 
   return <CitizenHomeCard header={t("ACTION_TEST_PROPERTY_TAX")} links={links} Icon={() => <PTIcon className="fill-path-primary-main" />} />;
 };

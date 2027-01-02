@@ -20,8 +20,8 @@ const ModuleNav = ({ label, links }) => {
   return (
     <nav className="module-nav" aria-label={label}>
       <div className="module-nav__list" ref={listRef}>
-        {links.map(({ link, i18nKey, description, Icon }) => (
-          <Link key={link} to={link} className="module-nav__item" title={description} aria-current={link === current ? "page" : undefined}>
+        {links.map(({ link, state, i18nKey, description, Icon }) => (
+          <Link key={link} to={link} state={state} className="module-nav__item" title={description} aria-current={link === current ? "page" : undefined}>
             <span className="module-nav__icon" aria-hidden="true">
               {Icon}
             </span>

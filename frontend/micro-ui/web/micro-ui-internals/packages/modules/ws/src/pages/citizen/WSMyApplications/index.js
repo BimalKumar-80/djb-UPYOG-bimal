@@ -1,12 +1,16 @@
-import { Loader, SearchForm, Table, SearchField, Dropdown, TextInput, DatePicker, SubmitBar, Toast, EmptyState } from "@djb25/digit-ui-react-components";
-import { useForm, Controller } from "react-hook-form";
-import React, { useState, useMemo, useEffect } from "react";
+import { ChoiceChips, Dropdown, EmptyState, Loader, SubmitBar, TextInput, Toast } from "@djb25/digit-ui-react-components";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import WSApplication from "./ws-application";
-import { stringReplaceAll, getAddress, getServiceTypeDisplay } from "../../../utils";
 import WSInfoLabel from "../../../pageComponents/WSInfoLabel";
 import DisconnectionAppointmentModal from "../../../components/DisconnectionAppointmentModal";
+
+const PAGE_SIZE = 10;
+const NO_FILTERS = { applicationNo: "", status: null };
+
+/* Amendments and older applications carry the service only in their number */
+const getService = ({ applicationNo, serviceType }) => (serviceType === "SEWERAGE" || applicationNo?.includes("SW") ? "SEWERAGE" : "WATER");
 
 const chunkArray = (arr, size = 100) => {
   const chunks = [];
@@ -20,27 +24,20 @@ export const WSMyApplications = () => {
   const { t } = useTranslation();
   const user = Digit.UserService.getUser();
   const tenantId = "dl.djb";
-  let filter = window.location.href.split("/").pop();
-  let t1;
-  let off;
-  if (!isNaN(parseInt(filter))) {
-    off = filter;
-    t1 = parseInt(filter) + 50;
-  } else {
-    t1 = 4;
-  }
-
   const userMobileNumber = user?.info?.userName?.match(/^[0-9]{10}$/) ? user?.info?.userName : user?.info?.mobileNumber;
 
-  const [pageOffset, setPageOffset] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(PAGE_SIZE);
   const [searchParams, setSearchParams] = useState(null);
+  const [filters, setFilters] = useState(NO_FILTERS);
+  const [service, setService] = useState("ALL");
+  /* Kept so the list and the status choices stay on the page while the next answer is loading */
+  const loaded = useRef({ applications: [], statuses: [] });
 
   let filter1 = {
     tenantId: tenantId,
     mobileNumber: userMobileNumber,
     limit: pageSize,
-    offset: pageOffset,
+    offset: 0,
     ...(searchParams?.applicationNo?.trim() ? { applicationNumber: searchParams.applicationNo.trim() } : {}),
     ...(searchParams?.status?.code ? { applicationStatus: searchParams.status.code } : {}),
   };
@@ -60,9 +57,7 @@ export const WSMyApplications = () => {
     data: SWdata,
     revalidate: revalidateSW,
   } = Digit.Hooks.ws.useMyApplicationSearch({ filters: filter1, BusinessService: "SW" }, { filters: filter1 });
-  let applicationNoWS = (data && data?.WaterConnection?.map((ob) => ob.applicationNo).join(",")) || "";
-  let applicaionNoSW = (SWdata && SWdata?.SewerageConnections?.map((ob) => ob.applicationNo).join(",")) || "";
-  let applicationNos = applicationNoWS.concat(applicaionNoSW);
+  const applicationNos = [...(data?.WaterConnection || []), ...(SWdata?.SewerageConnections || [])].map(({ applicationNo }) => applicationNo).join(",");
   let workflowDetails = Digit.Hooks.useWorkflowDetails({
     tenantId: tenantId,
     id: applicationNos,
@@ -71,9 +66,6 @@ export const WSMyApplications = () => {
       enabled: !!applicationNos,
     },
   });
-  let propertyWS = (data && data?.WaterConnection?.map((ob) => ob?.propertyId).join(",")) || "";
-  let propertySW = (SWdata && SWdata?.SewerageConnections?.map((ob) => ob?.propertyId).join(",")) || "";
-  let propertyNos = propertyWS.concat(propertySW);
   const {
     isLoading: PTisLoading,
     isError: PTisError,
@@ -91,9 +83,9 @@ export const WSMyApplications = () => {
     data: userConnections,
     error: connectionsError,
   } = Digit.Hooks.ws.useMyApplicationSearch(
-    { filters: { tenantId, mobileNumber: userMobileNumber, searchType: "CONNECTION", limit: pageSize, offset: pageOffset } },
+    { filters: { tenantId, mobileNumber: userMobileNumber, searchType: "CONNECTION", limit: pageSize, offset: 0 } },
     {
-      filters: { tenantId, mobileNumber: userMobileNumber, searchType: "CONNECTION", limit: pageSize, offset: pageOffset },
+      filters: { tenantId, mobileNumber: userMobileNumber, searchType: "CONNECTION", limit: pageSize, offset: 0 },
       enabled: userConnectionsEnabled,
     },
   );
@@ -103,9 +95,9 @@ export const WSMyApplications = () => {
     data: userSWConnections,
     error: swConnectionsError,
   } = Digit.Hooks.ws.useMyApplicationSearch(
-    { filters: { tenantId, mobileNumber: userMobileNumber, searchType: "CONNECTION", limit: pageSize, offset: pageOffset }, BusinessService: "SW" },
+    { filters: { tenantId, mobileNumber: userMobileNumber, searchType: "CONNECTION", limit: pageSize, offset: 0 }, BusinessService: "SW" },
     {
-      filters: { tenantId, mobileNumber: userMobileNumber, searchType: "CONNECTION", limit: pageSize, offset: pageOffset },
+      filters: { tenantId, mobileNumber: userMobileNumber, searchType: "CONNECTION", limit: pageSize, offset: 0 },
       enabled: userConnectionsEnabled,
     },
   );
@@ -229,230 +221,8 @@ export const WSMyApplications = () => {
     };
   }, [tenantId, userMobileNumber, wsConnectionKeys, swConnectionKeys, searchParams?.applicationNo, isConnectionsFetching]);
 
-  const isMobile = window.Digit.Utils.browser.isMobile();
+  const isLoadingList = isLoading || isSWLoading || PTisLoading || isBillAmendLoading || isConnectionsFetching;
 
-  const GetCell = (value) => <span className="cell-text">{value}</span>;
-
-  const columns = useMemo(() => {
-    return [
-      {
-        Header: t("WS_MYCONNECTIONS_APPLICATION_NO"),
-        disableSortBy: true,
-        Cell: ({ row }) => {
-          const app = row.original;
-          const link = app?.isBillAmendment
-            ? `/digit-ui/citizen/ws/bill-amendment/application-details?applicationNumber=${encodeURI(app?.applicationNo)}`
-            : `/digit-ui/citizen/ws/connection/application/${encodeURI(app?.applicationNo)}`;
-          return (
-            <span className="link">
-              <Link to={link}>{app?.applicationNo || "NA"}</Link>
-            </span>
-          );
-        },
-      },
-      {
-        Header: t("WS_MYCONNECTIONS_CONSUMER_NO"),
-        disableSortBy: true,
-        Cell: ({ row }) => GetCell(row.original?.connectionNo || "-"),
-      },
-      {
-        Header: t("WS_SERVICE_NAME"),
-        disableSortBy: true,
-        Cell: ({ row }) => {
-          const app = row.original;
-          return GetCell(getServiceTypeDisplay(app, t));
-        },
-      },
-      {
-        Header: t("WS_CONSUMER_NAME"),
-        disableSortBy: true,
-        Cell: ({ row }) => {
-          const app = row.original;
-          if (app?.isBillAmendment && app?.connectionNo) {
-            return GetCell(app?.connectionNo);
-          }
-          const getFullName = (holder) => `${holder?.name || ""} ${holder?.middleName || ""} ${holder?.lastName || ""}`.replace(/\s+/g, " ").trim();
-
-          const names =
-            row.original?.connectionHolders?.map(getFullName).filter(Boolean).join(", ") ||
-            row.original?.property?.owners
-              ?.sort((a, b) => a?.additionalDetails?.ownerSequence - b?.additionalDetails?.ownerSequence)
-              .map(getFullName)
-              .filter(Boolean)
-              .join(", ") ||
-            t("CS_NA");
-
-          return GetCell(names);
-        },
-      },
-      {
-        Header: t("WS_STATUS"),
-        disableSortBy: true,
-        Cell: ({ row }) => GetCell(t(`CS_${row.original?.applicationStatus}`, row.original?.applicationStatus) || t("CS_NA")),
-      },
-      // {
-      //   Header: t("WS_APPLICATION_CREATED_TIME"),
-      //   disableSortBy: true,
-      //   Cell: ({ row }) => GetCell(row.original?.auditDetails.createdTime || t("CS_NA")),
-      // },
-      {
-        Header: t("WS_APPLICATION_CREATED_TIME"),
-        disableSortBy: true,
-        Cell: ({ row }) => {
-          const createdTime = row.original?.auditDetails?.createdTime;
-
-          return GetCell(
-            createdTime
-              ? new Date(createdTime).toLocaleString("en-IN", {
-                  day: "2-digit",
-                  month: "2-digit",
-                  year: "numeric",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  hour12: true,
-                })
-              : t("CS_NA"),
-          );
-        },
-      },
-      {
-        Header: t("WS_SLA"),
-        disableSortBy: true,
-        Cell: ({ row }) => {
-          const slaDays = Math.round(row.original?.sla / (24 * 60 * 60 * 1000));
-          return GetCell(slaDays ? `${slaDays} Days` : t("CS_NA"));
-        },
-      },
-      {
-        Header: t("dueAmount"),
-        disableSortBy: true,
-        Cell: ({ row }) => {
-          const dueAmounts = (row.original?.dueVerification || [])
-            .map((item) => item?.dueAmount)
-            .filter((amount) => amount !== null && amount !== undefined && amount !== "");
-
-          return GetCell(dueAmounts.length > 0 ? dueAmounts.map((amount) => `₹${Number(amount).toLocaleString("en-IN")}`).join(", ") : t("CS_NA"));
-        },
-      },
-      {
-        Header: t("WS_VIEW_DETAILS"),
-        disableSortBy: true,
-        Cell: ({ row }) => {
-          const application = row.original;
-          const link = application?.isBillAmendment
-            ? `/digit-ui/citizen/ws/bill-amendment/application-details?applicationNumber=${encodeURI(application?.applicationNo)}`
-            : `/digit-ui/citizen/ws/connection/application/${encodeURI(application?.applicationNo)}`;
-          return (
-            <span className="link">
-              <Link to={link}>{t("WS_VIEW_DETAILS_LABEL")}</Link>
-            </span>
-          );
-        },
-      },
-      {
-        Header: t("MAKE_PAYMENT"),
-        disableSortBy: true,
-        Cell: ({ row }) => {
-          const application = row.original;
-          const isMutation =
-            application?.applicationType?.includes("MUTATION") ||
-            Boolean(application?.additionalDetails?.reasonForNameChange) ||
-            Boolean(application?.additionalDetails?.relationshipWithExistingConsumer);
-          const isReconnection = application?.applicationType?.includes("RECONNECT") || application?.applicationNo?.includes("RC");
-          const businessService =
-            application?.applicationNo?.includes("SW") || application?.serviceType === "SEWERAGE"
-              ? application?.applicationNo?.includes("DC") || application?.applicationType?.includes("DISCONNECT")
-                ? "SW.DISCONNECTION"
-                : isReconnection
-                  ? "SWReconnection"
-                  : isMutation
-                    ? "SW.MUTATION"
-                    : "SW.ONE_TIME_FEE"
-              : application?.applicationNo?.includes("DC") || application?.applicationType?.includes("DISCONNECT")
-                ? "WS.DISCONNECTION"
-                : isReconnection
-                  ? "WSReconnection"
-                  : isMutation
-                    ? "WS.MUTATION"
-                    : "WS.ONE_TIME_FEE";
-
-          if (application?.applicationStatus === "INITIATED" && isMutation) {
-            const serviceParam = application?.applicationNo?.includes("SW") || application?.serviceType === "SEWERAGE" ? "SEWERAGE" : "WATER";
-            return (
-              <span className="link">
-                <Link
-                  to={{
-                    pathname: `/digit-ui/citizen/ws/mutation-application/verification`,
-                    search: `?applicationNumber=${encodeURIComponent(application?.applicationNo)}&tenantId=${application?.tenantId || "dl.djb"}&service=${serviceParam}`,
-                    state: { applicationData: application },
-                  }}
-                >
-                  {t("Verify through OTP")}
-                </Link>
-              </span>
-            );
-          }
-
-          const isDisconnection = application?.applicationNo?.includes("DC") || application?.applicationType?.includes("DISCONNECT");
-          if (isDisconnection && application?.applicationStatus === "PENDING_FOR_DISCONNECTION_EXECUTION") {
-            const isAppointmentScheduled = Boolean(
-              application?.additionalDetails?.disconnectionAppointment?.status === "SCHEDULED" ||
-              application?.additionalDetails?.disconnectionAppointment?.isConfirmed,
-            );
-            return (
-              <button
-                type="button"
-                onClick={() => setSelectedDisconnectionApp(application)}
-                className="submit-bar small"
-              >
-                {isAppointmentScheduled ? t("Reschedule Disconnection") : t("Schedule Disconnection")}
-              </button>
-            );
-          }
-
-          return application?.applicationStatus === "PENDING_FOR_PAYMENT" ||
-            application?.applicationStatus === "PENDING_FOR_FINAL_PAYMENT" ||
-            application?.applicationStatus === "PENDING_FOR_ADDITIONAL_PAYMENT" ||
-            application?.applicationStatus === "PENDING_FOR_INFRA_PAYMENT_ZRO" ||
-            application?.applicationStatus === "PENDING_FOR_INFRA_PAYMENT_EE" ||
-            application?.applicationStatus?.includes?.("PENDING_FOR_INFRA_PAYMENT") ? (
-            <span className="link">
-              <Link
-                to={{
-                  pathname: `/digit-ui/citizen/payment/my-bills/${businessService}/${stringReplaceAll(application?.applicationNo, "/", "+") || stringReplaceAll(application?.applicationNo, "/", "+")}`,
-                  search: `?workflow=WNS&tenantId=${application?.tenantId}&ConsumerName=${
-                    application?.connectionHolders?.map((owner) => owner.name).join(",") ||
-                    application?.property?.owners?.map((owner) => owner.name).join(",")
-                  }&isDisoconnectFlow=${application?.applicationNo?.includes("DC") ? true : false}&consumerCode=${application?.applicationNo}`,
-                  state: { fromMyApplications: true },
-                }}
-              >
-                {t("MAKE_PAYMENT")}
-              </Link>
-            </span>
-          ) : null;
-        },
-      },
-    ];
-  }, [t]);
-
-  const { register, control, handleSubmit, reset } = useForm({
-    defaultValues: {
-      applicationNo: "",
-      fromDate: "",
-      toDate: "",
-      status: "",
-    },
-  });
-
-  const onSubmitForm = (data) => {
-    setSearchParams(data);
-    setPageOffset(0);
-  };
-
-  if (isLoading || isSWLoading || PTisLoading || isBillAmendLoading || isConnectionsFetching) {
-    return <Loader type="list" />;
-  }
   let { WaterConnection: WSapplicationsList = [] } = data || {};
   let { SewerageConnections: SWapplicationsList = [] } = SWdata || {};
   WSapplicationsList =
@@ -510,195 +280,131 @@ export const WSMyApplications = () => {
     }
   }
 
-  const statusCounts = sortedApplications.reduce((acc, app) => {
-    const status = app.applicationStatus || "UNKNOWN";
-    acc[status] = (acc[status] || 0) + 1;
-    return acc;
-  }, {});
+  if (!isLoadingList) {
+    const statuses = [...new Set(sortedApplications.map(({ applicationStatus }) => applicationStatus).filter(Boolean))];
+    loaded.current = { applications: filteredApplications, statuses: searchParams ? loaded.current.statuses : statuses };
+  }
+  const { applications, statuses } = loaded.current;
+  const statusOptions = statuses.map((code) => ({ code, i18nKey: `CS_${code}` }));
+  const shownApplications = applications.filter((application) => service === "ALL" || getService(application) === service);
 
-  const action = Object.keys(statusCounts).map((status) => ({
-    i18nKey: status === "UNKNOWN" ? "UNKNOWN" : `CS_${status}`,
-    code: status,
-  }));
+  const getCount = (code) => applications.filter((application) => getService(application) === code).length;
+  const services = [
+    { code: "ALL", name: t("ES_COMMON_ALL"), count: applications.length },
+    { code: "WATER", name: t("WS_MY_CONNECTIONS_WATER"), count: getCount("WATER") },
+    { code: "SEWERAGE", name: t("WS_MY_CONNECTIONS_SEWERAGE"), count: getCount("SEWERAGE") },
+  ];
 
-  const today = new Date();
-  const fromDateFormatted = "";
-  const setShowToast = () => {};
-  const previousPage = () => setPageOffset(0);
+  const waterTotal = data?.TotalCount ?? data?.totalCount ?? 0;
+  const sewerageTotal = SWdata?.TotalCount ?? SWdata?.totalCount ?? 0;
+  const hasMore = Math.max(waterTotal, sewerageTotal, data?.WaterConnection?.length === pageSize ? pageSize + 1 : 0, SWdata?.SewerageConnections?.length === pageSize ? pageSize + 1 : 0) > pageSize;
+  const hasFailed = !isLoadingList && !data?.WaterConnection && !SWdata?.SewerageConnections;
+
+  const search = (changes) => {
+    const next = { ...filters, ...changes };
+    setFilters(next);
+    setPageSize(PAGE_SIZE);
+    setSearchParams(next.applicationNo.trim() || next.status ? next : null);
+  };
+
+  const clear = () => {
+    setService("ALL");
+    search(NO_FILTERS);
+  };
+
+  const isFiltered = Boolean(searchParams) || service !== "ALL";
+  const clearButton = (
+    <button type="button" className="record-page__clear" onClick={clear}>
+      {t("WS_MY_CONNECTIONS_CLEAR", "Clear filters")}
+    </button>
+  );
+
+  const renderList = () => {
+    if (isLoadingList && (!applications.length || pageSize === PAGE_SIZE)) return <Loader type="list" />;
+
+    if (hasFailed && !applications.length)
+      return <EmptyState title={t("WS_MY_APPLICATIONS_ERROR", "Your applications could not be loaded. Please try again.")} />;
+
+    if (!shownApplications.length)
+      return isFiltered ? (
+        <EmptyState title={t("WS_NO_APPLICATION_FOUND_MSG")} text={t("CS_EMPTY_SEARCH_HINT", "Check the search details and try again.")}>
+          {clearButton}
+        </EmptyState>
+      ) : (
+        <EmptyState title={t("WS_NO_APPLICATION_FOUND_MSG")} text={t("CS_EMPTY_APPLICATIONS_HINT", "Applications you submit will appear here.")}>
+          <Link to="/digit-ui/citizen/ws/info">
+            <SubmitBar label={t("ACTION_TEST_APPLY_NEW_CONNECTION")} />
+          </Link>
+        </EmptyState>
+      );
+
+    return (
+      <React.Fragment>
+        <div className="record-page__list">
+          {shownApplications.map((application) => (
+            <WSApplication
+              key={application.applicationNo}
+              application={application}
+              service={getService(application)}
+              mobileNumber={userMobileNumber}
+              onScheduleDisconnection={setSelectedDisconnectionApp}
+            />
+          ))}
+        </div>
+        {hasMore && (
+          <button type="button" className="record-page__more" disabled={isLoadingList} onClick={() => setPageSize(pageSize + PAGE_SIZE)}>
+            {t("WS_MY_CONNECTIONS_MORE", "Show more")}
+          </button>
+        )}
+      </React.Fragment>
+    );
+  };
 
   return (
     <React.Fragment>
-      <WSInfoLabel t={t} />
-      <div
-        className="summary-cards-container"
-        style={{
-          display: "flex",
-          gap: "10px",
-          flexWrap: "wrap",
-          width: "100%",
-        }}
-      >
-        {(() => {
-          const statusCounts = sortedApplications.reduce((acc, app) => {
-            const status = app.applicationStatus || "UNKNOWN";
-            acc[status] = (acc[status] || 0) + 1;
-            return acc;
-          }, {});
+      <div className="record-page">
+        <WSInfoLabel t={t} />
+        <section className="record-page__head">
+          <div>
+            <h1 className="record-page__title">{t("ACTION_TEXT_WS_MY_APPLICATION")}</h1>
+            <p className="record-page__text">{t("WS_HOME_MY_APPLICATIONS_DESC", "Track the applications you made")}</p>
+          </div>
 
-          const wsTotalCount = data?.TotalCount ?? data?.totalCount;
-          const swTotalCount = SWdata?.TotalCount ?? SWdata?.totalCount;
-          const waterCount =
-            !searchParams && typeof wsTotalCount === "number"
-              ? wsTotalCount
-              : sortedApplications.filter((app) => app?.applicationNo?.includes("WS")).length;
-          const sewerageCount =
-            !searchParams && typeof swTotalCount === "number"
-              ? swTotalCount
-              : sortedApplications.filter((app) => app?.applicationNo?.includes("SW")).length;
-          const totalApplicationsCount =
-            !searchParams && (typeof wsTotalCount === "number" || typeof swTotalCount === "number")
-              ? (wsTotalCount || 0) + (swTotalCount || 0) + (billAmendApplications?.length || 0)
-              : sortedApplications?.length || 0;
+          {(applications.length > 0 || isFiltered) && (
+            <div className="record-page__filters">
+              <ChoiceChips label={t("WS_MYCONNECTIONS_SERVICE")} options={services} value={service} onChange={setService} />
 
-          const cards = [
-            { label: "TOTAL_APPLICATIONS", name: "Total Applications", count: totalApplicationsCount, color: "#0b2e5b" },
-            { label: "WATER", count: waterCount, color: "#3B82F6" },
-            { label: "SEWERAGE", count: sewerageCount, color: "#F59E0B" },
-            ...Object.entries(statusCounts).map(([status, count], idx) => {
-              const colors = ["#10B981", "#A855F7", "#EF4444", "#64748B", "#F97316", "#06B6D4"];
-              return {
-                label: status === "UNKNOWN" ? "UNKNOWN" : `CS_${status}`,
-                count: count,
-                color: colors[idx % colors.length],
-              };
-            }),
-          ];
-
-          return cards.map((card, idx) => (
-            <div
-              key={idx}
-              className="summary-card"
-              style={{
-                padding: "12px 14px",
-                flex: "1 1 110px",
-                maxWidth: "200px",
-                minWidth: "100px",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-              }}
-            >
-              <div
-                style={{
-                  fontSize: "10px",
-                  color: "#64748B",
-                  fontWeight: "600",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.5px",
-                  whiteSpace: "nowrap",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
+              <form
+                className="record-page__search"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  search({});
                 }}
-                title={t(card.label, card.name)}
               >
-                {t(card.label, card.name)}
-              </div>
-              <div style={{ fontSize: "24px", fontWeight: "700", color: card.color, marginTop: "8px" }}>{String(card.count).padStart(2, "0")}</div>
+                {(statusOptions.length > 1 || filters.status) && (
+                  <Dropdown
+                    t={t}
+                    option={statusOptions}
+                    optionKey="i18nKey"
+                    selected={filters.status}
+                    select={(status) => search({ status })}
+                    placeholder={t("WS_STATUS")}
+                  />
+                )}
+                <TextInput
+                  name="applicationNo"
+                  value={filters.applicationNo}
+                  onChange={(event) => setFilters({ ...filters, applicationNo: event.target.value })}
+                  placeholder={t("WS_MYCONNECTIONS_APPLICATION_NO")}
+                />
+                <SubmitBar label={t("ES_COMMON_SEARCH")} submit />
+                {isFiltered && clearButton}
+              </form>
             </div>
-          ));
-        })()}
-      </div>
+          )}
+        </section>
 
-      <SearchForm t={t} onSubmit={onSubmitForm} handleSubmit={handleSubmit} className="formcomposer-section-grid">
-        <SearchField>
-          <label>{t("WS_STATUS")}</label>
-          <Controller
-            control={control}
-            name="status"
-            render={({ field: props }) => (
-              <Dropdown
-                selected={props.value}
-                select={props.onChange}
-                onBlur={props.onBlur}
-                option={action}
-                optionKey="i18nKey"
-                t={t}
-                disable={false}
-              />
-            )}
-          />
-        </SearchField>
-        <SearchField>
-          <label>{t("WS_MYCONNECTIONS_APPLICATION_NO")}</label>
-          {(() => {
-            const { ref, ...rest } = register("applicationNo");
-            return <TextInput {...rest} inputRef={ref} />;
-          })()}
-        </SearchField>
-        <div style={{ gridColumn: "1 / -1", display: "flex", justifyContent: "flex-end", alignItems: "center", gap: "24px" }}>
-          <p
-            style={{ cursor: "pointer", color: "#0b2e5b", fontWeight: "600", margin: 0 }}
-            onClick={() => {
-              reset({
-                applicationNo: "",
-                status: "",
-                fromDate: fromDateFormatted,
-                toDate: today,
-                offset: 0,
-                limit: 10,
-                sortBy: "commencementDate",
-                sortOrder: "DESC",
-              });
-              setSearchParams(null);
-              setShowToast(null);
-              previousPage();
-            }}
-          >
-            {t(`ES_COMMON_CLEAR_ALL`)}
-          </p>
-          <SubmitBar label={t("ES_COMMON_SEARCH")} submit style={{ margin: 0 }} />
-        </div>
-      </SearchForm>
-
-      <div>
-        {filteredApplications?.length > 0 ? (
-          isMobile ? (
-            filteredApplications.map((application, index) => (
-              <div key={index}>
-                <WSApplication application={application} onScheduleDisconnection={(app) => setSelectedDisconnectionApp(app)} />
-              </div>
-            ))
-          ) : (
-            <Table
-              t={t}
-              data={pageOffset === 0 ? filteredApplications : filteredApplications.filter((app) => !app?.isBillAmendment)}
-              totalRecords={(() => {
-                const wsTotal = data?.TotalCount ?? data?.totalCount ?? 0;
-                const swTotal = SWdata?.TotalCount ?? SWdata?.totalCount ?? 0;
-                const serverMaxCount = Math.max(wsTotal, swTotal);
-                if (serverMaxCount > 0) return serverMaxCount;
-                const hasMoreFromServer = WSapplicationsList.length >= pageSize || SWapplicationsList.length >= pageSize;
-                return hasMoreFromServer ? pageOffset + pageSize + 1 : pageOffset + filteredApplications.length;
-              })()}
-              columns={columns}
-              onPageSizeChange={(e) => {
-                setPageSize(Number(e.target.value));
-                setPageOffset(0);
-              }}
-              currentPage={Math.floor(pageOffset / pageSize)}
-              onNextPage={() => setPageOffset(pageOffset + pageSize)}
-              onPrevPage={() => setPageOffset(Math.max(0, pageOffset - pageSize))}
-              pageSizeLimit={pageSize}
-              disableSort={true}
-              autoSort={false}
-            />
-          )
-        ) : (
-          <EmptyState
-            title={t("WS_NO_APPLICATION_FOUND_MSG")}
-            text={sortedApplications?.length > 0 ? t("CS_EMPTY_SEARCH_HINT", "Check the search details and try again.") : t("CS_EMPTY_APPLICATIONS_HINT", "Applications you submit will appear here.")}
-          />
-        )}
+        <div aria-live="polite">{renderList()}</div>
       </div>
 
       {selectedDisconnectionApp && (

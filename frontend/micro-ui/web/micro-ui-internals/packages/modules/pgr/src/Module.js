@@ -5,15 +5,9 @@ import getRootReducer from "./redux/reducers";
 import CitizenApp from "./pages/citizen";
 
 import EmployeeApp from "./EmployeeApp";
-import {
-  ComplaintIcon,
-  CitizenHomeCard,
-  Loader,
-  DocumentIcon,
-} from "@djb25/digit-ui-react-components";
+import { ComplaintIcon, CitizenHomeCard, Loader } from "@djb25/digit-ui-react-components";
 import { PGR_CITIZEN_CREATE_COMPLAINT } from "./constants/Citizen";
 import { useTranslation } from "react-i18next";
-import { LOCALE } from "./constants/Localization";
 import { ComplaintDetails } from "./pages/employee/ComplaintDetails";
 import { CreateComplaint as CreateComplaintEmp } from "./pages/employee/CreateComplaint";
 import Inbox from "./pages/employee/Inbox";
@@ -25,6 +19,7 @@ import ComplaintDetailsPage from "./pages/citizen/ComplaintDetails";
 import SelectRating from "./pages/citizen/Rating/SelectRating";
 import ResponseCitizen from "./pages/citizen/Response";
 import EditApplication from "./pages/employee/EditApplication";
+import { getCitizenLinks } from "./config/citizenLinks";
 
 export const PGRReducers = getRootReducer;
 
@@ -54,20 +49,7 @@ const PGRLinks = ({ matchPath }) => {
     clearParams();
   }, []);
 
-  const links = [
-    {
-      link: `${matchPath}/create-complaint/complaint-type`,
-      i18nKey: t("CS_COMMON_FILE_A_COMPLAINT"),
-      description: t("PGR_HOME_FILE_COMPLAINT_DESC", "Report a problem with a DJB service"),
-      Icon: <ComplaintIcon />,
-    },
-    {
-      link: `${matchPath}/complaints`,
-      i18nKey: t(LOCALE.MY_COMPLAINTS),
-      description: t("PGR_HOME_MY_COMPLAINTS_DESC", "Track the complaints you made"),
-      Icon: <DocumentIcon />,
-    },
-  ];
+  const links = getCitizenLinks(t, matchPath);
 
   return <CitizenHomeCard header={t("CS_COMMON_HOME_COMPLAINTS")} links={links} Icon={ComplaintIcon} />;
 };

@@ -1,8 +1,9 @@
-import { AppContainer, ModuleHeader, ArrowLeft, HomeIcon, PrivateRoute } from "@djb25/digit-ui-react-components";
+import { AppContainer, ModuleHeader, ArrowLeft, HomeIcon, PrivateRoute, ModuleNav } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { Route, Routes } from "react-router-dom";
 import Inbox from "../../pages/citizen/SearchBill/Inbox";
 import { useTranslation } from "react-i18next";
+import { getCitizenLinks } from "../../config/citizenLinks";
 
 const App = () => {
   const { path, url, ...match } = Digit.Hooks.useModuleBasePath();
@@ -26,7 +27,8 @@ const App = () => {
             onLeftClick={() => window.history.back()}
             breadcrumbs={breadcrumbs}
           />
-          <div className="employee-form">
+          <div className="employee-form employee-form--with-nav">
+            <ModuleNav label={t("ACTION_TEST_BILLGENIE")} links={getCitizenLinks(t, "/digit-ui/citizen/bills")} />
             <div className="employee-form-content">
               <Routes>
                 <Route

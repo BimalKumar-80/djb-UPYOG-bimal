@@ -173,37 +173,6 @@
   overflow: hidden;
 }
 
-/* Two water waves along the bottom edge */
-.HomePageWrapper .citizen-module-header .citizen-header-top-section::before,
-.HomePageWrapper .citizen-module-header .citizen-header-top-section::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: -120px;
-  bottom: 0;
-  height: 44px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 44' preserveAspectRatio='none'%3E%3Cpath d='M0 22C100 0 200 0 300 22S500 44 600 22V44H0Z' fill='rgba(255,255,255,0.10)'/%3E%3C/svg%3E");
-  background-size: 600px 44px;
-  background-repeat: repeat-x;
-  animation: citizen-wave 4.5s ease-out backwards;
-}
-
-.HomePageWrapper .citizen-module-header .citizen-header-top-section::after {
-  height: 32px;
-  background-position-x: -220px;
-  animation-duration: 3s;
-}
-
-@keyframes citizen-wave {
-  from {
-    transform: translateX(-120px);
-  }
-
-  to {
-    transform: translateX(0);
-  }
-}
-
 .HomePageWrapper .citizen-header-text,
 .HomePageWrapper .citizen-header-clock {
   position: relative;
@@ -667,9 +636,7 @@
       content: "";
       position: absolute;
       inset: 0;
-      background:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 44' preserveAspectRatio='none'%3E%3Cpath d='M0 22C100 0 200 0 300 22S500 44 600 22V44H0Z' fill='rgba(255,255,255,0.10)'/%3E%3C/svg%3E") repeat-x 0 100% / 600px 44px,
-        linear-gradient(100deg, #0b2e5b 0%, rgba(31, 95, 168, 0.96) 48%, rgba(31, 95, 168, 0.35) 78%, rgba(31, 95, 168, 0.1) 100%);
+      background: linear-gradient(100deg, #0b2e5b 0%, rgba(31, 95, 168, 0.96) 48%, rgba(31, 95, 168, 0.35) 78%, rgba(31, 95, 168, 0.1) 100%);
     }
   }
 

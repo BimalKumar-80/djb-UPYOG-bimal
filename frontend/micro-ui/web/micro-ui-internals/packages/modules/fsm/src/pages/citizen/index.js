@@ -1,5 +1,15 @@
 import React from "react";
-import { BackButton, PrivateRoute, LayoutWrapper, ModuleHeader, ArrowLeft, HomeIcon, AppContainer, NotFound } from "@djb25/digit-ui-react-components";
+import {
+  BackButton,
+  PrivateRoute,
+  LayoutWrapper,
+  ModuleHeader,
+  ArrowLeft,
+  HomeIcon,
+  AppContainer,
+  NotFound,
+  ModuleNav,
+} from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 
@@ -9,6 +19,7 @@ import ApplicationDetailsComp from "./ApplicationDetails";
 import SelectRatingComp from "./Rating/SelectRating";
 import RateViewComp from "./Rating/RateView";
 import ResponseComp from "../Response";
+import { getCitizenLinks, isFormStep } from "../../config/citizenLinks";
 
 const CitizenApp = ({ path }) => {
   const location = useLocation();
@@ -197,7 +208,8 @@ const CitizenApp = ({ path }) => {
             ) : (
               <BackButton>{t("CS_COMMON_BACK")}</BackButton>
             ))}
-          <div className="employee-form">
+          <div className="employee-form employee-form--with-nav">
+            {!isFormStep(location.pathname) && <ModuleNav label={t("CS_COMMON_FSM")} links={getCitizenLinks(t, path)} />}
             <div className="employee-form-content">
               <div className="fsm-citizen-wrapper">
                 <Routes>

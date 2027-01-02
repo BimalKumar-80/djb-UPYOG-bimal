@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { Dropdown, EmptyState, Loader, SubmitBar, TextInput } from "@djb25/digit-ui-react-components";
+import { ChoiceChips, Dropdown, EmptyState, Loader, SubmitBar, TextInput } from "@djb25/digit-ui-react-components";
 import WSConnection from "./WSConnection";
 import WSInfoLabel from "../../../pageComponents/WSInfoLabel";
 
@@ -52,6 +52,7 @@ const MyConnections = () => {
 
   const services = ["ALL", "WATER", "SEWERAGE"].map((code) => ({
     code,
+    name: code === "ALL" ? t("ES_COMMON_ALL") : t(`WS_MY_CONNECTIONS_${code}`),
     count: code === "ALL" ? connections.length : connections.filter(({ service }) => service === code).length,
   }));
   const statuses = [...new Set(connections.map(({ status }) => status).filter(Boolean))].map((code) => ({ code, i18nKey: code.toUpperCase() }));
@@ -71,7 +72,7 @@ const MyConnections = () => {
   };
 
   const clearButton = (
-    <button type="button" className="my-connections__clear" onClick={() => changeFilters(NO_FILTERS)}>
+    <button type="button" className="record-page__clear" onClick={() => changeFilters(NO_FILTERS)}>
       {t("WS_MY_CONNECTIONS_CLEAR", "Clear filters")}
     </button>
   );
@@ -101,13 +102,13 @@ const MyConnections = () => {
 
     return (
       <React.Fragment>
-        <div className="my-connections__list">
+        <div className="record-page__list">
           {shownConnections.slice(0, visibleCount).map((connection) => (
             <WSConnection key={`${connection.service}-${connection.id || connection.applicationNo}`} connection={connection} mobileNumber={mobileNumber} />
           ))}
         </div>
         {shownConnections.length > visibleCount && (
-          <button type="button" className="my-connections__more" onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}>
+          <button type="button" className="record-page__more" onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}>
             {t("WS_MY_CONNECTIONS_MORE", "Show more")}
           </button>
         )}
@@ -116,32 +117,24 @@ const MyConnections = () => {
   };
 
   return (
-    <div className="my-connections">
+    <div className="record-page">
       <WSInfoLabel t={t} />
-      <section className="my-connections__head">
+      <section className="record-page__head">
         <div>
-          <h1 className="my-connections__title">{t("WS_MYCONNECTIONS_HEADER")}</h1>
-          <p className="my-connections__text">{t("WS_HOME_MY_CONNECTIONS_DESC", "See your connections and their details")}</p>
+          <h1 className="record-page__title">{t("WS_MYCONNECTIONS_HEADER")}</h1>
+          <p className="record-page__text">{t("WS_HOME_MY_CONNECTIONS_DESC", "See your connections and their details")}</p>
         </div>
 
         {connections.length > 0 && (
-          <div className="my-connections__filters">
-            <div className="my-connections__services" role="group" aria-label={t("WS_MYCONNECTIONS_SERVICE")}>
-              {services.map(({ code, count }) => (
-                <button
-                  key={code}
-                  type="button"
-                  className="my-connections__service"
-                  aria-pressed={filters.service === code}
-                  onClick={() => changeFilters({ service: code })}
-                >
-                  {code === "ALL" ? t("ES_COMMON_ALL") : t(`WS_MY_CONNECTIONS_${code}`)}
-                  <span className="my-connections__count">{count}</span>
-                </button>
-              ))}
-            </div>
+          <div className="record-page__filters">
+            <ChoiceChips
+              label={t("WS_MYCONNECTIONS_SERVICE")}
+              options={services}
+              value={filters.service}
+              onChange={(service) => changeFilters({ service })}
+            />
 
-            <div className="my-connections__search">
+            <div className="record-page__search">
               {statuses.length > 1 && (
                 <Dropdown
                   t={t}
