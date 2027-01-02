@@ -124,6 +124,7 @@ const useBreadcrumbs = (basePath) => {
 
 // Employee application
 const EmployeeApp = ({ path }) => {
+  const { t } = useTranslation();
   const breadcrumbs = useBreadcrumbs(path);
 
   useEffect(() => {

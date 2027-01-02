@@ -33,14 +33,22 @@ function isStartDateFocused(focusNumber) {
   return focusNumber === 0;
 }
 
+/* Dates kept in the session come back as text, and a cleared filter holds an invalid date */
+const toValidDate = (value) => {
+  const date = value ? new Date(value) : null;
+  return isValid(date) ? date : null;
+};
+
 const DateRange = ({ values, onFilterChange, t, hideLabel = false, onOpenChange, emptyInitialDate = false, placeholder = "" }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [focusedRange, setFocusedRange] = useState([0, 0]);
   const [inputValue, setInputValue] = useState("");
 
   useEffect(() => {
-    if (values?.startDate && values?.endDate) {
-      setInputValue(`${format(values.startDate, "dd/MM/yyyy")} - ${format(values.endDate, "dd/MM/yyyy")}`);
+    const startDate = toValidDate(values?.startDate);
+    const endDate = toValidDate(values?.endDate);
+    if (startDate && endDate) {
+      setInputValue(`${format(startDate, "dd/MM/yyyy")} - ${format(endDate, "dd/MM/yyyy")}`);
     } else {
       setInputValue("");
     }
@@ -50,8 +58,8 @@ const DateRange = ({ values, onFilterChange, t, hideLabel = false, onOpenChange,
 
   const [selectionRange, setSelectionRange] = useState({
     ...values,
-    startDate: emptyInitialDate ? "" : values?.startDate || today,
-    endDate: emptyInitialDate ? "" : values?.endDate || today,
+    startDate: emptyInitialDate ? "" : toValidDate(values?.startDate) || today,
+    endDate: emptyInitialDate ? "" : toValidDate(values?.endDate) || today,
   });
 
   const [isHovered, setIsHovered] = useState(false);
