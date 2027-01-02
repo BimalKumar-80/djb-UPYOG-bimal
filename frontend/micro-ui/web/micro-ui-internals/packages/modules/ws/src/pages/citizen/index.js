@@ -10,7 +10,7 @@ import ResponseBillAmend from "../employee/ResponseBillAmend";
 import ApplicationBillAmendment from "../employee/ApplicationBillAmendment";
 import ApplicationDetailsBillAmendment from "../employee/ApplicationDetailsBillAmendment";
 import RequiredDocuments from "../employee/RequiredDocuments";
-import { getCitizenLinks } from "../../config/citizenLinks";
+import { getCitizenLinks, isFormStep } from "../../config/citizenLinks";
 import { HomeIcon } from "@djb25/digit-ui-react-components";
 
 const App = ({ path }) => {
@@ -35,6 +35,7 @@ const App = ({ path }) => {
   const user = window.Digit.UserService.getUser();
   const tenantId = "dl.djb";
   const userMobileNumber = user?.info?.userName?.match(/^[0-9]{10}$/) ? user?.info?.userName : user?.info?.mobileNumber;
+  const showTabs = !isFormStep(location.pathname);
   const isMyApps = location.pathname.includes("/my-applications");
 
   const { data: wsData } = window.Digit.Hooks.ws.useMyApplicationSearch(
@@ -242,8 +243,8 @@ const App = ({ path }) => {
             onLeftClick={() => window.history.back()}
             breadcrumbs={getDynamicBreadcrumbs()}
           />
-          <div className="employee-form employee-form--with-nav">
-            <ModuleNav label={t("ES_TITLE_WATER_AND_SEWERAGE")} links={getCitizenLinks(t, "/digit-ui/citizen/ws")} />
+          <div className={`employee-form ${showTabs ? "employee-form--with-nav" : ""}`}>
+            {showTabs && <ModuleNav label={t("ES_TITLE_WATER_AND_SEWERAGE")} links={getCitizenLinks(t, "/digit-ui/citizen/ws")} />}
             <div className="employee-form-content">
               <Routes>
                 <Route

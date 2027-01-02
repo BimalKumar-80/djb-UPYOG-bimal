@@ -4,13 +4,13 @@ import { Link, useLocation } from "react-router-dom";
 
 const isWithin = (pathname, path) => pathname === path || pathname.startsWith(`${path}/`);
 
-/* The features of one module, shown beside its pages; on small screens they are a row above the page */
+/* The features of one module, as a row of tabs above its pages */
 const ModuleNav = ({ label, links }) => {
   const { pathname } = useLocation();
   const listRef = useRef(null);
   const current = links.find(({ link, innerPaths = [] }) => [link, ...innerPaths].some((path) => isWithin(pathname, path)))?.link;
 
-  /* Keeps the current feature in view when the row is wider than the screen */
+  /* Keeps the current feature in view when the row is wider than the page */
   useEffect(() => {
     const list = listRef.current;
     const item = list?.querySelector("[aria-current]");

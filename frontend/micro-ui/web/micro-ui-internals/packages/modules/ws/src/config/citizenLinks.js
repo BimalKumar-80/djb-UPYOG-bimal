@@ -1,7 +1,7 @@
 import React from "react";
 import { BillsIcon, RupeeSymbol, DropIcon, DocumentIcon, PropertyHouse, EditIcon, Close } from "@djb25/digit-ui-react-components";
 
-/* What a citizen can do in Water and Sewerage: the cards of ws-home and the menu beside the pages.
+/* What a citizen can do in Water and Sewerage: the cards of ws-home and the tabs above the pages.
    innerPaths are the other pages that belong to the same feature */
 export const getCitizenLinks = (t, matchPath) => [
   {
@@ -18,7 +18,7 @@ export const getCitizenLinks = (t, matchPath) => [
   },
   {
     link: `${matchPath}/info`,
-    innerPaths: [`${matchPath}/create-application`, `${matchPath}/old-application`],
+    innerPaths: [`${matchPath}/create-application`],
     i18nKey: t("ACTION_TEST_APPLY_NEW_CONNECTION"),
     description: t("WS_HOME_INFO_DESC", "Apply for water or sewer service"),
     Icon: <DropIcon />,
@@ -29,14 +29,14 @@ export const getCitizenLinks = (t, matchPath) => [
   // },
   {
     link: `${matchPath}/my-applications`,
-    innerPaths: [`${matchPath}/connection/application`, `${matchPath}/connection/additional`, `${matchPath}/edit-application`],
+    innerPaths: [`${matchPath}/connection/application`, `${matchPath}/connection/additional`],
     i18nKey: t("ACTION_TEXT_WS_MY_APPLICATION"),
     description: t("WS_HOME_MY_APPLICATIONS_DESC", "Track the applications you made"),
     Icon: <DocumentIcon />,
   },
   {
     link: `${matchPath}/my-connections`,
-    innerPaths: [`${matchPath}/connection/details`, `${matchPath}/consumption/details`, `${matchPath}/modify-connection`],
+    innerPaths: [`${matchPath}/connection/details`, `${matchPath}/consumption/details`],
     i18nKey: t("ACTION_TEXT_WS_MY_CONNECTION"),
     description: t("WS_HOME_MY_CONNECTIONS_DESC", "See your connections and their details"),
     Icon: <PropertyHouse />,
@@ -49,7 +49,7 @@ export const getCitizenLinks = (t, matchPath) => [
   },
   {
     link: `${matchPath}/disconnect-application`,
-    innerPaths: [`${matchPath}/resubmit-disconnect-application`, `${matchPath}/execute-disconnection`, `${matchPath}/disconnect-acknowledge`],
+    innerPaths: [`${matchPath}/disconnect-acknowledge`],
     i18nKey: t("WS_DISCONNECTION", "Apply for Disconnection"),
     description: t("WS_HOME_DISCONNECT_APPLICATION_DESC", "Close a connection you no longer need"),
     Icon: <Close />,
@@ -63,3 +63,12 @@ export const getCitizenLinks = (t, matchPath) => [
   //   i18nKey: t("WS_APPLY_BILL_AMENDMENT") || "Apply for Bill Amendment",
   // },
 ];
+
+/* Steps of an application that is being filled in. Leaving them loses what was typed, so the tabs are not offered there */
+const FORM_STEPS = [
+  /\/(old-application|edit-application|modify-connection|resubmit-disconnect-application|execute-disconnection)(\/|$)/,
+  /\/mutation-application\/(existing-connection|consumer-details|document|preview|verification)(\/|$)/,
+  /\/disconnect-application\/(consumer-details|application-form|check)(\/|$)/,
+];
+
+export const isFormStep = (pathname) => FORM_STEPS.some((step) => step.test(pathname));
