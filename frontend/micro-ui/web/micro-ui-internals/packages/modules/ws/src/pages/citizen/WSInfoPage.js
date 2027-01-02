@@ -13,6 +13,7 @@ import {
   TextInput,
   Toast,
 } from "@djb25/digit-ui-react-components";
+import { isRwhDocType } from "../../utils";
 
 const getMaskedPhone = (phone) => {
   if (!phone || phone.length < 10) return "NA";
@@ -588,16 +589,31 @@ const WSInfoPage = () => {
       return c.includes("DJB_EMPLOYEE") || c.includes("EMPLOYEE_ID");
     });
 
+    const hasRainWater = baseDocs.some((d) => isRwhDocType(d));
+
     const extraDocs = [];
+    if (!hasRainWater) {
+      extraDocs.push({
+        code: "OWNER.RAIN_WATER_HARVESTING_CERTIFICATE",
+        i18nKey: "Rain Water Harvesting Certificate",
+        required: false,
+        dropdownData: [
+          {
+            code: "RAIN_WATER_HARVESTING_CERTIFICATE",
+            i18nKey: "Rain Water Harvesting Certificate (Required if applicable)",
+          },
+        ],
+      });
+    }
     if (!hasStp) {
       extraDocs.push({
         code: "OWNER.STP_CERTIFICATE",
-        i18nKey: "Sewer Treatment Plant (STP) Certificate",
+        i18nKey: "Sewage Treatment Plant (STP) Certificate",
         required: false,
         dropdownData: [
           {
             code: "STP_CERTIFICATE",
-            i18nKey: "STP Certificate (Required if STP is applicable)",
+            i18nKey: "STP Certificate (Required if applicable)",
           },
         ],
       });
@@ -623,7 +639,7 @@ const WSInfoPage = () => {
       const options = (doc?.dropdownData || []).filter((opt) => {
         if (!isOther) return true;
         const str = `${opt?.code || ""} ${opt?.name || ""} ${opt?.i18nKey || ""}`.toUpperCase();
-        return !str.includes("SEWER") && !str.includes("STP");
+        return !str.includes("SEWER") && !str.includes("STP") && !str.includes("HARVEST");
       });
       return { ...doc, options, isMandatory: Boolean(doc?.required) && !isOther };
     });
@@ -631,7 +647,7 @@ const WSInfoPage = () => {
 
   const documentGroups = [
     { code: "REQUIRED", title: "Required documents", items: documents.filter((doc) => doc.isMandatory) },
-    { code: "OPTIONAL", title: "Only if they apply to you", items: documents.filter((doc) => !doc.isMandatory) },
+    { code: "OPTIONAL", title: "Only if applicable", items: documents.filter((doc) => !doc.isMandatory) },
   ].filter((group) => group.items.length > 0);
 
   const isVerificationStep = hasProperty?.code === "YES";
