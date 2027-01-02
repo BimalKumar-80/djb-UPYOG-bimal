@@ -765,6 +765,17 @@
   }
 }
 
+/* Registry search on a phone: one field per line instead of squeezing them into one row */
+@media (max-width: 768px) {
+  .search-tabs-container ~ form > div {
+    flex-wrap: wrap;
+
+    > * {
+      flex: 1 1 100%;
+    }
+  }
+}
+
 .search-tabs-container {
   border-bottom: 1px solid rgba(0, 0, 0, 0.2);
   margin-bottom: 8px;

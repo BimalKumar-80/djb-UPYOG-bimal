@@ -5,8 +5,10 @@
     margin-right: 10px;
     justify-content: flex-end;
     align-items: center;
+    gap: 16px;
     .pt-search-action-submit button {
       width: 100% !important;
+      min-width: 140px;
     }
     .pt-search-action-reset {
       text-align: right;

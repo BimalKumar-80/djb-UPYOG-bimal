@@ -625,6 +625,25 @@
       font-family: "SFMono-Regular", Consolas, monospace;
       border: 1px solid rgba(255, 255, 255, 0.3);
     }
+
+    @media (max-width: 768px) {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 20px;
+      border-radius: 16px;
+
+      .greeting-title {
+        font-size: 1.25rem;
+      }
+
+      .greeting-date {
+        margin-left: 34px;
+      }
+
+      .header-icon-area {
+        display: none;
+      }
+    }
   }
 
   .header-bottom-section {
