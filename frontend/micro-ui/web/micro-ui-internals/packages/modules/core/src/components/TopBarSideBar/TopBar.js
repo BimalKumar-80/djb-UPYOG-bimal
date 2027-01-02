@@ -7,23 +7,31 @@ import ChangeLanguage from "../ChangeLanguage";
 import CustomUserDropdown from "./CustomUserDropdown";
 import AccessibilityWidget from "./AccessibilityWidget";
 import { SWACHH_BHARAT_LOGO } from "../../config/brandImages";
+import useLineRatio from "../../hooks/useLineRatio";
 
-const Brand = ({ t, homeLink, isCitizen }) => (
-  <Link className="topbar-brand" to={homeLink}>
-    <span className="topbar-brand__mark">
-      <img className="topbar-brand__logo" src={DJB_LOGO} alt="" width="43" height="60" />
-      <span className="topbar-brand__shine" style={{ "--brand-logo": `url("${DJB_LOGO}")` }} aria-hidden="true" />
-    </span>
-    <span className="topbar-brand__text">
-      <span className="topbar-brand__title">{t("CS_HEADER_ORGANISATION_NAME", "Delhi Jal Board")}</span>
-      <span className="topbar-brand__tagline">
-        {isCitizen
-          ? t("CS_HEADER_TAGLINE_CITIZEN", "Government of NCT of Delhi")
-          : t("CS_HEADER_TAGLINE", "Integrated Enterprise Management System")}
+/* The organisation name is 80% as wide as the line below it */
+const NAME_WIDTH = 0.8;
+
+const Brand = ({ t, homeLink, isCitizen }) => {
+  const { firstRef, secondRef } = useLineRatio(NAME_WIDTH);
+
+  return (
+    <Link className="topbar-brand" to={homeLink}>
+      <span className="topbar-brand__mark">
+        <img className="topbar-brand__logo" src={DJB_LOGO} alt="" width="43" height="60" />
+        <span className="topbar-brand__shine" style={{ "--brand-logo": `url("${DJB_LOGO}")` }} aria-hidden="true" />
       </span>
-    </span>
-  </Link>
-);
+      <span className="topbar-brand__text">
+        <span className="topbar-brand__title" ref={firstRef}>{t("CS_HEADER_ORGANISATION_NAME", "Delhi Jal Board")}</span>
+        <span className="topbar-brand__tagline" ref={secondRef}>
+          {isCitizen
+            ? t("CS_HEADER_TAGLINE_CITIZEN", "Government of NCT of Delhi")
+            : t("CS_HEADER_TAGLINE", "Integrated Enterprise Management System")}
+        </span>
+      </span>
+    </Link>
+  );
+};
 
 /* Only what the page is still waiting for: a silent refresh of data already shown does not count */
 const isFirstLoad = (query) => query.state.status === "pending";

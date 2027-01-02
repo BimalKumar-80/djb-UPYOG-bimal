@@ -108,7 +108,7 @@
 
   .topbar-brand__title {
     color: #0b2e5b;
-    font-size: 1.375rem;
+    font-size: calc(1.375rem * var(--first-line-scale, 1));
     font-weight: 700;
     letter-spacing: -0.01em;
   }
@@ -116,7 +116,7 @@
   .topbar-brand__tagline {
     margin-top: 3px;
     color: #55657a;
-    font-size: 0.75rem;
+    font-size: calc(0.75rem * var(--second-line-scale, 1));
     font-weight: 500;
     letter-spacing: 0.01em;
   }
@@ -144,11 +144,11 @@
 
   @media (max-width: 1100px) {
     .topbar-brand__title {
-      font-size: 1.25rem;
+      font-size: calc(1.25rem * var(--first-line-scale, 1));
     }
 
     .topbar-brand__tagline {
-      font-size: 0.6875rem;
+      font-size: calc(0.6875rem * var(--second-line-scale, 1));
     }
   }
 
