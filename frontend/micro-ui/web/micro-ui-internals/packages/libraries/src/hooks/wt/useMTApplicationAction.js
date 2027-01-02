@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import useMutation from "../useMutation";
 import ApplicationUpdateActionsMT from "../../services/molecules/WT/ApplicationUpdateActionMT";
 
 /* Hook for Mobile Toilet (MT) application updates.  

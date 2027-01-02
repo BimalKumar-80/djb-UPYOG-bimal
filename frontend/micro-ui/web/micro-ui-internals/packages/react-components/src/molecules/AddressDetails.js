@@ -19,6 +19,33 @@ const allOptions = [
   { name: "Other", code: "OTHER", i18nKey: "COMMON_ADDRESS_TYPE_OTHER" },
 ];
 
+/* The fields a person can change, as one text, to compare two copies of an address */
+const ADDRESS_FIELDS = [
+  "pincode",
+  "city",
+  "locality",
+  "houseNo",
+  "landmark",
+  "addressLine1",
+  "addressLine2",
+  "streetName",
+  "addressType",
+  "latitude",
+  "longitude",
+  "assembly",
+  "zone",
+  "block",
+  "zro",
+  "subLocality",
+  "wardRemark",
+  "actualAssembly",
+  "actualZone",
+  "actualWard",
+  "colonyMcdCategory",
+  "doorImageId",
+];
+const addressText = (address) => JSON.stringify(ADDRESS_FIELDS.map((field) => address?.[field] ?? null));
+
 const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, disable, ...props }) => {
   const {
     showZRO: configShowZRO,
@@ -146,6 +173,8 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
   const [assembly, setAssembly] = useState(formData?.assembly || formData?.address?.assembly || "");
   const [zro, setZro] = useState(formData?.zro || formData?.address?.zro || formData?.infodetails?.existingDataSet?.address?.zro || "");
   const [selectedAddress, setSelectedAddress] = useState("");
+  /* An address the user service could not decrypt comes as "key|text" and must not be offered */
+  const savedAddresses = (userDetails?.addresses || []).filter(({ address }) => address && !/^\d+\|[A-Za-z0-9+/=]+$/.test(address));
   const [subLocality, setSubLocality] = useState(
     formData?.subLocality || formData?.address?.subLocality || formData?.infodetails?.existingDataSet?.address?.subLocality || ""
   );
@@ -519,10 +548,24 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
     }
   };
 
-  const addressUpdateRef = React.useRef(null);
+  /* Values this form has sent to its parent and has not seen come back yet */
+  const sentAddresses = React.useRef([]);
+  const lastReadAddress = React.useRef(null);
+
   useEffect(() => {
     if (formData?.address) {
       const addressData = formData.address;
+
+      if (addressData !== lastReadAddress.current) {
+        lastReadAddress.current = addressData;
+        const sent = sentAddresses.current.findIndex((value) => value === addressText(addressData));
+        /* Our own value coming back: reading it again would undo what was typed since */
+        if (sent >= 0) {
+          sentAddresses.current = sentAddresses.current.slice(sent + 1);
+          return;
+        }
+        sentAddresses.current = [];
+      }
 
       const cityObj =
         allCities?.find((c) => c.code === addressData.cityCode || c.code === addressData.city || c.name === addressData.city) || addressData.city;
@@ -613,7 +656,8 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
     }
 
     if (config?.key) {
-      onSelect(config.key, { ...formData[config.key], ...addressStep }, false);
+      /* The saved copy can still carry the mark of a background update, which would stop the form here */
+      onSelect(config.key, { ...formData[config.key], ...addressStep, silent: false }, false);
     } else if (config === undefined) {
       onSelect(addressStep);
     }
@@ -666,6 +710,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
       }
       if (isDifferent) {
         lastSentValue.current = addressStep;
+        sentAddresses.current = [...sentAddresses.current, addressText(addressStep)];
         onSelect(config.key, { ...addressStep, silent: true }, false, null, false, true);
       }
     } else if (config === undefined) {
@@ -828,7 +873,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
         }
         className="no-box-shadow flex-box flex-box-col flex-gap-3 p-top-0"
       >
-        {userDetails?.addresses?.length && (
+        {savedAddresses.length > 0 && (
           <LabelFieldPair style={{ gridColumn: "span 2" }}>
             <CardLabel>{t("FORM_SELECT_ADDRESS_FROM_LIST")}</CardLabel>
             <Dropdown
@@ -836,12 +881,12 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
               selected={selectedAddress}
               select={setSelectedAddress}
               disable={isEdit}
-              option={userDetails?.addresses}
+              option={savedAddresses}
               optionKey="address"
               optionCardStyles={{ overflowY: "auto", maxHeight: "300px" }}
               t={t}
               style={{ width: "100%" }}
-              placeholder={"Select Address Type"}
+              placeholder={t("COMMON_SELECT_SAVED_ADDRESS", "Select a saved address")}
             />
           </LabelFieldPair>
         )}
@@ -869,7 +914,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
                     select={setZro}
                     optionKey="i18nKey"
                     t={t}
-                    placeholder={"Select ZRO Location"}
+                    placeholder={t("COMMON_SELECT_ZRO", "Select ZRO location")}
                   />
                 )}
               />
@@ -894,7 +939,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
               optionKey="i18nKey"
               t={t}
               style={{ width: "100%" }}
-              placeholder={"Select Address Type"}
+              placeholder={t("COMMON_SELECT_ADDRESS_TYPE", "Select address type")}
             />
           </LabelFieldPair>
         )}
@@ -921,7 +966,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
                   optionKey="i18nKey"
                   t={t}
                   style={{ width: "100%" }}
-                  placeholder={"Select"}
+                  placeholder={t("COMMON_SELECT", "Select")}
                 />
               )}
             />
@@ -950,7 +995,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
                 setTimeout(() => setShowPincodeSuggestions(false), 200);
               }}
               style={{ width: "100%" }}
-              placeholder="Enter Pincode"
+              placeholder={t("COMMON_ENTER_PINCODE", "Enter pincode")}
               maxlength={6}
               disabled={disable}
             />
@@ -1024,7 +1069,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
                 optionKey="i18nKey"
                 t={t}
                 style={{ width: "100%" }}
-                placeholder={"Select"}
+                placeholder={t("COMMON_SELECT", "Select")}
               />
             )}
           />
@@ -1032,7 +1077,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
 
         <LabelFieldPair>
           <FieldLabelWithTooltip
-            label={t("SubLocality")}
+            label={t("COMMON_SUB_LOCALITY", "Sub-locality")}
             infoText={t("WS_SUBLOCALITY_INFO_MSG")}
           />
           <TextInput
@@ -1043,7 +1088,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
             name="subLocality"
             value={subLocality}
             style={{ width: "100%" }}
-            placeholder={"Enter Sub-locality"}
+            placeholder={t("COMMON_ENTER_SUB_LOCALITY", "Enter sub-locality")}
             onChange={(e) => {
               setSubLocality(e.target.value);
             }}
@@ -1071,7 +1116,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
             select={(val) => setColonyMcdCategory(val.code)}
             optionKey="name"
             disable={disable}
-            placeholder={t("Select Colony Category")}
+            placeholder={t("COMMON_SELECT_COLONY_CATEGORY", "Select colony category")}
           />
         </LabelFieldPair>
         <LabelFieldPair>
@@ -1087,7 +1132,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
             name="streetName"
             value={streetName}
             style={{ width: "100%" }}
-            placeholder={"Enter Street Name"}
+            placeholder={t("COMMON_ENTER_STREET", "Enter street name")}
             onChange={(e) => {
               setstreetName(e.target.value);
             }}
@@ -1114,7 +1159,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
             name="houseNo"
             value={houseNo}
             style={{ width: "100%" }}
-            placeholder={t("Address entry example like- D-7/200")}
+            placeholder={t("COMMON_ENTER_HOUSE_NO", "For example D-7/200")}
             onChange={(e) => {
               setHouseNo(e.target.value);
             }}
@@ -1162,7 +1207,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
               name="totalNoOfFloors"
               value={totalNoOfFloors}
               style={{ width: "100%" }}
-              placeholder={t("Enter Total Number of floor in the Building")}
+              placeholder={t("COMMON_ENTER_TOTAL_FLOORS", "Enter the number of floors")}
               onChange={(e) => {
                 const val = e.target.value.replace(/[^0-9]/g, "").slice(0, 2);
                 setTotalNoOfFloors(val);
@@ -1194,7 +1239,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
             name="addressLine1"
             value={addressLine1}
             style={{ width: "100%" }}
-            placeholder={config?.doorImage ? "Enter Sub-locality" : "Enter Address"}
+            placeholder={config?.doorImage ? t("COMMON_ENTER_SUB_LOCALITY", "Enter sub-locality") : t("COMMON_ENTER_ADDRESS", "Enter address")}
             onChange={(e) => {
               setAddressLine1(e.target.value);
             }}
@@ -1216,7 +1261,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
               name="addressLine2"
               value={addressLine2}
               style={{ width: "100%" }}
-              placeholder={"Enter Address"}
+              placeholder={t("COMMON_ENTER_ADDRESS", "Enter address")}
               onChange={(e) => {
                 setAddressLine2(e.target.value);
               }}
@@ -1259,7 +1304,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
             name="landmark"
             value={landmark}
             style={{ width: "100%" }}
-            placeholder={"Enter Landmark"}
+            placeholder={t("COMMON_ENTER_LANDMARK", "Enter landmark")}
             onChange={(e) => {
               setLandmark(e.target.value);
             }}
@@ -1290,7 +1335,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
               }}
               disabled={disable}
               style={{ width: "100%" }}
-              placeholder="Enter latitude (e.g. 28.6139)"
+              placeholder={t("COMMON_ENTER_LATITUDE", "For example 28.6139")}
               ValidationRequired={true}
               validation={{
                 required: false,
@@ -1321,7 +1366,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
               }}
               disabled={disable}
               style={{ width: "100%" }}
-              placeholder="Enter longitude (e.g. 28.6139)"
+              placeholder={t("COMMON_ENTER_LONGITUDE", "For example 77.2090")}
               ValidationRequired={true}
               validation={{
                 required: false,
@@ -1346,7 +1391,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
             name="assembly"
             value={assembly}
             style={{ width: "100%" }}
-            placeholder={"Enter Assembly"}
+            placeholder={t("COMMON_ENTER_ASSEMBLY", "Enter assembly")}
             onChange={(e) => setAssembly(e.target.value)}
             disabled={true}
           />
@@ -1362,7 +1407,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
                 name="ward"
                 value={ward}
                 style={{ width: "100%" }}
-                placeholder={"Enter Ward"}
+                placeholder={t("COMMON_ENTER_WARD", "Enter ward")}
                 onChange={(e) => setWard(e.target.value)}
               />
             </LabelFieldPair> */}
@@ -1378,7 +1423,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
             name="block"
             value={block}
             style={{ width: "100%" }}
-            placeholder={"Enter Ward"}
+            placeholder={t("COMMON_ENTER_WARD", "Enter ward")}
             onChange={(e) => setBlock(e.target.value)}
             disabled={true}
           />
@@ -1395,7 +1440,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
             name="zone"
             value={zone}
             style={{ width: "100%" }}
-            placeholder={"Enter Zone"}
+            placeholder={t("COMMON_ENTER_ZONE", "Enter zone")}
             onChange={(e) => setZone(e.target.value)}
             disabled={true}
           />
@@ -1527,7 +1572,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
                 optionCardStyles={{ overflowY: "auto", maxHeight: "300px" }}
                 optionKey="i18nKey"
                 t={t}
-                placeholder={"Select Assembly"}
+                placeholder={t("COMMON_SELECT_ASSEMBLY", "Select assembly")}
               />
             </LabelFieldPair>
 
@@ -1548,7 +1593,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
                 optionCardStyles={{ overflowY: "auto", maxHeight: "300px" }}
                 optionKey="name"
                 t={t}
-                placeholder={"Select Zone"}
+                placeholder={t("COMMON_SELECT_ZONE", "Select zone")}
               />
             </LabelFieldPair>
 
@@ -1569,7 +1614,7 @@ const AddressDetails = ({ t, config, onSelect, formData, isEdit, userDetails, di
                 optionCardStyles={{ overflowY: "auto", maxHeight: "300px" }}
                 optionKey="i18nKey"
                 t={t}
-                placeholder={"Select Ward"}
+                placeholder={t("COMMON_SELECT_WARD", "Select ward")}
               />
             </LabelFieldPair>
           </div>

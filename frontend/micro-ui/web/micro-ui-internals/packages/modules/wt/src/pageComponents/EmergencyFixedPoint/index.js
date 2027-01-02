@@ -1,16 +1,15 @@
 import React, { useEffect, useRef, useMemo, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
-import { Navigate, Route, useNavigate, useLocation, Routes } from "react-router-dom";
+import { Navigate, Route, useLocation, Routes } from "react-router-dom";
 import { fixedPointConfig } from "../../config/fixedpoint-config";
 import VerticalTimeline from "../../components/VerticalTimeline";
 
 const WTEmergencyFixedPointCreate = () => {
   const queryClient = useQueryClient();
-  const match = Digit.Hooks.useModuleBasePath();
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const navigate = useNavigate();
+  const navigate = Digit.Hooks.useStepNavigate();
 
   // Separate session storage key so it doesn't collide with regular WT_Create
   const [params, setParams, clearParams] = Digit.Hooks.useSessionStorage("FP_Create", {});
@@ -74,16 +73,16 @@ const WTEmergencyFixedPointCreate = () => {
       if (isAddMultiple) nextStep = key;
 
       if (nextStep === null) {
-        return redirectWithHistory(`${match.path}/fp-check`);
+        return redirectWithHistory("fp-check");
       }
       if (!isNaN(nextStep.split("/").pop())) {
-        nextPage = `${match.path}/${nextStep}`;
+        nextPage = nextStep;
       } else {
-        nextPage = isMultiple && nextStep !== "map" ? `${match.path}/${nextStep}/${index}` : `${match.path}/fixed-point/request-service/${nextStep}`;
+        nextPage = isMultiple && nextStep !== "map" ? `${nextStep}/${index}` : nextStep;
       }
       redirectWithHistory(nextPage);
     },
-    [pathname, config, match.path, navigate],
+    [pathname, config, navigate],
   );
   const formStepRoutes = ["fp-applicant-details", "fp-address-details", "fp-dispatch-details", "fp-request-details"];
 
@@ -93,7 +92,7 @@ const WTEmergencyFixedPointCreate = () => {
 
   const wt_create = async () => {
     // Fixed point always submits as WT fixed point
-    navigate(`${match.path}/fp-wt-acknowledgement`);
+    navigate("fp-wt-acknowledgement");
   };
 
   /* ------------------------------------------------------------------ */

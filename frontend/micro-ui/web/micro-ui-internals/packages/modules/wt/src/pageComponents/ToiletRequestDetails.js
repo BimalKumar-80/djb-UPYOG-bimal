@@ -39,8 +39,7 @@ const ToiletRequestDetails = ({ t, config, onSelect, userType, formData }) => {
   function SetSpecialRequest(e) {
     setSpecialRequest(e.target.value);
   }
-  const TimeInput = () => {
-    return (
+  const timeInput = (
       <div className="flex items-center">
         <TextInput
           type="time"
@@ -50,11 +49,8 @@ const ToiletRequestDetails = ({ t, config, onSelect, userType, formData }) => {
           min="06:00"
           max="23:59"
         />
-      </div>
-    );
-  };
-  const TimeInput2 = () => {
-    return (
+      </div>);
+  const timeInput2 = (
       <div className="flex items-center">
         <TextInput
           type="time"
@@ -64,9 +60,7 @@ const ToiletRequestDetails = ({ t, config, onSelect, userType, formData }) => {
           min="06:00"
           max="23:59"
         />
-      </div>
-    );
-  };
+      </div>);
 
   const goNext = () => {
     let toiletRequestDetails = formData.toiletRequestDetails;
@@ -96,7 +90,7 @@ const ToiletRequestDetails = ({ t, config, onSelect, userType, formData }) => {
           <Dropdown
             className="form-field"
             selected={mobileToilet}
-            placeholder={"Select Number of Mobile Toilets"}
+            placeholder={t("MT_SELECT_NUMBER", "Select number of mobile toilets")}
             select={setMobileToilet}
             option={noOfMobileToilet}
             style={inputStyles}
@@ -144,11 +138,11 @@ const ToiletRequestDetails = ({ t, config, onSelect, userType, formData }) => {
           <CardLabel>
             {`${t("MT_REQUIREMNENT_FROM_TIME")}`} <span className="astericColor">*</span>
           </CardLabel>
-          <TimeInput />
+          {timeInput}
           <CardLabel>
             {`${t("MT_REQUIREMNENT_TO_TIME")}`} <span className="astericColor">*</span>
           </CardLabel>
-          <TimeInput2 />
+          {timeInput2}
 
           <CardLabel>
             {`${t("MT_SPECIAL_REQUEST")}`} <span className="check-page-link-button"></span>
@@ -159,7 +153,7 @@ const ToiletRequestDetails = ({ t, config, onSelect, userType, formData }) => {
             isMandatory={false}
             optionKey="i18nKey"
             name="mobileToilet"
-            placeholder="Special Request"
+            placeholder={t("MT_SPECIAL_REQUEST")}
             value={specialRequest}
             onChange={SetSpecialRequest}
             style={{ ...inputStyles, width: user.type === "EMPLOYEE" ? "51.6%" : null }}

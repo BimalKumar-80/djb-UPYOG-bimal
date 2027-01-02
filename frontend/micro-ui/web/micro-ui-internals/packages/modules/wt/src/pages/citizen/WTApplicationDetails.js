@@ -94,9 +94,8 @@ const WTApplicationDetails = () => {
         ...application,
         paymentReceiptFilestoreId: response?.filestoreIds[0],
       };
-      await mutation.mutateAsync({
-        waterTankerBookingDetail: updatedApplication,
-      });
+      /* Keeping the file id only saves making the receipt again; the receipt opens without it */
+      await mutation.mutateAsync({ waterTankerBookingDetail: updatedApplication }).catch(() => null);
       fileStoreId = response?.filestoreIds[0];
       refetch();
     }

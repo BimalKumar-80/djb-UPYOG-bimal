@@ -1,4 +1,5 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import useMutation from "./useMutation";
 import { AddressService } from "../services/address";
 
 const useAddress = (details, tenantId, config = {}) => {

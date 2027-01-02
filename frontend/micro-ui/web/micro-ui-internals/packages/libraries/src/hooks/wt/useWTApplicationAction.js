@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import useMutation from "../useMutation";
 
 import ApplicationUpdateActionsWT from "../../services/molecules/WT/ApplicationUpdateActionsWT";
 

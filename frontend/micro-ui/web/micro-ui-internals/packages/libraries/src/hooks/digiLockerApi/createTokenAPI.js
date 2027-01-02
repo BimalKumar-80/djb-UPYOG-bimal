@@ -1,6 +1,6 @@
 import { DigiLockerService } from "../../services/elements/DigiLocker";
 import { PTService } from "../../services/elements/PT";
-import { useMutation } from "@tanstack/react-query";
+import useMutation from "../useMutation";
 
 const createTokenAPI = (type) => {
 

@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import useMutation from "../useMutation";
 import { TPService } from "../../services/elements/TP";
 export const useTreePruningCreateAPI = (tenantId, type = true) => {
   return useMutation({

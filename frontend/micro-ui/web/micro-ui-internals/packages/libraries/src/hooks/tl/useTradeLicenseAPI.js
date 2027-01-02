@@ -1,5 +1,5 @@
 import { TLService } from "../../services/elements/TL";
-import { useMutation } from "@tanstack/react-query";
+import useMutation from "../useMutation";
 
 const useTradeLicenseAPI = (tenantId, type = true) => {
   if(type){

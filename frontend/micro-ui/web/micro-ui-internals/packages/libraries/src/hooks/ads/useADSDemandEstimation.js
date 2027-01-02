@@ -1,4 +1,5 @@
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
+import useMutation from "../useMutation";
 
 import { ADSServices } from "../../services/elements/ADS"
 

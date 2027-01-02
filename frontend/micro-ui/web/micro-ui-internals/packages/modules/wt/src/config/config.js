@@ -1,6 +1,6 @@
 export const commonConfig = [
   {
-    head: "ES_TITILE_OWNER_DETAILS",
+    head: "ES_TITLE_APPLICANT_DETAILS",
     body: [
       {
         route: "service-type",

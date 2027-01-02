@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import useMutation from "../useMutation";
 import HrmsService from "../../services/elements/HRMS";
 
 export const useHRMSCreate = (tenantId, config = {}) => {

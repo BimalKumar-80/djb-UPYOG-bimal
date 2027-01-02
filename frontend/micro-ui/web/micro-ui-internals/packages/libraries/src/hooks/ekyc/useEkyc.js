@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
-import { useQuery, useQueryClient, useMutation, keepPreviousData } from "@tanstack/react-query";
+import { useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
+import useMutation from "../useMutation";
 
 // search connection
 export const useSearchConnection = ({ tenantId, details }, config = {}) => {

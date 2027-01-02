@@ -76,7 +76,7 @@ const TPAcknowledgement = ({ data, onSuccess }) => {
    * if you click Back then it will redirect you to Home page
    */
   Digit.Hooks.useCustomBackNavigation({
-    redirectPath: "${APPLICATION_PATH}/citizen",
+    redirectPath: `${APPLICATION_PATH}/citizen`,
   });
 
   /**

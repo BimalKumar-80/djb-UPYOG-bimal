@@ -51,7 +51,7 @@ const ServiceTypes = ({ t, config, onSelect, userType, formData }) => {
             <Dropdown
               className="form-field"
               selected={serviceType}
-              placeholder={"Select Service Type"}
+              placeholder={t("WT_SELECT_SERVICE_TYPE", "Select the type of request")}
               select={setServiceType}
               option={serviceTypeData}
               optionKey="i18nKey"

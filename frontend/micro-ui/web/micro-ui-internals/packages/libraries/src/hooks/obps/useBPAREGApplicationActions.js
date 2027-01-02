@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import useMutation from "../useMutation";
 import BPAREGApplicationUpdateActions from "../../services/molecules/OBPS/BPAREGApplicationUpdateActions";
 
 const useBPAREGApplicationActions = (tenantId) => {

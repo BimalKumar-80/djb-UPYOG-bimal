@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import useMutation from "../useMutation";
 import ApplicationUpdateActionsSV from "../../services/molecules/SV/ApplicationUpdateActionsSV";
 
 /** The following function is used for the mutation function */

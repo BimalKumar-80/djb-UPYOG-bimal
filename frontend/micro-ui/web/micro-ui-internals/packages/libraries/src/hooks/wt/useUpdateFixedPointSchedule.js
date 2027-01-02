@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import useMutation from "../useMutation";
 import { WTService } from "../../services/elements/WT";
 
 export const useUpdateFixedPointSchedule = (tenantId) => {

@@ -111,7 +111,15 @@ export const SelectPaymentType = (props) => {
 
     try {
       const data = await Digit.PaymentService.createCitizenReciept(resolvedTenantId, filterData);
+      if (data instanceof Error) throw data;
+
       const redirectUrl = data?.Transaction?.redirectUrl;
+      /* Without the address of the gateway there is nowhere to go: stay here and say so */
+      if (!redirectUrl) {
+        setShowToast({ key: true, label: "CS_PAYMENT_INIT_FAILED" });
+        return;
+      }
+
       if (d?.paymentType == "AXIS" || d?.paymentType == "NPCI") {
         window.location = redirectUrl;
       } else if (d?.paymentType == "NTTDATA") {
@@ -249,7 +257,7 @@ export const SelectPaymentType = (props) => {
             <CardLabel className="dark">{t("PAYMENT_CS_TOTAL_AMOUNT_DUE")}</CardLabel>
             <CardSectionHeader>
               {" "}
-              ₹ {paymentAmount !== undefined ? Number(paymentAmount).toFixed(2) : Number(billDetails?.totalAmount).toFixed(2)}
+              ₹ {Number(paymentAmount ?? billDetails?.totalAmount ?? 0).toFixed(2)}
             </CardSectionHeader>
           </div>
           <CardLabel>{t("PAYMENT_CS_SELECT_METHOD")}</CardLabel>

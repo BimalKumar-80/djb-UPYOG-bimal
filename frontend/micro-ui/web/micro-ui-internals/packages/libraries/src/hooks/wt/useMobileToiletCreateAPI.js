@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import useMutation from "../useMutation";
 import { MTService } from "../../services/elements/MT";
 export const useMobileToiletCreateAPI = (tenantId, type = true) => {
   return useMutation({

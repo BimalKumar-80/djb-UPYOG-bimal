@@ -90,7 +90,7 @@ const WTCheckPage = ({ onSubmit, value = {} }) => {
       <Card className="overflow-y-scroll">
         <CardHeader>{t("WT_SUMMARY_PAGE")}</CardHeader>
         <div>
-          <CardSubHeader>{t("ES_TITILE_OWNER_DETAILS")}</CardSubHeader>
+          <CardSubHeader>{t("ES_TITLE_APPLICANT_DETAILS")}</CardSubHeader>
           <StatusTable style={{ marginTop: "30px", marginBottom: "30px" }}>
             <Row
               label={t("COMMON_APPLICANT_NAME")}

@@ -105,14 +105,11 @@ const RequestDetails = ({ t, config, onSelect, userType, formData }) => {
     }
   }).filter((item) => item !== undefined); // Remove undefined values from the array
 
-  // Custom time input component
-  const TimeInput = () => {
-    return (
+  /* Kept as an element, not a component, so the box does not lose the cursor on every change */
+  const timeInput = (
       <div className="flex items-center">
         <TextInput type="time" value={deliveryTime} style={inputStyles} onChange={(e) => setdeliveryTime(e.target.value)} min="06:00" max="23:59" />
-      </div>
-    );
-  };
+      </div>);
 
   const setextrachargeHandler = () => {
     setextraCharge(!extraCharge);
@@ -224,7 +221,7 @@ const RequestDetails = ({ t, config, onSelect, userType, formData }) => {
           <Dropdown
             className="form-field"
             selected={waterQuantity}
-            placeholder={"Select Water Quantity"}
+            placeholder={t("WT_SELECT_WATER_QUANTITY", "Select water quantity")}
             select={setwaterQuantity}
             option={VehicleDetails}
             style={inputStyles}
@@ -239,7 +236,7 @@ const RequestDetails = ({ t, config, onSelect, userType, formData }) => {
           <Dropdown
             className="form-field"
             selected={tankerQuantity}
-            placeholder={"Select Tanker Quantity"}
+            placeholder={t("WT_SELECT_TANKER_QUANTITY", "Select number of tankers")}
             select={settankerQuantity}
             option={tankerDetails}
             style={inputStyles}
@@ -271,7 +268,7 @@ const RequestDetails = ({ t, config, onSelect, userType, formData }) => {
           <CardLabel>
             {`${t("WT_DELIVERY_TIME")}`} <span className="astericColor">*</span>
           </CardLabel>
-          <TimeInput />
+          {timeInput}
         </div>
 
         <div>

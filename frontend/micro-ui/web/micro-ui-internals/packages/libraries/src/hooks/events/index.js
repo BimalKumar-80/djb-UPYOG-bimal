@@ -1,4 +1,5 @@
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
+import useMutation from "../useMutation";
 
 const tsToDate = (ts) => {
   const plus0 = (num) => `0${num.toString()}`.slice(-2);

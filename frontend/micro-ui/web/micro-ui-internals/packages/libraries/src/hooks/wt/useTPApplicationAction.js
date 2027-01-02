@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import useMutation from "../useMutation";
 import ApplicationUpdateActionsTP from "../../services/molecules/WT/ApplicationUpdateActionTP";
 
 /* Hook for Tree Pruning (TP) application updates.  

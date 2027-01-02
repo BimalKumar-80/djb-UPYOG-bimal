@@ -1,5 +1,5 @@
 import { PTService } from "../../services/elements/PT";
-import { useMutation } from "@tanstack/react-query";
+import useMutation from "../useMutation";
 
 const UseAssessmentCreateUlb = (tenantId, config = {}) => {
   console.log("Using AssessmentCreateUlb",tenantId)

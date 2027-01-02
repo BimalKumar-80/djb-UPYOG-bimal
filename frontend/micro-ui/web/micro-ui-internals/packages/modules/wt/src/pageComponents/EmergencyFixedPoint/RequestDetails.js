@@ -116,14 +116,11 @@ const EmergencyFixedPointRequestDetails = ({ t, config, onSelect, userType, form
     }));
   }
 
-  // Custom time input component
-  const TimeInput = () => {
-    return (
+  /* Kept as an element, not a component, so the box does not lose the cursor on every change */
+  const timeInput = (
       <div className="flex items-center">
         <TextInput type="time" value={deliveryTime} style={inputStyles} onChange={(e) => setdeliveryTime(e.target.value)} min="06:00" max="23:59" />
-      </div>
-    );
-  };
+      </div>);
 
   const setextrachargeHandler = () => {
     setextraCharge(!extraCharge);
@@ -233,7 +230,7 @@ const EmergencyFixedPointRequestDetails = ({ t, config, onSelect, userType, form
           <Dropdown
             className="form-field"
             selected={waterQuantity}
-            placeholder={"Select Water Quantity"}
+            placeholder={t("WT_SELECT_WATER_QUANTITY", "Select water quantity")}
             select={setwaterQuantity}
             option={VehicleDetails}
             style={inputStyles}
@@ -248,7 +245,7 @@ const EmergencyFixedPointRequestDetails = ({ t, config, onSelect, userType, form
           <Dropdown
             className="form-field"
             selected={tankerQuantity}
-            placeholder={"Select Tanker Quantity"}
+            placeholder={t("WT_SELECT_TANKER_QUANTITY", "Select number of tankers")}
             select={settankerQuantity}
             option={tankerDetails}
             style={inputStyles}
@@ -281,7 +278,7 @@ const EmergencyFixedPointRequestDetails = ({ t, config, onSelect, userType, form
           <CardLabel>
             {`${t("WT_DELIVERY_TIME")}`} <span className="astericColor">*</span>
           </CardLabel>
-          <TimeInput />
+          {timeInput}
         </div>
 
         <div>

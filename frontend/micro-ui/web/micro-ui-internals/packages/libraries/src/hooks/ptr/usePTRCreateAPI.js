@@ -1,9 +1,10 @@
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
+import useMutation from "../useMutation";
 import { PTRService } from "../../services/elements/PTR";
 
 
 export const usePTRCreateAPI = (tenantId, type = true) => {
- // return useMutation((data) => PTRService.create(data, tenantId));
+ // return useMutation({ mutationFn: (data) => PTRService.create(data, tenantId) });
   if (type) {
     return useMutation({ mutationFn: (data) => PTRService.create(data, tenantId) });
   } 

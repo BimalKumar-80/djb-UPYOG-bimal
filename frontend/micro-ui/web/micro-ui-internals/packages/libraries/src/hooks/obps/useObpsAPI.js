@@ -1,5 +1,5 @@
 import { OBPSService } from "../../services/elements/OBPS";
-import { useMutation } from "@tanstack/react-query";
+import useMutation from "../useMutation";
 
 const updateNOCAPI = async (data, tenantId) => {
   try {

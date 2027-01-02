@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import useMutation from "../useMutation";
 import { FSMService } from "../../services/elements/FSM";
 
 const useVehicleUpdate = () => {

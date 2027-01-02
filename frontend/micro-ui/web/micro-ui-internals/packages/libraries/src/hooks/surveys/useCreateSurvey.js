@@ -1,5 +1,5 @@
 import { Surveys } from "../../services/elements/Surveys";
-import { useMutation } from "@tanstack/react-query";
+import useMutation from "../useMutation";
 
 const useCreateSurveysDef = (filters, config) => {
   console.log("useCreateSurveysDef");

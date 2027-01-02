@@ -1,5 +1,6 @@
 import { Surveys } from "../../services/elements/Surveys";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
+import useMutation from "../useMutation";
 /* import { isObject, isObjectLike } from "lodash"; */
 
 const useSearch = (filters, config) => {

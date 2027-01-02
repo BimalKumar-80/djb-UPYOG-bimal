@@ -4,7 +4,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   Navigate,
   Route,
-  useNavigate,
   useLocation,
   Routes,
 } from "react-router-dom";
@@ -14,10 +13,9 @@ import VerticalTimeline from "../../../components/VerticalTimeline";
 
 const WTCreate = () => {
   const queryClient = useQueryClient();
-  const match = Digit.Hooks.useModuleBasePath();
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const navigate = useNavigate();
+  const navigate = Digit.Hooks.useStepNavigate();
 
   const [params, setParams, clearParams] = Digit.Hooks.useSessionStorage(
     "WT_Create",
@@ -149,7 +147,7 @@ const WTCreate = () => {
     const route = acknowledgementRoutes[serviceTypeCode];
 
     if (route) {
-      navigate(`${match.path}/${route}`);
+      navigate(route);
     }
   };
 
@@ -186,6 +184,17 @@ const WTCreate = () => {
       nextStep = key;
     }
 
+    const redirectWithHistory = (to) => navigate(to, skipStep ? { replace: true } : undefined);
+
+    /* The last section: everything above it must be filled before the review */
+    if (nextStep === null) {
+      const { owner, address } = params || {};
+      const hasApplicant = owner?.applicantName && owner?.mobileNumber;
+      const hasAddress = address?.pincode && address?.locality && address?.houseNo;
+      redirectWithHistory(!hasApplicant ? "applicant-details" : !hasAddress ? "address-details" : "check");
+      return;
+    }
+
     if (!nextStep) {
       return;
     }
@@ -198,22 +207,8 @@ const WTCreate = () => {
       }
     }
 
-    const redirectWithHistory = (to) => navigate(to, skipStep ? { replace: true } : undefined);
-
-    if (nextStep === null) {
-      redirectWithHistory(`${match.path}/check`);
-      return;
-    }
-
-    let nextPage;
-
-    if (!isNaN(Number(nextStep.split("/").pop()))) {
-      nextPage = `${match.path}/${nextStep}`;
-    } else {
-      nextPage = isMultiple && nextStep !== "map" ? `${match.path}/${nextStep}/${index}` : `${match.path}/request-service/${nextStep}`;
-    }
-
-    redirectWithHistory(nextPage);
+    const hasIndex = !isNaN(Number(nextStep.split("/").pop()));
+    redirectWithHistory(isMultiple && !hasIndex && nextStep !== "map" ? `${nextStep}/${index}` : nextStep);
   };
 
   const handleSelect = (
@@ -237,11 +232,12 @@ const WTCreate = () => {
         units: data,
       });
     } else {
+      const { silent, ...values } = data || {};
       setParams({
         ...params,
         [key]: {
           ...params[key],
-          ...data,
+          ...values,
         },
       });
     }
