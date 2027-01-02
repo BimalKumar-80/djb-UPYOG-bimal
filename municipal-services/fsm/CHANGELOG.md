@@ -2,6 +2,10 @@
 # Changelog
 All notable changes to this module will be documented in this file.
 
+## 1.5.3 - 2027-01-03
+
+- The application history table has the same new columns as the application table, so updates are saved again
+
 ## 1.5.2 - 2027-01-02
 
 - Field names follow the usual Java form, so a field is no longer written twice in the JSON; the JSON names are the same as before the upgrade
