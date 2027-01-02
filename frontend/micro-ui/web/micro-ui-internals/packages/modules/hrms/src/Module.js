@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { Loader } from "@djb25/digit-ui-react-components";
 import { useMatch } from "react-router-dom";
 import HRMSCard from "./components/hrmscard";
 import InboxFilter from "./components/InboxFilter";
@@ -25,7 +26,7 @@ import Jurisdictions from "./components/pageComponents/Jurisdictions";
 export const HRMSModule = ({ stateCode, userType, tenants }) => {
   const moduleCode = "HR";
   const language = Digit.StoreData.getCurrentLanguage();
-  const { data } = Digit.Services.useStore({ stateCode, moduleCode, language });
+  const { isLoading } = Digit.Services.useStore({ stateCode, moduleCode, language });
 
   useEffect(
     () => {
@@ -44,6 +45,9 @@ export const HRMSModule = ({ stateCode, userType, tenants }) => {
   const url = path;
   if (!Digit.Utils.hrmsAccess()) {
     return null;
+  }
+  if (isLoading) {
+    return <Loader />;
   }
   if (userType === "employee") {
     return <EmployeeApp path={path} url={url} />;

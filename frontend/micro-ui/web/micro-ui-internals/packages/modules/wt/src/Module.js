@@ -6,6 +6,7 @@ import {
   PTIcon,
   ApplicantDetails,
   AddressDetails,
+  Loader,
 } from "@djb25/digit-ui-react-components";
 
 import {
@@ -175,7 +176,7 @@ export const WTModule = ({ stateCode, userType, tenants }) => {
 
   Digit.SessionStorage.set("WT_TENANTS", tenants);
 
-  Digit.Services.useStore({
+  const { isLoading } = Digit.Services.useStore({
     stateCode,
     moduleCode,
     language,
@@ -192,6 +193,10 @@ export const WTModule = ({ stateCode, userType, tenants }) => {
       });
     }
   }, [userType]);
+
+  if (isLoading) {
+    return <Loader />;
+  }
 
   if (userType === "employee") {
     return (

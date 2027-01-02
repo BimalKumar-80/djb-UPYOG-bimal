@@ -468,7 +468,7 @@ const Home = () => {
                 <h2>{t(whatsNewSectionObj?.headerLabel)}</h2>
                 <p onClick={() => navigate(whatsNewSectionObj?.sideOption?.navigationUrl)}>{t(whatsNewSectionObj?.sideOption?.name)}</p>
               </div>
-              <WhatsNewCard {...EventsData?.[0]} />
+              {EventsData?.length ? <WhatsNewCard {...EventsData[0]} /> : <p className="whats-new-empty">{t("ES_COMMON_NO_DATA")}</p>}
             </div>
           )
         ) : null}

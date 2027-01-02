@@ -1,4 +1,4 @@
-import { Header, CitizenHomeCard, PTIcon } from "@djb25/digit-ui-react-components";
+import { Header, CitizenHomeCard, PTIcon, Loader } from "@djb25/digit-ui-react-components";
 import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import Area from "./pageComponents/Area";
@@ -216,6 +216,10 @@ export const PTModule = ({ stateCode, userType, tenants }) => {
       });
     }
   }, []);
+
+  if (isLoading) {
+    return <Loader />;
+  }
 
   if (userType === "employee") {
     return <EmployeeApp path={path} url={url} userType={userType} />;

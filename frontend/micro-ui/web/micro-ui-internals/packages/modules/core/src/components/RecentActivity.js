@@ -1,10 +1,8 @@
+import { Loader } from "@djb25/digit-ui-react-components";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 const Icons = {
-    UserPlus: ({ size = 16 }) => (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><line x1="19" y1="8" x2="19" y2="14" /><line x1="22" y1="11" x2="16" y2="11" /></svg>
-    ),
     Check: ({ size = 16 }) => (
         <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
     ),
@@ -22,90 +20,100 @@ const Icons = {
     )
 };
 
+const WORKFLOW_SEARCH_URL = "/egov-workflow-v2/egov-wf/process/_search";
+const ACTIVITY_LIMIT = 10;
+const CARD_LIMIT = 3;
+
+const ACTION_STYLES = [
+  { pattern: /REJECT|CANCEL|CLOSE/, name: "rejected", Icon: Icons.XCircle },
+  { pattern: /APPROVE|ACTIVATE|COMPLETE|VERIFY|RESOLVE|PAY/, name: "done", Icon: Icons.Check },
+  { pattern: /FORWARD|ASSIGN|SEND/, name: "moved", Icon: Icons.Send },
+];
+const DEFAULT_STYLE = { name: "new", Icon: Icons.FileUp };
+
+const getActionStyle = (action = "") => ACTION_STYLES.find(({ pattern }) => pattern.test(action)) || DEFAULT_STYLE;
+
+const toWords = (code = "") => {
+  const words = code.replace(/_/g, " ").toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
+
+// The last key is shown as it is when no text is set for the action
+const getActionText = (t, { businessService = "", action }) =>
+  t([`WF_EMPLOYEE_${businessService.toUpperCase()}_${action}`, `WF_${businessService.toUpperCase()}_${action}`, toWords(action)]);
+
+const getTimeText = (epoch) => `${Digit.DateUtils.ConvertEpochToDate(epoch)} ${Digit.DateUtils.ConvertEpochToTimeInHours(epoch)}`;
+
+const ActivityItem = ({ activity, t, onClick }) => {
+  const { name, Icon } = getActionStyle(activity.action);
+  return (
+    <div className={`ra-compact-item${onClick ? " ra-compact-item-link" : ""}`} onClick={onClick}>
+      <div className={`ra-icon-circle ra-icon-${name}`}>
+        <Icon size={16} />
+      </div>
+      <div className="ra-compact-text">
+        <span className="ra-compact-title">{`${activity.businessId} - ${getActionText(t, activity)}`}</span>
+        <span className="ra-compact-time">{getTimeText(activity.auditDetails?.lastModifiedTime)}</span>
+      </div>
+    </div>
+  );
+};
+
+/**
+ * Latest workflow steps on the applications the logged-in employee can work on
+ */
 const RecentActivity = () => {
-    const { t } = useTranslation();
-    const [isModalOpen, setIsModalOpen] = useState(false);
+  const { t } = useTranslation();
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const tenantId = Digit.ULBService.getCurrentTenantId();
 
-    // Extended mock data to show "Complete Data" in the modal
-    const activities = [
-        { id: 1, action: "New Employee Added", time: "2 hrs ago", bgHex: "#eff6ff", iconHex: "#2563eb", Icon: Icons.UserPlus },
-        { id: 2, action: "Water Connection Approved", time: "5 hrs ago", bgHex: "#dcfce7", iconHex: "#16a34a", Icon: Icons.Check },
-        { id: 3, action: "Document Uploaded", time: "1 day ago", bgHex: "#fef3c7", iconHex: "#d97706", Icon: Icons.FileUp },
-        { id: 4, action: "Survey Published", time: "2 days ago", bgHex: "#f3e8ff", iconHex: "#9333ea", Icon: Icons.Send },
-        { id: 5, action: "Trade License Renewed", time: "3 days ago", bgHex: "#dcfce7", iconHex: "#16a34a", Icon: Icons.Check },
-        { id: 6, action: "Property Tax Paid", time: "4 days ago", bgHex: "#eff6ff", iconHex: "#2563eb", Icon: Icons.FileUp },
-        { id: 7, action: "Grievance Resolved", time: "1 week ago", bgHex: "#dcfce7", iconHex: "#16a34a", Icon: Icons.Check }
-    ];
+  const { isLoading, data } = Digit.Hooks.useCustomAPIHook(WORKFLOW_SEARCH_URL, { tenantId, limit: ACTIVITY_LIMIT, offset: 0 });
+  const activities = data?.ProcessInstances || [];
+  const openModal = () => setIsModalOpen(true);
+  const closeModal = () => setIsModalOpen(false);
 
-    return (
-        <React.Fragment>
-            <div className="recent-activity-wrapper static-card" style={{ padding: "16px 0 0 0" }}>
-                <div className="ra-header" style={{ padding: "0 16px 12px", borderBottom: "1px solid #f1f5f9" }}>
-                    <div style={{ display: "flex", alignItems: "center" }}>
-                        <div className="ra-header-square-icon" style={{ backgroundColor: "#2563eb" }}></div>
-                        <h3 style={{ fontSize: "16px", margin: 0, color: "#0f172a" }}>{t("Recent Activity")}</h3>
-                    </div>
-                    <div className="ra-footer" style={{ padding: "12px 0", borderTop: "1px solid #f1f5f9", display: "flex", justifyContent: "center" }}>
-                    <button className="ra-view-all" onClick={() => setIsModalOpen(true)} style={{ color: "#2563eb", background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: "6px", fontSize: "14px", fontWeight: "600" }}>
-                        {t("View All")} <Icons.ArrowRight size={14} />
-                    </button>
-                </div>
-                </div>
+  const renderCardBody = () => {
+    if (isLoading) return <Loader />;
+    if (!activities.length) return <div className="ra-empty">{t("ES_COMMON_NO_DATA")}</div>;
+    return activities.slice(0, CARD_LIMIT).map((activity) => <ActivityItem key={activity.id} activity={activity} t={t} onClick={openModal} />);
+  };
 
-                <div className="compact-list" style={{ padding: 0 }}>
-                    {/* Shows only the first 3 items on the card */}
-                    {activities.slice(0, 3).map((activity) => {
-                        const IconComponent = activity.Icon;
-                        return (
-                            <div key={activity.id} className="ra-compact-item" style={{ cursor: "pointer" }} onClick={() => setIsModalOpen(true)}>
-                                <div className="ra-icon-circle" style={{ backgroundColor: activity.bgHex, color: activity.iconHex }}>
-                                    <IconComponent size={16} />
-                                </div>
-                                <div style={{ display: "flex", flexDirection: "column" }}>
-                                    <span style={{ fontSize: "14px", color: "#1e293b", fontWeight: 500 }}>{activity.action}</span>
-                                    <span style={{ fontSize: "12px", color: "#94a3b8", marginTop: "2px" }}>{activity.time}</span>
-                                </div>
-                            </div>
-                        );
-                    })}
-                </div>
+  return (
+    <React.Fragment>
+      <div className="recent-activity-wrapper static-card ra-card">
+        <div className="ra-header ra-card-header">
+          <div className="ra-card-title">
+            <div className="ra-header-square-icon"></div>
+            <h3>{t("Recent Activity")}</h3>
+          </div>
+          {activities.length > CARD_LIMIT && (
+            <button type="button" className="ra-view-all" onClick={openModal}>
+              {t("View All")} <Icons.ArrowRight size={14} />
+            </button>
+          )}
+        </div>
+        <div className="compact-list">{renderCardBody()}</div>
+      </div>
 
-                {/* View All Footer */}
-                
+      {isModalOpen && (
+        <div className="ra-modal-overlay" onClick={closeModal}>
+          <div className="ra-modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="ra-modal-header">
+              <h3>{t("All Recent Activity")}</h3>
+              <button type="button" className="ra-modal-close" aria-label={t("Close")} onClick={closeModal}>
+                <Icons.XCircle size={24} />
+              </button>
             </div>
-
-            {/* Modal for Complete Data */}
-            {isModalOpen && (
-                <div className="ra-modal-overlay" onClick={() => setIsModalOpen(false)}>
-                    <div className="ra-modal-content" onClick={(e) => e.stopPropagation()}>
-                        <div className="ra-modal-header">
-                            <h3>{t("All Recent Activity")}</h3>
-                            <button className="ra-modal-close" onClick={() => setIsModalOpen(false)}>
-                                <Icons.XCircle size={24} />
-                            </button>
-                        </div>
-                        <div className="custom-modal-body" style={{ padding: 0 }}>
-                            {/* Shows all items inside the modal */}
-                            {activities.map((activity) => {
-                                const IconComponent = activity.Icon;
-                                return (
-                                    <div key={activity.id} className="ra-compact-item" style={{ padding: "16px" }}>
-                                        <div className="ra-icon-circle" style={{ backgroundColor: activity.bgHex, color: activity.iconHex }}>
-                                            <IconComponent size={18} />
-                                        </div>
-                                        <div style={{ display: "flex", flexDirection: "column" }}>
-                                            <span style={{ fontSize: "14px", color: "#1e293b", fontWeight: 500 }}>{activity.action}</span>
-                                            <span style={{ fontSize: "12px", color: "#94a3b8", marginTop: "4px" }}>{activity.time}</span>
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    </div>
-                </div>
-            )}
-        </React.Fragment>
-    );
+            <div className="custom-modal-body ra-modal-list">
+              {activities.map((activity) => (
+                <ActivityItem key={activity.id} activity={activity} t={t} />
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </React.Fragment>
+  );
 };
 
 export default RecentActivity;

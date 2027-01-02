@@ -1125,7 +1125,85 @@
   flex-shrink: 0;
 }
 
+.ra-compact-item-link {
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background-color: #f0f4ff;
+  }
+}
+
+.ra-icon-new {
+  background-color: #eff6ff;
+  color: #2563eb;
+}
+
+.ra-icon-done {
+  background-color: #dcfce7;
+  color: #16a34a;
+}
+
+.ra-icon-moved {
+  background-color: #f3e8ff;
+  color: #9333ea;
+}
+
+.ra-icon-rejected {
+  background-color: #fee2e2;
+  color: #dc2626;
+}
+
+.ra-compact-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ra-compact-title {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #1e293b;
+  overflow-wrap: anywhere;
+}
+
+.ra-compact-time {
+  margin-top: 2px;
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.ra-empty {
+  padding: 24px 16px;
+  text-align: center;
+  color: #64748b;
+}
+
+.recent-activity-wrapper.ra-card {
+  padding: 16px 0 0;
+}
+
+.ra-card-header {
+  padding: 0 16px 12px;
+}
+
+.ra-card-header .ra-card-title {
+  display: flex;
+  align-items: center;
+
+  h3 {
+    margin: 0;
+    font-size: 1rem;
+    color: #0f172a;
+  }
+}
+
+.ra-modal-content .ra-modal-list {
+  padding: 0;
+}
+
 .ra-header-square-icon {
+  background-color: #2563eb;
   width: 14px;
   height: 14px;
   border-radius: 4px;

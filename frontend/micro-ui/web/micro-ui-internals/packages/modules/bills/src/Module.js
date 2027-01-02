@@ -15,7 +15,7 @@ import SearchCitizenFilter from "./components/citizen/SearchCitizenFilter";
 import CitizenInbox from "./components/citizen/inbox";
 import CitizenMobileInbox from "./components/citizen/CitizenMobileInbox";
 import CitizenApp from "./pages/citizen";
-import { CitizenHomeCard, CollectionIcon } from "@djb25/digit-ui-react-components";
+import { CitizenHomeCard, CollectionIcon, Loader } from "@djb25/digit-ui-react-components";
 import CancelBills from "./components/CancelBill";
 import GroupBills from "./components/GroupBill";
 
@@ -28,6 +28,10 @@ export const BillsModule = ({ stateCode, userType, tenants }) => {
   const { path, url } = Digit.Hooks.useModuleBasePath();
 
   Digit.SessionStorage.set("BILLS_TENANTS", tenants);
+
+  if (isLoading) {
+    return <Loader />;
+  }
 
   if (userType === "employee") {
     return <EmployeeApp path={path} url={url} userType={"employee"} />;
