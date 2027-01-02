@@ -189,63 +189,117 @@
   }
 }
 
+/* On opening: each number pops in and its line draws towards the next one, then a light runs
+   from 1 to 3 and the current step pulses. --step is the place of the step, from 0 */
 .new-connection-step {
+  --step-size: 44px;
+  --enter-delay: calc(0.2s + var(--step) * 0.3s);
+  --light-delay: calc(1.3s + var(--step) * 0.6s);
+
   position: relative;
   padding-right: 24px;
 
-  &:not(:last-child)::before {
+  /* The line to the next step, and the light that runs along it */
+  &:not(:last-child)::before,
+  &:not(:last-child)::after {
     position: absolute;
-    top: 17px;
-    right: 8px;
-    left: 44px;
-    height: 2px;
-    background: rgba(255, 255, 255, 0.28);
+    top: calc(var(--step-size) / 2 - 2px);
+    right: 10px;
+    left: calc(var(--step-size) + 10px);
+    height: 4px;
+    border-radius: 4px;
     content: "";
   }
 
+  &:not(:last-child)::before {
+    background: linear-gradient(#86efac, #86efac) no-repeat 0 0 / 0% 100% rgba(255, 255, 255, 0.24);
+    transform-origin: 0 0;
+    transition: background-size 0.7s var(--motion-ease);
+    animation: new-connection-line 0.45s var(--motion-ease) calc(var(--enter-delay) + 0.15s) backwards;
+  }
+
   &.done:not(:last-child)::before {
-    background: #86efac;
+    background-size: 100% 100%;
+  }
+
+  &:not(:last-child)::after {
+    background: linear-gradient(90deg, transparent, #ffffff 70%, transparent) no-repeat -70% 0 / 40% 100%;
+    animation: new-connection-light 0.65s ease-in-out var(--light-delay) backwards;
   }
 
   @media (max-width: 768px) {
+    --step-size: 40px;
+
     display: flex;
     gap: 14px;
-    padding: 0 0 20px;
+    padding: 0 0 24px;
 
     &:last-child {
       padding-bottom: 8px;
     }
 
-    &:not(:last-child)::before {
-      top: 42px;
+    &:not(:last-child)::before,
+    &:not(:last-child)::after {
+      top: calc(var(--step-size) + 6px);
       right: auto;
       bottom: 6px;
-      left: 17px;
-      width: 2px;
+      left: calc(var(--step-size) / 2 - 2px);
+      width: 4px;
       height: auto;
+    }
+
+    &:not(:last-child):not(.done)::before {
+      background-size: 100% 0%;
+    }
+
+    &:not(:last-child)::before {
+      animation-name: new-connection-line-down;
+    }
+
+    &:not(:last-child)::after {
+      background: linear-gradient(transparent, #ffffff 70%, transparent) no-repeat 0 -70% / 100% 40%;
+      animation-name: new-connection-light-down;
     }
   }
 }
 
 .new-connection-step-number {
+  position: relative;
   display: flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: 36px;
-  height: 36px;
+  width: var(--step-size);
+  height: var(--step-size);
   color: #ffffff;
-  font-size: 0.9375rem;
+  font-size: 1.0625rem;
   font-weight: 700;
-  border: 2px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.12);
+  border: 2px solid rgba(255, 255, 255, 0.5);
   border-radius: 50%;
+  transition: color var(--motion-base) ease, background-color var(--motion-base) ease, border-color var(--motion-base) ease;
+  animation: new-connection-number 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) var(--enter-delay) backwards;
+
+  /* The ring that lights up when the light arrives */
+  &::after {
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    content: "";
+    pointer-events: none;
+    animation: new-connection-ring 0.8s ease-out calc(var(--light-delay) - 0.1s);
+  }
 
   .current & {
     color: #0b2e5b;
     background: #ffffff;
     border-color: #ffffff;
-    box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.2);
+    box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.2), 0 6px 16px rgba(11, 46, 91, 0.35);
+
+    &::after {
+      animation: new-connection-ring 1.2s ease-out 1.2s 3;
+    }
   }
 
   .done & {
@@ -255,11 +309,53 @@
   }
 }
 
+@keyframes new-connection-number {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@keyframes new-connection-line {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes new-connection-line-down {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes new-connection-light {
+  to {
+    background-position: 170% 0;
+  }
+}
+
+@keyframes new-connection-light-down {
+  to {
+    background-position: 0 170%;
+  }
+}
+
+@keyframes new-connection-ring {
+  from {
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.75);
+  }
+
+  to {
+    box-shadow: 0 0 0 16px rgba(255, 255, 255, 0);
+  }
+}
+
 .new-connection-step-title {
   margin-top: 12px;
   color: #ffffff;
   font-size: 0.9375rem;
   font-weight: 700;
+  animation: motion-rise 0.45s var(--motion-ease) calc(var(--enter-delay) + 0.1s) backwards;
 
   @media (max-width: 768px) {
     margin-top: 0;
@@ -271,6 +367,7 @@
   color: #dbe8f7;
   font-size: 0.8125rem;
   line-height: 1.5;
+  animation: motion-rise 0.45s var(--motion-ease) calc(var(--enter-delay) + 0.18s) backwards;
 }
 
 .new-connection-digilocker {

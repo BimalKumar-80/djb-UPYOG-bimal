@@ -715,6 +715,7 @@ const WSInfoPage = () => {
               <li
                 key={code}
                 className={`new-connection-step ${index === currentStep ? "current" : ""} ${index < currentStep ? "done" : ""}`}
+                style={{ "--step": index }}
                 aria-current={index === currentStep ? "step" : undefined}
               >
                 <span className="new-connection-step-number">{index < currentStep ? "✓" : index + 1}</span>
