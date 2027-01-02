@@ -18,7 +18,7 @@ const NotificationsAndWhatsNew = ({ variant, parentRoute }) => {
   } = Digit.Hooks.useNotificationCount({
     tenantId,
     config: {
-      enabled: !!Digit.UserService?.getUser()?.access_token,
+      enabled: !!window.keycloak?.authenticated,
     },
   });
 

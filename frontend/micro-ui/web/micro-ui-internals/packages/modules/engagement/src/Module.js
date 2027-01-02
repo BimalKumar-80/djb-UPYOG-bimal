@@ -215,9 +215,7 @@ const EmployeeApp = ({ path, url, userType, tenants }) => {
 
 const EngagementModule = ({ stateCode, userType, tenants }) => {
   const moduleCode = "Engagement";
-  const location = useLocation();
-  const path = location.pathname;
-  const url = location.pathname;
+  const { path, url } = Digit.Hooks.useModuleBasePath();
   const language = Digit.StoreData.getCurrentLanguage();
   const { isLoading, data: store } = Digit.Services.useStore({ stateCode, moduleCode, language });
 
@@ -268,6 +266,8 @@ const EngagementLinks = ({ matchPath, userType }) => {
 
 const componentsToRegister = {
   EngagementModule,
+  /* The tenant settings write the module code in capitals */
+  ENGAGEMENTModule: EngagementModule,
   EngagementCard,
   EngagementDocSelectULB,
   EngagementULBDropdown,

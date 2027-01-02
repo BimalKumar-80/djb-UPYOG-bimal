@@ -1,24 +1,15 @@
 import { Clock, Header, Loader, MapMarker, OnGroundEventCard } from "@djb25/digit-ui-react-components";
 import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { useLocation, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 
 const EventDetails = () => {
   const { t } = useTranslation();
-  const location = useLocation();
-  const navigate = Digit.Hooks.useCustomNavigate();
   const { id: EventId } = useParams();
 
   const tenantId = Digit.ULBService.getCitizenCurrentTenant();
 
   const { data: EventsData, isLoading: EventsDataLoading } = Digit.Hooks.useEvents({ tenantId, variant: "events" });
-
-  if (!Digit.UserService?.getUser()?.access_token) {
-    localStorage.clear();
-    sessionStorage.clear();
-    navigate("/digit-ui/citizen/login", { state: { from: location.pathname + location.search }, replace: true });
-    return null;
-  }
 
   function onGroundEventCardPropsForEventDetails(DataParamsInEvent) {
     const { eventCategory, name, onGroundEventDate, onGroundEventMonth, onGroundEventTimeRange } = DataParamsInEvent;
