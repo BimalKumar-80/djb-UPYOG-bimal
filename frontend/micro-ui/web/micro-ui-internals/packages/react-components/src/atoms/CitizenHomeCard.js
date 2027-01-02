@@ -1,68 +1,45 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { ArrowForward } from "./svgindex";
 
-const CitizenHomeCard = ({ header, links = [], Icon, Info, isInfo = false, styles }) => {
-  const DashboardIcon = () => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8">
-      <rect x="3" y="3" width="7" height="7" rx="2" />
-      <rect x="14" y="3" width="7" height="7" rx="2" />
-      <rect x="14" y="14" width="7" height="7" rx="2" />
-      <rect x="3" y="14" width="7" height="7" rx="2" />
-    </svg>
-  );
-  return (
-    <div className="CitizenHomeCard" style={styles || {}}>
-      <div className="cardGlow"></div>
+// These modules are served outside this application, so they need a full page load
+const EXTERNAL_MODULES = ["BIRTH", "DEATH", "FIRENOC"];
 
-      <div className="header">
-        <div className="titleWrapper">
-          <p className="subTitle">Citizen Services</p>
+const CitizenHomeCard = ({ header, links = [], Info, isInfo = false, styles }) => (
+  <div className="CitizenHomeCard" style={styles || {}}>
+    <h2 className="CitizenHomeCard__title">{header}</h2>
 
-          <h2>{header}</h2>
-        </div>
+    <div className="links">
+      {links.map(({ link, state, i18nKey, description, Icon, parentModule }, i) => {
+        const content = (
+          <React.Fragment>
+            {Icon && <span className="citizen-service-card__icon">{Icon}</span>}
+            <span className="citizen-service-card__content">
+              <span className="citizen-service-card__label">{i18nKey}</span>
+              {description && <span className="citizen-service-card__description">{description}</span>}
+            </span>
+            <ArrowForward className="citizen-service-card__arrow" />
+          </React.Fragment>
+        );
 
-        <div className="iconWrapper">
-          <DashboardIcon />
-        </div>
-      </div>
-
-      <div className="links">
-        {links.map((e, i) => (
-          <div key={i} className="linksWrapper">
-            {e?.parentModule?.toUpperCase() === "BIRTH" ||
-            e?.parentModule?.toUpperCase() === "DEATH" ||
-            e?.parentModule?.toUpperCase() === "FIRENOC" ? (
-              <a href={e.link}>
-                <span className="linkText">{e.i18nKey}</span>
-
-                <span className="arrow">→</span>
-              </a>
-            ) : (
-              <Link to={{ pathname: e.link, state: e.state }}>
-                <span className="linkText">{e.i18nKey}</span>
-
-                <span className="arrow">→</span>
-              </Link>
-            )}
-          </div>
-        ))}
-      </div>
-
-      {isInfo ? (
-        <div className="bottomInfo">
-          <div>
-            <p className="quickText">Quick Access</p>
-
-            <p className="quickSubText">All citizen modules available</p>
-          </div>
-
-          <div className="statusDot"></div>
-
-          <Info />
-        </div>
-      ) : null}
+        return EXTERNAL_MODULES.includes(parentModule?.toUpperCase()) ? (
+          <a key={i} className="citizen-service-card" href={link}>
+            {content}
+          </a>
+        ) : (
+          <Link key={i} className="citizen-service-card" to={link} state={state}>
+            {content}
+          </Link>
+        );
+      })}
     </div>
-  );
-};
+
+    {isInfo && Info ? (
+      <div className="bottomInfo">
+        <Info />
+      </div>
+    ) : null}
+  </div>
+);
 
 export default CitizenHomeCard;

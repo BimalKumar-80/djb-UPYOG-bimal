@@ -1,6 +1,17 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { Loader, CitizenHomeCard, WSICon } from "@djb25/digit-ui-react-components";
+import {
+  Loader,
+  CitizenHomeCard,
+  WSICon,
+  BillsIcon,
+  RupeeSymbol,
+  DropIcon,
+  DocumentIcon,
+  PropertyHouse,
+  EditIcon,
+  Close,
+} from "@djb25/digit-ui-react-components";
 import CitizenApp from "./pages/citizen";
 import EmployeeApp from "./pages/employee";
 
@@ -143,14 +154,20 @@ export const WSLinks = ({ matchPath, userType }) => {
     {
       link: `${matchPath}/my-bills`,
       i18nKey: t("ACTION_TEST_WNS_MY_BILLS"),
+      description: t("WS_HOME_MY_BILLS_DESC", "See and pay your water bills"),
+      Icon: <BillsIcon />,
     },
     {
       link: `${matchPath}/my-payments`,
       i18nKey: t("ACTION_TEST_MY_PAYMENTS"),
+      description: t("WS_HOME_MY_PAYMENTS_DESC", "See your payments and receipts"),
+      Icon: <RupeeSymbol />,
     },
     {
       link: `${matchPath}/info`,
       i18nKey: t("ACTION_TEST_APPLY_NEW_CONNECTION"),
+      description: t("WS_HOME_INFO_DESC", "Apply for water or sewer service"),
+      Icon: <DropIcon />,
     },
     // {
     //   link: `${matchPath}/search`,
@@ -159,18 +176,26 @@ export const WSLinks = ({ matchPath, userType }) => {
     {
       link: `${matchPath}/my-applications`,
       i18nKey: t("ACTION_TEXT_WS_MY_APPLICATION"),
+      description: t("WS_HOME_MY_APPLICATIONS_DESC", "Track the applications you made"),
+      Icon: <DocumentIcon />,
     },
     {
       link: `${matchPath}/my-connections`,
       i18nKey: t("ACTION_TEXT_WS_MY_CONNECTION"),
+      description: t("WS_HOME_MY_CONNECTIONS_DESC", "See your connections and their details"),
+      Icon: <PropertyHouse />,
     },
     {
       link: `${matchPath}/mutation-application`,
       i18nKey: t("WS_APPLY_MUTATION"),
+      description: t("WS_HOME_MUTATION_APPLICATION_DESC", "Change the name on a connection"),
+      Icon: <EditIcon />,
     },
     {
       link: `${matchPath}/disconnect-application`,
-      i18nKey: t("WS_DISCONNECTION"),
+      i18nKey: t("WS_DISCONNECTION", "Apply for Disconnection"),
+      description: t("WS_HOME_DISCONNECT_APPLICATION_DESC", "Close a connection you no longer need"),
+      Icon: <Close />,
     },
     // {
     //   link: `${matchPath}/restore-application/k-number`,

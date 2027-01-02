@@ -12,9 +12,9 @@ const useDynamicData = ({ moduleCode, tenantId, filters, t }) => {
     const { isLoading, error, data, isSuccess } = useQuery({ queryKey: ['TL_OPEN_SEARCH', tenantId, filters], queryFn: async () => await TLService.TLOpensearch({ tenantId, filters }),
       select: (data) => {
         const tlData = {
-          dynamicDataOne: data?.applicationsIssued === 0 || data?.applicationsIssued === null ? null : data?.applicationsIssued + " " + t("APPLICATION_ISSUED_IN_LAST_12_MONTHS"),
-          dynamicDataTwo: data?.applicationsRenewed === 0 || data?.applicationsRenewed === null ? null : data?.applicationsRenewed + " " + t("APPLICATION_RENEWED_IN_LAST_12_MONTHS"),
-          staticData: data?.applicationValidity === 0 || data?.applicationValidity === null ? null : data?.applicationValidity + " " + (data?.applicationValidity === 1 ? t("COMMON_YEAR") : t("COMMON_YEARS"))
+          dynamicDataOne: data?.applicationsIssued === 0 || data?.applicationsIssued == null ? null : data?.applicationsIssued + " " + t("APPLICATION_ISSUED_IN_LAST_12_MONTHS"),
+          dynamicDataTwo: data?.applicationsRenewed === 0 || data?.applicationsRenewed == null ? null : data?.applicationsRenewed + " " + t("APPLICATION_RENEWED_IN_LAST_12_MONTHS"),
+          staticData: data?.applicationValidity === 0 || data?.applicationValidity == null ? null : data?.applicationValidity + " " + (data?.applicationValidity === 1 ? t("COMMON_YEAR") : t("COMMON_YEARS"))
         };
         return tlData;
       } });
@@ -25,9 +25,9 @@ const useDynamicData = ({ moduleCode, tenantId, filters, t }) => {
     const { isLoading, error, data, isSuccess } = useQuery({ queryKey: ['MCOLLECT_OPEN_SEARCH', tenantId, filters], queryFn: async () => await MCollectService.MCollectOpenSearch({ tenantId, filters }),
       select: (data) => {
         const mCollectData = {
-          dynamicDataOne: data?.countOfServices === 0 || data?.countOfServices === null ? null : data?.countOfServices + " " + t("SERVICE_CATEGORIES_OF_CHALLANS_PROCESSED_IN") + " " + t(tenantId),
-          dynamicDataTwo: data?.totalAmountCollected === 0 || data?.totalAmountCollected === null ? null : `₹ ${data?.totalAmountCollected}` + " " + t("COLLECTED_IN_FORM_OF_CHALLANS_IN_LAST_12_MONTHS"),
-          staticData: data?.challanValidity === 0 || data?.challanValidity === null ? null : data?.challanValidity + " " + (data?.challanValidity === 1 ? t("COMMON_DAY") : t("COMMON_DAYS"))
+          dynamicDataOne: data?.countOfServices === 0 || data?.countOfServices == null ? null : data?.countOfServices + " " + t("SERVICE_CATEGORIES_OF_CHALLANS_PROCESSED_IN") + " " + t(Digit.Utils.locale.getTransformedLocale(`TENANT_TENANTS_${tenantId}`)),
+          dynamicDataTwo: data?.totalAmountCollected === 0 || data?.totalAmountCollected == null ? null : `₹ ${data?.totalAmountCollected}` + " " + t("COLLECTED_IN_FORM_OF_CHALLANS_IN_LAST_12_MONTHS"),
+          staticData: data?.challanValidity === 0 || data?.challanValidity == null ? null : data?.challanValidity + " " + (data?.challanValidity === 1 ? t("COMMON_DAY") : t("COMMON_DAYS"))
         };
         return mCollectData;
       } });
@@ -38,9 +38,9 @@ const useDynamicData = ({ moduleCode, tenantId, filters, t }) => {
     const { isLoading, error, data, isSuccess } = useQuery({ queryKey: ['PGR_OPEN_SEARCH', tenantId, filters], queryFn: async () => await PGRService.PGROpensearch({ tenantId, filters }),
       select: (data) => {
         const pgrData = {
-          dynamicDataOne: data?.complaintsResolved === 0 || data?.complaintsResolved === null ? null : data?.complaintsResolved + " " + t("COMPLAINTS_RESOLVED_IN_LAST_30_DAYS"),
-          dynamicDataTwo: data?.averageResolutionTime === 0 || data?.averageResolutionTime === null ? null : data?.averageResolutionTime + " " + (data?.averageResolutionTime === 1 ? t("COMMON_DAY") : t("COMMON_DAYS")) + " " + t("IS_AVG_COMPLAINT_RESOLUTION_TIME"),
-          staticData: data?.complaintTypes === 0 || data?.complaintTypes === null ? null : data?.complaintTypes
+          dynamicDataOne: data?.complaintsResolved === 0 || data?.complaintsResolved == null ? null : data?.complaintsResolved + " " + t("COMPLAINTS_RESOLVED_IN_LAST_30_DAYS"),
+          dynamicDataTwo: data?.averageResolutionTime === 0 || data?.averageResolutionTime == null ? null : data?.averageResolutionTime + " " + (data?.averageResolutionTime === 1 ? t("COMMON_DAY") : t("COMMON_DAYS")) + " " + t("IS_AVG_COMPLAINT_RESOLUTION_TIME"),
+          staticData: data?.complaintTypes === 0 || data?.complaintTypes == null ? null : data?.complaintTypes
         };
         return pgrData;
       } });
@@ -59,7 +59,7 @@ const useDynamicData = ({ moduleCode, tenantId, filters, t }) => {
     const { isLoading: isPTPropLoading, error: ptPropError, data: ptPropData, isSuccess: ptPropSuccess } = useQuery({ queryKey: ['PT_OPEN_SEARCH_REG_PROP', tenantId, filter1], queryFn: async () => await PTService.PTOpenSearch({ tenantId, filters: filter1 }),
       select: (data) => {
         const ptDataOne = {
-          dynamicDataOne: data?.count === 0 || data?.count === null ? null : data?.count + " " + t("PROPERTIES_REGISTERED_IN_LAST_12_MONTHS")
+          dynamicDataOne: data?.count === 0 || data?.count == null ? null : data?.count + " " + t("PROPERTIES_REGISTERED_IN_LAST_12_MONTHS")
         };
         return ptDataOne;
       } });
@@ -67,7 +67,7 @@ const useDynamicData = ({ moduleCode, tenantId, filters, t }) => {
     const { isLoading: isPTAppLoading, error: ptAppError, data: ptAppData, isSuccess: ptAppSuccess } = useQuery({ queryKey: ['PT_OPEN_SEARCH_APP_PROCESS', tenantId, filter2], queryFn: async () => await PTService.PTOpenSearch({ tenantId, filters: filter2 }),
       select: (data) => {
         const ptDataTwo = {
-          dynamicDataTwo: data?.count === 0 || data?.count === null ? null : data?.count + " " + t("APPLICATION_PROCESSED_IN_LAST_12_MONTHS")
+          dynamicDataTwo: data?.count === 0 || data?.count == null ? null : data?.count + " " + t("APPLICATION_PROCESSED_IN_LAST_12_MONTHS")
         };
         return ptDataTwo;
       } });
@@ -81,8 +81,8 @@ const useDynamicData = ({ moduleCode, tenantId, filters, t }) => {
       }),
       select: (data) => {
         const wsData = {
-          dynamicDataOne: data?.wstotalCollection === 0 || data?.wstotalCollection === null ? null : `₹ ${data?.wstotalCollection}` + " " + t("PAID_IN_LAST_12_MONTHS_TOWARDS_WS_CHARGES"),
-          dynamicDataTwo: data?.wstotalConnection === 0 || data?.wstotalConnection === null ? null : data?.wstotalConnection + " " + t("ACTIVE_CONNECTIONS_PRESENT_IN") + " " + t(tenantId)
+          dynamicDataOne: data?.wstotalCollection === 0 || data?.wstotalCollection == null ? null : `₹ ${data?.wstotalCollection}` + " " + t("PAID_IN_LAST_12_MONTHS_TOWARDS_WS_CHARGES"),
+          dynamicDataTwo: data?.wstotalConnection === 0 || data?.wstotalConnection == null ? null : data?.wstotalConnection + " " + t("ACTIVE_CONNECTIONS_PRESENT_IN") + " " + t(Digit.Utils.locale.getTransformedLocale(`TENANT_TENANTS_${tenantId}`))
         };
         return wsData;
       } });
@@ -96,8 +96,8 @@ const useDynamicData = ({ moduleCode, tenantId, filters, t }) => {
       }),
       select: (data) => {
         const obpsData = {
-          dynamicDataOne: data?.bpaTotalPermitsIssued === 0 || data?.bpaTotalPermitsIssued === null ? null : ` ${data?.bpaTotalPermitsIssued}` + " " + t("PERMITS_ISSUED_IN_LAST_12_MONTHS"),
-          dynamicDataTwo: data?.bpaTotalPlansScrutinized === 0 || data?.bpaTotalPlansScrutinized === null ? null : data?.bpaTotalPlansScrutinized + " " + t("BUILING_PLANS_SCRUTINISED_IN_LAST_12_MONTHS")
+          dynamicDataOne: data?.bpaTotalPermitsIssued === 0 || data?.bpaTotalPermitsIssued == null ? null : ` ${data?.bpaTotalPermitsIssued}` + " " + t("PERMITS_ISSUED_IN_LAST_12_MONTHS"),
+          dynamicDataTwo: data?.bpaTotalPlansScrutinized === 0 || data?.bpaTotalPlansScrutinized == null ? null : data?.bpaTotalPlansScrutinized + " " + t("BUILING_PLANS_SCRUTINISED_IN_LAST_12_MONTHS")
         };
         return obpsData;
       } });

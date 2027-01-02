@@ -455,102 +455,221 @@
 }
 
 .moduleLinkHomePage {
+  position: relative;
   flex: 1;
   min-width: 0;
-  position: relative;
-  overflow-y: scroll;
   height: 100%;
+  overflow-y: auto;
 
   img {
-    height: 33vw;
-    min-height: 220px;
-    filter: brightness(0.65) contrast(1.1);
-    @apply w-full object-cover rounded-b-2xl;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
-    transition: filter 0.3s ease;
+    display: block;
+    width: 100%;
+    height: 168px;
+    object-fit: cover;
+    border-radius: 16px;
+  }
+
+  .moduleBanner {
+    position: relative;
+    margin: 16px 16px 0;
+    border-radius: 16px;
+    overflow: hidden;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(11, 46, 91, 0.94) 0%, rgba(31, 95, 168, 0.72) 50%, rgba(31, 95, 168, 0.1) 100%);
+    }
   }
 
   .moduleTitle {
-    position: absolute !important;
-    bottom: 35px !important;
-    left: 50% !important;
-    transform: translateX(-50%) !important;
-    z-index: 2 !important;
-    text-align: center !important;
-    width: max-content !important;
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: 24px;
+    z-index: 2;
 
     h1,
     h4 {
-      margin: 0 !important;
-      color: #fff !important;
-      font-weight: 800 !important;
-      letter-spacing: 0.5px !important;
-      text-shadow: 0 4px 12px rgba(0, 0, 0, 0.4) !important;
-    }
-
-    h1 {
-      @apply text-heading-xl;
-      font-size: 2.375rem !important;
-    }
-
-    h4 {
-      font-size: 1.125rem !important;
-      font-weight: 700 !important;
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #ffffff;
     }
   }
 
   .moduleLinkHomePageBackButton {
-    border: none;
     position: absolute;
-    top: 35px !important;
-    left: 16px !important;
-    background: #ffffff !important;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15) !important;
-    border-radius: 50%;
-    width: 45px;
-    height: 45px;
-    display: flex;
-    justify-content: center;
+    top: 20px;
+    left: 24px;
+    z-index: 2;
+    display: inline-flex;
     align-items: center;
-    transition: background 0.2s ease, transform 0.2s ease;
+    gap: 4px;
+    height: 36px;
+    margin: 0;
+    padding: 0 16px 0 10px;
+    border: none;
+    border-radius: 18px;
+    background: #ffffff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #0b2e5b;
+    transition: background-color 0.2s ease;
 
     &:hover {
-      background: #f1f5f9 !important;
-      transform: scale(1.05);
+      background: #e0edfb;
+    }
+
+    p {
+      margin: 0;
+      font-size: inherit;
+      color: inherit;
     }
 
     svg {
-      fill: #f37a20 !important;
+      width: 16px;
+      fill: #1f5fa8;
+    }
+  }
+
+  @media (max-width: 768px) {
+    img {
+      height: 136px;
     }
 
-    /* remove ml-md inside so it centers */
+    .moduleTitle {
+      bottom: 16px;
+
+      h1,
+      h4 {
+        font-size: 1.375rem;
+      }
+    }
   }
 }
 
 .moduleLinkHomePageModuleLinks {
-  @apply mt-lg px-md pb-md;
-
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 16px;
+  width: 100%;
+  padding: 16px;
 
-  @media (max-width: 780px) {
-    grid-template-columns: 1fr;
-    gap: 10px;
+  > :only-child {
+    grid-column: 1 / -1;
   }
 
-  .CitizenHomeCard {
-    background: rgba(255, 255, 255, 0.72) !important;
+  @media (max-width: 960px) {
+    grid-template-columns: 1fr;
+  }
+}
 
-    backdrop-filter: blur(24px);
+/* Helpline, service centre and notes under the menu */
+.module-help {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 0 16px 24px;
 
-    border: 1px solid rgba(255, 255, 255, 0.9);
+  .module-help-card {
+    max-width: none;
+    margin: 0;
+    padding: 20px 24px;
+    border: 1px solid var(--surface-border);
+    border-radius: 16px;
+    box-shadow: var(--surface-shadow);
+  }
 
-    box-shadow: 0 12px 40px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  .module-help-notes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    grid-column: 1 / -1;
+    gap: 12px;
 
-    .header {
-      display: flex !important;
+    /* No note to show */
+    &:not(:has(.dynamicDataCard, .staticDataCard)) {
+      display: none;
     }
+
+    > div:empty {
+      display: none;
+    }
+  }
+
+  .static-home-Card {
+    align-items: center;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-bottom: 8px;
+
+    svg {
+      display: block;
+    }
+
+    svg path:not([fill="none"]) {
+      fill: #1f5fa8;
+    }
+  }
+
+  a {
+    font-weight: 600;
+    color: #1f5fa8;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .call-center-card-text {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+  }
+
+  .service-center-details-text {
+    width: auto;
+  }
+
+  .dynamicDataCard,
+  .staticDataCard {
+    max-height: none;
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: #eff6ff;
+  }
+
+  .dynamicData,
+  .staticData {
+    align-items: center;
+    gap: 12px;
+    padding: 0;
+
+    > span {
+      margin: 0;
+      padding: 0 !important;
+    }
+
+    > span:first-child {
+      flex-shrink: 0;
+    }
+  }
+
+  .static-data-content-first {
+    margin-top: 0 !important;
+  }
+
+  .static-data-content-second:empty {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    padding-bottom: 88px;
   }
 }
 
@@ -582,29 +701,8 @@
       }
     }
   }
-
-  .moduleLinkHomePage {
-    img {
-      height: 20vw;
-      border-radius: 0 0 24px 24px;
-      /* Smoother curve on desktop */
-    }
-
-    .moduleTitle {
-      bottom: 50px !important;
-    }
-
-    .moduleLinkHomePageBackButton {
-      top: 35px !important;
-      left: 16px !important;
-    }
-  }
-
-  .moduleLinkHomePageModuleLinks {
-    width: 100%;
-    padding: 0 2rem 2rem;
-  }
 }
+
 .whats-new-empty {
   padding: 12px 0;
   color: #64748b;

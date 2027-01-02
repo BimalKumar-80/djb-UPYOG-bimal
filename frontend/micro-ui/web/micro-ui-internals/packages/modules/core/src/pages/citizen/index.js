@@ -46,6 +46,12 @@ const sidebarHiddenFor = [
   "/digit-ui/citizen/register/otp",
   "/digit-ui/citizen/verificationsearch-home", // route for verificationsearch component
 ];
+// Used when a module has no MODULE_<code> text
+const MODULE_TITLE_KEYS = {
+  WT: "WT_MODULE_NAME",
+  FSM: "ES_TITLE_FAECAL_SLUDGE_MGMT",
+};
+
 const getTenants = (codes, tenants) => {
   return tenants.filter((tenant) => codes.map((item) => item.code).includes(tenant.code));
 };
@@ -222,6 +228,7 @@ const Home = ({
       Digit.ComponentRegistryService.getComponent(`${code.charAt(0).toUpperCase() + code.slice(1).toLowerCase()}Links`) ||
       (code.toUpperCase() === "BILLS" ? BillsLinks : () => <React.Fragment />);
     let mdmsDataObj = isLinkDataFetched ? processLinkData(linkData, code, t) : undefined;
+    const moduleTitle = t([`MODULE_${code.toUpperCase()}`, MODULE_TITLE_KEYS[code.toUpperCase()]].filter(Boolean));
 
     //if (mdmsDataObj?.header === "ACTION_TEST_WS") {
     mdmsDataObj?.links &&
@@ -239,11 +246,11 @@ const Home = ({
             <div className="app-wrapper emtb-page-push">
               <AppContainer>
                 <div className="moduleLinkHomePage">
-                  <div style={{ position: "relative" }}>
-                    <img src={stateInfo?.bannerUrl} alt="noimagefound" />
+                  <div className="moduleBanner">
+                    <img src={stateInfo?.bannerUrl} alt="" />
                     <BackButton className="moduleLinkHomePageBackButton" />
                     <div className="moduleTitle">
-                      {isMobile ? <h4>{t("MODULE_" + code.toUpperCase())}</h4> : <h1>{t("MODULE_" + code.toUpperCase())}</h1>}
+                      {isMobile ? <h4>{moduleTitle}</h4> : <h1>{moduleTitle}</h1>}
                     </div>
                   </div>
                   <div className="moduleLinkHomePageModuleLinks">
