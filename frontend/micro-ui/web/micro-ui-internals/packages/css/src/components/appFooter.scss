@@ -74,11 +74,52 @@
   }
 }
 
-/* No thin line on these pages, so the content may use the whole height */
-.has-page-footer .employee-app-wrapper {
-  height: calc(100vh - 72px);
+/* On a wide screen it is one line across the whole bottom of the window, as on every other page */
+@media (min-width: 781px) {
+  .app-footer--page {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    box-sizing: border-box;
+    width: 100%;
+    height: 30px;
+    margin: 0;
+    padding: 0 24px;
+    font-size: 0.75rem;
 
-  @media (max-width: 780px) {
+    .app-footer__links,
+    .app-footer__credits {
+      flex-wrap: nowrap;
+      gap: 20px;
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    strong {
+      font-size: inherit;
+    }
+  }
+}
+
+/* On a phone it follows the content, so the content may use the whole height */
+@media (max-width: 780px) {
+  /* Rests at the bottom of the screen when the page is short */
+  .app-footer--page {
+    position: sticky;
+    top: 100vh;
+  }
+
+  .has-page-footer .HomePageContainer {
+    height: 100%;
+    padding-bottom: 0;
+  }
+
+  .has-page-footer .employee-app-wrapper {
     height: calc(100vh - 60px);
   }
 }
