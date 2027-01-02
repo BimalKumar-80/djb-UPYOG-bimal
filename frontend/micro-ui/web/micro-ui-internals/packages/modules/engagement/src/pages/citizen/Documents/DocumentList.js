@@ -1,13 +1,14 @@
 import { AppContainer, Card, CardCaption, Header, Loader } from "@djb25/digit-ui-react-components";
 import React, { useState } from "react";
+import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import DocumentCard from "../../../components/Documents/DocumentCard";
 import Searchbar from "../../../components/Documents/Searchbar";
 import { useDebounce } from "../../../hooks/useDebounce";
 
-const DocumentList = ({ match }) => {
+const DocumentList = () => {
   const { t } = useTranslation();
-  const { category, count } = match.params;
+  const { category, count } = useParams();
   const tenantIds = Digit.ULBService.getCitizenCurrentTenant();
   const [pageSize, setPageSize] = useState(20);
   const [pageOffset, setPageOffset] = useState(0);

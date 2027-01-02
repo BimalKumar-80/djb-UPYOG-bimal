@@ -571,7 +571,7 @@ const VendorInbox = (props) => {
 
     mutateVendor(formData, {
       onError: (error, variables) => {
-        setShowToast({ key: "error", action: error });
+        setShowToast({ key: "error", action: error?.message || error });
       },
       onSuccess: (data, variables) => {
         setShowToast({ key: "success", action: "VENDOR" });

@@ -181,7 +181,7 @@ const VendorDetails = () => {
 
     mutate(formData, {
       onError: (error) => {
-        setShowToast({ key: "error", action: error });
+        setShowToast({ key: "error", action: error?.message || error });
       },
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ["DSO_SEARCH"] });
@@ -259,7 +259,7 @@ const VendorDetails = () => {
     }
     mutate(formData, {
       onError: (error, variables) => {
-        setShowToast({ key: "error", action: error });
+        setShowToast({ key: "error", action: error?.message || error });
       },
       onSuccess: (data, variables) => {
         setShowToast({ key: "success", action: type === "ES_FSM_REGISTRY_DETAILS_TYPE_DRIVER" ? "DELETE_DRIVER" : "DELETE_VEHICLE" });
@@ -605,7 +605,7 @@ const VendorDetails = () => {
           {showToast && (
             <Toast
               error={showToast.key === "error" ? true : false}
-              label={t(showToast.key === "success" ? `ES_FSM_REGISTRY_${showToast.action}_SUCCESS` : showToast.action)}
+              label={t(showToast.key === "success" ? `ES_FSM_REGISTRY_${showToast.action}_SUCCESS` : showToast.action, { nsSeparator: false })}
               onClose={closeToast}
             />
           )}

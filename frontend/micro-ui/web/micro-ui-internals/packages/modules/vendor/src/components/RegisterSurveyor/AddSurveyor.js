@@ -315,7 +315,7 @@ const AddSurveyor = ({ parentUrl, heading }) => {
         {showToast && (
           <Toast
             error={showToast.key === "error"}
-            label={t(showToast.key === "success" ? `ES_VENDOR_${showToast.action}_SUCCESS` : showToast.action)}
+            label={t(showToast.key === "success" ? `ES_VENDOR_${showToast.action}_SUCCESS` : showToast.action, { nsSeparator: false })}
             onClose={closeToast}
           />
         )}

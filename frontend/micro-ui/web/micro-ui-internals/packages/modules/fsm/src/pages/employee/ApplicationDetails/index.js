@@ -126,7 +126,7 @@ const ApplicationDetails = (props) => {
   const submitAction = (data) => {
     mutate(data, {
       onError: (error, variables) => {
-        setShowToast({ key: "error", action: error });
+        setShowToast({ key: "error", action: error?.message || error });
         setTimeout(closeToast, 5000);
       },
       onSuccess: (data, variables) => {
@@ -274,7 +274,7 @@ const ApplicationDetails = (props) => {
           {showToast && (
             <Toast
               error={showToast.key === "error" ? true : false}
-              label={t(showToast.key === "success" ? `ES_FSM_${showToast.action}_UPDATE_SUCCESS` : showToast.action)}
+              label={t(showToast.key === "success" ? `ES_FSM_${showToast.action}_UPDATE_SUCCESS` : showToast.action, { nsSeparator: false })}
               onClose={closeToast}
             />
           )}

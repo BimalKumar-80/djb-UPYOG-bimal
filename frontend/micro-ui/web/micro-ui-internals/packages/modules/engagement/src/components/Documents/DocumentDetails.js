@@ -1,6 +1,7 @@
 import { Header, ActionBar, SubmitBar, ExternalLinkIcon, Menu, GenericFileIcon, LinkButton } from "@djb25/digit-ui-react-components";
 import React, { useState } from "react";
 
+import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { openDocumentLink, openUploadedDocument } from "../../utils";
 import Confirmation from "../Modal/Confirmation";
@@ -11,11 +12,12 @@ const getUlbName = (tenantId) => {
   ulbName = `${ulbName[0]?.toUpperCase()}${ulbName?.slice(1)} `;
   return ulbName;
 };
-const DocumentDetails = ({ location, match, history }) => {
+const DocumentDetails = () => {
+  const location = useLocation();
   const navigate = Digit.Hooks.useCustomNavigate();
   let isMobile = window.Digit.Utils.browser.isMobile();
   const { t } = useTranslation();
-  const { details } = location?.state;
+  const { details } = location.state || {};
   const [displayMenu, setDisplayMenu] = React.useState(false);
   const [showModal, setShowModal] = useState(false);
 

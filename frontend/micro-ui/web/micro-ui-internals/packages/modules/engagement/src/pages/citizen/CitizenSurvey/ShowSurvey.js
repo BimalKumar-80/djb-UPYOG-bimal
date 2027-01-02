@@ -1,11 +1,12 @@
 import { Loader } from "@djb25/digit-ui-react-components";
 import React, { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import CitizenSurveyForm from "../../../components/Surveys/CitizenSurveyForm";
 import CitizenSurveyDisplayForm from "../../../components/Surveys/CitizenSurveyDisplayForm";
 
-const ShowSurvey = ({ location }) => {
-  const surveyData = location?.state;
+const ShowSurvey = () => {
+  const { state: surveyData } = useLocation();
   const questions = surveyData?.questions;
   const tenantIds = Digit.ULBService.getCitizenCurrentTenant();
   const user = Digit.UserService.getUser();
@@ -15,7 +16,7 @@ const ShowSurvey = ({ location }) => {
     tenantId: tenantIds,
     ids: [],
     serviceDefIds: [],
-    referenceIds: [surveyData.code],
+    referenceIds: [surveyData?.code],
     accountId: user?.info?.uuid || "dda30b0a-ae2d-4f87-8b52-d1fc73ed7643",
   };
   const { data: selecedSurveyData, isLoading } = Digit.Hooks.survey.useSelectedSurveySearch({ ServiceCriteria }, {});

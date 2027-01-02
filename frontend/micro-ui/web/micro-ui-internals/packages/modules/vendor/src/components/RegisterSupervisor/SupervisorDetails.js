@@ -141,7 +141,7 @@ const SupervisorDetails = (props) => {
 
     mutateSupervisor(formData, {
       onError: (error) => {
-        setShowToast({ key: "error", action: error });
+        setShowToast({ key: "error", action: error?.message || error });
       },
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ["SUPERVISOR_SEARCH"] });

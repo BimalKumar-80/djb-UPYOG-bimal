@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Card, Banner, CardText, SubmitBar, Loader, LinkButton, Toast, ActionBar, Menu } from "@djb25/digit-ui-react-components";
-import { Link, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import getPDFData from "../getPDFData";
@@ -31,10 +31,12 @@ const DisplayText = (action, isSuccess, isEmployee, t, data) => {
 const BannerPicker = (props) => {
   const firstFsm = props.data?.fsm?.[0];
   const actionMessage = props?.action ? props.action : firstFsm?.applicationStatus;
-  let labelMessage = GetLabel(firstFsm?.applicationStatus || props.action, props.isSuccess, props.isEmployee, props.t);
+  const labelAction = firstFsm?.applicationStatus || props.action || "CREATE";
+  const errorLabelCode = `${props.isEmployee ? "E" : "C"}S_FSM_RESPONSE_${labelAction}_LABEL_ERROR`;
+  let labelMessage = props.isSuccess ? GetLabel(labelAction, true, props.isEmployee, props.t) : props.t(errorLabelCode, " ");
 
   if (props.errorInfo && props.errorInfo !== null && props.errorInfo !== "" && typeof props.errorInfo === "string" && props.action !== "SCHEDULE") {
-    labelMessage = props.errorInfo;
+    labelMessage = props.t(props.errorInfo);
   }
   return (
     <Banner
@@ -58,7 +60,7 @@ const Response = (props) => {
   const isCitizen = Digit.UserService.hasAccess("CITIZEN") || window.location.pathname.includes("citizen") || false;
   const tenantId = Digit.ULBService.getCurrentTenantId();
   const stateId = Digit.ULBService.getStateId();
-  const { state } = props.location || {};
+  const { state } = useLocation();
   const effectiveTenantId = state?.fsm?.tenantId || state?.applicationData?.tenantId || tenantId;
   const parentRoute = props.parentRoute || (isCitizen ? "/digit-ui/citizen/fsm" : "/digit-ui/employee/fsm");
   const isEmployee = parentRoute.includes("employee");

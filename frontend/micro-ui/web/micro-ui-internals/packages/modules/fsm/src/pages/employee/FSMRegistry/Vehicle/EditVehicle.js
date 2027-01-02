@@ -212,7 +212,7 @@ const EditVehicle = ({ parentUrl, parentRoute, heading }) => {
 
     mutate(formData, {
       onError: (error, variables) => {
-        setShowToast({ key: "error", action: error });
+        setShowToast({ key: "error", action: error?.message || error });
         setTimeout(closeToast, 5000);
       },
       onSuccess: (data, variables) => {
@@ -257,7 +257,7 @@ const EditVehicle = ({ parentUrl, parentRoute, heading }) => {
       {showToast && (
         <Toast
           error={showToast.key === "error" ? true : false}
-          label={t(showToast.key === "success" ? `ES_FSM_REGISTRY_${showToast.action}_SUCCESS` : showToast.action)}
+          label={t(showToast.key === "success" ? `ES_FSM_REGISTRY_${showToast.action}_SUCCESS` : showToast.action, { nsSeparator: false })}
           onClose={closeToast}
         />
       )}

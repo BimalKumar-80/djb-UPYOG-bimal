@@ -153,7 +153,7 @@ const VehicleDetails = (props) => {
 
     mutateVendor(formData, {
       onError: (error) => {
-        setShowToast({ key: "error", action: error });
+        setShowToast({ key: "error", action: error?.message || error });
         setTimeout(closeToast, 5000);
       },
 
@@ -193,7 +193,7 @@ const VehicleDetails = (props) => {
 
     mutateVendor(formData, {
       onError: (error) => {
-        setShowToast({ key: "error", action: error });
+        setShowToast({ key: "error", action: error?.message || error });
         setTimeout(closeToast, 5000);
       },
 
@@ -233,7 +233,7 @@ const VehicleDetails = (props) => {
 
     mutateVendor(formData, {
       onError: (error) => {
-        setShowToast({ key: "error", action: error });
+        setShowToast({ key: "error", action: error?.message || error });
         setTimeout(closeToast, 5000);
       },
 
@@ -283,7 +283,7 @@ const VehicleDetails = (props) => {
 
     mutate(formData, {
       onError: (error) => {
-        setShowToast({ key: "error", action: error });
+        setShowToast({ key: "error", action: error?.message || error });
         setTimeout(closeToast, 5000);
       },
 
@@ -452,7 +452,7 @@ const VehicleDetails = (props) => {
         {showToast && (
           <Toast
             error={showToast.key === "error"}
-            label={t(showToast.key === "success" ? `ES_FSM_REGISTRY_${showToast.action}_SUCCESS` : showToast.action)}
+            label={t(showToast.key === "success" ? `ES_FSM_REGISTRY_${showToast.action}_SUCCESS` : showToast.action, { nsSeparator: false })}
             onClose={closeToast}
           />
         )}

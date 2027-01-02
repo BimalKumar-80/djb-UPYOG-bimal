@@ -202,7 +202,7 @@ const FSMSelectAddress = ({ t, config, onSelect, userType, formData }) => {
             option={cities}
             select={selectCity}
             optionKey="code"
-            t={t}
+            t={(code) => t(`TENANT_TENANTS_${code?.toUpperCase().replace(".", "_")}`)}
           />
         </LabelFieldPair>
         {!isUrcEnable || isNewVendor || isEditVendor ? (

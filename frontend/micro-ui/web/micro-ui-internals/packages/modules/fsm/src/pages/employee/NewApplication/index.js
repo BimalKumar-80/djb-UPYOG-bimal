@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FormComposer, Loader, VerticalTimeline } from "@djb25/digit-ui-react-components";
+import { CardText, FormComposer, Loader, VerticalTimeline } from "@djb25/digit-ui-react-components";
 import { useNavigate, useLocation } from "react-router-dom";
 
 const isConventionalSpecticTank = (tankDimension) => tankDimension === "lbd";
@@ -138,9 +138,10 @@ export const NewApplication = ({ parentUrl, heading }) => {
     const propertyID = data?.propertyID?.propertyID || data?.cpt?.details?.propertyId || "";
     const noOfTrips = data?.tripData?.noOfTrips;
     const amount = data?.tripData?.amount !== undefined ? data?.tripData?.amount : data?.tripData?.undefined?.amount;
-    const cityCode = data?.address?.city?.code;
-    const city = data?.address?.city?.name;
-    const state = data?.address?.city?.state;
+    const selectedCity = data?.address?.city || Digit.SessionStorage.get("FSM_TENANTS")?.find(({ code }) => code === effectiveTenantId);
+    const cityCode = selectedCity?.code;
+    const city = selectedCity?.name;
+    const state = selectedCity?.state;
     const localityCode = data?.cpt?.details?.address?.locality?.code || data?.address?.locality?.code;
     const localityName = data?.cpt?.details?.address?.locality?.name || data?.address?.locality?.name;
     const gender = data?.applicationData?.applicantGender;
@@ -518,7 +519,8 @@ export const NewApplication = ({ parentUrl, heading }) => {
     .filter((i) => !i.hideInEmployee)
     .map((config) => ({
       ...config,
-      body: config.body.filter((a) => !a.hideInEmployee),
+      // a citizen's own request is always saved as ONLINE, so there is no channel to choose
+      body: config.body.filter((a) => !a.hideInEmployee && !(isCitizen && a.key === "channel")),
     }));
 
   const timelineConfig = filteredConfig.map((section, index) => ({
@@ -549,7 +551,10 @@ export const NewApplication = ({ parentUrl, heading }) => {
           onFormValueChange={onFormValueChange}
           noCard={true}
           noBreakLine={true}
-        />
+          childrenAtTheBottom={true}
+        >
+          {!canSubmit && <CardText>{t("ES_FSM_FILL_REQUIRED", "Fill in every field marked * to submit the application.")}</CardText>}
+        </FormComposer>
       </div>
     </div>
   );

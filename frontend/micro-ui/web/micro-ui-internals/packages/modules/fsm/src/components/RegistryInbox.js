@@ -89,7 +89,7 @@ const RegisryInbox = (props) => {
 
     mutateVendor(formData, {
       onError: (error, variables) => {
-        setShowToast({ key: "error", action: error });
+        setShowToast({ key: "error", action: error?.message || error });
         setTimeout(closeToast, 5000);
       },
       onSuccess: (data, variables) => {
@@ -113,7 +113,7 @@ const RegisryInbox = (props) => {
 
     mutateVehicle(formData, {
       onError: (error, variables) => {
-        setShowToast({ key: "error", action: error });
+        setShowToast({ key: "error", action: error?.message || error });
         setTimeout(closeToast, 5000);
       },
       onSuccess: (data, variables) => {
@@ -180,7 +180,7 @@ const RegisryInbox = (props) => {
 
     mutateDriver(formData, {
       onError: (error, variables) => {
-        setShowToast({ key: "error", action: error });
+        setShowToast({ key: "error", action: error?.message || error });
         setTimeout(closeToast, 5000);
       },
       onSuccess: (data, variables) => {
@@ -223,7 +223,7 @@ const RegisryInbox = (props) => {
 
     mutateVendor(formData, {
       onError: (error, variables) => {
-        setShowToast({ key: "error", action: error });
+        setShowToast({ key: "error", action: error?.message || error });
         setTimeout(closeToast, 5000);
       },
       onSuccess: (data, variables) => {
@@ -264,7 +264,7 @@ const RegisryInbox = (props) => {
 
     mutateVendor(formData, {
       onError: (error, variables) => {
-        setShowToast({ key: "error", action: error });
+        setShowToast({ key: "error", action: error?.message || error });
         setTimeout(closeToast, 5000);
       },
       onSuccess: (data, variables) => {

@@ -163,7 +163,7 @@ const SurveyorDetails = (props) => {
       onError: (error) => {
         setShowToast({
           key: "error",
-          action: error,
+          action: error?.message || error,
         });
       },
 

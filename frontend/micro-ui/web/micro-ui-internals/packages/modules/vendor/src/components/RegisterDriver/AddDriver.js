@@ -124,7 +124,7 @@ const AddDriver = () => {
 
     mutate(formData, {
       onError: (error) => {
-        setShowToast({ key: "error", action: error });
+        setShowToast({ key: "error", action: error?.message || error });
         setTimeout(closeToast, 5000);
       },
 
@@ -152,7 +152,7 @@ const AddDriver = () => {
 
           mutateVendor(updatedVendor, {
             onError: (error) => {
-              setShowToast({ key: "error", action: error });
+              setShowToast({ key: "error", action: error?.message || error });
             },
 
             onSuccess: () => {
@@ -217,7 +217,7 @@ const AddDriver = () => {
         {showToast && (
           <Toast
             error={showToast.key === "error"}
-            label={t(showToast.key === "success" ? `ES_FSM_${showToast.action}_SUCCESS` : showToast.action)}
+            label={t(showToast.key === "success" ? `ES_FSM_${showToast.action}_SUCCESS` : showToast.action, { nsSeparator: false })}
             onClose={closeToast}
           />
         )}

@@ -801,7 +801,7 @@ const FstpOperatorDetails = () => {
         {showToast && (
           <Toast
             error={showToast.key === "error" ? true : false}
-            label={t(showToast.key === "success" ? showToast.action : showToast.action)}
+            label={t(showToast.key === "success" ? showToast.action : showToast.action, { nsSeparator: false })}
             onClose={closeToast}
           />
         )}
