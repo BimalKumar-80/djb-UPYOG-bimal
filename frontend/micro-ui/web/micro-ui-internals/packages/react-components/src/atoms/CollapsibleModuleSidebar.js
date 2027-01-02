@@ -1,6 +1,7 @@
 import React, { Fragment, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import ReactDOM from "react-dom";
+import ModuleLinkIcon from "./ModuleLinkIcon";
 
 const getLinkLabelText = (linkItem) => String(linkItem?.label || "");
 const shouldRenderLinkCount = (count) => count !== undefined && count !== null && count !== "";
@@ -42,7 +43,7 @@ const CollapsibleModuleSidebar = ({ links = [], moduleName = "Dashboard", Icon }
                 <div className="nav-icon-wrapper" style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "36px", height: "36px", flexShrink: 0, transition: "transform 0.2s" }}>
                     {linkItem.icon ? linkItem.icon : (
                         <span className="fallback-initial" style={{ width: "100%", height: "100%", borderRadius: "8px", display: "flex", alignItems: "center", justifyContent: "center", padding: 0, fontSize: "14px", fontWeight: "600", color: isActive ? "#ffffff" : "#475569", backgroundColor: isActive ? "#1a67a3" : "#f1f5f9", boxShadow: isActive ? "0 4px 10px rgba(26,103,163,0.3)" : "none" }}>
-                            {initials}
+                            <ModuleLinkIcon link={linkItem.link} fallback={initials} />
                         </span>
                     )}
                 </div>

@@ -27,6 +27,7 @@ import {
 import ExpandedViewContext from "./ExpandedViewContext";
 import ModuleLinksView from "./ModuleLinksView";
 import CollapsibleModuleSidebar from "./CollapsibleModuleSidebar";
+import ModuleLinkIcon from "./ModuleLinkIcon";
 import { useTranslation } from "react-i18next";
 
 const getNewButtonText = (moduleName, kpis, links) => {
@@ -95,7 +96,7 @@ const MobileModuleTabBar = ({ links = [], moduleName = "" }) => {
         ref={isActive ? activeRef : null}
       >
         <span className="emtb-tab__icon">
-          {linkItem.icon ? linkItem.icon : <span className="emtb-tab__initials">{initials}</span>}
+          {linkItem.icon ? linkItem.icon : <span className="emtb-tab__initials"><ModuleLinkIcon link={linkItem.link} fallback={initials} /></span>}
         </span>
 
         <span className="emtb-tab__content">

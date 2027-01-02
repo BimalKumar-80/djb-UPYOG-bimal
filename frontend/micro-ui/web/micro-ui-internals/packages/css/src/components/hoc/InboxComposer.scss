@@ -165,6 +165,17 @@
   }
 }
 
+/* Search form placed straight in the inbox, without the .search-container card around it */
+.inbox-container form.search-complaint-container {
+  @apply bg-white p-md;
+  border: 1px solid #e5edf6;
+  border-radius: 12px;
+
+  .formcomposer-section-button {
+    margin-top: 16px;
+  }
+}
+
 /* Ensure the table content area can shrink in flexbox */
 .inbox-container > .employee-form-content,
 .inbox-container > div:last-child {
