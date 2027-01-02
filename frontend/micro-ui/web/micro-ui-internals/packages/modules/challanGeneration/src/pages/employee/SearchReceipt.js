@@ -221,7 +221,7 @@ const SearchReceipt = () => {
           <form onSubmit={handleSubmit(onSubmit)}>
             {/* Receipt Number */}
             <label>Receipt No</label>
-            <TextInput name="receiptNumbers" inputRef={register()} />
+            <TextInput name="receiptNumbers" {...Digit.Utils.formField(register, "receiptNumbers")} />
 
             {/* Service Type (Mandatory Dropdown) */}
             <Controller
@@ -232,10 +232,10 @@ const SearchReceipt = () => {
             />
 
             {/* Consumer Code */}
-            <TextInput name="consumerCodes" inputRef={register()} />
+            <TextInput name="consumerCodes" {...Digit.Utils.formField(register, "consumerCodes")} />
 
             {/* Mobile Number */}
-            <TextInput name="mobileNumber" inputRef={register()} />
+            <TextInput name="mobileNumber" {...Digit.Utils.formField(register, "mobileNumber")} />
 
             {/* Submit Button */}
             <SubmitBar label="Search" submit="submit" />

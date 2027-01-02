@@ -28,7 +28,7 @@ import DisconnectTimeline from "../components/DisconnectTimeline";
 import { stringReplaceAll, createPayloadOfWSDisconnection, updatePayloadOfWSDisconnection } from "../utils";
 import { addDays, addMonths, format } from "date-fns";
 
-const INVALID_REQUESTED_PERIOD_MESSAGE = "Requested period must be between 1 and 24 months.";
+const INVALID_REQUESTED_PERIOD_MESSAGE = "WS_DISCONNECTION_PERIOD_INVALID";
 
 const parseFormDate = (date) => {
   if (typeof date !== "string") return null;
@@ -50,16 +50,16 @@ const parseFormDate = (date) => {
 
 const DISCONNECTION_REASONS = {
   Permanent: [
-    { code: "PROPERTY_DEMOLITION_RECONSTRUCTION", i18nKey: "Property Demolition/Reconstruction" },
-    { code: "PERMANENT_RELOCATION_FROM_DELHI", i18nKey: "Permanent Relocation from Delhi" },
-    { code: "SHIFTING_TO_ALTERNATE_BORING_SOURCE", i18nKey: "Shifting to alternate boring source" },
-    { code: "PROPERTY_CLOSED_VACANT_LONG_TERM", i18nKey: "Property Closed/Vacant long term" },
+    { code: "PROPERTY_DEMOLITION_RECONSTRUCTION", i18nKey: "WS_DISCONNECTION_REASON_PROPERTY_DEMOLITION_RECONSTRUCTION" },
+    { code: "PERMANENT_RELOCATION_FROM_DELHI", i18nKey: "WS_DISCONNECTION_REASON_PERMANENT_RELOCATION_FROM_DELHI" },
+    { code: "SHIFTING_TO_ALTERNATE_BORING_SOURCE", i18nKey: "WS_DISCONNECTION_REASON_SHIFTING_TO_ALTERNATE_BORING_SOURCE" },
+    { code: "PROPERTY_CLOSED_VACANT_LONG_TERM", i18nKey: "WS_DISCONNECTION_REASON_PROPERTY_CLOSED_VACANT_LONG_TERM" },
   ],
   Temporary: [
-    { code: "TEMPORARY_RELOCATION_TRAVELLING_ABROAD", i18nKey: "Temporary relocation/Travelling abroad" },
-    { code: "MINOR_PROPERTY_RENOVATION_BUILDING_MAINTENANCE", i18nKey: "Minor property renovation/building maintenance" },
-    { code: "TEMPORARY_SHIFT_TO_ALTERNATIVE_WATER_SOURCE", i18nKey: "Temporary shift to alternative water source" },
-    { code: "PROPERTY_DEMOLITION_RECONSTRUCTION", i18nKey: "Property Demolition/Reconstruction" },
+    { code: "TEMPORARY_RELOCATION_TRAVELLING_ABROAD", i18nKey: "WS_DISCONNECTION_REASON_TEMPORARY_RELOCATION_TRAVELLING_ABROAD" },
+    { code: "MINOR_PROPERTY_RENOVATION_BUILDING_MAINTENANCE", i18nKey: "WS_DISCONNECTION_REASON_MINOR_PROPERTY_RENOVATION_BUILDING_MAINTENANCE" },
+    { code: "TEMPORARY_SHIFT_TO_ALTERNATIVE_WATER_SOURCE", i18nKey: "WS_DISCONNECTION_REASON_TEMPORARY_SHIFT_TO_ALTERNATIVE_WATER_SOURCE" },
+    { code: "PROPERTY_DEMOLITION_RECONSTRUCTION", i18nKey: "WS_DISCONNECTION_REASON_PROPERTY_DEMOLITION_RECONSTRUCTION" },
   ],
 };
 
@@ -298,17 +298,15 @@ const WSDisconnectionForm = ({ t, config, onSelect, userType }) => {
         <div className="employee-form-section-wrapper">
           {/* {userType === "citizen" && <DisconnectTimeline currentStep={1} />} */}
           <FormStep
-            config={config}
+            config={{ ...config, texts: { ...config?.texts, header: isReSubmit ? "RESUBMIT_DISCONNECTION_FORM" : "WS_APPLICATION_FORM" } }}
             onSelect={handleSubmit}
             onSkip={onSkip}
             t={t}
-            title={isReSubmit ? t("RESUBMIT_DISCONNECTION_FORM") : t("WS_APPLICATION_FORM")}
           >
-            {/* <CardHeader>{isReSubmit ? t("RESUBMIT_DISCONNECTION_FORM") : t("WS_APPLICATION_FORM")}</CardHeader> */}
             <StatusTable>
               <Row
-                key={t("PDF_STATIC_LABEL_CONSUMER_NUMBER_LABEL")}
-                label={`${t("PDF_STATIC_LABEL_CONSUMER_NUMBER_LABEL")}`}
+                key="connectionNo"
+                label={t("WS_DISCONNECTION_K_NUMBER", "K Number")}
                 text={applicationData?.connectionNo}
                 className="border-none"
               />
@@ -334,7 +332,7 @@ const WSDisconnectionForm = ({ t, config, onSelect, userType }) => {
             {disconnectionData.type?.value?.code === "Temporary" ? (
               <LabelFieldPair>
                 <div style={{ width: "100%" }}>
-                  <CardLabel className="card-label-smaller">REQUESTED PERIOD (IN MONTHS)</CardLabel>
+                  <CardLabel className="card-label-smaller" style={{ width: "100%" }}>{t("WS_DISCONNECTION_PERIOD", "Requested period (in months)")}</CardLabel>
                   <div style={{ display: "flex", alignItems: "center", gap: "10px", marginTop: "8px" }}>
                     <TextInput
                       type="number"
@@ -351,26 +349,9 @@ const WSDisconnectionForm = ({ t, config, onSelect, userType }) => {
                         });
                       }}
                     />
-                    <span style={{ fontWeight: 600, color: "#4f6380" }}>Months</span>
+                    <span style={{ fontWeight: 600, color: "#4f6380" }}>{t("WS_DISCONNECTION_MONTHS", "months")}</span>
                   </div>
-                  <div
-                    style={{
-                      marginTop: "12px",
-                      padding: "16px",
-                      border: "1px solid #f5c542",
-                      borderRadius: "16px",
-                      background: "#fffaf0",
-                      color: "#572b00",
-                      lineHeight: 1.5,
-                    }}
-                  >
-                    <strong>⚠️ DJB Regulatory Warning Alert:</strong>
-                    <div style={{ marginTop: "4px" }}>
-                      In case water connections remain disconnected beyond <strong>2 years (24 months)</strong>, the service line will be{" "}
-                      <strong>permanently disconnected</strong> from the main distribution lines, and re-opening will require standard new connection
-                      sanction fees.
-                    </div>
-                  </div>
+                  <CitizenInfoLabel info={t("WS_DISCONNECTION_LIMIT_HEADER", "Please note")} text={t("WS_DISCONNECTION_LIMIT_TEXT", "If the connection stays disconnected for more than 24 months, it is closed permanently. Opening it again then needs a new connection, with its fees.")} />
                 </div>
               </LabelFieldPair>
             ) : (
@@ -530,12 +511,12 @@ const WSDisconnectionForm = ({ t, config, onSelect, userType }) => {
           <div style={sectionStyle}>
             <div style={headerFlexStyle}>
               <div style={numberBadgeStyle}>3</div>
-              <CardSectionHeader style={{ margin: 0 }}>REQUESTED PERIOD (IN MONTHS)</CardSectionHeader>
+              <CardSectionHeader style={{ margin: 0 }}>{t("WS_DISCONNECTION_PERIOD", "Requested period (in months)")}</CardSectionHeader>
             </div>
             <div style={{ paddingLeft: isMobileForm ? "0" : "42px" }}>
               <div style={fieldStyle}>
                 <div style={{ width: "100%" }}>
-                  <h4 style={labelStyle}>REQUESTED PERIOD (IN MONTHS)</h4>
+                  <h4 style={labelStyle}>{t("WS_DISCONNECTION_PERIOD", "Requested period (in months)")}</h4>
                   <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                     <TextInput
                       type="number"
@@ -552,26 +533,9 @@ const WSDisconnectionForm = ({ t, config, onSelect, userType }) => {
                         });
                       }}
                     />
-                    <span style={{ fontWeight: 600, color: "#4f6380" }}>Months</span>
+                    <span style={{ fontWeight: 600, color: "#4f6380" }}>{t("WS_DISCONNECTION_MONTHS", "months")}</span>
                   </div>
-                  <div
-                    style={{
-                      marginTop: "12px",
-                      padding: "16px",
-                      border: "1px solid #f5c542",
-                      borderRadius: "16px",
-                      background: "#fffaf0",
-                      color: "#572b00",
-                      lineHeight: 1.5,
-                    }}
-                  >
-                    <strong>⚠️ DJB Regulatory Warning Alert:</strong>
-                    <div style={{ marginTop: "4px" }}>
-                      In case water connections remain disconnected beyond <strong>2 years (24 months)</strong>, the service line will be{" "}
-                      <strong>permanently disconnected</strong> from the main distribution lines, and re-opening will require standard new connection
-                      sanction fees.
-                    </div>
-                  </div>
+                  <CitizenInfoLabel info={t("WS_DISCONNECTION_LIMIT_HEADER", "Please note")} text={t("WS_DISCONNECTION_LIMIT_TEXT", "If the connection stays disconnected for more than 24 months, it is closed permanently. Opening it again then needs a new connection, with its fees.")} />
                 </div>
               </div>
             </div>

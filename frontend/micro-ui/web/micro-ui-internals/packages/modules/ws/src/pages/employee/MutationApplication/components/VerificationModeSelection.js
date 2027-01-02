@@ -4,6 +4,7 @@ import { Card, TextInput, Toast, Loader } from "@djb25/digit-ui-react-components
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import * as func from "../../../../utils";
+import { getOtpErrorText, sendConsumerOtp } from "../../../../utils";
 
 const VerificationModeSelection = ({
   t: propT,
@@ -190,19 +191,7 @@ const VerificationModeSelection = ({
     }
 
     try {
-      const stateCode = Digit.ULBService.getStateId() || "dl";
-      const userType = Digit.UserService.getType() ? Digit.UserService.getType().toUpperCase() : "CITIZEN";
-      await Digit.UserService.sendOtp(
-        {
-          otp: {
-            mobileNumber: existingMobileNumber,
-            tenantId: stateCode,
-            type: "register",
-            userType: userType,
-          },
-        },
-        stateCode,
-      );
+      await sendConsumerOtp(existingMobileNumber);
 
       if (!silent) {
         setIsSendingExistingOtp(false);
@@ -224,7 +213,7 @@ const VerificationModeSelection = ({
         setIsSendingExistingOtp(false);
         setShowToast({
           key: "error",
-          message: err?.response?.data?.Errors?.[0]?.message || err?.message || t("WS_MUTATION_EXISTING_OTP_SEND_FAILED", "We could not send the OTP to the existing consumer. Please try again."),
+          message: getOtpErrorText(err, t("WS_MUTATION_EXISTING_OTP_SEND_FAILED", "We could not send the OTP to the existing consumer. Please try again.")),
         });
       }
     }
@@ -244,19 +233,7 @@ const VerificationModeSelection = ({
     setOtpErrorNew("");
 
     try {
-      const stateCode = Digit.ULBService.getStateId() || "dl";
-      const userType = Digit.UserService.getType() ? Digit.UserService.getType().toUpperCase() : "CITIZEN";
-      await Digit.UserService.sendOtp(
-        {
-          otp: {
-            mobileNumber: newOwnerMobileNumber,
-            tenantId: stateCode,
-            type: "register",
-            userType: userType,
-          },
-        },
-        stateCode,
-      );
+      await sendConsumerOtp(newOwnerMobileNumber);
 
       setIsSendingNewOtp(false);
       setNewOtpSent(true);
@@ -269,7 +246,7 @@ const VerificationModeSelection = ({
       setIsSendingNewOtp(false);
       setShowToast({
         key: "error",
-        message: err?.response?.data?.Errors?.[0]?.message || err?.message || t("WS_MUTATION_NEW_OTP_SEND_FAILED", "We could not send the OTP to the new consumer. Please try again."),
+        message: getOtpErrorText(err, t("WS_MUTATION_NEW_OTP_SEND_FAILED", "We could not send the OTP to the new consumer. Please try again.")),
       });
     }
   };

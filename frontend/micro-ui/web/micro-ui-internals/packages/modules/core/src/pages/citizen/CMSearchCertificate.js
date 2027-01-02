@@ -75,10 +75,10 @@ const VSearchCertificate = () => {
   }, [token]);
 
   useEffect(() => {
-    register("offset", 0);
-    register("limit", 10);
-    register("sortBy", "commencementDate");
-    register("sortOrder", "DESC");
+    register("offset");
+    register("limit");
+    register("sortBy");
+    register("sortOrder");
   }, [register, setValue, today]);
 
   let applicationData;

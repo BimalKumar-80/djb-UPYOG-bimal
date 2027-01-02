@@ -1,8 +1,11 @@
 import React, { useRef, useState } from "react";
-import { Card, CardText, TextInput, Toast } from "@djb25/digit-ui-react-components";
+import { Card, CardHeader, CardLabel, CardText, SubmitBar, TextInput, Toast } from "@djb25/digit-ui-react-components";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { getOtpErrorText, sendConsumerOtp } from "../utils";
 
-const WSDisconnectionKNumber = ({ userType, flow = "disconnection" }) => {
+const WSDisconnectionKNumber = ({ flow = "disconnection" }) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const stored = Digit.SessionStorage.get("WS_DISCONNECTION");
@@ -18,7 +21,6 @@ const WSDisconnectionKNumber = ({ userType, flow = "disconnection" }) => {
   const searchInProgress = useRef(false);
 
   const isReconnection = flow === "reconnection";
-  const isMobileView = window.innerWidth < 768;
 
   const handleProceed = async () => {
     if (searchInProgress.current) return;
@@ -28,7 +30,7 @@ const WSDisconnectionKNumber = ({ userType, flow = "disconnection" }) => {
     const trimmed = connectionNumber.trim();
     if (!trimmed) {
       searchInProgress.current = false;
-      setShowToast({ key: "warning", message: "Please enter K Number / Connection ID" });
+      setShowToast({ key: "warning", message: t("WS_DISCONNECTION_ENTER_K_NUMBER", "Please enter the K Number") });
       return;
     }
 
@@ -73,7 +75,7 @@ const WSDisconnectionKNumber = ({ userType, flow = "disconnection" }) => {
         setIsLoading(false);
         setShowToast({
           key: "error",
-          message: isReconnection ? "Disconnected connection not found for the given K Number" : "Active connection not found for the given K Number",
+          message: isReconnection ? t("WS_RECONNECTION_NOT_FOUND", "No disconnected connection was found with this K Number") : t("WS_DISCONNECTION_NOT_FOUND", "No active connection was found with this K Number"),
         });
         return;
       }
@@ -92,21 +94,11 @@ const WSDisconnectionKNumber = ({ userType, flow = "disconnection" }) => {
 
       if (!fetchedMobileNumber || fetchedMobileNumber.length !== 10) {
         setIsLoading(false);
-        setShowToast({ key: "error", message: "No valid registered mobile number found for this connection" });
+        setShowToast({ key: "error", message: t("WS_DISCONNECTION_NO_MOBILE", "This connection has no valid mobile number. Please contact your Zonal Revenue Office.") });
         return;
       }
 
-      const userType = Digit.UserService.getType().toUpperCase();
-      const payload = {
-        otp: {
-          mobileNumber: fetchedMobileNumber,
-          tenantId: "dl",
-          type: "register",
-          userType: Digit.UserService.getType().toUpperCase(),
-        },
-      };
-
-      await Digit.UserService.sendOtp(payload, "dl");
+      await sendConsumerOtp(fetchedMobileNumber);
 
       // Persist connection data for the next step
       const existingData = Digit.SessionStorage.get("WS_DISCONNECTION") || {};
@@ -133,75 +125,40 @@ const WSDisconnectionKNumber = ({ userType, flow = "disconnection" }) => {
       navigate(location.pathname.replace("k-number", "consumer-details"), { state: { connection } });
     } catch (err) {
       setIsLoading(false);
-      setShowToast({ key: "error", message: err?.response?.data?.Errors?.[0]?.message || "Failed to search connection" });
+      setShowToast({ key: "error", message: getOtpErrorText(err, t("WS_DISCONNECTION_SEARCH_FAILED", "We could not search for the connection. Please try again.")) });
     } finally {
       searchInProgress.current = false;
     }
   };
 
   return (
-    <div>
-      <Card style={{ marginBottom: "20px", padding: isMobileView ? "12px" : "24px" }}>
-        {/* Header */}
-        <div style={{ display: "flex", alignItems: "center", marginBottom: "8px", gap: "10px" }}>
-          <div
-            style={{
-              width: "36px",
-              height: "36px",
-              borderRadius: "50%",
-              backgroundColor: "#1f5fa8",
-              color: "#fff",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontWeight: "bold",
-              fontSize: "16px",
-              flexShrink: 0,
-            }}
-          >
-            1
-          </div>
-          <h2 style={{ fontSize: isMobileView ? "16px" : "20px", fontWeight: "700", margin: 0, color: "#0B0C0C" }}>Connection Authentication</h2>
-        </div>
-
-        <CardText style={{ fontSize: isMobileView ? "13px" : "14px", marginBottom: "20px", color: "#6C6C6C" }}>
-          Please enter your K Number to verify and proceed with the {isReconnection ? "reconnection" : "disconnection"} application.
-        </CardText>
-
-        {/* Input Panel */}
-        <div
-          style={{
-            padding: isMobileView ? "14px" : "20px",
-            backgroundColor: "#f9f9f9",
-            borderRadius: "8px",
-            borderLeft: "4px solid #1f5fa8",
-            marginBottom: "8px",
+    <React.Fragment>
+      <Card>
+        <CardHeader>{t("WS_DISCONNECTION_FIND_HEADER", "Find your connection")}</CardHeader>
+        <CardText>{t("WS_DISCONNECTION_FIND_TEXT", "Enter the K Number printed on your water bill. We will send an OTP to the mobile number of the connection.")}</CardText>
+        <form
+          className="otp-step"
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleProceed();
           }}
         >
-          <div style={{ marginBottom: "16px" }}>
-            <div style={{ fontWeight: "600", marginBottom: "8px", fontSize: isMobileView ? "13px" : "14px", color: "#0B0C0C" }}>
-              K Number / Connection ID <span style={{ color: "#d4351c" }}>*</span>
-            </div>
-            <TextInput
-              value={kNumber}
-              disabled={isFromConnectionDetails}
-              onChange={(e) => setKNumber(e.target.value)}
-              placeholder="Enter K Number (e.g. WS/105/2020/0001)"
-              style={{ width: "100%" }}
-            />
-          </div>
-
-          <div style={{ display: "flex", justifyContent: isMobileView ? "stretch" : "flex-end" }}>
-            <button
-              onClick={handleProceed}
-              disabled={isLoading}
-              className="submit-bar fit"
-              style={{ width: isMobileView ? "100%" : "auto" }}
-            >
-              {isLoading ? "Searching..." : "Proceed \u2192"}
-            </button>
-          </div>
-        </div>
+          <CardLabel>
+            {t("WS_DISCONNECTION_K_NUMBER", "K Number")} <span className="astericColor">*</span>
+          </CardLabel>
+          <TextInput
+            name="kNumber"
+            value={kNumber}
+            disabled={isFromConnectionDetails}
+            onChange={(e) => setKNumber(e.target.value)}
+            placeholder={t("WS_DISCONNECTION_K_NUMBER_EXAMPLE", "For example WS/DJB/2026-27/000001")}
+          />
+          <SubmitBar
+            label={isLoading ? t("WS_DISCONNECTION_SEARCHING", "Searching...") : t("WS_DISCONNECTION_PROCEED", "Continue")}
+            submit="submit"
+            disabled={isLoading}
+          />
+        </form>
       </Card>
 
       {showToast && (
@@ -213,7 +170,7 @@ const WSDisconnectionKNumber = ({ userType, flow = "disconnection" }) => {
           isDleteBtn={true}
         />
       )}
-    </div>
+    </React.Fragment>
   );
 };
 

@@ -182,13 +182,13 @@ const BulkBillSearch = ({ tenantId, onSubmit, data, count, resultOk, businessSer
     );
   };
   useEffect(() => {
-    register("offset", 0);
-    register("limit", 10);
-    register("sortBy", "commencementDate");
-    register("searchType", "CONNECTION");
-    register("sortOrder", "DESC");
-    register("locality", "");
-    register("tenantId", "");
+    register("offset");
+    register("limit");
+    register("sortBy");
+    register("searchType");
+    register("sortOrder");
+    register("locality");
+    register("tenantId");
   }, [register]);
 
   const onSort = useCallback((args) => {

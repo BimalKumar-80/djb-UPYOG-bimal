@@ -252,8 +252,7 @@ const ApplicationDetails = (props) => {
                       key={index}
                       label={t("CS_APPLICATION_DETAILS_MAKE_PAYMENT")}
                       onSubmit={() =>
-                        navigate({
-                          pathname: `/digit-ui/citizen/payment/my-bills/FSM.TRIP_CHARGES/${id}/?tenantId=${applicationDetails?.tenantId || tenantId}`,
+                        navigate(`/digit-ui/citizen/payment/my-bills/FSM.TRIP_CHARGES/${id}/?tenantId=${applicationDetails?.tenantId || tenantId}`, {
                           state: { tenantId: applicationDetails?.tenantId || tenantId },
                         })
                       }

@@ -338,7 +338,8 @@ const SearchWaterConnection = ({ tenantId, onSubmit, data, count, resultOk, busi
                   to={{
                     pathname: `/digit-ui/employee/payment/collect/${row.original?.["service"] === "WATER" ? "WS" : "SW"}/${encodeURIComponent(
                       row.original?.["connectionNo"],
-                    )}/${row.original?.["tenantId"]}?tenantId=${row.original?.["tenantId"]}?workflow=WS&ISWSCON`,
+                    )}/${row.original?.["tenantId"]}`,
+                    search: `?tenantId=${row.original?.["tenantId"]}&workflow=WS&ISWSCON`,
                   }}
                 >
                   {t(`${"WS_COMMON_COLLECT_LABEL"}`)}{" "}
@@ -348,7 +349,8 @@ const SearchWaterConnection = ({ tenantId, onSubmit, data, count, resultOk, busi
                   to={{
                     pathname: `/digit-ui/employee/payment/collect/${row.original?.["service"] === "WATER" ? "WS" : "SW"}/${encodeURIComponent(
                       row.original?.["connectionNo"],
-                    )}/${row.original?.["tenantId"]}?tenantId=${row.original?.["tenantId"]}?workflow=SW&ISWSCON`,
+                    )}/${row.original?.["tenantId"]}`,
+                    search: `?tenantId=${row.original?.["tenantId"]}&workflow=SW&ISWSCON`,
                   }}
                 >
                   {t(`${"WS_COMMON_COLLECT_LABEL"}`)}{" "}

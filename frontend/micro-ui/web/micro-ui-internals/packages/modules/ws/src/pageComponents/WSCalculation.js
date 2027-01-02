@@ -95,7 +95,7 @@ const WSCalculation = ({ config, onSelect, formData, formState, setError, clearE
 
   useEffect(() => {
     if (props.register) {
-      props.register({ name: "cpt" });
+      props.register("cpt");
     }
   }, [props.register]);
 

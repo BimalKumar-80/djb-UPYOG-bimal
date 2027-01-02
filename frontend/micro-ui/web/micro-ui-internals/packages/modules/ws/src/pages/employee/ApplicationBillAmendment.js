@@ -543,7 +543,7 @@ const ApplicationBillAmendment = () => {
                             disabled={!ischeckedReduce}
                             type={"number"}
                             name={`${servicev1}_REDUCED_AMOUNT.${node.taxHeadCode}`}
-                            inputRef={register({
+                            {...Digit.Utils.formField(register, `${servicev1}_REDUCED_AMOUNT.${node.taxHeadCode}`, {
                               max: {
                                 value: node.amount,
                                 message: t(`${servicev1}_ERROR_ENTER_LESS_THAN_MAX_VALUE`),
@@ -569,7 +569,7 @@ const ApplicationBillAmendment = () => {
                           type={"number"}
                           name={`${servicev1}_ADDITIONAL_AMOUNT.${node.taxHeadCode}`}
                           //inputRef={register()}
-                          inputRef={register({
+                          {...Digit.Utils.formField(register, `${servicev1}_ADDITIONAL_AMOUNT.${node.taxHeadCode}`, {
                             pattern: {
                               value: /^[+]?[1-9]\d*$/,
                               message: t("CS_INVALID_INPUT"),
@@ -607,12 +607,12 @@ const ApplicationBillAmendment = () => {
 
                     <td style={{ paddingRight: "60px", paddingLeft: "150px" }}>
                       <>
-                        <TextInput disabled={!ischeckedReduce} name={`${servicev1}_REBATE`} inputRef={register()} />
+                        <TextInput disabled={!ischeckedReduce} name={`${servicev1}_REBATE`} {...Digit.Utils.formField(register, `${servicev1}_REBATE`)} />
                       </>
                     </td>
                     <td style={{ paddingRight: "60px" }}>
                       <>
-                        <TextInput disabled={!ischeckedAddition} name={`${servicev1}_PENALTY`} inputRef={register()} />
+                        <TextInput disabled={!ischeckedAddition} name={`${servicev1}_PENALTY`} {...Digit.Utils.formField(register, `${servicev1}_PENALTY`)} />
                       </>
                     </td>
                   </tr>
@@ -660,7 +660,7 @@ const ApplicationBillAmendment = () => {
                 <TextInput
                   style={isMobile && isEmployee ? {} : { width: "640px" }}
                   name="reasonDocumentNumber"
-                  inputRef={register({ required: true })}
+                  {...Digit.Utils.formField(register, "reasonDocumentNumber", { required: true })}
                 />
               </div>
             </LabelFieldPair>

@@ -7,7 +7,6 @@ const BulkBillSearchFields = ({ register, control, reset, tenantId, t, setValue 
   const tenant = Digit.ULBService.getCurrentTenantId();
 
   function selectLocality(value) {
-    console.log("register, control", register, tenant);
     setValue("locality", value);
     setValue("tenantId", tenant);
     setLocality(value);
@@ -17,7 +16,7 @@ const BulkBillSearchFields = ({ register, control, reset, tenantId, t, setValue 
     <>
       <SearchField>
         <label>{t("WS_SEARCH_CONNNECTION_CITY")}</label>
-        <TextInput name="city" disable={true} value={t(tenant)} inputRef={register({})} />
+        <TextInput name="city" disable={true} value={t(Digit.Utils.locale.getTransformedLocale(`TENANT_TENANTS_${tenant}`))} {...Digit.Utils.formField(register, "city")} />
       </SearchField>
       <SearchField>
         <label>{t("WS_SEARCH_LOCALITY_LABEL")}</label>
@@ -25,7 +24,6 @@ const BulkBillSearchFields = ({ register, control, reset, tenantId, t, setValue 
           name="locality"
           defaultValue={null}
           control={control}
-          inputRef={register({})}
           render={({ field: props }) => (
             <Localities
               selectLocality={selectLocality}

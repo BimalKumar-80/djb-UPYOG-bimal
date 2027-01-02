@@ -1646,7 +1646,7 @@ const NewApplication = () => {
                       <div style={{ flex: 1 }}>
                         <TextInput
                           name="applicationSelection.ownerContactNumber"
-                          inputRef={register({
+                          {...Digit.Utils.formField(register, "applicationSelection.ownerContactNumber", {
                             required: isTenantOrRelative ? "Owner Contact Number is required" : false,
                             pattern: { value: MOBILE_PATTERN, message: "Enter a valid 10-digit mobile number." },
                           })}
@@ -1686,7 +1686,7 @@ const NewApplication = () => {
                         <div style={{ flex: 1 }}>
                           <TextInput
                             name="applicationSelection.ownerOtp"
-                            inputRef={register({
+                            {...Digit.Utils.formField(register, "applicationSelection.ownerOtp", {
                               required: isOtpSent ? "OTP is required" : false,
                             })}
                             errorStyle={!!getFieldError("applicationSelection.ownerOtp") || !!otpError}
@@ -1924,7 +1924,7 @@ const NewApplication = () => {
                     <div className="field">
                       <TextInput
                         name="applicationSelection.govtOrganization.organizationName"
-                        inputRef={register({ required: activeType?.code === "ORGANIZATION" ? "Organization/Department Name is required" : false })}
+                        {...Digit.Utils.formField(register, "applicationSelection.govtOrganization.organizationName", { required: activeType?.code === "ORGANIZATION" ? "Organization/Department Name is required" : false })}
                         errorStyle={!!getFieldError("applicationSelection.govtOrganization.organizationName")}
                         placeholder={t("WS_ORGANIZATION_DEPARTMENT_NAME")}
                       />
@@ -1939,7 +1939,7 @@ const NewApplication = () => {
                     <div className="field">
                       <TextInput
                         name="applicationSelection.govtOrganization.natureOfWork"
-                        inputRef={register({ required: activeType?.code === "ORGANIZATION" ? "Nature of Work is required" : false })}
+                        {...Digit.Utils.formField(register, "applicationSelection.govtOrganization.natureOfWork", { required: activeType?.code === "ORGANIZATION" ? "Nature of Work is required" : false })}
                         errorStyle={!!getFieldError("applicationSelection.govtOrganization.natureOfWork")}
                         placeholder={t("WS_NATURE_OF_WORK")}
                       />
@@ -2080,7 +2080,7 @@ const NewApplication = () => {
                 <FieldBlock error={getFieldError("applicant.firstName")} label={t("WS_FIRST_NAME")} required>
                   <TextInput
                     errorStyle={!!getFieldError("applicant.firstName")}
-                    inputRef={register({
+                    {...Digit.Utils.formField(register, "applicant.firstName", {
                       pattern: { value: NAME_PATTERN, message: "Use letters only." },
                       required: "First Name is required.",
                     })}
@@ -2091,7 +2091,7 @@ const NewApplication = () => {
                 <FieldBlock error={getFieldError("applicant.middleName")} label={t("WS_MIDDLE_NAME")}>
                   <TextInput
                     errorStyle={!!getFieldError("applicant.middleName")}
-                    inputRef={register({
+                    {...Digit.Utils.formField(register, "applicant.middleName", {
                       pattern: { value: NAME_PATTERN, message: "Use letters only." },
                     })}
                     name="applicant.middleName"
@@ -2101,7 +2101,7 @@ const NewApplication = () => {
                 <FieldBlock error={getFieldError("applicant.lastName")} label={t("WS_LAST_NAME")} required>
                   <TextInput
                     errorStyle={!!getFieldError("applicant.lastName")}
-                    inputRef={register({
+                    {...Digit.Utils.formField(register, "applicant.lastName", {
                       pattern: { value: NAME_PATTERN, message: "Use letters only." },
                       required: "Last Name is required.",
                     })}
@@ -2132,7 +2132,7 @@ const NewApplication = () => {
                 <FieldBlock error={getFieldError("applicant.ParentorSpouse")} label={t("WS_PARENT_OR_SPOUSE")} required>
                   <TextInput
                     errorStyle={!!getFieldError("applicant.ParentorSpouse")}
-                    inputRef={register({
+                    {...Digit.Utils.formField(register, "applicant.ParentorSpouse", {
                       pattern: { value: NAME_PATTERN, message: "Use letters only." },
                       required: "Parent/ spouse Name is required.",
                     })}
@@ -2143,7 +2143,7 @@ const NewApplication = () => {
                 <FieldBlock error={getFieldError("contact.emailId")} label={t("WS_EMAIL_ID")} required>
                   <TextInput
                     errorStyle={!!getFieldError("contact.emailId")}
-                    inputRef={register({
+                    {...Digit.Utils.formField(register, "contact.emailId", {
                       pattern: { value: EMAIL_PATTERN, message: "Enter a valid email address." },
                       required: "Email ID is required.",
                     })}
@@ -2154,7 +2154,7 @@ const NewApplication = () => {
                 <FieldBlock error={getFieldError("contact.mobileNumber")} label={t("WS_MOBILE_NUMBER")} required>
                   <TextInput
                     errorStyle={!!getFieldError("contact.mobileNumber")}
-                    inputRef={register({
+                    {...Digit.Utils.formField(register, "contact.mobileNumber", {
                       pattern: { value: MOBILE_PATTERN, message: "Enter a valid 10-digit mobile number." },
                       required: "Mobile Number is required.",
                     })}
@@ -2166,7 +2166,7 @@ const NewApplication = () => {
                 <FieldBlock error={getFieldError("contact.whatsAppNumber")} label={t("WS_WHATS_APP_NUMBER")}>
                   <TextInput
                     errorStyle={!!getFieldError("contact.whatsAppNumber")}
-                    inputRef={register({
+                    {...Digit.Utils.formField(register, "contact.whatsAppNumber", {
                       pattern: { value: MOBILE_PATTERN, message: "Enter a valid 10-digit WhatsApp number." },
                     })}
                     maxlength={10}
@@ -2204,17 +2204,16 @@ const NewApplication = () => {
                         errorStyle={!!getFieldError("djbEmployee.employeeId")}
                         maxlength={8}
                         maxLength={8}
-                        inputRef={register({
+                        {...Digit.Utils.formField(register, "djbEmployee.employeeId", {
                           required: isDjbEmployee ? "Employee ID is required." : false,
                           pattern: {
                             value: /^\d{8}$/,
                             message: "Employee ID must be exactly 8 digits (numbers only)",
                           },
+                        }, (e) => {
+                          e.target.value = e.target.value.replace(/\D/g, "").slice(0, 8);
                         })}
                         name="djbEmployee.employeeId"
-                        onChange={(e) => {
-                          e.target.value = e.target.value.replace(/\D/g, "").slice(0, 8);
-                        }}
                       />
                     </FieldBlock>
 
@@ -2226,7 +2225,7 @@ const NewApplication = () => {
                     >
                       <TextArea
                         className={getFieldError("djbEmployee.officeNameAndAddress") ? "employee-card-input-error" : ""}
-                        inputRef={register({
+                        {...Digit.Utils.formField(register, "djbEmployee.officeNameAndAddress", {
                           required: isDjbEmployee ? "Office Name & Address is required." : false,
                         })}
                         name="djbEmployee.officeNameAndAddress"
@@ -2435,37 +2434,37 @@ const NewApplication = () => {
                 </FieldBlock>
 
                 <FieldBlock error={getFieldError("propertyAddress.street")} label={t("WS_STREET")}>
-                  <TextInput errorStyle={!!getFieldError("propertyAddress.street")} inputRef={register()} name="propertyAddress.street" />
+                  <TextInput errorStyle={!!getFieldError("propertyAddress.street")} {...Digit.Utils.formField(register, "propertyAddress.street")} name="propertyAddress.street" />
                 </FieldBlock>
 
                 <FieldBlock error={getFieldError("propertyAddress.houseNo")} label={t("WS_HOUSE_NO")}>
-                  <TextInput errorStyle={!!getFieldError("propertyAddress.houseNo")} inputRef={register()} name="propertyAddress.houseNo" />
+                  <TextInput errorStyle={!!getFieldError("propertyAddress.houseNo")} {...Digit.Utils.formField(register, "propertyAddress.houseNo")} name="propertyAddress.houseNo" />
                 </FieldBlock>
 
                 <FieldBlock error={getFieldError("propertyAddress.Assembly")} label={t("WS_ASSEMBLY")}>
-                  <TextInput errorStyle={!!getFieldError("propertyAddress.Assembly")} inputRef={register()} name="propertyAddress.Assembly" />
+                  <TextInput errorStyle={!!getFieldError("propertyAddress.Assembly")} {...Digit.Utils.formField(register, "propertyAddress.Assembly")} name="propertyAddress.Assembly" />
                 </FieldBlock>
 
                 <FieldBlock error={getFieldError("propertyAddress.block")} label={t("WS_BLOCK")}>
-                  <TextInput errorStyle={!!getFieldError("propertyAddress.block")} inputRef={register()} name="propertyAddress.block" />
+                  <TextInput errorStyle={!!getFieldError("propertyAddress.block")} {...Digit.Utils.formField(register, "propertyAddress.block")} name="propertyAddress.block" />
                 </FieldBlock>
 
                 <FieldBlock error={getFieldError("propertyAddress.zone")} label={t("WS_ZONE")}>
-                  <TextInput errorStyle={!!getFieldError("propertyAddress.zone")} inputRef={register()} name="propertyAddress.zone" />
+                  <TextInput errorStyle={!!getFieldError("propertyAddress.zone")} {...Digit.Utils.formField(register, "propertyAddress.zone")} name="propertyAddress.zone" />
                 </FieldBlock>
                 <FieldBlock error={getFieldError("propertyAddress.landmark")} label={t("WS_LANDMARK")}>
-                  <TextInput errorStyle={!!getFieldError("propertyAddress.landmark")} inputRef={register()} name="propertyAddress.landmark" />
+                  <TextInput errorStyle={!!getFieldError("propertyAddress.landmark")} {...Digit.Utils.formField(register, "propertyAddress.landmark")} name="propertyAddress.landmark" />
                 </FieldBlock>
                 <FieldBlock error={getFieldError("propertyAddress.Latitude")} label={t("WS_LATITUDE")}>
-                  <TextInput errorStyle={!!getFieldError("propertyAddress.Latitude")} inputRef={register()} name="propertyAddress.Latitude" />
+                  <TextInput errorStyle={!!getFieldError("propertyAddress.Latitude")} {...Digit.Utils.formField(register, "propertyAddress.Latitude")} name="propertyAddress.Latitude" />
                 </FieldBlock>
                 <FieldBlock error={getFieldError("propertyAddress.Longitude")} label={t("WS_LONGITUDE")}>
-                  <TextInput errorStyle={!!getFieldError("propertyAddress.Longitude")} inputRef={register()} name="propertyAddress.Longitude" />
+                  <TextInput errorStyle={!!getFieldError("propertyAddress.Longitude")} {...Digit.Utils.formField(register, "propertyAddress.Longitude")} name="propertyAddress.Longitude" />
                 </FieldBlock>
                 <FieldBlock error={getFieldError("propertyAddress.address")} isFullWidth label={t("WS_ADDRESS")}>
                   <TextArea
                     className={getFieldError("propertyAddress.address") ? "employee-card-input-error" : ""}
-                    inputRef={register({
+                    {...Digit.Utils.formField(register, "propertyAddress.address", {
                       required: "Address is required.",
                     })}
                     name="propertyAddress.address"
@@ -2533,7 +2532,7 @@ const NewApplication = () => {
                 <FieldBlock error={getFieldError("useDetails.plotArea")} label={t("WS_PLOT_AREA")} required>
                   <TextInput
                     errorStyle={!!getFieldError("useDetails.plotArea")}
-                    inputRef={register({
+                    {...Digit.Utils.formField(register, "useDetails.plotArea", {
                       pattern: { value: DECIMAL_PATTERN, message: "Enter a valid numeric value." },
                       required: "Plot Area is required.",
                     })}
@@ -2544,7 +2543,7 @@ const NewApplication = () => {
                 <FieldBlock error={getFieldError("useDetails.builtUpArea")} label={t("WS_BUILT_UP_AREA")} required>
                   <TextInput
                     errorStyle={!!getFieldError("useDetails.builtUpArea")}
-                    inputRef={register({
+                    {...Digit.Utils.formField(register, "useDetails.builtUpArea", {
                       pattern: { value: DECIMAL_PATTERN, message: "Enter a valid numeric value." },
                       required: "Built Up Area is required.",
                     })}
@@ -2565,7 +2564,7 @@ const NewApplication = () => {
                   <FieldBlock error={getFieldError("useDetails.NumberofDwellingUnits")} label={t("WS_NUMBER_OF_DWELLING_UNITS")} required>
                     <TextInput
                       errorStyle={!!getFieldError("useDetails.NumberofDwellingUnits")}
-                      inputRef={register({
+                      {...Digit.Utils.formField(register, "useDetails.NumberofDwellingUnits", {
                         pattern: { value: DECIMAL_PATTERN, message: "Enter a valid numeric value." },
                         required: "Number of Dwelling Units is required.",
                       })}
@@ -2576,7 +2575,7 @@ const NewApplication = () => {
                 <FieldBlock error={getFieldError("useDetails.NumberofRooms")} label={t("WS_NUMBER_OF_ROOMS")} required>
                   <TextInput
                     errorStyle={!!getFieldError("useDetails.NumberofRooms")}
-                    inputRef={register({
+                    {...Digit.Utils.formField(register, "useDetails.NumberofRooms", {
                       pattern: { value: DECIMAL_PATTERN, message: "Enter a valid numeric value." },
                       required: "Built Up Area is required.",
                     })}
@@ -2588,7 +2587,7 @@ const NewApplication = () => {
                   <FieldBlock error={getFieldError("useDetails.hospitalBeds")} label={t("WS_NUMBER_OF_BEDS")} required>
                     <TextInput
                       errorStyle={!!getFieldError("useDetails.hospitalBeds")}
-                      inputRef={register({
+                      {...Digit.Utils.formField(register, "useDetails.hospitalBeds", {
                         pattern: { value: NUMBER_PATTERN, message: "Enter a valid whole number." },
                         required: isHospitalProperty ? "No. of Beds is required for Hospital / Nursing Home." : false,
                       })}
@@ -2609,7 +2608,7 @@ const NewApplication = () => {
                 <FieldBlock error={getFieldError("bankDetails.bankName")} label="Name of the Bank" required>
                   <TextInput
                     errorStyle={!!getFieldError("bankDetails.bankName")}
-                    inputRef={register({
+                    {...Digit.Utils.formField(register, "bankDetails.bankName", {
                       required: "Bank Name is required.",
                     })}
                     name="bankDetails.bankName"
@@ -2619,7 +2618,7 @@ const NewApplication = () => {
                 <FieldBlock error={getFieldError("bankDetails.branchName")} label="Name of the Branch" required>
                   <TextInput
                     errorStyle={!!getFieldError("bankDetails.branchName")}
-                    inputRef={register({
+                    {...Digit.Utils.formField(register, "bankDetails.branchName", {
                       required: "Branch Name is required.",
                     })}
                     name="bankDetails.branchName"
@@ -2629,13 +2628,10 @@ const NewApplication = () => {
                 <FieldBlock error={getFieldError("bankDetails.ifscCode")} label="IFSC Code" required>
                   <TextInput
                     errorStyle={!!getFieldError("bankDetails.ifscCode")}
-                    inputRef={register({
+                    {...Digit.Utils.formField(register, "bankDetails.ifscCode", {
                       pattern: { value: IFSC_PATTERN, message: "Enter a valid IFSC code." },
                       required: "IFSC Code is required.",
-                    })}
-                    name="bankDetails.ifscCode"
-                    maxLength={11}
-                    onChange={(event) => {
+                    }, (event) => {
                       const code = event.target.value.toUpperCase();
                       event.target.value = code;
                       if (code.length === 11) {
@@ -2649,22 +2645,23 @@ const NewApplication = () => {
                           })
                           .catch(() => {});
                       }
-                    }}
+                    })}
+                    name="bankDetails.ifscCode"
+                    maxLength={11}
                   />
                 </FieldBlock>
 
                 <FieldBlock error={getFieldError("bankDetails.bankAccountNumber")} label="Bank Account No." required>
                   <TextInput
                     errorStyle={!!getFieldError("bankDetails.bankAccountNumber")}
-                    inputRef={register({
+                    {...Digit.Utils.formField(register, "bankDetails.bankAccountNumber", {
                       pattern: { value: ACCOUNT_PATTERN, message: "Enter a valid bank account number." },
                       required: "Bank Account Number is required.",
+                    }, (e) => {
+                      e.target.value = e.target.value.replace(/\D/g, "").slice(0, 18);
                     })}
                     name="bankDetails.bankAccountNumber"
                     maxLength={18}
-                    onChange={(e) => {
-                      e.target.value = e.target.value.replace(/\D/g, "").slice(0, 18);
-                    }}
                   />
                 </FieldBlock>
               </SectionCard>
@@ -2745,7 +2742,7 @@ const NewApplication = () => {
                 <FieldBlock error={getFieldError("documents.identityProofNumber")} label="Proof of Identity Document *" required>
                   <TextInput
                     name="documents.identityProofNumber"
-                    inputRef={register({ required: "Proof of Identity Document Number is required." })}
+                    {...Digit.Utils.formField(register, "documents.identityProofNumber", { required: "Proof of Identity Document Number is required." })}
                     placeholder="Identity No."
                   />
                 </FieldBlock>
@@ -2793,7 +2790,7 @@ const NewApplication = () => {
                 <FieldBlock error={getFieldError("documents.ownershipDocumentNumber")} label="Proof of Ownership Document *" required>
                   <TextInput
                     name="documents.ownershipDocumentNumber"
-                    inputRef={register({ required: "Proof of Ownership Document Number is required." })}
+                    {...Digit.Utils.formField(register, "documents.ownershipDocumentNumber", { required: "Proof of Ownership Document Number is required." })}
                     placeholder="Ownership No."
                   />
                 </FieldBlock>
@@ -2848,7 +2845,7 @@ const NewApplication = () => {
                   />
                 </FieldBlock>
                 <FieldBlock error={getFieldError("documents.otherDocumentNumber")} label="Other Document">
-                  <TextInput name="documents.otherDocumentNumber" inputRef={register()} placeholder="Other Document No." />
+                  <TextInput name="documents.otherDocumentNumber" {...Digit.Utils.formField(register, "documents.otherDocumentNumber")} placeholder="Other Document No." />
                 </FieldBlock>
 
                 {/* Other Upload Row */}

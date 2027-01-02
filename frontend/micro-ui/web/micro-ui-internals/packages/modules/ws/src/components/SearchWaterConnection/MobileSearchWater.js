@@ -78,7 +78,8 @@ const MobileSearchWater = ({ Controller, register, control, t, reset, previousPa
                 to={{
                   pathname: `/digit-ui/employee/payment/collect/${data?.["service"] == "WATER" ? "WS" : "SW"}/${encodeURIComponent(
                     data?.["connectionNo"],
-                  )}/${data?.["tenantId"]}?tenantId=${data?.["tenantId"]}&ISWSCON`,
+                  )}/${data?.["tenantId"]}`,
+                  search: `?tenantId=${data?.["tenantId"]}&ISWSCON`,
                 }}
               >
                 {t(`${"WS_COMMON_COLLECT_LABEL"}`)}{" "}

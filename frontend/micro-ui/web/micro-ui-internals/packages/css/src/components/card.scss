@@ -1463,3 +1463,20 @@
     border: 0;
   }
 }
+
+/* A short step with one box and one button: K Number, OTP */
+.otp-step {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 420px;
+
+  .text-input {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .submit-bar {
+    margin-top: 8px;
+  }
+}

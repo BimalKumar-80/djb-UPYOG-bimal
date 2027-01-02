@@ -89,7 +89,7 @@ const CheckPage = () => {
         await waterMutation(payload, {
           onError: (error, variables) => {
             setIsEnableLoader(false);
-            setError({ key: "error", message: error?.response?.data?.Errors?.[0].message ? error?.response?.data?.Errors?.[0].message : error });
+            setError({ key: "error", message: error?.response?.data?.Errors?.[0]?.message || "WS_DISCONNECTION_SUBMIT_FAILED" });
             setTimeout(closeToastOfError, 5000);
           },
           onSuccess: async (data, variables) => {
@@ -100,7 +100,7 @@ const CheckPage = () => {
             await waterUpdateMutation(waterConnectionUpdate, {
               onError: (error, variables) => {
                 setIsEnableLoader(false);
-                setError({ key: "error", message: error?.response?.data?.Errors?.[0].message ? error?.response?.data?.Errors?.[0].message : error });
+                setError({ key: "error", message: error?.response?.data?.Errors?.[0]?.message || "WS_DISCONNECTION_SUBMIT_FAILED" });
                 setTimeout(closeToastOfError, 5000);
               },
               onSuccess: (data, variables) => {
@@ -117,7 +117,7 @@ const CheckPage = () => {
         await sewerageMutation(payload, {
           onError: (error, variables) => {
             setIsEnableLoader(false);
-            setError({ key: "error", message: error?.response?.data?.Errors?.[0].message ? error?.response?.data?.Errors?.[0].message : error });
+            setError({ key: "error", message: error?.response?.data?.Errors?.[0]?.message || "WS_DISCONNECTION_SUBMIT_FAILED" });
             setTimeout(closeToastOfError, 5000);
           },
           onSuccess: async (data, variables) => {
@@ -128,7 +128,7 @@ const CheckPage = () => {
             await sewerageUpdateMutation(sewerageConnectionUpdate, {
               onError: (error, variables) => {
                 setIsEnableLoader(false);
-                setError({ key: "error", message: error?.response?.data?.Errors?.[0].message ? error?.response?.data?.Errors?.[0].message : error });
+                setError({ key: "error", message: error?.response?.data?.Errors?.[0]?.message || "WS_DISCONNECTION_SUBMIT_FAILED" });
                 setTimeout(closeToastOfError, 5000);
               },
               onSuccess: (data, variables) => {
@@ -160,10 +160,10 @@ const CheckPage = () => {
               onClick={() => routeTo(`${routeLink}/application-form`)}
             />
             <StatusTable>
-              <Row className="border-none" label={t("WS_DISCONNECTION_CONSUMER_NUMBER")} text={value.connectionNo} />
+              <Row className="border-none" label={t("WS_DISCONNECTION_K_NUMBER", "K Number")} text={value.connectionNo} />
               <Row className="border-none" label={t("WS_DISCONNECTION_TYPE")} text={t(value.WSDisconnectionForm.type.value.i18nKey)} />
               {value.WSDisconnectionForm.type.value.code === "Temporary" ? (
-                <Row className="border-none" label="REQUESTED PERIOD (IN MONTHS)" text={value.WSDisconnectionForm.requestedPeriodMonths} />
+                <Row className="border-none" label={t("WS_DISCONNECTION_PERIOD", "Requested period (in months)")} text={value.WSDisconnectionForm.requestedPeriodMonths} />
               ) : (
                 <Row
                   className="border-none"

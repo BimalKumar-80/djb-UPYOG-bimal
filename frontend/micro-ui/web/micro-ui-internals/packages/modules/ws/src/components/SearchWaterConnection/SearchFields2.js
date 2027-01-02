@@ -21,7 +21,7 @@ const SearchFields = ({ register, control, reset, tenantId, t }) => {
     <>
       <SearchField style={{ width: "100%" }}>
         <label>{t("WS_PROPERTY_ID_LABEL")}</label>
-        <TextInput name="propertyId" inputRef={register({})} />
+        <TextInput name="propertyId" {...Digit.Utils.formField(register, "propertyId")} />
       </SearchField>
 
       <SearchField className="submit">

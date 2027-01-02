@@ -37,12 +37,12 @@ const SearchWaterConnectionIntegrated = ({ tenantId, onSubmit, data, count, resu
   });
 
   useEffect(() => {
-    register("offset", 0);
-    register("limit", 10);
-    register("sortBy", "commencementDate");
-    register("searchType", "CONNECTION");
-    register("sortOrder", "DESC");
-    register("propertyId", "");
+    register("offset");
+    register("limit");
+    register("sortBy");
+    register("searchType");
+    register("sortOrder");
+    register("propertyId");
   }, [register]);
 
   const onSort = useCallback((args) => {
@@ -226,7 +226,8 @@ const SearchWaterConnectionIntegrated = ({ tenantId, onSubmit, data, count, resu
                   to={{
                     pathname: `/digit-ui/employee/payment/collect/${row.original?.["service"] === "WATER" ? "WS" : "SW"}/${encodeURIComponent(
                       row.original?.["connectionNo"],
-                    )}/${row.original?.["tenantId"]}?tenantId=${row.original?.["tenantId"]}?workflow=WS&ISWSCON`,
+                    )}/${row.original?.["tenantId"]}`,
+                    search: `?tenantId=${row.original?.["tenantId"]}&workflow=WS&ISWSCON`,
                   }}
                 >
                   {t(`${"WS_COMMON_COLLECT_LABEL"}`)}{" "}
@@ -236,7 +237,8 @@ const SearchWaterConnectionIntegrated = ({ tenantId, onSubmit, data, count, resu
                   to={{
                     pathname: `/digit-ui/employee/payment/collect/${row.original?.["service"] === "WATER" ? "WS" : "SW"}/${encodeURIComponent(
                       row.original?.["connectionNo"],
-                    )}/${row.original?.["tenantId"]}?tenantId=${row.original?.["tenantId"]}?workflow=SW&ISWSCON`,
+                    )}/${row.original?.["tenantId"]}`,
+                    search: `?tenantId=${row.original?.["tenantId"]}&workflow=SW&ISWSCON`,
                   }}
                 >
                   {t(`${"WS_COMMON_COLLECT_LABEL"}`)}{" "}

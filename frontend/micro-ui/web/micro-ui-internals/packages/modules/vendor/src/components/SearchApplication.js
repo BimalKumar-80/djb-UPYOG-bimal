@@ -39,10 +39,10 @@ const VendorSearchApplication = ({ tenantId, isLoading, t, onSubmit, data, count
     },
   });
   useEffect(() => {
-    register("offset", 0);
-    register("limit", 10);
-    register("sortBy", "commencementDate");
-    register("sortOrder", "DESC");
+    register("offset");
+    register("limit");
+    register("sortBy");
+    register("sortOrder");
     setValue("fromDate", fromDateFormatted);
     setValue("toDate", today);
   }, [register, handleSubmit, setValue, today, fromDateFormatted]);
@@ -163,7 +163,7 @@ const VendorSearchApplication = ({ tenantId, isLoading, t, onSubmit, data, count
             <label>{t("VENDOR_MOBILE_NO")}</label>
             <MobileNumber
               name="mobileNumber"
-              inputRef={register({
+              {...Digit.Utils.formField(register, "mobileNumber", {
                 minLength: {
                   value: 10,
                   message: t("CORE_COMMON_MOBILE_ERROR"),

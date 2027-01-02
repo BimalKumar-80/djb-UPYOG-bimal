@@ -66,14 +66,14 @@ const SearchFields = ({ register, control, reset, tenantId, t, formState }) => {
       return (
         <SearchField>
           <label>{t("ABG_COMMON_TABLE_COL_CONSUMER_ID")}</label>
-          <TextInput name="consumerCode" inputRef={register({})} />
+          <TextInput name="consumerCode" {...Digit.Utils.formField(register, "consumerCode")} />
         </SearchField>
       );
     } else {
       return (
         <SearchField>
           <label>{t("ABG_COMMON_TABLE_COL_PROPERTY_ID")}</label>
-          <TextInput name="consumerCode" inputRef={register({})} />
+          <TextInput name="consumerCode" {...Digit.Utils.formField(register, "consumerCode")} />
         </SearchField>
       );
     }
@@ -108,15 +108,15 @@ const SearchFields = ({ register, control, reset, tenantId, t, formState }) => {
       </SearchField>
       <SearchField>
         <label>{t("ABG_BILL_NUMBER_LABEL")}</label>
-        <TextInput name="billNo" inputRef={register({})} />
+        <TextInput name="billNo" {...Digit.Utils.formField(register, "billNo")} />
       </SearchField>
       <SearchField>
         {getLabel()}
-        <TextInput name="consumerCode" inputRef={register({})} />
+        <TextInput name="consumerCode" {...Digit.Utils.formField(register, "consumerCode")} />
       </SearchField>
       <SearchField>
         <label>{t("ABG_MOBILE_NO_LABEL")}</label>
-        <MobileNumber name="mobileNumber" inputRef={register({})} {...propsForMobileNumber} />
+        <MobileNumber name="mobileNumber" {...Digit.Utils.formField(register, "mobileNumber")} {...propsForMobileNumber} />
       </SearchField>
       <SearchField className="submit">
         <SubmitBar label={t("ABG_GROUP_BILL_SEARCH_BUTTON")} submit />

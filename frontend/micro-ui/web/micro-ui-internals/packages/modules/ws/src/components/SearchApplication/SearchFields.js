@@ -78,7 +78,7 @@ const SearchFields = ({ register, control, reset, tenantId, t, businessService, 
         <label>{t("WS_ACK_COMMON_APP_NO_LABEL")}</label>
         <TextInput
           name="applicationNumber"
-          inputRef={register()}
+          {...Digit.Utils.formField(register, "applicationNumber")}
           {...(validation = {
             isRequired: false,
             pattern: "^[a-zA-Z0-9-_/]*$",
@@ -91,7 +91,7 @@ const SearchFields = ({ register, control, reset, tenantId, t, businessService, 
         <label>{t("WS_MYCONNECTIONS_CONSUMER_NO")}</label>
         <TextInput
           name="connectionNumber"
-          inputRef={register()}
+          {...Digit.Utils.formField(register, "connectionNumber")}
           {...(validation = {
             isRequired: false,
             pattern: "^[a-zA-Z0-9/-]*$",
@@ -102,7 +102,7 @@ const SearchFields = ({ register, control, reset, tenantId, t, businessService, 
       </SearchField>
       <SearchField>
         <label>{t("CONSUMER_MOBILE_NUMBER")}</label>
-        <MobileNumber name="mobileNumber" type="number" inputRef={register({})} {...propsForMobileNumber} />
+        <MobileNumber name="mobileNumber" type="number" {...Digit.Utils.formField(register, "mobileNumber")} {...propsForMobileNumber} />
       </SearchField>
       {applicationTypesLoading ? (
         <Loader />

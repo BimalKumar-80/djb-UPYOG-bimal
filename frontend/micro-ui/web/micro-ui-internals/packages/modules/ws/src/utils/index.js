@@ -3708,3 +3708,21 @@ export const getServiceTypeDisplay = (app, t) => {
 
   return t ? t("CS_NA") : "NA";
 };
+
+/* The reason the code service gives for a refusal, in its different shapes */
+export const getOtpErrorText = (error, fallback) => {
+  const body = error?.response?.data || error?.data;
+  return body?.error?.fields?.[0]?.message || body?.error?.message || body?.Errors?.[0]?.message || fallback;
+};
+
+/**
+ * Sends a code to the mobile number of a consumer.
+ * The consumer mostly has a citizen account already, and "register" is refused for an account of the
+ * same type. Asking as EMPLOYEE, as the new connection page does, sends the code in both cases.
+ */
+export const sendConsumerOtp = async (mobileNumber) => {
+  const stateId = Digit.ULBService.getStateId();
+  const response = await Digit.UserService.sendOtp({ otp: { mobileNumber, tenantId: stateId, type: "register", userType: "EMPLOYEE" } }, stateId);
+  if (response?.error) throw response;
+  return response;
+};

@@ -121,13 +121,17 @@ export const UserService = {
       auth: false,
       params: { tenantId: stateCode },
     }),
-  validateOtp: (details) =>
-    ServiceRequest({
+  validateOtp: async (details) => {
+    const response = await ServiceRequest({
       serviceName: "validateOtp",
       url: Urls.OTP_Validate,
       data: details,
       auth: true,
-    }),
+    });
+    /* A refused code comes back as an Error object; without this every code would pass */
+    if (response instanceof Error) throw response;
+    return response;
+  },
   setUser: (data) => {
     Digit.SessionStorage.set("User", data);
     localStorage.setItem("Digit.User", JSON.stringify(data));

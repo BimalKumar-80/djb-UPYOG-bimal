@@ -54,8 +54,8 @@ const SearchApplication = ({ showLoader, isLoading, tenantId, t, onSubmit, data,
     }
   };
   useEffect(() => {
-    register("offset", 0);
-    register("limit", 10);
+    register("offset");
+    register("limit");
     //register("sortOrder", "DESC");
   }, [register]);
   useEffect(() => {

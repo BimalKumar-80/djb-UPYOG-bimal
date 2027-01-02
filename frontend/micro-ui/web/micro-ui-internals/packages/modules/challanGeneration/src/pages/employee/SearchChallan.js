@@ -141,7 +141,7 @@ const SearchChallan = (props) => {
                 <TextInput
                   name="challanNo"
                   type="text"
-                  inputRef={register({
+                  {...Digit.Utils.formField(register, "challanNo", {
                     maxLength: {
                       value: 200,
                     },
@@ -177,7 +177,7 @@ const SearchChallan = (props) => {
                   <TextInput
                     name="mobileNumber"
                     type="text"
-                    inputRef={register({
+                    {...Digit.Utils.formField(register, "mobileNumber", {
                       pattern: {
                         value: /^[0-9]+$/,
                         message: "Only numbers are allowed",
