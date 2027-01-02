@@ -69,18 +69,18 @@
 .HomePageWrapper .WhatsNewSection .headSection p {
   @apply font-medium cursor-pointer;
   color: #fff;
-  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  background: linear-gradient(135deg, #1f5fa8 0%, #0b2e5b 100%);
   padding: 8px 16px;
   border-radius: 999px;
   font-size: 0.875rem;
-  box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
+  box-shadow: 0 4px 10px rgba(31, 95, 168, 0.3);
   transition: all 0.3s ease;
 }
 
 .HomePageWrapper .WhatsNewSection .headSection p:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 14px rgba(59, 130, 246, 0.4);
-  background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+  box-shadow: 0 6px 14px rgba(31, 95, 168, 0.4);
+  background: linear-gradient(135deg, #2b7cc9 0%, #1f5fa8 100%);
 }
 
 @media (min-width: 780px) {
@@ -277,7 +277,7 @@
   content: "";
   width: 4px;
   height: 16px;
-  background-color: #2563eb;
+  background-color: #1f5fa8;
   border-radius: 2px;
   display: inline-block;
 }

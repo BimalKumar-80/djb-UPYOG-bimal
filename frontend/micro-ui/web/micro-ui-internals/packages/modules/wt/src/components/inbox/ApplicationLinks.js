@@ -35,7 +35,7 @@ const ApplicationLinks = ({ linkPrefix, classNameForMobileView = "" }) => {
       <span className="logo">
         <ShippingTruck />
       </span>{" "}
-      <span className="text">{t("ES_TITLE_WT_REGISTRATION")}</span>
+      <span className="text">{t("ES_TITLE_WT_REGISTRATION", "Water Tanker")}</span>
     </div>
   );
 

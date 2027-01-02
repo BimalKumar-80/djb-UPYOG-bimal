@@ -96,7 +96,7 @@ body {
 .branding h2 {
   font-size: 1.75rem;
   margin: 0;
-  color: #003366;
+  color: #0b2e5b;
   font-weight: 700;
 }
 
@@ -224,7 +224,7 @@ body {
   font-family: "Crimson Pro", serif;
   font-size: 1.8125rem;
   font-weight: 700;
-  color: #003366;
+  color: #0b2e5b;
   line-height: 1.1;
   margin: 0;
   transition: color 0.3s ease;
@@ -247,7 +247,7 @@ body {
 
 .upyog-nav a {
   font-size: 0.875rem;
-  color: #003366;
+  color: #0b2e5b;
   text-decoration: none;
   font-weight: 500;
 }
@@ -515,10 +515,10 @@ body {
 
 .upyog-suggested-btn:hover {
   background: #eff6ff;
-  border-color: #3b82f6;
-  color: #1d4ed8;
+  border-color: #1f5fa8;
+  color: #0b2e5b;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.12);
+  box-shadow: 0 4px 12px rgba(31, 95, 168, 0.12);
 }
 
 .upyog-suggested-btn:active {
@@ -527,7 +527,7 @@ body {
 
 .upyog-suggested-btn:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+  box-shadow: 0 0 0 3px rgba(31, 95, 168, 0.3);
 }
 
 /* Mobile Responsive */
@@ -602,7 +602,7 @@ body {
   align-items: center;
   font-size: 1.25rem;
   margin-right: 16px;
-  color: #2563eb;
+  color: #1f5fa8;
   transition: all 0.3s ease;
 }
 
@@ -621,7 +621,7 @@ body {
 }
 
 .upyog-quick-card:hover .upyog-quick-text {
-  color: #2563eb;
+  color: #1f5fa8;
 }
 
 /* Right Arrow */
@@ -633,7 +633,7 @@ body {
 }
 
 .upyog-quick-card:hover .upyog-quick-arrow {
-  color: #2563eb;
+  color: #1f5fa8;
   transform: translateX(4px);
 }
 
@@ -1336,10 +1336,10 @@ body {
 
 .social-icon-link:hover {
   color: #ffffff;
-  background: #3b82f6;
-  border-color: #3b82f6;
+  background: #1f5fa8;
+  border-color: #1f5fa8;
   transform: translateY(-3px);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+  box-shadow: 0 4px 12px rgba(31, 95, 168, 0.3);
 }
 
 /* Social Icons (If enabled later) */
@@ -1618,7 +1618,7 @@ body {
   left: 0;
   width: 100%;
   height: 100%;
-  background: radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.15) 0%, transparent 80%);
+  background: radial-gradient(circle at 50% 50%, rgba(31, 95, 168, 0.15) 0%, transparent 80%);
   pointer-events: none;
 }
 
@@ -1981,7 +1981,7 @@ body {
 .action-dir {
   background: #eff6ff;
   border: 1px solid #bfdbfe;
-  color: #1d4ed8;
+  color: #0b2e5b;
 }
 
 .action-dir:hover {
@@ -2696,7 +2696,7 @@ body {
 .doc-title {
   font-size: 1.125rem;
   font-weight: 800;
-  color: #003366;
+  color: #0b2e5b;
   margin: 0;
 }
 
@@ -2931,7 +2931,7 @@ svg text {
 
 :root {
   --primary-color: #1f5fa8;
-  --primary-dark: #5a67d8;
+  --primary-dark: #0b2e5b;
   --secondary-color: #f093fb;
   --accent-color: #4facfe;
   --success-color: #48bb78;
@@ -3059,7 +3059,7 @@ svg text {
 .search-container:focus-within {
   border-color: var(--primary-color);
   background: white;
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  box-shadow: 0 0 0 3px rgba(31, 95, 168, 0.1);
 }
 
 .search-icon {
@@ -3133,7 +3133,7 @@ svg text {
 
 .action-btn.primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 12px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 6px 12px rgba(31, 95, 168, 0.3);
 }
 
 .action-btn.secondary {
@@ -3187,7 +3187,7 @@ svg text {
   background: var(--primary-color);
   color: white;
   border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+  box-shadow: 0 0 0 3px rgba(31, 95, 168, 0.2);
 }
 
 /* Zoom Controls */
@@ -3496,7 +3496,7 @@ svg text {
   font-size: 1rem;
   padding: 18px 26px;
   min-width: 190px;
-  box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 8px 20px rgba(31, 95, 168, 0.4);
 }
 
 .org-tree > .org-node > .org-box .org-title {
@@ -3718,7 +3718,7 @@ svg text {
 }
 
 .org-chart-container::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(135deg, var(--primary-dark), #4c51bf);
+  background: linear-gradient(135deg, var(--primary-dark), #0b2e5b);
 }
 
 /* Print Styles */
@@ -4294,7 +4294,7 @@ body {
   left: 0;
   width: 100%;
   height: 100%;
-  background: radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.15) 0%, transparent 80%);
+  background: radial-gradient(circle at 50% 50%, rgba(31, 95, 168, 0.15) 0%, transparent 80%);
   pointer-events: none;
 }
 .about-hero-content {
@@ -4606,7 +4606,7 @@ body {
   margin-bottom: 18px;
 }
 .djb-section p strong {
-  color: #003366;
+  color: #0b2e5b;
   font-weight: 700;
 }
 

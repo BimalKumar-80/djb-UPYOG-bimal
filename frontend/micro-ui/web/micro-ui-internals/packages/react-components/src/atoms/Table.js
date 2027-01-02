@@ -481,7 +481,7 @@ const Table = ({
                       <div className="col-head-wrapper" style={{ justifyContent: getFlexJustifyFromAlign(textAlign) }}>
                         <span className={`col-head ${isSorted ? "accentDark" : "textSecondary"}`}>{column.render("Header")}</span>
                         {column.canSort && (
-                          <span style={{ lineHeight: 0, color: isSorted ? "#5282e6" : "rgb(7, 8, 9)" }}>
+                          <span style={{ lineHeight: 0, color: isSorted ? "#1f5fa8" : "rgb(7, 8, 9)" }}>
                             {isSorted ? column.isSortedDesc ? <IconSortDesc /> : <IconSortAsc /> : <IconSortNeutral />}
                           </span>
                         )}
@@ -538,7 +538,7 @@ const Table = ({
                       const renderedCell = cell.attachment_link ? (
                         <a
                           href={cell.attachment_link}
-                          style={{ color: "#5282e6", textDecoration: "none", fontWeight: 500, borderBottom: `1px solid #bfdbfe` }}
+                          style={{ color: "#1f5fa8", textDecoration: "none", fontWeight: 500, borderBottom: `1px solid #bfdbfe` }}
                         >
                           {cellContent}
                         </a>

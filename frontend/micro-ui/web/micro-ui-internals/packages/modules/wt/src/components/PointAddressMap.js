@@ -362,7 +362,7 @@ const PointAddressMap = ({ fillingPoints = [], fixedPoints = [], isLoading, t })
                               style={{
                                 marginTop: "8px",
                                 padding: "6px 12px",
-                                background: "#F47738", // DIGIT primary orange
+                                background: "#1f5fa8",
                                 color: "#fff",
                                 border: "none",
                                 borderRadius: "4px",
@@ -372,8 +372,8 @@ const PointAddressMap = ({ fillingPoints = [], fixedPoints = [], isLoading, t })
                                 alignSelf: "flex-start",
                                 transition: "background 0.2s",
                               }}
-                              onMouseEnter={(e) => (e.target.style.background = "#D6662E")}
-                              onMouseLeave={(e) => (e.target.style.background = "#F47738")}
+                              onMouseEnter={(e) => (e.target.style.background = "#0b2e5b")}
+                              onMouseLeave={(e) => (e.target.style.background = "#1f5fa8")}
                             >
                               Edit Fixed Point
                             </button>

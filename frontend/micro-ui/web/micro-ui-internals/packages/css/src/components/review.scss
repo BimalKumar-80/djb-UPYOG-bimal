@@ -155,7 +155,7 @@
   gap: 7px;
   min-height: 34px;
   padding: 6px 12px;
-  color: #00497e;
+  color: #1f5fa8;
   background: #f4f8fc;
   border: 1px solid #d5e3f0;
   border-radius: 6px;
@@ -184,8 +184,8 @@
 
   &:hover {
     color: #fff;
-    background: #00497e;
-    border-color: #00497e;
+    background: #1f5fa8;
+    border-color: #1f5fa8;
 
     svg,
     svg path {
@@ -195,7 +195,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid #00497e;
+    outline: 2px solid #1f5fa8;
     outline-offset: 2px;
   }
 }
@@ -286,7 +286,7 @@
     align-items: center;
     justify-content: center;
     padding: 4px 8px;
-    color: #00497e;
+    color: #1f5fa8;
     background: #f4f8fc;
     border: 1px solid #d5e3f0;
     border-radius: 6px;
@@ -298,12 +298,12 @@
 
     &:hover {
       color: #fff;
-      background: #00497e;
-      border-color: #00497e;
+      background: #1f5fa8;
+      border-color: #1f5fa8;
     }
 
     &:focus-visible {
-      outline: 2px solid #00497e;
+      outline: 2px solid #1f5fa8;
       outline-offset: 2px;
     }
   }

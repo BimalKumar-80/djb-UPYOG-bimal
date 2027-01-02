@@ -196,7 +196,7 @@ const MyConnections = ({ view }) => {
           const sewerageCount = sortedConnections.filter((app) => app?.applicationNo?.includes("SW")).length;
 
           const cards = [
-            { label: "TOTAL_CONNECTIONS", count: sortedConnections?.length || 0, color: "#0B2559" },
+            { label: "TOTAL_CONNECTIONS", count: sortedConnections?.length || 0, color: "#0b2e5b" },
             { label: "WATER", count: waterCount, color: "#3B82F6" },
             { label: "SEWERAGE", count: sewerageCount, color: "#F59E0B" },
             ...Object.entries(statusCounts).map(([status, count], idx) => {
@@ -276,7 +276,7 @@ const MyConnections = ({ view }) => {
         </SearchField>
         <div style={{ gridColumn: "1 / -1", display: "flex", justifyContent: "flex-end", alignItems: "center", gap: "24px" }}>
           <p
-            style={{ cursor: "pointer", color: "#0B4B66", fontWeight: "600", margin: 0 }}
+            style={{ cursor: "pointer", color: "#0b2e5b", fontWeight: "600", margin: 0 }}
             onClick={() => {
               reset({
                 connectionNo: "",

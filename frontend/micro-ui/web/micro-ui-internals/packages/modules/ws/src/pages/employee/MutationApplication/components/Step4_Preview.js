@@ -330,7 +330,7 @@ const Step4_Preview = ({
     onSubmit();
   };
 
-  const isMobileView = window.innerWidth < 768;
+  const isMobileView = window.innerWidth <= 768;
   const sectionStyle = {
     border: "1px solid #e0e0e0",
     borderRadius: "8px",

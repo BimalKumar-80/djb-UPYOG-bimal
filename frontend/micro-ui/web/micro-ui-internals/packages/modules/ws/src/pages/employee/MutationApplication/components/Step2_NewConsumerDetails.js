@@ -145,7 +145,7 @@ const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicatio
         { code: "LEGAL_HEIR", i18nKey: "Legal Heir" },
       ];
 
-  const isMobileView = window.innerWidth < 768;
+  const isMobileView = window.innerWidth <= 768;
   const errorStyle = { width: "100%", marginLeft: "0px", fontSize: "12px", marginTop: "4px", color: "#d32f2f" };
 
   const getFieldBorderStyle = (fieldName) => {

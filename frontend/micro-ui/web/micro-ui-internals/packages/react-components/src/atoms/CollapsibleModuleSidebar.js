@@ -8,7 +8,7 @@ const shouldRenderLinkCount = (count) => count !== undefined && count !== null &
 
 const countStyle = {
     background: "linear-gradient(135deg, #eff6ff, #dbeafe)",
-    color: "#1a67a3",
+    color: "#1f5fa8",
     fontSize: "11px",
     fontWeight: "bold",
     padding: "2px 10px",
@@ -42,7 +42,7 @@ const CollapsibleModuleSidebar = ({ links = [], moduleName = "Dashboard", Icon }
             <div className="nav-item-content" style={{ display: "flex", alignItems: "center", padding: "12px", justifyContent: isCollapsed ? "center" : "flex-start", width: "100%", boxSizing: "border-box" }}>
                 <div className="nav-icon-wrapper" style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "36px", height: "36px", flexShrink: 0, transition: "transform 0.2s" }}>
                     {linkItem.icon ? linkItem.icon : (
-                        <span className="fallback-initial" style={{ width: "100%", height: "100%", borderRadius: "8px", display: "flex", alignItems: "center", justifyContent: "center", padding: 0, fontSize: "14px", fontWeight: "600", color: isActive ? "#ffffff" : "#475569", backgroundColor: isActive ? "#1a67a3" : "#f1f5f9", boxShadow: isActive ? "0 4px 10px rgba(26,103,163,0.3)" : "none" }}>
+                        <span className="fallback-initial" style={{ width: "100%", height: "100%", borderRadius: "8px", display: "flex", alignItems: "center", justifyContent: "center", padding: 0, fontSize: "14px", fontWeight: "600", color: isActive ? "#ffffff" : "#475569", backgroundColor: isActive ? "#1f5fa8" : "#f1f5f9", boxShadow: isActive ? "0 4px 10px rgba(26,103,163,0.3)" : "none" }}>
                             <ModuleLinkIcon link={linkItem.link} fallback={initials} />
                         </span>
                     )}
@@ -50,7 +50,7 @@ const CollapsibleModuleSidebar = ({ links = [], moduleName = "Dashboard", Icon }
                 {!isCollapsed && (
                     <div style={{ display: "flex", alignItems: "center", flex: 1, overflow: "hidden", marginLeft: "12px" }}>
                         <div style={{ display: "flex", flexDirection: "column", overflow: "hidden", flex: 1 }}>
-                            <span className="nav-text" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontSize: "0.95rem", fontWeight: isActive ? "600" : "500", color: isActive ? "#1a67a3" : "#475569" }}>
+                            <span className="nav-text" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontSize: "0.95rem", fontWeight: isActive ? "600" : "500", color: isActive ? "#1f5fa8" : "#475569" }}>
                                 {labelText}
                             </span>
                             {linkItem.subLabel && (
@@ -70,7 +70,7 @@ const CollapsibleModuleSidebar = ({ links = [], moduleName = "Dashboard", Icon }
             borderRadius: "10px",
             display: "block",
             textDecoration: "none",
-            ...(isActive && !isCollapsed ? { background: "linear-gradient(90deg, #eff6ff 0%, #ffffff 100%)", borderLeft: "4px solid #1a67a3" } : {})
+            ...(isActive && !isCollapsed ? { background: "linear-gradient(90deg, #eff6ff 0%, #ffffff 100%)", borderLeft: "4px solid #1f5fa8" } : {})
         };
 
         return (
@@ -145,7 +145,7 @@ const CollapsibleModuleSidebar = ({ links = [], moduleName = "Dashboard", Icon }
                 boxShadow: "0 2px 4px rgba(0,0,0,0.02)",
                 flexShrink: 0
             }}
-            onMouseOver={(e) => { e.currentTarget.style.color = "#1a67a3"; e.currentTarget.style.borderColor = "#cbd5e1"; e.currentTarget.style.background = "#fff"; }}
+            onMouseOver={(e) => { e.currentTarget.style.color = "#1f5fa8"; e.currentTarget.style.borderColor = "#cbd5e1"; e.currentTarget.style.background = "#fff"; }}
             onMouseOut={(e) => { e.currentTarget.style.color = "#64748b"; e.currentTarget.style.borderColor = "#e2e8f0"; e.currentTarget.style.background = "#f8fafc"; }}
         >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -195,7 +195,7 @@ const CollapsibleModuleSidebar = ({ links = [], moduleName = "Dashboard", Icon }
                     gap: isCollapsed ? "24px" : "0"
                 }}>
                     <div className="brand-container" style={{ display: "flex", alignItems: "center", gap: "12px", justifyContent: "center" }}>
-                        <div className="brand-icon" style={{ width: "36px", height: "36px", boxShadow: "0 4px 12px rgba(37, 99, 235, 0.2)", borderRadius: "12px", background: "linear-gradient(135deg, #1a67a3, #3b82f6)", display: "flex", alignItems: "center", justifyContent: "center", color: "white" }}>
+                        <div className="brand-icon" style={{ width: "36px", height: "36px", boxShadow: "0 4px 12px rgba(31, 95, 168, 0.2)", borderRadius: "12px", background: "linear-gradient(135deg, #0b2e5b, #1f5fa8)", display: "flex", alignItems: "center", justifyContent: "center", color: "white" }}>
                             {Icon || <div className="default-icon"></div>}
                         </div>
                         {!isCollapsed && <h2 className="brand-name" style={{ fontSize: "1.25rem", fontWeight: "700", color: "#0f172a", letterSpacing: "-0.5px", margin: 0 }}>{moduleName}</h2>}

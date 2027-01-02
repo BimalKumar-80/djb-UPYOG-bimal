@@ -48,8 +48,8 @@ module.exports = {
       colors: {
         primary: {
           light: "#0B2E5B",
-          main: "#667eea",
-          dark: "#C8602B",
+          main: "#1f5fa8",
+          dark: "#0b2e5b",
         },
 
         secondary: "#22394D",
@@ -60,14 +60,14 @@ module.exports = {
         },
 
         link: {
-          normal: "#1D70B8",
-          hover: "#003078",
+          normal: "#1f5fa8",
+          hover: "#0b2e5b",
         },
 
         border: "#D6D5D4",
         inputBorder: "#464646",
         "input-border": "#464646",
-        focus: "#667eea",
+        focus: "#1f5fa8",
         error: "#D83A2F",
         success: "#2E9E8F",
         black: "#000000",
@@ -136,7 +136,7 @@ module.exports = {
 
       boxShadow: {
         card: "0 1px 2px 0 rgba(0, 0, 0, 0.16)",
-        radiobtn: "0 0 0 5px #667eea",
+        radiobtn: "0 0 0 5px #1f5fa8",
       },
 
       inset: {
@@ -152,7 +152,7 @@ module.exports = {
 
       digitv2: {
         lightTheme: {
-          primary: "#667eea",
+          primary: "#1f5fa8",
           "text-color-primary": "#0B0C0C",
           "text-color-secondary": "#505A5F",
           "text-color-disabled": "#B1B4B6",
@@ -160,9 +160,9 @@ module.exports = {
           paper: "#FFFFFF",
           "paper-secondary": "#FAFAFA",
           divider: "#D6D5D4",
-          "header-sidenav": "#0B4B66",
+          "header-sidenav": "#0b2e5b",
           "input-border": "#505A5F",
-          "primary-bg": "#FEEFE7",
+          "primary-bg": "#EFF6FF",
         },
 
         alert: {

@@ -83,13 +83,13 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        background: #5282e6;
+        background: #1f5fa8;
         color: #fff;
         border-radius: 999;
         padding: 4px 16px;
         font-size: 0.6875rem;
         font-weight: 600;
-        box-shadow: 0 1px 4px rgba(37, 99, 235, 0.28);
+        box-shadow: 0 1px 4px rgba(31, 95, 168, 0.28);
         border-radius: 40px;
         .records {
           border-radius: 999;
@@ -214,7 +214,7 @@
         .export-button.normal {
           border-color: #bfdbfe;
           background: #eff6ff;
-          color: #5282e6;
+          color: #1f5fa8;
           cursor: pointer;
         }
       }
@@ -282,7 +282,7 @@
                   transition: color 0.15s;
                 }
                 .col-head.accentDark {
-                  color: #5282e6;
+                  color: #1f5fa8;
                 }
                 .col-head.textSecondary {
                   color: #475569;
@@ -619,11 +619,11 @@
     transition: all 0.2s ease;
 
     &:hover {
-      border-color: #5282e6;
+      border-color: #1f5fa8;
     }
 
     &:focus {
-      border-color: #5282e6;
+      border-color: #1f5fa8;
       box-shadow: 0 0 0 3px rgba(82, 130, 230, 0.1);
     }
   }
@@ -678,8 +678,8 @@
 
     &:hover:not(:disabled) {
       background: #eff6ff;
-      border-color: #5282e6;
-      color: #5282e6;
+      border-color: #1f5fa8;
+      color: #1f5fa8;
     }
 
     &:disabled {
@@ -688,10 +688,10 @@
     }
 
     &.active {
-      background: #5282e6;
-      border-color: #5282e6;
+      background: #1f5fa8;
+      border-color: #1f5fa8;
       color: #fff;
-      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+      box-shadow: 0 2px 6px rgba(31, 95, 168, 0.3);
     }
   }
 }

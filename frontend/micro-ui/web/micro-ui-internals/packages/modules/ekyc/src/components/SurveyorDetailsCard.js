@@ -114,7 +114,7 @@ const SurveyorDetailsCard = () => {
     {
       label: "TOTAL_EKYC_APPLICATIONS",
       count: currentSurveyor?.totalKnos || 0,
-      color: "#0B2559",
+      color: "#0b2e5b",
       type: "today",
       icon: <FaUsers />,
     },

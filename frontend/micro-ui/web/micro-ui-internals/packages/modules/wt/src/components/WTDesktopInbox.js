@@ -35,7 +35,8 @@ const WTDesktopInbox = ({ tableConfig, filterComponent, ...props }) => {
   });
 
   const [clearSearchCalled, setClearSearchCalled] = useState(false);
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  // The filters start closed on phones and tablets, where they sit above the list
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(window.innerWidth <= 960);
 
   // Image modal state
   const [showImageModal, setShowImageModal] = useState(false);
@@ -282,7 +283,7 @@ const WTDesktopInbox = ({ tableConfig, filterComponent, ...props }) => {
 
   return (
     <div
-      className="inbox-container"
+      className="inbox-container wt-inbox-layout"
       style={{
         display: "flex",
         flexDirection: "row",
@@ -296,7 +297,7 @@ const WTDesktopInbox = ({ tableConfig, filterComponent, ...props }) => {
       {/* -------- Collapsible Sidebar -------- */}
       {!props.isSearch && (
         <div
-          className="wt-sidebar-panel"
+          className={`wt-sidebar-panel ${isSidebarCollapsed ? "collapsed" : ""}`}
           style={{
             width: isSidebarCollapsed ? "40px" : "240px",
             minWidth: isSidebarCollapsed ? "40px" : "240px",
@@ -312,9 +313,11 @@ const WTDesktopInbox = ({ tableConfig, filterComponent, ...props }) => {
           <button
             onClick={() => setIsSidebarCollapsed((prev) => !prev)}
             title={isSidebarCollapsed ? "Expand Filters" : "Collapse Filters"}
+            className="wt-sidebar-toggle"
+            aria-expanded={!isSidebarCollapsed}
             style={{
               alignSelf: "flex-end",
-              background: "#0B2559",
+              background: "#0b2e5b",
               border: "none",
               borderRadius: "6px",
               width: "32px",
@@ -328,8 +331,8 @@ const WTDesktopInbox = ({ tableConfig, filterComponent, ...props }) => {
               transition: "background 0.2s ease",
               marginBottom: "4px",
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = "#1a3a7a")}
-            onMouseLeave={(e) => (e.currentTarget.style.background = "#0B2559")}
+            onMouseEnter={(e) => (e.currentTarget.style.background = "#1f5fa8")}
+            onMouseLeave={(e) => (e.currentTarget.style.background = "#0b2e5b")}
           >
             {isSidebarCollapsed ? (
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -340,10 +343,12 @@ const WTDesktopInbox = ({ tableConfig, filterComponent, ...props }) => {
                 <path d="M15 18l-6-6 6-6" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             )}
+            <span className="wt-sidebar-toggle-label">{t("ES_COMMON_FILTER_BY", "Filter")}</span>
           </button>
 
           {/* Sidebar content - hidden when collapsed */}
           <div
+            className="wt-sidebar-content"
             style={{
               opacity: isSidebarCollapsed ? 0 : 1,
               visibility: isSidebarCollapsed ? "hidden" : "visible",
@@ -398,7 +403,7 @@ const WTDesktopInbox = ({ tableConfig, filterComponent, ...props }) => {
                 {
                   label: "WT_TOTAL_BOOKINGS",
                   count: data?.[0]?.totalCount || 0,
-                  color: "#0B2559",
+                  color: "#0b2e5b",
                   filter: null,
                   active: !props.searchParams?.status,
                 },
@@ -473,7 +478,7 @@ const WTDesktopInbox = ({ tableConfig, filterComponent, ...props }) => {
       {showImageModal && (
         <Modal
           headerBarMain={
-            <h1 className="heading-m" style={{ margin: 0, color: "#0B2559" }}>
+            <h1 className="heading-m" style={{ margin: 0, color: "#0b2e5b" }}>
               {t("WT_DELIVERY_IMAGES")} {imageModalData.bookingNo ? `— ${imageModalData.bookingNo}` : ""}
             </h1>
           }
@@ -519,7 +524,7 @@ const WTDesktopInbox = ({ tableConfig, filterComponent, ...props }) => {
               <div style={{ display: "flex", gap: "32px", justifyContent: "center", flexWrap: "wrap" }}>
                 {/* Start Trip Image */}
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px" }}>
-                  <h3 style={{ margin: 0, fontSize: "15px", fontWeight: "700", color: "#0B2559", letterSpacing: "0.3px" }}>
+                  <h3 style={{ margin: 0, fontSize: "15px", fontWeight: "700", color: "#0b2e5b", letterSpacing: "0.3px" }}>
                     {t("WT_START_TRIP_IMAGE")}
                   </h3>
                   {imageModalData.startUrl ? (
@@ -577,7 +582,7 @@ const WTDesktopInbox = ({ tableConfig, filterComponent, ...props }) => {
                 </div>
                 {/* End Trip Image */}
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px" }}>
-                  <h3 style={{ margin: 0, fontSize: "15px", fontWeight: "700", color: "#0B2559", letterSpacing: "0.3px" }}>
+                  <h3 style={{ margin: 0, fontSize: "15px", fontWeight: "700", color: "#0b2e5b", letterSpacing: "0.3px" }}>
                     {t("WT_END_TRIP_IMAGE")}
                   </h3>
                   {imageModalData.endUrl ? (

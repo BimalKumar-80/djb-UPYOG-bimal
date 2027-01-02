@@ -2160,7 +2160,7 @@ const WSApplicationDetails = () => {
                                   label={t("WS_UPLOAD_EMPLOYEE_ID_DOC")}
                                   text={
                                     <span
-                                      style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", color: "#f47738" }}
+                                      style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", color: "#1f5fa8" }}
                                       onClick={() => handleViewEmployeeDoc(djbEmployee?.document)}
                                     >
                                       <GenericFileIcon /> {t("CS_COMMON_VIEW")}
@@ -2301,7 +2301,7 @@ const WSApplicationDetails = () => {
                               label={t("Uploaded Document*")}
                               text={
                                 <span
-                                  style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", color: "#f47738" }}
+                                  style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", color: "#1f5fa8" }}
                                   onClick={() => handleViewEmployeeDoc(rwhDoc.fileStoreId)}
                                 >
                                   <GenericFileIcon /> {t("CS_COMMON_VIEW")}
@@ -2449,7 +2449,7 @@ const WSApplicationDetails = () => {
                               label={t("Uploaded Document*")}
                               text={
                                 <span
-                                  style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", color: "#f47738" }}
+                                  style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", color: "#1f5fa8" }}
                                   onClick={() => handleViewEmployeeDoc(stpDoc.fileStoreId)}
                                 >
                                   <GenericFileIcon /> {t("CS_COMMON_VIEW")}
@@ -2969,7 +2969,7 @@ const WSApplicationDetails = () => {
                     marginTop: "24px",
                     marginBottom: "16px",
                     border: "1px solid #cbd5e1",
-                    borderLeft: "4px solid #00497e",
+                    borderLeft: "4px solid #1f5fa8",
                     borderRadius: "6px",
                     backgroundColor: "#f8fafc",
                     overflow: "hidden",
@@ -2993,7 +2993,7 @@ const WSApplicationDetails = () => {
                     }}
                   >
                     <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                      <span style={{ fontSize: "14px", fontWeight: "700", color: "#00497e", textTransform: "uppercase", letterSpacing: "0.02em" }}>
+                      <span style={{ fontSize: "14px", fontWeight: "700", color: "#1f5fa8", textTransform: "uppercase", letterSpacing: "0.02em" }}>
                         {t("Workflow Remarks Summary")}
                       </span>
                       <span
@@ -3010,7 +3010,7 @@ const WSApplicationDetails = () => {
                         {citizenWorkflowRemarks.length}
                       </span>
                     </div>
-                    <span style={{ fontSize: "13px", fontWeight: "600", color: "#00497e", whiteSpace: "nowrap" }}>
+                    <span style={{ fontSize: "13px", fontWeight: "600", color: "#1f5fa8", whiteSpace: "nowrap" }}>
                       {showWorkflowRemarks ? `${t("Hide")} ▲` : `${t("View Remarks")} ▼`}
                     </span>
                   </button>
@@ -3030,7 +3030,7 @@ const WSApplicationDetails = () => {
                           }}
                         >
                           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", flexWrap: "wrap" }}>
-                            <span style={{ fontSize: "13px", fontWeight: "700", color: "#00497e" }}>{item.stateLabel}</span>
+                            <span style={{ fontSize: "13px", fontWeight: "700", color: "#1f5fa8" }}>{item.stateLabel}</span>
                             <div style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "12px", color: "#64748b" }}>
                               {item.actorName && (
                                 <span>
@@ -3056,7 +3056,7 @@ const WSApplicationDetails = () => {
                     marginTop: "12px",
                     marginBottom: "16px",
                     border: "1px solid #cbd5e1",
-                    borderLeft: "4px solid #00497e",
+                    borderLeft: "4px solid #1f5fa8",
                     borderRadius: "6px",
                     backgroundColor: "#f8fafc",
                     overflow: "hidden",
@@ -3080,7 +3080,7 @@ const WSApplicationDetails = () => {
                     }}
                   >
                     <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                      <span style={{ fontSize: "14px", fontWeight: "700", color: "#00497e", textTransform: "uppercase", letterSpacing: "0.02em" }}>
+                      <span style={{ fontSize: "14px", fontWeight: "700", color: "#1f5fa8", textTransform: "uppercase", letterSpacing: "0.02em" }}>
                         {t("Approval Checklist (JE Verification)")}
                       </span>
                       <span
@@ -3097,7 +3097,7 @@ const WSApplicationDetails = () => {
                         {`${citizenApprovalChecklist.length} ${t("Answered")}`}
                       </span>
                     </div>
-                    <span style={{ fontSize: "13px", fontWeight: "600", color: "#00497e", whiteSpace: "nowrap" }}>
+                    <span style={{ fontSize: "13px", fontWeight: "600", color: "#1f5fa8", whiteSpace: "nowrap" }}>
                       {showApprovalChecklist ? `${t("Hide")} ▲` : `${t("View Checklist")} ▼`}
                     </span>
                   </button>

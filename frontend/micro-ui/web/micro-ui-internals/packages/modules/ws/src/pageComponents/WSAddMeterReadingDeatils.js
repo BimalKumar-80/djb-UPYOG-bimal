@@ -341,7 +341,7 @@ const WSAddMeterReadingDeatils = () => {
                 )}&service=WATER&from=WS_ADD_METER_READING_DETAILS`,
                 state: { accountData: row.original },
               }}
-              style={{ color: "#667eea", textDecoration: "none", fontWeight: 500 }}
+              style={{ color: "#1f5fa8", textDecoration: "none", fontWeight: 500 }}
             >
               {connNo}
             </Link>

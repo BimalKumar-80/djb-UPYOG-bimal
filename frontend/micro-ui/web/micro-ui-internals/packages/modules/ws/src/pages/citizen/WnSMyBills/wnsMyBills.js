@@ -127,7 +127,7 @@ const WNSMyBills = ({ actionButtonLabel, onCountChange }) => {
             type="button"
             onClick={() => onSubmit(row.original)}
             style={{
-              background: "#0B4B66",
+              background: "#0b2e5b",
               color: "#FFFFFF",
               border: "none",
               borderRadius: "4px",

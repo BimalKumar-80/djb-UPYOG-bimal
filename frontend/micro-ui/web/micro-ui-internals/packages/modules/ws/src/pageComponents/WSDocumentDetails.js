@@ -72,10 +72,10 @@ const WSDocumentDetails = ({ t, config, onSelect, userType, formData, setError: 
         backgroundColor: "#eaf3fa",
         padding: "16px",
         borderRadius: "8px",
-        border: "1px solid #00497e",
+        border: "1px solid #1f5fa8",
       }}
     >
-      <div style={{ color: "#00497e", fontWeight: "bold" }}>{t("WS_NOC_DOCUMENT_DOWNLOAD_DESC")}</div>
+      <div style={{ color: "#1f5fa8", fontWeight: "bold" }}>{t("WS_NOC_DOCUMENT_DOWNLOAD_DESC")}</div>
       <button
         type="button"
         onClick={(event) => {
@@ -87,9 +87,9 @@ const WSDocumentDetails = ({ t, config, onSelect, userType, formData, setError: 
           color: "#fff",
           fontWeight: "bold",
           padding: "6px 14px",
-          border: "1px solid #00497e",
+          border: "1px solid #1f5fa8",
           borderRadius: "4px",
-          backgroundColor: "#00497e",
+          backgroundColor: "#1f5fa8",
           whiteSpace: "nowrap",
         }}
       >

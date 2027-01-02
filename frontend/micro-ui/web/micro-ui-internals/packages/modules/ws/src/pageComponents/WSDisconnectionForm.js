@@ -420,7 +420,7 @@ const WSDisconnectionForm = ({ t, config, onSelect, userType }) => {
     padding: isMobileForm ? "12px" : "20px",
     backgroundColor: "#f9f9f9",
     borderRadius: "8px",
-    borderLeft: "4px solid #00497e",
+    borderLeft: "4px solid #1f5fa8",
     marginBottom: "24px",
     width: "100%",
   };
@@ -436,7 +436,7 @@ const WSDisconnectionForm = ({ t, config, onSelect, userType }) => {
     width: "32px",
     height: "32px",
     borderRadius: "50%",
-    backgroundColor: "#00497e",
+    backgroundColor: "#1f5fa8",
     color: "#fff",
     display: "flex",
     alignItems: "center",

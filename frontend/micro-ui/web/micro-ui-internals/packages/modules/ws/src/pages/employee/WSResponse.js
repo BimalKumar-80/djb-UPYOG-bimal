@@ -208,7 +208,7 @@ const WSResponse = (props) => {
               >
                 <CardText style={{ fontSize: "18px", color: "#0B0C0C", margin: 0 }}>
                   <strong>{t("WS_COMMON_TABLE_COL_CONNECTION_NO") || "Connection No"}: </strong>
-                  <span style={{ color: "#1a67a3", fontWeight: "bold", fontSize: "20px" }}>{connectionNo}</span>
+                  <span style={{ color: "#1f5fa8", fontWeight: "bold", fontSize: "20px" }}>{connectionNo}</span>
                 </CardText>
                 {filters?.applicationNumber && (
                   <CardText style={{ fontSize: "14px", color: "#505A5F", marginTop: "6px", marginBottom: 0 }}>

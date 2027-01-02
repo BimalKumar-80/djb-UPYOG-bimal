@@ -109,12 +109,12 @@ const MobileModuleTabBar = ({ links = [], moduleName = "" }) => {
           }
 
           .mtb-tab:hover {
-            color: #1a67a3;
+            color: #1f5fa8;
           }
 
           .mtb-tab--active {
-            color: #1a67a3;
-            border-bottom-color: #1a67a3;
+            color: #1f5fa8;
+            border-bottom-color: #1f5fa8;
           }
 
           .mtb-tab--disabled {
@@ -154,7 +154,7 @@ const MobileModuleTabBar = ({ links = [], moduleName = "" }) => {
 
           .mtb-tab--active .mtb-tab__initials {
             background: #dbeafe;
-            color: #1a67a3;
+            color: #1f5fa8;
           }
 
           /* ── Label ── */

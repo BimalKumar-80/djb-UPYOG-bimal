@@ -267,7 +267,7 @@ const WSMutationApplicantDetails = ({ t, config, onSelect, formData, formState, 
               />
             </div>
           </LabelFieldPair>
-          {isUploading && <span style={{ color: "#00497e", fontWeight: "bold", fontSize: "12px" }}>Uploading...</span>}
+          {isUploading && <span style={{ color: "#1f5fa8", fontWeight: "bold", fontSize: "12px" }}>Uploading...</span>}
         </div>
       </div>
     </div>

@@ -148,7 +148,7 @@ const WSMyPayments = ({ onCountChange }) => {
                 )
               }
               style={{
-                background: "#0B4B66",
+                background: "#0b2e5b",
                 color: "#FFFFFF",
                 border: "none",
                 borderRadius: "4px",

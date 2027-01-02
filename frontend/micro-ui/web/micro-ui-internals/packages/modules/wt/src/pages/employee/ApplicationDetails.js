@@ -94,16 +94,16 @@ const ApplicationDetails = () => {
               display: "flex",
               alignItems: "center",
               cursor: "pointer",
-              color: "#f47738",
+              color: "#1f5fa8",
               gap: "8px",
               padding: "4px 12px",
               backgroundColor: "#fff",
               borderRadius: "4px",
-              border: "1px solid #f47738",
+              border: "1px solid #1f5fa8",
               transition: "all 0.2s ease",
             }}
           >
-            <EditIcon style={{ fill: "#f47738", width: "16px", height: "16px" }} />
+            <EditIcon style={{ fill: "#1f5fa8", width: "16px", height: "16px" }} />
             <span style={{ fontWeight: "600", fontSize: "14px" }}>{t("WT_EDIT_FIELDS")}</span>
           </div>
         );

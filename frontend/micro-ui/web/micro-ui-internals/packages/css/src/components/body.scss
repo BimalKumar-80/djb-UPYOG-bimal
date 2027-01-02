@@ -308,7 +308,7 @@ body {
 }
 
 .core-carousel-section .module-carousel-header {
-  background: linear-gradient(135deg, #2a75b3, #5c93e8 50%, #7aaeff);
+  background: linear-gradient(135deg, #0b2e5b, #1f5fa8 65%, #2b7cc9);
   padding: 14px 20px;
   border-radius: 12px;
   align-items: center;
@@ -392,11 +392,11 @@ body {
 }
 
 .carousel-arrow:hover:not(:disabled) {
-  background-color: #1a67a3;
+  background-color: #1f5fa8;
   color: white;
-  border-color: #1a67a3;
+  border-color: #1f5fa8;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(244, 119, 56, 0.3);
+  box-shadow: 0 4px 12px rgba(31, 95, 168, 0.3);
 }
 
 .carousel-arrow:active:not(:disabled) {
@@ -460,8 +460,8 @@ body {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+  background: #1f5fa8;
+  box-shadow: 0 0 0 3px rgba(31, 95, 168, 0.18);
   animation: eng-pulse 2.4s ease-in-out infinite;
   flex-shrink: 0;
 }
@@ -469,11 +469,11 @@ body {
 @keyframes eng-pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+    box-shadow: 0 0 0 3px rgba(31, 95, 168, 0.18);
   }
 
   50% {
-    box-shadow: 0 0 0 6px rgba(59, 130, 246, 0.06);
+    box-shadow: 0 0 0 6px rgba(31, 95, 168, 0.06);
   }
 }
 
@@ -531,8 +531,8 @@ body {
 }
 
 .engagement-chip--active {
-  background: #3b82f6;
-  border-color: #3b82f6;
+  background: #1f5fa8;
+  border-color: #1f5fa8;
   color: #ffffff;
 
   i {
@@ -540,8 +540,8 @@ body {
   }
 
   &:hover {
-    background: #2563eb;
-    border-color: #2563eb;
+    background: #1f5fa8;
+    border-color: #1f5fa8;
   }
 }
 
@@ -741,7 +741,7 @@ body {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: linear-gradient(135deg, #31a1f9 0%, #3585c4 100%);
+  background: linear-gradient(135deg, #2b7cc9 0%, #1f5fa8 100%);
   padding: 6px 12px;
   border-radius: 50px;
   text-decoration: none;
@@ -776,7 +776,7 @@ body {
   }
 
   &:hover {
-    background: linear-gradient(135deg, #217bbd 0%, #4a98d3 100%);
+    background: linear-gradient(135deg, #1f5fa8 0%, #0b2e5b 100%);
     transform: translateY(-2px);
     box-shadow: 0 6px 20px rgba(26, 103, 163, 0.3);
     border-color: rgba(255, 255, 255, 0.3);
@@ -823,5 +823,17 @@ body {
   to {
     transform: translateY(0) scale(1);
     opacity: 1;
+  }
+}
+
+/* Keep the fixed footer on one line on phones */
+@media (max-width: 640px) {
+  .upyog-copyright-footer {
+    font-size: clamp(8px, 2.45vw, 12px) !important;
+    white-space: nowrap;
+
+    &:nth-child(2) {
+      margin: 0 6px !important;
+    }
   }
 }

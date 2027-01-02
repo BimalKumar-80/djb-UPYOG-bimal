@@ -97,7 +97,7 @@ const SupervisorDetailsCard = () => {
     {
       label: "TOTAL_EKYC_APPLICATIONS",
       count: currentSupervisor?.totalKnos || 0,
-      color: "#0B2559",
+      color: "#0b2e5b",
       type: "today",
       icon: <FaUsers />,
     },
@@ -134,7 +134,7 @@ const SupervisorDetailsCard = () => {
         return (
           <a
             href={targetPath}
-            style={{ color: "#1D70B8", fontWeight: "600", textDecoration: "none" }}
+            style={{ color: "#1f5fa8", fontWeight: "600", textDecoration: "none" }}
             onClick={(e) => {
               e.preventDefault();
               navigate(targetPath);

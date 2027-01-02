@@ -404,7 +404,7 @@ export const WSMyApplications = () => {
                 type="button"
                 onClick={() => setSelectedDisconnectionApp(application)}
                 style={{
-                  background: "#0B4B66",
+                  background: "#0b2e5b",
                   color: "#FFFFFF",
                   border: "none",
                   borderRadius: "4px",
@@ -571,7 +571,7 @@ export const WSMyApplications = () => {
               : sortedApplications?.length || 0;
 
           const cards = [
-            { label: "TOTAL_APPLICATIONS", count: totalApplicationsCount, color: "#0B2559" },
+            { label: "TOTAL_APPLICATIONS", name: "Total Applications", count: totalApplicationsCount, color: "#0b2e5b" },
             { label: "WATER", count: waterCount, color: "#3B82F6" },
             { label: "SEWERAGE", count: sewerageCount, color: "#F59E0B" },
             ...Object.entries(statusCounts).map(([status, count], idx) => {
@@ -613,9 +613,9 @@ export const WSMyApplications = () => {
                   overflow: "hidden",
                   textOverflow: "ellipsis",
                 }}
-                title={t(card.label)}
+                title={t(card.label, card.name)}
               >
-                {t(card.label)}
+                {t(card.label, card.name)}
               </div>
               <div style={{ fontSize: "24px", fontWeight: "700", color: card.color, marginTop: "8px" }}>{String(card.count).padStart(2, "0")}</div>
             </div>
@@ -651,7 +651,7 @@ export const WSMyApplications = () => {
         </SearchField>
         <div style={{ gridColumn: "1 / -1", display: "flex", justifyContent: "flex-end", alignItems: "center", gap: "24px" }}>
           <p
-            style={{ cursor: "pointer", color: "#0B4B66", fontWeight: "600", margin: 0 }}
+            style={{ cursor: "pointer", color: "#0b2e5b", fontWeight: "600", margin: 0 }}
             onClick={() => {
               reset({
                 applicationNo: "",

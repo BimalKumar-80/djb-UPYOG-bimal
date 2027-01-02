@@ -61,7 +61,7 @@
   top: 0;
   right: 0;
   padding: 8px;
-  background: #82ade5;
+  background: #1f5fa8;
   border-radius: 50%;
   z-index: 12;
   &:hover {
@@ -239,7 +239,7 @@
   left: 0;
   width: 100%;
   height: 50%;
-  background: #82ade5;
+  background: #1f5fa8;
   z-index: 10;
   border-radius: 10px 10px 0 0;
 }
@@ -251,4 +251,17 @@
 .save-button-wrapper {
   display: flex;
   justify-content: flex-end;
+}
+
+@media (max-width: 768px) {
+  .profile-image-wrapper.employee {
+    display: flex;
+    justify-content: center;
+    aspect-ratio: auto;
+    max-width: none;
+
+    .profile-circle-wrapper {
+      width: 128px;
+    }
+  }
 }

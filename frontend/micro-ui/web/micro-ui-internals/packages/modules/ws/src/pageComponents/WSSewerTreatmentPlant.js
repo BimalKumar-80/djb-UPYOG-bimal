@@ -238,9 +238,9 @@ const WSSewerTreatmentPlant = ({ config, onSelect, userType, formData }) => {
             marginTop: "12px",
             padding: "10px 14px",
             backgroundColor: "#EFF6FF",
-            borderLeft: "4px solid #1D4ED8",
+            borderLeft: "4px solid #0b2e5b",
             borderRadius: "4px",
-            color: "#1E3A8A",
+            color: "#0b2e5b",
             fontSize: "14px",
             fontWeight: 500,
           }}

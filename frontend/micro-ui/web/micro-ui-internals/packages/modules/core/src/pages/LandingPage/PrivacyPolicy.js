@@ -36,7 +36,7 @@ const PrivacyPolicy = (props) => {
           font-size: 28px;
           font-weight: bold;
           margin: 0 0 5px 0;
-          color: #003366;
+          color: #0b2e5b;
         }
 
         .privacy-policy-meta {
@@ -66,7 +66,7 @@ const PrivacyPolicy = (props) => {
           padding-bottom: 5px;
           margin: 0 0 15px 0;
           border-bottom: 1px solid #dddddd;
-          color: #003366;
+          color: #0b2e5b;
           letter-spacing: 0.5px;
         }
 
@@ -95,7 +95,7 @@ const PrivacyPolicy = (props) => {
         }
         
         .app-banner {
-          background: #003366;
+          background: #0b2e5b;
           color: #fff;
           padding: 14px 20px;
           border-radius: 6px;
@@ -116,7 +116,7 @@ const PrivacyPolicy = (props) => {
         .toc a {
           display: block;
           margin: 8px 0;
-          color: #003366;
+          color: #0b2e5b;
           text-decoration: none;
         }
         .toc a:hover {

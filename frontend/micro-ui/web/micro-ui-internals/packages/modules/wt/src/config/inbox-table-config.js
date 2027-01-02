@@ -143,7 +143,7 @@ export const TableConfig = (t) => ({
           const wf = row.original?.workflowData;
           return GetCell(t(`${row?.original?.workflowData?.state?.["applicationStatus"]}`));
         },
-        mobileCell: (original) => GetMobCell(t(`ES_WT_COMMON_STATUS_${original?.workflowData?.state?.["applicationStatus"]}`)),
+        mobileCell: (original) => GetMobCell(t([`ES_WT_COMMON_STATUS_${original?.workflowData?.state?.["applicationStatus"]}`, `${original?.workflowData?.state?.["applicationStatus"]}`])),
       },
       ...(window.location.href.includes("fixed-point")
         ? [
@@ -203,7 +203,7 @@ export const TableConfig = (t) => ({
                       padding: "4px 10px",
                       fontSize: "12px",
                       fontWeight: "600",
-                      color: "#0B2559",
+                      color: "#0b2e5b",
                       background: "#EFF6FF",
                       border: "1px solid #BFDBFE",
                       borderRadius: "6px",
@@ -317,7 +317,7 @@ export const TableConfig = (t) => ({
           const wf = row.original?.workflowData;
           return GetCell(t(`${row?.original?.workflowData?.state?.["applicationStatus"]}`));
         },
-        mobileCell: (original) => GetMobCell(t(`ES_WT_COMMON_STATUS_${original?.workflowData?.state?.["applicationStatus"]}`)),
+        mobileCell: (original) => GetMobCell(t([`ES_WT_COMMON_STATUS_${original?.workflowData?.state?.["applicationStatus"]}`, `${original?.workflowData?.state?.["applicationStatus"]}`])),
       },
     ],
     serviceRequestIdKey: (original) => original?.[t("MT_BOOKING_NO")]?.props?.children,
@@ -377,7 +377,7 @@ export const TableConfig = (t) => ({
           const wf = row.original?.workflowData;
           return GetCell(t(`${row?.original?.workflowData?.state?.["applicationStatus"]}`));
         },
-        mobileCell: (original) => GetMobCell(t(`ES_WT_COMMON_STATUS_${original?.workflowData?.state?.["applicationStatus"]}`)),
+        mobileCell: (original) => GetMobCell(t([`ES_WT_COMMON_STATUS_${original?.workflowData?.state?.["applicationStatus"]}`, `${original?.workflowData?.state?.["applicationStatus"]}`])),
       },
     ],
     serviceRequestIdKey: (original) => original?.[t("MT_BOOKING_NO")]?.props?.children,

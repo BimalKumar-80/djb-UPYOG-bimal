@@ -3,7 +3,7 @@
   --glass-border: rgba(255, 255, 255, 0.4);
   --glass-blur: blur(18px);
 
-  --primary-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
+  --primary-gradient: linear-gradient(135deg, #0b2e5b 0%, #1f5fa8 65%, #2b7cc9 100%);
   --dark-text: #0f172a;
   --muted-text: #64748b;
 
@@ -39,7 +39,7 @@
   .glow-2 {
     width: 280px;
     height: 280px;
-    background: #3b82f6;
+    background: #1f5fa8;
     bottom: -120px;
     left: -60px;
   }
@@ -82,7 +82,7 @@
     padding: 6px 14px;
     border-radius: 999px;
     background: rgba(99, 102, 241, 0.12);
-    color: #4f46e5;
+    color: #1f5fa8;
     font-size: 0.6875rem;
     font-weight: 800;
     letter-spacing: 0.08em;
@@ -829,7 +829,7 @@
   top: -60px;
   right: -60px;
 
-  background: rgba(59, 130, 246, 0.05);
+  background: rgba(31, 95, 168, 0.05);
 }
 
 .efficiency-box:hover {
@@ -837,7 +837,7 @@
 
   border-color: #dbeafe;
 
-  box-shadow: 0 16px 34px rgba(59, 130, 246, 0.08);
+  box-shadow: 0 16px 34px rgba(31, 95, 168, 0.08);
 }
 
 .efficiency-box h3 {
@@ -1011,11 +1011,11 @@
 
   border-color: #dbeafe;
 
-  color: #2563eb;
+  color: #1f5fa8;
 
   transform: translateY(-1px);
 
-  box-shadow: 0 6px 18px rgba(59, 130, 246, 0.08);
+  box-shadow: 0 6px 18px rgba(31, 95, 168, 0.08);
 }
 
 /* ================= ACTION ================= */

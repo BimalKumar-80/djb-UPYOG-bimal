@@ -31,7 +31,7 @@
 
       &:checked {
         & ~ svg {
-          color: #00497e;
+          color: #1f5fa8;
         }
       }
 
@@ -42,13 +42,13 @@
 
     svg {
       opacity: 0;
-      color: #00497e;
+      color: #1f5fa8;
       pointer-events: none;
       transition: opacity 0.15s ease;
     }
 
     &:has(input:checked) {
-      border-color: #00497e;
+      border-color: #1f5fa8;
     }
 
     &:has(input:disabled) {

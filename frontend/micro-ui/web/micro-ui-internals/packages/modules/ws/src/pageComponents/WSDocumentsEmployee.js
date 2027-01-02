@@ -727,10 +727,10 @@ const WSDocumentsEmployee = ({
         backgroundColor: "#eaf3fa",
         padding: "16px",
         borderRadius: "8px",
-        border: "1px solid #00497e",
+        border: "1px solid #1f5fa8",
       }}
     >
-      <div style={{ color: "#00497e", fontWeight: "bold" }}>{t("WS_NOC_DOCUMENT_DOWNLOAD_DESC")}</div>
+      <div style={{ color: "#1f5fa8", fontWeight: "bold" }}>{t("WS_NOC_DOCUMENT_DOWNLOAD_DESC")}</div>
       <button
         type="button"
         onClick={(event) => {
@@ -742,9 +742,9 @@ const WSDocumentsEmployee = ({
           color: "#fff",
           fontWeight: "bold",
           padding: "6px 14px",
-          border: "1px solid #00497e",
+          border: "1px solid #1f5fa8",
           borderRadius: "4px",
-          backgroundColor: "#00497e",
+          backgroundColor: "#1f5fa8",
           whiteSpace: "nowrap",
         }}
       >
@@ -817,13 +817,13 @@ const WSDocumentsEmployee = ({
             flexShrink: 0,
           }}
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#003366" strokeWidth="2">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0b2e5b" strokeWidth="2">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
           </svg>
         </div>
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-            <span style={{ fontWeight: 700, fontSize: "14px", color: "#003366" }}>
+            <span style={{ fontWeight: 700, fontSize: "14px", color: "#0b2e5b" }}>
               {t("Fast-Track with DigiLocker")}
             </span>
             {hasDigiLockerToken && (
@@ -856,7 +856,7 @@ const WSDocumentsEmployee = ({
           padding: "8px 16px",
           borderRadius: "6px",
           border: "none",
-          background: "#003366",
+          background: "#0b2e5b",
           color: "#ffffff",
           fontWeight: 600,
           fontSize: "13px",
@@ -1184,7 +1184,7 @@ function RainWaterHarvestingDocumentUpload({
               borderRadius: "4px",
             }}
           >
-            <span style={{ fontSize: "14px", color: "#00497e", fontWeight: "bold" }}>
+            <span style={{ fontSize: "14px", color: "#1f5fa8", fontWeight: "bold" }}>
               {t("OWNER_OTHERDOCUMENTS_RAIN_WATER_HARVESTING_CERTIFICATE") &&
               t("OWNER_OTHERDOCUMENTS_RAIN_WATER_HARVESTING_CERTIFICATE") !== "OWNER_OTHERDOCUMENTS_RAIN_WATER_HARVESTING_CERTIFICATE"
                 ? t("OWNER_OTHERDOCUMENTS_RAIN_WATER_HARVESTING_CERTIFICATE")
@@ -1201,7 +1201,7 @@ function RainWaterHarvestingDocumentUpload({
               type="button"
               onClick={() => handleView(uploadedFile)}
               title={t("WS_VIEW_DOCUMENT") || "View Document"}
-              style={{ border: "none", background: "transparent", color: "#00497e", cursor: "pointer", padding: 0 }}
+              style={{ border: "none", background: "transparent", color: "#1f5fa8", cursor: "pointer", padding: 0 }}
             >
               <ViewsIcon />
             </button>
@@ -1555,7 +1555,7 @@ function SewerTreatmentPlantDocumentUpload({ t, documents, setDocuments, formDat
               borderRadius: "4px",
             }}
           >
-            <span style={{ fontSize: "14px", color: "#00497e", fontWeight: "bold" }}>
+            <span style={{ fontSize: "14px", color: "#1f5fa8", fontWeight: "bold" }}>
               {t("WS_STP_CERTIFICATE_OPTION")}
               {fileName ? ` - ${fileName}` : ""}
             </span>
@@ -1569,7 +1569,7 @@ function SewerTreatmentPlantDocumentUpload({ t, documents, setDocuments, formDat
               type="button"
               onClick={() => handleView(uploadedFile)}
               title={t("WS_VIEW_DOCUMENT") || "View Document"}
-              style={{ border: "none", background: "transparent", color: "#00497e", cursor: "pointer", padding: 0 }}
+              style={{ border: "none", background: "transparent", color: "#1f5fa8", cursor: "pointer", padding: 0 }}
             >
               <ViewsIcon />
             </button>
@@ -1850,7 +1850,7 @@ function EmployeeIdDocumentUpload({ t, documents, setDocuments, formData, formSe
               alignItems: "center",
               gap: "12px",
               marginTop: "4px",
-              color: "#00497e",
+              color: "#1f5fa8",
             }}
           >
             <span style={{ fontWeight: "bold" }}>
@@ -1861,7 +1861,7 @@ function EmployeeIdDocumentUpload({ t, documents, setDocuments, formData, formSe
               type="button"
               onClick={() => handleView(uploadedFile)}
               title={t("WS_VIEW_DOCUMENT") || "View Document"}
-              style={{ border: "none", background: "transparent", color: "#00497e", cursor: "pointer", padding: 0 }}
+              style={{ border: "none", background: "transparent", color: "#1f5fa8", cursor: "pointer", padding: 0 }}
             >
               <ViewsIcon />
             </button>
@@ -2790,9 +2790,9 @@ function SelectDocument({
                 setIsDocumentUidLocked(false);
               }}
               style={{
-                border: "1px solid #00497e",
+                border: "1px solid #1f5fa8",
                 background: "#fff",
-                color: "#00497e",
+                color: "#1f5fa8",
                 borderRadius: "4px",
                 padding: "6px 12px",
                 cursor: "pointer",
@@ -2820,7 +2820,7 @@ function SelectDocument({
         ).map((uploadedDocument, index) => (
           <div
             key={uploadedDocument.fileStoreId || index}
-            style={{ display: "flex", alignItems: "center", gap: "12px", marginTop: "4px", color: "#00497e" }}
+            style={{ display: "flex", alignItems: "center", gap: "12px", marginTop: "4px", color: "#1f5fa8" }}
           >
             <span style={{ fontWeight: "bold" }}>
               {uploadedDocument.documentName || uploadedDocument.i18nKey || uploadedDocument.documentType || documentDisplayName
@@ -2843,7 +2843,7 @@ function SelectDocument({
               type="button"
               onClick={() => viewDocument(uploadedDocument.fileStoreId)}
               title={t("WS_VIEW_DOCUMENT") || "View Document"}
-              style={{ border: "none", background: "transparent", color: "#00497e", cursor: "pointer", padding: 0 }}
+              style={{ border: "none", background: "transparent", color: "#1f5fa8", cursor: "pointer", padding: 0 }}
             >
               <ViewsIcon />
             </button>
@@ -2894,7 +2894,7 @@ function SelectDocument({
                 <span>📸</span> {t("WS_CLICK_PHOTO") || "Click Photo"}
               </button>
               {isUploading && (
-                <span style={{ color: "#00497e", fontWeight: "bold", fontSize: "14px" }}>{t("CS_COMMON_UPLOADING") || "Uploading..."}</span>
+                <span style={{ color: "#1f5fa8", fontWeight: "bold", fontSize: "14px" }}>{t("CS_COMMON_UPLOADING") || "Uploading..."}</span>
               )}
               {uploadedFile && !isUploading && <span style={{ color: "green", fontWeight: "bold", fontSize: "14px" }}>✔ Uploaded</span>}
             </div>
@@ -3194,7 +3194,7 @@ function PropertyConditionDocumentUpload({
         </div>
         {errorUpload && <div style={{ fontSize: "12px", color: "#d32f2f", marginTop: "4px" }}>{errorUpload}</div>}
         {uploadedFile && (
-          <div style={{ display: "flex", alignItems: "center", gap: "12px", marginTop: "4px", color: "#00497e" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "12px", marginTop: "4px", color: "#1f5fa8" }}>
             <span style={{ fontWeight: "bold" }}>
               {uploadLabel}
               {fileName ? ` - ${fileName}` : ""}
@@ -3204,7 +3204,7 @@ function PropertyConditionDocumentUpload({
               type="button"
               onClick={() => handleView(uploadedFile)}
               title={t("WS_VIEW_DOCUMENT") || "View Document"}
-              style={{ border: "none", background: "transparent", color: "#00497e", cursor: "pointer", padding: 0 }}
+              style={{ border: "none", background: "transparent", color: "#1f5fa8", cursor: "pointer", padding: 0 }}
             >
               <ViewsIcon />
             </button>
@@ -3306,7 +3306,7 @@ const CameraCaptureModal = ({ onCapture, onClose, t }) => {
             onClick={capturePhoto}
             style={{
               padding: "10px 20px",
-              background: "#00497e",
+              background: "#1f5fa8",
               color: "white",
               border: "none",
               borderRadius: "4px",
@@ -3323,8 +3323,8 @@ const CameraCaptureModal = ({ onCapture, onClose, t }) => {
           style={{
             padding: "10px 20px",
             background: "white",
-            color: "#00497e",
-            border: "1px solid #00497e",
+            color: "#1f5fa8",
+            border: "1px solid #1f5fa8",
             borderRadius: "4px",
             cursor: "pointer",
             fontWeight: "bold",

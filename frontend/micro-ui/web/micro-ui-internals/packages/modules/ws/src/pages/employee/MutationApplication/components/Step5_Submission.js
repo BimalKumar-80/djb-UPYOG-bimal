@@ -133,7 +133,7 @@ const Step5_Submission = ({ applicationNumber, connectionNumber, serviceType, te
     }
   };
 
-  const isMobileView = window.innerWidth < 768;
+  const isMobileView = window.innerWidth <= 768;
   const isLoadingBill = isBillLoading || isFallbackLoading;
 
   if (isResubmitted) {

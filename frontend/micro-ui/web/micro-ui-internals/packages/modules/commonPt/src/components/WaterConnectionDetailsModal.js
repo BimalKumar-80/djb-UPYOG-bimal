@@ -34,7 +34,7 @@ const WaterConnectionDetailsModal = ({ isOpen, onClose, details, t }) => {
             style={{
               backgroundColor: "#FFF4E5",
               border: "1px solid #FFE2B7",
-              borderLeft: "4px solid #F47738",
+              borderLeft: "4px solid #1f5fa8",
               color: "#663C00",
               padding: "12px 16px",
               borderRadius: "4px",

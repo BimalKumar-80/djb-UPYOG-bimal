@@ -358,7 +358,7 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
     }
   };
 
-  const isMobileView = window.innerWidth < 768;
+  const isMobileView = window.innerWidth <= 768;
   const isRmsDues = duesInfo?.source === "RMS" && duesInfo?.status === "DUES_PENDING";
   const isRmsNoDues = duesInfo?.source === "RMS" && duesInfo?.status === "NO_DUES_WAIT_24H";
 
@@ -485,7 +485,7 @@ const Step1_SearchConnection = ({ t, defaultKNumber, onNext, isEditFlow }) => {
                     padding: "12px 14px",
                     backgroundColor: "#f0f9ff",
                     border: "1px solid #bae6fd",
-                    borderLeft: "4px solid #00497e",
+                    borderLeft: "4px solid #1f5fa8",
                     borderRadius: "6px",
                     color: "#0c4a6e",
                     fontSize: "14px",

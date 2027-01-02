@@ -22,6 +22,8 @@ const MobileInbox = ({
     t
   } = useTranslation();
   const getData = () => {
+    // The inbox sends one placeholder row when there are no applications
+    if (data?.[0]?.dataEmpty) return [];
     return data?.map(dataObj => {
       const obj = {};
       const columns = isSearch ? tableConfig.searchColumns() : tableConfig.inboxColumns();

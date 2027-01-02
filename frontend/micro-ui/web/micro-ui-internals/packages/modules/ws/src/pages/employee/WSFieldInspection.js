@@ -430,7 +430,7 @@ const WSFieldInspection = () => {
               }
               .print-header {
                 text-align: center;
-                border-bottom: 2px solid #003366;
+                border-bottom: 2px solid #0b2e5b;
                 padding-bottom: 8px;
                 margin-bottom: 12px;
               }
@@ -438,7 +438,7 @@ const WSFieldInspection = () => {
                 font-size: 15pt;
                 font-weight: bold;
                 margin: 0 0 3px 0;
-                color: #003366;
+                color: #0b2e5b;
               }
               .print-header h2 {
                 font-size: 11.5pt;
@@ -464,7 +464,7 @@ const WSFieldInspection = () => {
                 break-inside: avoid;
               }
               .print-section-header {
-                background-color: #003366 !important;
+                background-color: #0b2e5b !important;
                 color: #ffffff !important;
                 font-weight: bold;
                 font-size: 9.5pt;
@@ -711,8 +711,8 @@ const WSFieldInspection = () => {
   const renderPrintView = () => (
     <div id="field-inspection-printable-document" className="field-inspection-print-view" ref={printRef}>
       {/* Official DJB Header */}
-      <div className="print-header" style={{ textAlign: "center", borderBottom: "2px solid #003366", paddingBottom: "10px", marginBottom: "12px" }}>
-        <h1 style={{ fontSize: "16pt", fontWeight: "bold", margin: "0 0 4px 0", color: "#003366" }}>DELHI JAL BOARD : GOVT. OF NCT OF DELHI</h1>
+      <div className="print-header" style={{ textAlign: "center", borderBottom: "2px solid #0b2e5b", paddingBottom: "10px", marginBottom: "12px" }}>
+        <h1 style={{ fontSize: "16pt", fontWeight: "bold", margin: "0 0 4px 0", color: "#0b2e5b" }}>DELHI JAL BOARD : GOVT. OF NCT OF DELHI</h1>
         <h2 style={{ fontSize: "12pt", fontWeight: "bold", margin: "0 0 4px 0", color: "#222" }}>SITE INSPECTION REPORT – NEW WATER CONNECTION</h2>
         <div className="subtitle" style={{ fontSize: "9.5pt", color: "#555" }}>
           Post KNO Issuance | Physical Field Inspection Assessment Form
@@ -1155,7 +1155,7 @@ const WSFieldInspection = () => {
         }
         .print-header {
           text-align: center;
-          border-bottom: 2px solid #003366;
+          border-bottom: 2px solid #0b2e5b;
           padding-bottom: 8px;
           margin-bottom: 12px;
         }
@@ -1163,7 +1163,7 @@ const WSFieldInspection = () => {
           font-size: 15pt;
           font-weight: bold;
           margin: 0 0 3px 0;
-          color: #003366 !important;
+          color: #0b2e5b !important;
         }
         .print-header h2 {
           font-size: 11.5pt;
@@ -1193,7 +1193,7 @@ const WSFieldInspection = () => {
           break-inside: avoid !important;
         }
         .print-section-header {
-          background-color: #003366 !important;
+          background-color: #0b2e5b !important;
           color: #ffffff !important;
           font-weight: bold !important;
           font-size: 9.5pt !important;
@@ -1284,7 +1284,7 @@ const WSFieldInspection = () => {
               break-inside: avoid !important;
             }
             .print-section-header {
-              background-color: #003366 !important;
+              background-color: #0b2e5b !important;
               color: #ffffff !important;
               font-weight: bold !important;
               font-size: 10pt !important;
@@ -1333,7 +1333,7 @@ const WSFieldInspection = () => {
               <SubmitBar
                 label={t("WS_PRINT_FORM")}
                 onSubmit={handlePrint}
-                style={{ backgroundColor: "#e6f4ff", color: "#003366", border: "1px solid #91caff", marginRight: "12px" }}
+                style={{ backgroundColor: "#e6f4ff", color: "#0b2e5b", border: "1px solid #91caff", marginRight: "12px" }}
               />
               <SubmitBar
                 label={t("WS_INSPECT_ANOTHER_KNO")}
@@ -1431,7 +1431,7 @@ const WSFieldInspection = () => {
             break-inside: avoid !important;
           }
           .print-section-header {
-            background-color: #003366 !important;
+            background-color: #0b2e5b !important;
             color: #ffffff !important;
             font-weight: bold !important;
             font-size: 10pt !important;
@@ -1938,7 +1938,7 @@ const WSFieldInspection = () => {
           <SubmitBar
             label={t("WS_PRINT_FORM")}
             onSubmit={handlePrint}
-            style={{ backgroundColor: "#e6f4ff", color: "#003366", border: "1px solid #91caff", marginRight: "12px", width: "auto", padding: "0 16px", whiteSpace: "nowrap" }}
+            style={{ backgroundColor: "#e6f4ff", color: "#0b2e5b", border: "1px solid #91caff", marginRight: "12px", width: "auto", padding: "0 16px", whiteSpace: "nowrap" }}
           />
           <SubmitBar
             label={t("WS_RESET")}

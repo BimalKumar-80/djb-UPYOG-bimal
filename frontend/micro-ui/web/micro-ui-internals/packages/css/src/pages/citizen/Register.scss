@@ -14,8 +14,8 @@
     /* Global overrides for this page */
     .digit-button,
     .submit-bar {
-      background-color: #1a67a3 !important;
-      border-color: #1a67a3 !important;
+      background-color: #1f5fa8 !important;
+      border-color: #1f5fa8 !important;
       background-image: none !important;
       box-shadow: 0 4px 12px rgba(26, 103, 163, 0.3) !important;
 
@@ -32,8 +32,8 @@
     }
 
     .checkbox-wrap input:checked + .checkbox {
-      background-color: #1a67a3 !important;
-      border-color: #1a67a3 !important;
+      background-color: #1f5fa8 !important;
+      border-color: #1f5fa8 !important;
     }
   }
 
@@ -172,7 +172,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background-color: #1a67a3;
+      background-color: #1f5fa8;
       color: #fff;
       border-radius: 12px;
       font-size: 1.125rem;
@@ -371,9 +371,9 @@
 }
 
 .registration__step-circle--active {
-  background: #3b82f6;
+  background: #1f5fa8;
   color: #fff;
-  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+  box-shadow: 0 0 0 4px rgba(31, 95, 168, 0.2);
 }
 
 .registration__step-circle--completed {
@@ -397,7 +397,7 @@
 }
 
 .registration__step-title--active {
-  color: #2563eb;
+  color: #1f5fa8;
 }
 
 .registration__step-title--completed {
@@ -470,9 +470,9 @@
 }
 
 .registration__select:focus {
-  border-color: #3b82f6;
+  border-color: #1f5fa8;
   outline: none;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+  box-shadow: 0 0 0 2px rgba(31, 95, 168, 0.2);
 }
 
 .registration__input {
@@ -517,8 +517,8 @@
 
 .date-picker input[readonly]:focus-within {
   outline: none;
-  border-color: #3b82f6 !important;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2) !important;
+  border-color: #1f5fa8 !important;
+  box-shadow: 0 0 0 2px rgba(31, 95, 168, 0.2) !important;
 }
 
 .date-picker input:disabled {
@@ -563,9 +563,9 @@
 }
 
 .registration__input:focus-within {
-  border-color: #3b82f6;
+  border-color: #1f5fa8;
   outline: none;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+  box-shadow: 0 0 0 2px rgba(31, 95, 168, 0.2);
 }
 
 .registration__hint {
@@ -591,9 +591,9 @@
 }
 
 .registration__otp-input:focus {
-  border-color: #3b82f6;
+  border-color: #1f5fa8;
   outline: none;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+  box-shadow: 0 0 0 2px rgba(31, 95, 168, 0.2);
 }
 
 .registration__otp-footer {
@@ -605,7 +605,7 @@
 }
 
 .registration__resend--active {
-  color: #2563eb;
+  color: #1f5fa8;
   cursor: pointer;
 }
 
@@ -650,7 +650,7 @@
 
 .registration__progress-bar {
   height: 100%;
-  background: #3b82f6;
+  background: #1f5fa8;
   border-radius: 999px;
   transition: width 0.4s ease;
 }
@@ -702,7 +702,7 @@
 }
 
 .privacy-link {
-  color: #1a67a3;
+  color: #1f5fa8;
   cursor: pointer;
   font-weight: 600;
   font-size: 0.875rem;
@@ -716,7 +716,7 @@
 .registration__change-phone-btn {
   background: none;
   border: none;
-  color: #2563eb;
+  color: #1f5fa8;
   font-size: 0.8125rem;
   font-weight: 500;
   cursor: pointer;

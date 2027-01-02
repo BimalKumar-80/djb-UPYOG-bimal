@@ -228,7 +228,7 @@
   &:hover {
     height: 32px;
     border-radius: 9999999px;
-    border: 2px solid #00497e;
+    border: 2px solid #1f5fa8;
     padding: 0 32px;
     display: flex;
     align-items: center;
@@ -257,7 +257,7 @@
   transition: all 0.2s ease;
 
   &:hover {
-    background-color: #00497e;
+    background-color: #1f5fa8;
     color: #5d6774;
   }
 
@@ -792,8 +792,8 @@
 
   .search-tab-head-selected {
     padding: 10px 35px;
-    color: rgb(244, 119, 56);
-    border-bottom: 4px solid rgb(244, 119, 56);
+    color: rgb(31, 95, 168);
+    border-bottom: 4px solid rgb(31, 95, 168);
     font-weight: bold;
     @media (max-width: 480px) {
       padding: 5px;
@@ -837,7 +837,7 @@
     color: #000000 !important;
   }
   .col-head.accentDark {
-    color: #5282e6;
+    color: #1f5fa8;
   }
   .col-head.textSecondary {
     color: #475569;

@@ -439,7 +439,7 @@ const WSMutationPostVerification = () => {
                             display: "inline-flex",
                             alignItems: "center",
                             gap: "6px",
-                            color: "#f47738",
+                            color: "#1f5fa8",
                             textDecoration: "none",
                             fontWeight: "600",
                           }}

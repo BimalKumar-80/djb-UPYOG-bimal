@@ -17,7 +17,7 @@
   }
 
   .card-home:hover {
-    box-shadow: 0px 6px 0 0px #1a67a3;
+    box-shadow: 0px 6px 0 0px #1f5fa8;
   }
 
   .main {
@@ -191,7 +191,7 @@
   .sidebar {
     position: fixed;
     left: 0;
-    background: #0b4b66;
+    background: #0b2e5b;
     height: 100%;
     color: theme(colors.white);
     margin-top: 83px;
@@ -275,7 +275,7 @@
       }
 
       &:hover {
-        background-color: #0b4b66;
+        background-color: #0b2e5b;
 
         cursor: pointer;
       }
@@ -468,7 +468,7 @@
 
 .link {
   @apply cursor-pointer;
-  color: #667eea !important;
+  color: #1f5fa8 !important;
   :hover {
     @apply text-primary-dark;
   }
@@ -516,7 +516,7 @@
     gap: 20px;
     overflow: hidden;
 
-    background: linear-gradient(135deg, #1a67a3, #5282e6 40%, #5495fe);
+    background: linear-gradient(135deg, #0b2e5b, #1f5fa8 65%, #2b7cc9);
     backdrop-filter: blur(20px) saturate(150%);
     -webkit-backdrop-filter: blur(20px) saturate(150%);
     border: 1px solid rgba(255, 255, 255, 0.3);
@@ -648,7 +648,7 @@
 
   .header-bottom-section {
     width: 100%;
-    background: linear-gradient(278deg, rgba(110, 192, 221, 0.71) -24.44%, rgba(97, 119, 236, 0.9) 93.53%);
+    background: linear-gradient(278deg, #2b7cc9 0%, #0b2e5b 100%);
     padding: 5px 20px;
     border-radius: 11px;
 
@@ -711,7 +711,7 @@
 }
 
 .hover-button:hover {
-  border: 2px solid #00497e !important;
+  border: 2px solid #1f5fa8 !important;
 }
 
 .hover-button-round:hover {
@@ -720,7 +720,7 @@
 
 @media (min-width: 640px) {
   .add-details-link {
-    color: #00497e;
+    color: #1f5fa8;
     cursor: pointer;
     text-decoration: underline;
     display: flex;
@@ -954,7 +954,7 @@
     left: 0;
     right: 0;
     height: 4px;
-    background: linear-gradient(90deg, #6ec0dd, #6177ec);
+    background: linear-gradient(90deg, #2b7cc9, #1f5fa8);
   }
 }
 
@@ -1047,7 +1047,7 @@
 
 .custom-tab-btn.active {
   color: rgb(0, 51, 102);
-  border-bottom-color: #2563eb;
+  border-bottom-color: #1f5fa8;
 }
 
 .compact-list {
@@ -1136,7 +1136,7 @@
 
 .ra-icon-new {
   background-color: #eff6ff;
-  color: #2563eb;
+  color: #1f5fa8;
 }
 
 .ra-icon-done {
@@ -1203,7 +1203,7 @@
 }
 
 .ra-header-square-icon {
-  background-color: #2563eb;
+  background-color: #1f5fa8;
   width: 14px;
   height: 14px;
   border-radius: 4px;
@@ -1274,7 +1274,7 @@
   margin: 0;
   font-size: 1.25rem;
   font-weight: 700;
-  color: #1a67a3;
+  color: #1f5fa8;
 }
 
 .ra-modal-close {
@@ -1328,7 +1328,7 @@
   margin: 0 0 4px 0;
   font-size: 1.125rem;
   font-weight: 700;
-  color: #1a67a3;
+  color: #1f5fa8;
 }
 
 .ra-subtitle {
@@ -1590,7 +1590,7 @@
   gap: 6px;
   background: transparent;
   border: none;
-  color: #3b82f6;
+  color: #1f5fa8;
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
@@ -1601,7 +1601,7 @@
 
 .ra-view-all-bottom:hover {
   background: #eff6ff;
-  color: #2563eb;
+  color: #1f5fa8;
 }
 
 .custom-modal-overlay {
@@ -1655,7 +1655,7 @@
   margin: 0;
   font-size: 1.125rem;
   font-weight: 700;
-  color: #1a67a3;
+  color: #1f5fa8;
 }
 
 .custom-modal-close {
@@ -1737,14 +1737,14 @@
         font-size: 0.8125rem;
         padding: 4px 0;
         font-weight: 500;
-        color: #1a67a3;
+        color: #1f5fa8;
       }
     }
 
     .employeeCard-title {
       font-size: 0.9375rem !important;
       font-weight: 700;
-      color: #1a67a3 !important;
+      color: #1f5fa8 !important;
       margin-bottom: 8px;
       display: flex;
       align-items: center;
@@ -1770,7 +1770,7 @@
     svg {
       width: 20px;
       height: 20px;
-      fill: #1a67a3;
+      fill: #1f5fa8;
     }
   }
 }

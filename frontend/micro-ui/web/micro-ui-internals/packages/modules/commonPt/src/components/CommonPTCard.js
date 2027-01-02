@@ -14,7 +14,7 @@ const CommonPTCard = () => {
     moduleName: t("ACTION_TEST_COMMON_PROPERTY_TAX"),
     kpis: [
       {
-        label: t("PT_TOTAL_APPLICATIONS"),
+        label: t("PT_TOTAL_APPLICATIONS", "Total Applications"),
         value: 0,
       },
     ],

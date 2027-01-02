@@ -1265,13 +1265,13 @@
 .sidebar-icon {
   width: 18px;
   height: 18px;
-  color: #1a67a3;
+  color: #1f5fa8;
   transition: all 0.25s ease;
   opacity: 0.75;
 }
 
 .sidebar-item.active .sidebar-icon {
-  color: #1a67a3;
+  color: #1f5fa8;
   transform: scale(1.1);
   opacity: 1;
 }
@@ -1329,7 +1329,7 @@
   bottom: 0;
   width: 4px;
   height: 100%;
-  background: linear-gradient(180deg, #2563eb, #0ea5e9);
+  background: linear-gradient(180deg, #1f5fa8, #2b7cc9);
   opacity: 0;
   transition: opacity 0.25s ease;
 }
@@ -1338,7 +1338,7 @@
   transform: translateY(-2px);
   border-color: #dbeafe;
   background: #fcfdff;
-  box-shadow: 0 14px 30px rgba(37, 99, 235, 0.08);
+  box-shadow: 0 14px 30px rgba(31, 95, 168, 0.08);
 }
 
 .module-link-card:hover::before {
@@ -1346,7 +1346,7 @@
 }
 
 .module-link-card:hover .link-card-label {
-  color: #2563eb;
+  color: #1f5fa8;
 }
 
 .module-link-card:hover .link-card-arrow {
@@ -1393,7 +1393,7 @@
   padding: 0 12px;
   border-radius: 999px;
   background: #eff6ff;
-  color: #2563eb;
+  color: #1f5fa8;
   font-size: 0.8125rem;
   font-weight: 700;
   flex-shrink: 0;
@@ -1470,7 +1470,7 @@
   --text-muted: #64748b;
   --hover-bg: #f8fafc;
   --active-bg: #eff6ff;
-  --active-text: #1a67a3;
+  --active-text: #1f5fa8;
 
   --transition-slow: 0.7s cubic-bezier(0.4, 0, 0.2, 1);
   --transition-fast: 0.3s ease;
@@ -1532,13 +1532,13 @@
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #1a67a3, #3b82f6);
+  background: linear-gradient(135deg, #0b2e5b, #1f5fa8);
   color: white;
   display: flex;
   justify-content: center;
   align-items: center;
   flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+  box-shadow: 0 4px 12px rgba(31, 95, 168, 0.2);
 }
 
 .brand-name {

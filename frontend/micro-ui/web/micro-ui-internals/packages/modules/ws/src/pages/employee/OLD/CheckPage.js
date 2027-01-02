@@ -318,7 +318,7 @@ const CheckPage = ({ data, onSubmit, onEdit }) => {
                     label={t("WS_ORG_DEPT_DOCUMENT")}
                     text={
                       <span
-                        style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", color: "#f47738" }}
+                        style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", color: "#1f5fa8" }}
                         onClick={() => openFilePDF(connectionDetails?.orgDeptDocument)}
                       >
                         <GenericFileIcon /> {t("CS_COMMON_VIEW")}
@@ -420,7 +420,7 @@ const CheckPage = ({ data, onSubmit, onEdit }) => {
                                   label={t("WS_UPLOAD_EMPLOYEE_ID_DOC") || "Upload Employee ID Document*"}
                                   text={
                                     <span
-                                      style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", color: "#f47738" }}
+                                      style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", color: "#1f5fa8" }}
                                       onClick={() =>
                                         openFilePDF(
                                           djbDoc?.fileStoreId || djbDoc?.documentUid || (typeof djbDoc === "string" ? djbDoc : djbEmployee?.document),
@@ -513,7 +513,7 @@ const CheckPage = ({ data, onSubmit, onEdit }) => {
                             label={t("Uploaded Document*")}
                             text={
                               <span
-                                style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", color: "#f47738" }}
+                                style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", color: "#1f5fa8" }}
                                 onClick={() => openFilePDF(rwhDoc.fileStoreId || rwhDoc.documentUid)}
                               >
                                 <GenericFileIcon /> {t("CS_COMMON_VIEW")}
@@ -602,7 +602,7 @@ const CheckPage = ({ data, onSubmit, onEdit }) => {
                             label={t("Uploaded Document*")}
                             text={
                               <span
-                                style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", color: "#f47738" }}
+                                style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", color: "#1f5fa8" }}
                                 onClick={() => openFilePDF(stpDoc.fileStoreId || stpDoc.documentUid)}
                               >
                                 <GenericFileIcon /> {t("CS_COMMON_VIEW")}
@@ -930,7 +930,7 @@ const CheckPage = ({ data, onSubmit, onEdit }) => {
                     <Row
                       text={
                         <span
-                          style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", color: "#f47738" }}
+                          style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", color: "#1f5fa8" }}
                           onClick={() => openFilePDF(doc?.fileStoreId || doc?.documentUid)}
                         >
                           <GenericFileIcon /> {t("CS_COMMON_VIEW")}

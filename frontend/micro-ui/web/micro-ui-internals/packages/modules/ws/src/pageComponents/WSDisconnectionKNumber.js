@@ -149,7 +149,7 @@ const WSDisconnectionKNumber = ({ userType, flow = "disconnection" }) => {
               width: "36px",
               height: "36px",
               borderRadius: "50%",
-              backgroundColor: "#00497e",
+              backgroundColor: "#1f5fa8",
               color: "#fff",
               display: "flex",
               alignItems: "center",
@@ -174,7 +174,7 @@ const WSDisconnectionKNumber = ({ userType, flow = "disconnection" }) => {
             padding: isMobileView ? "14px" : "20px",
             backgroundColor: "#f9f9f9",
             borderRadius: "8px",
-            borderLeft: "4px solid #00497e",
+            borderLeft: "4px solid #1f5fa8",
             marginBottom: "8px",
           }}
         >
@@ -197,7 +197,7 @@ const WSDisconnectionKNumber = ({ userType, flow = "disconnection" }) => {
               disabled={isLoading}
               style={{
                 padding: isMobileView ? "12px 16px" : "10px 28px",
-                backgroundColor: isLoading ? "#6C6C6C" : "#00497e",
+                backgroundColor: isLoading ? "#6C6C6C" : "#1f5fa8",
                 color: "#fff",
                 border: "none",
                 borderRadius: "4px",

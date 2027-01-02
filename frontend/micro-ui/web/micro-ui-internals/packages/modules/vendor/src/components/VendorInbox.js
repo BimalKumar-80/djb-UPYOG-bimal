@@ -271,7 +271,7 @@ const VendorInbox = (props) => {
         Cell: ({ row }) =>
           row.original.fileStoreId ? (
             <div
-              style={{ color: "#f47738", cursor: "pointer", textDecoration: "underline" }}
+              style={{ color: "#1f5fa8", cursor: "pointer", textDecoration: "underline" }}
               onClick={() => handleViewDocument(row.original.fileStoreId)}
             >
               <ViewsIcon />

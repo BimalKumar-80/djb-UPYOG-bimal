@@ -147,7 +147,7 @@ const VendorDetailsCard = () => {
         return (
           <a
             href={targetPath}
-            style={{ color: "#1D70B8", fontWeight: "600", textDecoration: "none" }}
+            style={{ color: "#1f5fa8", fontWeight: "600", textDecoration: "none" }}
             onClick={(e) => {
               e.preventDefault();
               navigate(targetPath);

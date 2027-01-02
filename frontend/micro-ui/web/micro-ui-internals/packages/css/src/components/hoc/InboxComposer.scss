@@ -65,7 +65,7 @@
         cursor: pointer;
         p {
           padding: 1rem;
-          color: rgb(244, 119, 56);
+          color: rgb(31, 95, 168);
           text-align: end;
         }
       }
@@ -89,7 +89,7 @@
       text-align: right;
       .clear-search {
         width: 100%;
-        color: rgb(244, 119, 56);
+        color: rgb(31, 95, 168);
       }
     }
     button {
@@ -181,4 +181,56 @@
 .inbox-container > div:last-child {
   min-width: 0;
   overflow: visible;
+}
+
+/* Tanker inbox: filters above the list on phones and tablets */
+.wt-sidebar-toggle-label {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .wt-inbox-layout {
+    flex-direction: column !important;
+    align-items: stretch !important;
+
+    > div {
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+  }
+
+  .wt-sidebar-panel {
+    .wt-sidebar-toggle {
+      align-self: flex-start !important;
+      gap: 8px;
+      width: auto !important;
+      height: 40px !important;
+      padding: 0 16px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .wt-sidebar-toggle-label {
+      display: inline;
+    }
+
+    &.collapsed .wt-sidebar-content {
+      display: none !important;
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .wt-inbox-layout .summary-cards-container {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px !important;
+
+    .summary-card {
+      min-width: 0 !important;
+      max-width: none !important;
+      padding: 8px 10px !important;
+    }
+  }
 }

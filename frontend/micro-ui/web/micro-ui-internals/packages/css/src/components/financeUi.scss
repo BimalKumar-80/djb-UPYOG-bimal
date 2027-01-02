@@ -170,7 +170,7 @@
 .modernLoginForm input:focus {
   outline: none;
   border-color: #1f5fa8;
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  box-shadow: 0 0 0 3px rgba(31, 95, 168, 0.1);
 }
 
 .modernLoginButton {
@@ -190,7 +190,7 @@
 
 .modernLoginButton:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3) !important;
+  box-shadow: 0 8px 25px rgba(31, 95, 168, 0.3) !important;
 }
 
 .modernLoginButton:disabled {
@@ -713,7 +713,7 @@ w .collapsible-card-arrow.open {
 .collapsible-card-tab-button.active {
   background-color: #1f5fa8;
   color: white;
-  box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 2px 10px rgba(31, 95, 168, 0.3);
 }
 
 /* -------------------------------------------------------------- */

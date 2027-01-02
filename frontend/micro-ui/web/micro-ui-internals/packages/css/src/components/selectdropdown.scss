@@ -69,13 +69,13 @@
     outline: none;
     border-style: solid;
     border-width: 1px;
-    border-color: #2563EB;
+    border-color: #1f5fa8;
     
     @media (prefers-color-scheme: dark) {
       border-color: #60A5FA;
     }
     
-    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+    box-shadow: 0 0 0 2px rgba(31, 95, 168, 0.25);
     @apply relative block w-full h-10 rounded-md;
 
     input[type="text"] {
@@ -182,13 +182,13 @@
     outline: none;
     border-style: solid;
     border-width: 1px;
-    border-color: #2563EB;
+    border-color: #1f5fa8;
     
     @media (prefers-color-scheme: dark) {
       border-color: #60A5FA;
     }
     
-    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+    box-shadow: 0 0 0 2px rgba(31, 95, 168, 0.25);
     @apply relative block w-full h-10 rounded-md;
 
     input[type="text"] {

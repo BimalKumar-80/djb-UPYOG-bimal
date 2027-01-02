@@ -241,7 +241,7 @@ const ActionButton = ({ label, to, state }) => {
           borderRadius: "10px",
           border: "none",
           cursor: "pointer",
-          background: "linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%)",
+          background: "linear-gradient(135deg, #1f5fa8 0%, #0b2e5b 100%)",
           color: "#fff",
           fontWeight: 700,
           fontSize: "14px",

@@ -378,8 +378,8 @@ const ConnectionDetails = () => {
             <div style={{ padding: "14px 16px", backgroundColor: "#EFF6FF", border: "1px solid #BFDBFE", borderRadius: "8px", marginBottom: "20px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
                 <div>
-                  <div style={{ fontWeight: "700", color: "#1E40AF", fontSize: "16px" }}>{t("WS_ACTIVE_BILL_AMENDMENT_LABEL")}</div>
-                  <div style={{ color: "#1E3A8A", fontSize: "14px", marginTop: "4px" }}>
+                  <div style={{ fontWeight: "700", color: "#0b2e5b", fontSize: "16px" }}>{t("WS_ACTIVE_BILL_AMENDMENT_LABEL")}</div>
+                  <div style={{ color: "#0b2e5b", fontSize: "14px", marginTop: "4px" }}>
                     {t("WS_APPLICATION_NO_LABEL")} <strong>{activeAmendment.amendmentId}</strong> | {t("WS_STATUS_LABEL")}{" "}
                     <span style={{ fontWeight: "600", color: "#B45309" }}>{t(`CS_${activeAmendment.status}`, activeAmendment.status)}</span>
                   </div>

@@ -60,7 +60,7 @@ const Step1_ExistingConnection = ({ t, applicationDetails, propertyId, mobileNum
   if (registeredName === "NA") missingFields.push("Consumer Name");
   if (formattedAddress === "NA") missingFields.push("Property Address");
 
-  const isMobileView = window.innerWidth < 768;
+  const isMobileView = window.innerWidth <= 768;
 
   const infoItemStyle = {
     display: "flex",

@@ -156,7 +156,7 @@ const WTSearchApplication = ({ tenantId, isLoading, t, onSubmit, data, count, se
         Cell: ({ row }) =>
           row.original.startFileStoreId ? (
             <div
-              style={{ color: "#f47738", cursor: "pointer", display: "inline-block" }}
+              style={{ color: "#1f5fa8", cursor: "pointer", display: "inline-block" }}
               onClick={() => handleViewDocument(row.original.startFileStoreId)}
             >
               <ViewsIcon />
@@ -170,7 +170,7 @@ const WTSearchApplication = ({ tenantId, isLoading, t, onSubmit, data, count, se
         Cell: ({ row }) =>
           row.original.endFileStoreId ? (
             <div
-              style={{ color: "#f47738", cursor: "pointer", display: "inline-block" }}
+              style={{ color: "#1f5fa8", cursor: "pointer", display: "inline-block" }}
               onClick={() => handleViewDocument(row.original.endFileStoreId)}
             >
               <ViewsIcon />

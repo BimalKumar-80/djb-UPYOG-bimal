@@ -151,6 +151,22 @@
     }
   }
 
+  .btx h1 {
+    white-space: nowrap;
+  }
+
+  /* Keep the full title readable where the header is crowded */
+  @media (max-width: 640px), (min-width: 781px) and (max-width: 1000px) {
+    img.spect-icon,
+    img.state {
+      display: none;
+    }
+
+    .btx h1 {
+      font-size: 1rem !important;
+    }
+  }
+
   @media (max-width: 780px) {
     padding: 10px 16px; /* Reduce padding for mobile */
 
@@ -169,6 +185,14 @@
       p {
         font-size: 0.5625rem !important;
       }
+    }
+  }
+
+  @media (max-width: 360px) {
+    padding: 10px 8px;
+
+    .btx h1 {
+      font-size: 0.8125rem !important;
     }
   }
 }
@@ -239,14 +263,14 @@ video::-webkit-media-controls-panel {
 
   &:hover {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    border-color: #00497e;
+    border-color: #1f5fa8;
   }
 
   .user-profile-avatar {
     width: 42px;
     height: 42px;
     border-radius: 50%;
-    background: #00497e;
+    background: #1f5fa8;
     color: white;
     display: flex;
     align-items: center;

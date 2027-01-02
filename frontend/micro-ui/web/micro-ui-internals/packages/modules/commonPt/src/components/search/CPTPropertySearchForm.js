@@ -17,8 +17,8 @@ const SwitchComponent = (props) => {
             style={{
               padding: "8px 16px",
               cursor: "pointer",
-              borderBottom: isSelected ? "2px solid #f47738" : "2px solid transparent",
-              color: isSelected ? "#f47738" : "#0b0c0c",
+              borderBottom: isSelected ? "2px solid #1f5fa8" : "2px solid transparent",
+              color: isSelected ? "#1f5fa8" : "#0b0c0c",
               fontWeight: isSelected ? "bold" : "normal",
             }}
             onClick={() => {

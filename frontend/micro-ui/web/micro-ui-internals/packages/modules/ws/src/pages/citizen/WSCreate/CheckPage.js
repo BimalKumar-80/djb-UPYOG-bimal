@@ -273,7 +273,7 @@ const CheckPage = ({ onSubmit, value }) => {
                     label={t("WS_ORG_DEPT_DOCUMENT")}
                     text={
                       <span
-                        style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", color: "#f47738" }}
+                        style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", color: "#1f5fa8" }}
                         onClick={() => openFilePDF(connectionDetails?.orgDeptDocument)}
                       >
                         <GenericFileIcon /> {t("CS_COMMON_VIEW")}
@@ -353,7 +353,7 @@ const CheckPage = ({ onSubmit, value }) => {
                 label={t("WS_UPLOAD_EMPLOYEE_ID_DOC")}
                 text={
                   <span
-                    style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", color: "#f47738" }}
+                    style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", color: "#1f5fa8" }}
                     onClick={() => openFilePDF(djbEmployee?.document)}
                   >
                     <GenericFileIcon /> {t("CS_COMMON_VIEW")}
@@ -420,7 +420,7 @@ const CheckPage = ({ onSubmit, value }) => {
                   label={t("Uploaded Document*")}
                   text={
                     <span
-                      style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", color: "#f47738" }}
+                      style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", color: "#1f5fa8" }}
                       onClick={() => openFilePDF(doc.fileStoreId)}
                     >
                       <GenericFileIcon /> {t("CS_COMMON_VIEW")}
@@ -494,7 +494,7 @@ const CheckPage = ({ onSubmit, value }) => {
                   label={t("Uploaded Document*")}
                   text={
                     <span
-                      style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", color: "#f47738" }}
+                      style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", color: "#1f5fa8" }}
                       onClick={() => openFilePDF(doc.fileStoreId)}
                     >
                       <GenericFileIcon /> {t("CS_COMMON_VIEW")}

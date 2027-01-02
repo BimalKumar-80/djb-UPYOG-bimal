@@ -1379,7 +1379,7 @@ const UserGuide = (props) => {
                     padding: "12px 16px",
                     borderRadius: "4px",
                     fontSize: "14px",
-                    color: "#1e40af",
+                    color: "#0b2e5b",
                     marginBottom: "20px",
                   }}
                 >

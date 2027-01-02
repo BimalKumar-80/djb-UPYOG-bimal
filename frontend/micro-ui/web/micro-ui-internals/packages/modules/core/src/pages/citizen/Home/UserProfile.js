@@ -566,7 +566,7 @@ const UserProfile = ({ stateCode, userType, cityDetails }) => {
               fontWeight: "600",
               cursor: "pointer",
               transition: "all 0.3s ease",
-              backgroundColor: activeTab === "profile" ? "#2177BD" : "transparent",
+              backgroundColor: activeTab === "profile" ? "#1f5fa8" : "transparent",
               color: activeTab === "profile" ? "white" : "#4b5563",
               boxShadow: activeTab === "profile" ? "0 2px 10px rgba(33, 119, 189, 0.3)" : "none",
             }}
@@ -584,7 +584,7 @@ const UserProfile = ({ stateCode, userType, cityDetails }) => {
               fontWeight: "600",
               cursor: "pointer",
               transition: "all 0.3s ease",
-              backgroundColor: activeTab === "address" ? "#2177BD" : "transparent",
+              backgroundColor: activeTab === "address" ? "#1f5fa8" : "transparent",
               color: activeTab === "address" ? "white" : "#4b5563",
               boxShadow: activeTab === "address" ? "0 2px 10px rgba(33, 119, 189, 0.3)" : "none",
             }}
@@ -703,7 +703,7 @@ const UserProfile = ({ stateCode, userType, cityDetails }) => {
                             }}
                             className="profile-save-btn desktop"
                             style={{
-                              backgroundColor: "#2177BD",
+                              backgroundColor: "#1f5fa8",
                               border: "none",
                               borderRadius: "8px",
                               padding: "8px 48px",
@@ -745,7 +745,7 @@ const UserProfile = ({ stateCode, userType, cityDetails }) => {
                       className="profile-save-btn desktop"
                       onClick={updateProfile}
                       style={{
-                        backgroundColor: "#2177BD",
+                        backgroundColor: "#1f5fa8",
                         border: "none",
                         borderRadius: "8px",
                         padding: "8px 48px",
@@ -791,7 +791,7 @@ const UserProfile = ({ stateCode, userType, cityDetails }) => {
         leftContent={
           <React.Fragment>
             <ArrowLeft className="icon" />
-            {t("ES_COMMON_BACK")}
+            {t("CS_COMMON_BACK")}
           </React.Fragment>
         }
         onLeftClick={() => history.goBack()}
@@ -954,7 +954,7 @@ const UserProfile = ({ stateCode, userType, cityDetails }) => {
           className="generic-button"
           onClick={updateProfile}
           style={{
-            backgroundColor: "#2177BD",
+            backgroundColor: "#1f5fa8",
             width: windowWidth < 768 ? "100%" : "248px",
             height: "40px",
             marginRight: windowWidth < 768 ? "16px" : "31px",

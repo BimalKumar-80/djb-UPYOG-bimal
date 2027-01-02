@@ -37,7 +37,7 @@ const AccessDenied = () => {
           width: "380px",
           height: "380px",
           borderRadius: "50%",
-          background: "radial-gradient(circle, rgba(59,130,246,0.08) 0%, rgba(59,130,246,0) 70%)",
+          background: "radial-gradient(circle, rgba(31, 95, 168,0.08) 0%, rgba(31, 95, 168,0) 70%)",
           pointerEvents: "none",
         }}
       />

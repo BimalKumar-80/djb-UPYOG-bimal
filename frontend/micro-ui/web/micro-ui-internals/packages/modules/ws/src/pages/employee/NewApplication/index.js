@@ -239,7 +239,7 @@ const CameraCaptureModal = ({ onCapture, onClose, t }) => {
             onClick={capturePhoto}
             style={{
               padding: "10px 20px",
-              background: "#f47738",
+              background: "#1f5fa8",
               color: "white",
               border: "none",
               borderRadius: "4px",
@@ -256,8 +256,8 @@ const CameraCaptureModal = ({ onCapture, onClose, t }) => {
           style={{
             padding: "10px 20px",
             background: "white",
-            color: "#f47738",
-            border: "1px solid #f47738",
+            color: "#1f5fa8",
+            border: "1px solid #1f5fa8",
             borderRadius: "4px",
             cursor: "pointer",
             fontWeight: "bold",
@@ -402,9 +402,9 @@ const fieldWrapperStyle = {
 
 const secondaryButtonStyle = {
   background: "#FFFFFF",
-  border: "1px solid #0B4B66",
+  border: "1px solid #0b2e5b",
   boxShadow: "none",
-  color: "#0B4B66",
+  color: "#0b2e5b",
 };
 
 const actionBarStyle = {
@@ -502,7 +502,7 @@ const ProfileImagePreview = ({ fileStoreId }) => {
 //           )}
 //         </div>
 //         <div className="avatar-edit-icon" onClick={handleEditClick}>
-//           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B4B66" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+//           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0b2e5b" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
 //             <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
 //           </svg>
 //         </div>
@@ -517,7 +517,7 @@ const ProfileImagePreview = ({ fileStoreId }) => {
 const linkButtonStyle = {
   background: "transparent",
   border: "none",
-  color: "#0B4B66",
+  color: "#0b2e5b",
   cursor: "pointer",
   fontSize: "14px",
   fontWeight: "600",
@@ -605,7 +605,7 @@ const SectionCard = ({ title, description, isOpen = true, children, sectionRef, 
             display: "flex",
             alignItems: "center",
             gap: "4px",
-            color: "#0B4B66",
+            color: "#0b2e5b",
             fontSize: "14px",
             fontWeight: "600",
           }}
@@ -670,7 +670,7 @@ const PreviewItem = ({ label, value, isFullWidth }) => {
         {isFile && (
           <div
             onClick={() => handleView(value.fileStoreId, stateId)}
-            style={{ cursor: "pointer", display: "flex", alignItems: "center", color: "#0B4B66" }}
+            style={{ cursor: "pointer", display: "flex", alignItems: "center", color: "#0b2e5b" }}
             title={t("CS_COMMON_VIEW_DOCUMENT")}
           >
             <svg
@@ -1500,7 +1500,7 @@ const NewApplication = () => {
           }
 
           .avatar-circle:hover {
-            border-color: #0B4B66;
+            border-color: #0b2e5b;
             opacity: 0.9;
           }
 
@@ -1916,7 +1916,7 @@ const NewApplication = () => {
                   )}
 
                   <div style={{ gridColumn: "1 / -1", marginTop: "16px", marginBottom: "16px" }}>
-                    <h2 style={{ color: "#0B4B66", fontSize: "18px", fontWeight: "700" }}>{t("WS_DEPARTMENT_ORGANIZATION_DETAILS")}</h2>
+                    <h2 style={{ color: "#0b2e5b", fontSize: "18px", fontWeight: "700" }}>{t("WS_DEPARTMENT_ORGANIZATION_DETAILS")}</h2>
                   </div>
 
                   <LabelFieldPair>

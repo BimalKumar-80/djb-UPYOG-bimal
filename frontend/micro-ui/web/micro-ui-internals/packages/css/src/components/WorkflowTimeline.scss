@@ -1,6 +1,6 @@
 :root {
   /* -- Core Colors -- */
-  --tl-color-primary: #3b82f6;
+  --tl-color-primary: #1f5fa8;
   /* Blue */
   --tl-color-success: #10b981;
   /* Emerald */
@@ -120,7 +120,7 @@
 .timeline-item2.current2 .timeline-circle2 {
   background-color: var(--tl-color-primary);
   border-color: var(--tl-color-primary);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+  box-shadow: 0 0 0 3px rgba(31, 95, 168, 0.2);
 }
 
 /* --- Right Column: Card Content --- */
@@ -197,7 +197,7 @@
 }
 
 .status-current2 {
-  color: #1e40af;
+  color: #0b2e5b;
   background: #dbeafe;
 }
 
@@ -250,5 +250,5 @@
 
 /* Optional: Make the whole clock pulse gently if it's the current item */
 .timeline-item2.current2 .timeline-circle2 svg {
-  filter: drop-shadow(0 0 2px rgba(59, 130, 246, 0.5));
+  filter: drop-shadow(0 0 2px rgba(31, 95, 168, 0.5));
 }

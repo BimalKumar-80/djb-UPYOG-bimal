@@ -91,7 +91,7 @@ const Inbox = ({ parentRoute }) => {
     {
       label: "EKYC_TOTAL",
       count: progressData?.totalKnosInZones || 0,
-      color: "#0B2559",
+      color: "#0b2e5b",
       type: "today",
       icon: <FaUsers />,
     },

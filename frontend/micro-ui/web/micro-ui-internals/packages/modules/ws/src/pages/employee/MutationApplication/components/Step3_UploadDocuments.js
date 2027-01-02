@@ -517,7 +517,7 @@ const Step3_UploadDocuments = ({
     transition: "all 0.2s ease"
   });
 
-  const isMobileView = window.innerWidth < 768;
+  const isMobileView = window.innerWidth <= 768;
   const errorTextStyle = { fontSize: "12px", color: "#d32f2f", marginTop: "4px" };
   const successTextStyle = { fontSize: "12px", color: "#28a745", marginTop: "4px", fontWeight: "500" };
   const mandatoryIndicator = <span style={{ color: "#d32f2f", marginLeft: "2px" }}>*</span>;
