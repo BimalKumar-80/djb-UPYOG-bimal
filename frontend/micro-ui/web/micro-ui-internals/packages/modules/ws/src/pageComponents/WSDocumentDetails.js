@@ -82,16 +82,7 @@ const WSDocumentDetails = ({ t, config, onSelect, userType, formData, setError: 
           event.stopPropagation();
           downloadDocument();
         }}
-        style={{
-          cursor: "pointer",
-          color: "#fff",
-          fontWeight: "bold",
-          padding: "6px 14px",
-          border: "1px solid #1f5fa8",
-          borderRadius: "4px",
-          backgroundColor: "#1f5fa8",
-          whiteSpace: "nowrap",
-        }}
+        className="submit-bar small"
       >
         {t("WS_DOWNLOAD_DOCUMENT")}
       </button>

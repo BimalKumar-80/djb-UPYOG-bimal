@@ -275,19 +275,8 @@ const WSDisconnectionConsumerDetails = ({ userType, flow = "disconnection" }) =>
             <button
               onClick={handleVerify}
               disabled={isLoading || otp.length < 6}
-              style={{
-                padding: isMobileView ? "12px 16px" : "10px 28px",
-                backgroundColor: isLoading || otp.length < 6 ? "#6c757d" : "#1f5fa8",
-                color: "#fff",
-                border: "none",
-                borderRadius: "4px",
-                cursor: isLoading || otp.length < 6 ? "not-allowed" : "pointer",
-                fontWeight: "bold",
-                fontSize: isMobileView ? "14px" : "15px",
-                width: isMobileView ? "100%" : "auto",
-                transition: "background-color 0.2s",
-                opacity: isLoading || otp.length < 6 ? 0.5 : 1,
-              }}
+              className="submit-bar fit"
+              style={{ width: isMobileView ? "100%" : "auto" }}
             >
               {isLoading ? "Verifying..." : "Verify & Proceed \u2192"}
             </button>

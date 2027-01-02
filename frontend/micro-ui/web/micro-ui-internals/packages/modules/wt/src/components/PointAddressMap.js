@@ -359,21 +359,8 @@ const PointAddressMap = ({ fillingPoints = [], fixedPoints = [], isLoading, t })
                                 const idToEdit = fx?.id || fx?.applicantDetail?.applicantId;
                                 navigate(`/digit-ui/employee/wt/add-fix-point-address?id=${idToEdit}`);
                               }}
-                              style={{
-                                marginTop: "8px",
-                                padding: "6px 12px",
-                                background: "#1f5fa8",
-                                color: "#fff",
-                                border: "none",
-                                borderRadius: "4px",
-                                cursor: "pointer",
-                                fontSize: "12px",
-                                fontWeight: "bold",
-                                alignSelf: "flex-start",
-                                transition: "background 0.2s",
-                              }}
-                              onMouseEnter={(e) => (e.target.style.background = "#0b2e5b")}
-                              onMouseLeave={(e) => (e.target.style.background = "#1f5fa8")}
+                              className="submit-bar small"
+                              style={{ marginTop: "8px", alignSelf: "flex-start" }}
                             >
                               Edit Fixed Point
                             </button>
@@ -396,25 +383,8 @@ const PointAddressMap = ({ fillingPoints = [], fixedPoints = [], isLoading, t })
 
         <button
           onClick={handleClear}
-          style={{
-            marginTop: "auto",
-            padding: "12px",
-            background: "#fff",
-            border: "1px solid #1D4E7F",
-            color: "#1D4E7F",
-            borderRadius: "6px",
-            cursor: "pointer",
-            fontWeight: "600",
-            transition: "all 0.2s",
-          }}
-          onMouseOver={(e) => {
-            e.target.style.background = "#1D4E7F";
-            e.target.style.color = "#fff";
-          }}
-          onMouseOut={(e) => {
-            e.target.style.background = "#fff";
-            e.target.style.color = "#1D4E7F";
-          }}
+          className="submit-bar secondary fit"
+          style={{ marginTop: "auto" }}
         >
           {t("ES_COMMON_CLEAR_ALL")}
         </button>

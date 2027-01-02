@@ -17,7 +17,7 @@
     @media (max-width: 768px) {
       width: 100%;
     }
-    box-shadow: 1px 1px 4px 0px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--surface-shadow);
     padding: 8px;
   }
 
@@ -109,13 +109,6 @@
   @media (min-width: 768px) {
     padding-inline: 20px;
   }
-  .generic-button {
-    color: #fff;
-    cursor: pointer;
-    position: relative;
-    border-radius: 10px;
-    background-color: #7696e7;
-  }
 }
 
 @media (min-width: 768px) {
@@ -191,7 +184,7 @@
     max-width: 960px;
 
     &.default-tab {
-      box-shadow: 1px 1px 4px 0px rgba(0, 0, 0, 0.2);
+      box-shadow: var(--surface-shadow);
       background: white;
       border-radius: 4px;
     }

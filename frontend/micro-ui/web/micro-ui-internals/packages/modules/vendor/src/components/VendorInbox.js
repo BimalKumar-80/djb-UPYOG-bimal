@@ -992,11 +992,7 @@ const VendorInbox = (props) => {
                         }
                       >
                         <button
-                          className="submit-bar"
-                          style={{
-                            backgroundColor: hasDetails ? "#417505" : "#3A8DCC",
-                            color: "white",
-                          }}
+                          className="submit-bar small"
                         >
                           {hasDetails ? "View Details" : "Add Details"}
                         </button>
@@ -1015,11 +1011,7 @@ const VendorInbox = (props) => {
                   Cell: ({ row }) => {
                     return (
                       <button
-                        className="submit-bar"
-                        style={{
-                          backgroundColor: "#417505",
-                          color: "white",
-                        }}
+                        className="submit-bar small"
                         onClick={() => openWorkOrderModal(row.original)}
                       >
                         {t("VIEW_WORKORDER_DETAILS")}

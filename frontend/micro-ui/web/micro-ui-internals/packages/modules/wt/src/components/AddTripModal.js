@@ -672,19 +672,8 @@ const AddTripModal = ({ t, closeModal, onSubmit, initialValues }) => {
           }}
         >
           <button
-            className="button-cancel"
             onClick={closeModal}
-            style={{
-              padding: "8px 20px",
-
-              border: "1px solid #ccc",
-
-              background: "#f4f4f4",
-
-              borderRadius: "4px",
-
-              cursor: "pointer",
-            }}
+            className="submit-bar secondary fit"
           >
             {t("CS_COMMON_CANCEL")}
           </button>

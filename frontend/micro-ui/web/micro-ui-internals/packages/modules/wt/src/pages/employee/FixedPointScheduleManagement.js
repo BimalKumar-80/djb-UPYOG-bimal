@@ -473,18 +473,8 @@ const FixedPointScheduleManagement = ({ ...props }) => {
               setEditingRowIndex(null);
               setShowModal(true);
             }}
-            style={{
-              background: "#1E8E3E",
-              color: "#fff",
-              border: "none",
-              padding: "10px 20px",
-              borderRadius: "4px",
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              gap: "5px",
-              marginBottom: "10px",
-            }}
+            className="submit-bar fit"
+            style={{ marginBottom: "10px" }}
           >
             <span>+</span> {t("WT_ADD_TRIP")}
           </button>

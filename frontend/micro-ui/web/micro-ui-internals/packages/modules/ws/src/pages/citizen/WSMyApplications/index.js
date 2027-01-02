@@ -403,17 +403,7 @@ export const WSMyApplications = () => {
               <button
                 type="button"
                 onClick={() => setSelectedDisconnectionApp(application)}
-                style={{
-                  background: "#0b2e5b",
-                  color: "#FFFFFF",
-                  border: "none",
-                  borderRadius: "4px",
-                  padding: "6px 12px",
-                  fontSize: "12px",
-                  fontWeight: "600",
-                  cursor: "pointer",
-                  whiteSpace: "nowrap",
-                }}
+                className="submit-bar small"
               >
                 {isAppointmentScheduled ? t("Reschedule Disconnection") : t("Schedule Disconnection")}
               </button>
@@ -589,14 +579,10 @@ export const WSMyApplications = () => {
               key={idx}
               className="summary-card"
               style={{
-                backgroundColor: "#fff",
-                borderRadius: "6px",
                 padding: "12px 14px",
-                boxShadow: "0 2px 8px rgba(0,0,0,0.05)",
                 flex: "1 1 110px",
                 maxWidth: "200px",
                 minWidth: "100px",
-                border: "1px solid #E2E8F0",
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "space-between",

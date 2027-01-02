@@ -32,61 +32,22 @@ const Toast = (props) => {
 
   const showCloseBtn = (isDleteBtn !== false && props.isDleteBtn !== false) && typeof onClose === "function";
 
-  // ❌ ERROR TOAST
-  if (error) {
-    return (
-      <div className="toast-error" style={{ ...props.style }}>
-        <ErrorIcon />
-        <h2 style={{ ...props.labelstyle }}>{props.label}</h2>
-        {showCloseBtn && (
-          <span style={{ cursor: "pointer", marginLeft: "auto", display: "inline-flex", alignItems: "center" }} onClick={onClose}>
-            <DeleteBtn fill="none" className="toast-close-btn" />
-          </span>
-        )}
-      </div>
-    );
-  }
+  const type = error ? "error" : warning ? "warning" : "success";
 
-  // ⚠️ WARNING TOAST
-  if (warning) {
-    return (
-      <div
-        className="toast-success"
-        style={{
-          background: "#B45309",
-          ...(props?.isWarningButtons && { display: "block" }),
-          ...props.style,
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", width: "100%" }}>
-          <ErrorIcon />
-          <h2 style={{ marginLeft: "10px" }}>{props.label}</h2>
-          {showCloseBtn && (
-            <span style={{ cursor: "pointer", marginLeft: "auto", display: "inline-flex", alignItems: "center" }} onClick={onClose}>
-              <DeleteBtn fill="none" className="toast-close-btn" />
-            </span>
-          )}
-        </div>
-
-        {props?.isWarningButtons && (
-          <div style={{ width: "100%", display: "flex", justifyContent: "flex-end" }}>
-            <ButtonSelector theme="border" label="NO" onSubmit={props.onNo} style={{ marginLeft: "10px" }} />
-            <ButtonSelector label="YES" onSubmit={props.onYes} style={{ marginLeft: "10px" }} />
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  // ✅ SUCCESS TOAST
   return (
-    <div className="toast-success" style={{ ...props.style }}>
-      <RoundedCheck />
-      <h2>{props.label}</h2>
+    <div className={`toast-${type}`} style={props.style} role={type === "success" ? "status" : "alert"}>
+      {type === "success" ? <RoundedCheck /> : <ErrorIcon />}
+      <h2 style={props.labelstyle}>{props.label}</h2>
       {showCloseBtn && (
-        <span style={{ cursor: "pointer", marginLeft: "auto", display: "inline-flex", alignItems: "center" }} onClick={onClose}>
-          <DeleteBtn fill="none" className="toast-close-btn" />
-        </span>
+        <button type="button" className="toast-close" aria-label="Close" onClick={onClose}>
+          <DeleteBtn fill="none" />
+        </button>
+      )}
+      {type === "warning" && props.isWarningButtons && (
+        <div className="toast-actions">
+          <ButtonSelector theme="border" label="NO" onSubmit={props.onNo} />
+          <ButtonSelector label="YES" onSubmit={props.onYes} />
+        </div>
       )}
     </div>
   );

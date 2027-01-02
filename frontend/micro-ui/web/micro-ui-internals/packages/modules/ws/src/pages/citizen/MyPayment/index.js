@@ -147,17 +147,7 @@ const WSMyPayments = ({ onCountChange }) => {
                   application?.paymentDetails?.[0]?.bill?.consumerCode?.includes("SW") ? "SW" : "WS",
                 )
               }
-              style={{
-                background: "#0b2e5b",
-                color: "#FFFFFF",
-                border: "none",
-                borderRadius: "4px",
-                padding: "6px 12px",
-                fontSize: "12px",
-                fontWeight: "600",
-                cursor: "pointer",
-                whiteSpace: "nowrap",
-              }}
+              className="submit-bar small"
             >
               {t("WS_DOWNLOAD_RECEIPT")}
             </button>

@@ -56,16 +56,12 @@
 .filter-card,
 .inboxLinks,
 .ws-doc-card {
-  border: 1px solid var(--surface-border);
-  border-radius: 12px;
-  box-shadow: var(--surface-shadow);
   animation: motion-fade var(--motion-base) ease-out backwards;
 }
 
 .static-card,
 .new-employee-card,
 .engagement-panel {
-  box-shadow: var(--surface-shadow);
   animation: motion-rise 0.5s var(--motion-ease) backwards;
 }
 
@@ -192,47 +188,6 @@
   }
 }
 
-/* ---------- Buttons ---------- */
-
-.submit-bar,
-.clear-search,
-.generic-button {
-  border-radius: 8px !important;
-  transition: transform var(--motion-fast) ease, box-shadow var(--motion-fast) ease, filter var(--motion-fast) ease,
-    background-color var(--motion-fast) ease;
-}
-
-.submit-bar:not(.submit-bar-disabled):not(:disabled) {
-  box-shadow: 0 2px 6px rgba(11, 46, 91, 0.25);
-
-  &:hover {
-    filter: brightness(1.12);
-    transform: translateY(-1px);
-    box-shadow: 0 6px 16px rgba(11, 46, 91, 0.3);
-  }
-
-  &:active {
-    transform: translateY(0) scale(0.98);
-  }
-}
-
-.submit-bar-disabled,
-.submit-bar:disabled {
-  box-shadow: none;
-}
-
-.submit-bar,
-.clear-search,
-.generic-button,
-.carousel-arrow,
-.engagement-chip,
-.custom-tab-btn {
-  &:focus-visible {
-    outline: 2px solid theme(colors.focus);
-    outline-offset: 2px;
-  }
-}
-
 /* ---------- Fields ---------- */
 
 .employee-card-input,
@@ -296,14 +251,13 @@
 }
 
 .popup-module {
-  border-radius: 14px;
   animation: motion-pop var(--motion-base) var(--motion-ease) backwards;
 }
 
 .toast-success,
-.toast-error {
-  border-radius: 10px;
-  box-shadow: 0 10px 30px rgba(11, 12, 12, 0.22);
+.toast-error,
+.toast-warning {
+  animation: motion-rise var(--motion-base) var(--motion-ease) backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

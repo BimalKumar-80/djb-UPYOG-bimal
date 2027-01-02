@@ -126,17 +126,7 @@ const WNSMyBills = ({ actionButtonLabel, onCountChange }) => {
           <button
             type="button"
             onClick={() => onSubmit(row.original)}
-            style={{
-              background: "#0b2e5b",
-              color: "#FFFFFF",
-              border: "none",
-              borderRadius: "4px",
-              padding: "6px 12px",
-              fontSize: "12px",
-              fontWeight: "600",
-              cursor: "pointer",
-              whiteSpace: "nowrap",
-            }}
+            className="submit-bar small"
           >
             {t(actionButtonLabel || "WS_VIEW_DETAILS_AND_PAY")}
           </button>

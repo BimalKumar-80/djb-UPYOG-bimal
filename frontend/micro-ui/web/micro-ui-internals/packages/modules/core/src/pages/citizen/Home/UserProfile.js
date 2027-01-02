@@ -702,17 +702,6 @@ const UserProfile = ({ stateCode, userType, cityDetails }) => {
                               setShowModal(true);
                             }}
                             className="profile-save-btn desktop"
-                            style={{
-                              backgroundColor: "#1f5fa8",
-                              border: "none",
-                              borderRadius: "8px",
-                              padding: "8px 48px",
-                              color: "#FFFFFF",
-                              cursor: "pointer",
-                              fontWeight: "600",
-                              transition: "all 0.3s ease",
-                              boxShadow: "0 2px 10px rgba(33, 119, 189, 0.3)",
-                            }}
                           >
                             {t("ADD_NEW_ADDRESS")}
                           </button>
@@ -742,16 +731,8 @@ const UserProfile = ({ stateCode, userType, cityDetails }) => {
                 {activeTab === "profile" && (
                   <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "24px" }}>
                     <button
-                      className="profile-save-btn desktop"
                       onClick={updateProfile}
-                      style={{
-                        backgroundColor: "#1f5fa8",
-                        border: "none",
-                        borderRadius: "8px",
-                        padding: "8px 48px",
-                        color: "#FFFFFF",
-                        cursor: "pointer",
-                      }}
+                      className="profile-save-btn desktop"
                     >
                       {t("CORE_COMMON_SAVE")}
                     </button>
@@ -905,7 +886,7 @@ const UserProfile = ({ stateCode, userType, cityDetails }) => {
                 </LabelFieldPair>
               </div>
               <div className="grid-title">
-                <button className="generic-button grid-title" style={{ cursor: "pointer", position: "relative" }} onClick={TogleforPassword}>
+                <button type="button" className="submit-bar secondary fit grid-title" onClick={TogleforPassword}>
                   {t("CORE_COMMON_CHANGE_PASSWORD")}
                 </button>
               </div>
@@ -951,16 +932,9 @@ const UserProfile = ({ stateCode, userType, cityDetails }) => {
         }}
       >
         <button
-          className="generic-button"
           onClick={updateProfile}
-          style={{
-            backgroundColor: "#1f5fa8",
-            width: windowWidth < 768 ? "100%" : "248px",
-            height: "40px",
-            marginRight: windowWidth < 768 ? "16px" : "31px",
-            color: "white",
-            cursor: "pointer",
-          }}
+          className="submit-bar"
+          style={{ width: windowWidth < 768 ? "100%" : "248px", marginRight: windowWidth < 768 ? "16px" : "31px" }}
         >
           {t("CORE_COMMON_SAVE")}
         </button>

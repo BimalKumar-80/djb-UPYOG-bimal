@@ -1,0 +1,266 @@
+/*
+ * One look for every button, card and message.
+ *
+ * Rules:
+ * - Style the existing shared classes only. A new screen uses SubmitBar, ButtonSelector, Button,
+ *   Card and Toast, and gets this look without any style of its own.
+ * - Three kinds of button: primary (blue), secondary (white with a blue border) and danger.
+ * - This file is imported last, so that it wins over the older rules of single screens.
+ */
+
+:root {
+  --control-height: 40px;
+  --control-radius: 8px;
+  --surface-radius: 12px;
+  --button-primary: linear-gradient(135deg, #1f5fa8, #0b2e5b);
+}
+
+/* ---------- Buttons: shape ---------- */
+
+.submit-bar,
+.submit-bar-disabled,
+.selector-button-primary,
+.selector-button-border,
+.selector-button-primary-disabled,
+.jk-digit-primary-btn,
+.jk-digit-secondary-btn,
+.digit-button-primary,
+.digit-button-secondary,
+.mutation-button,
+.profile-save-btn,
+.generic-button,
+button.clear-search {
+  border-radius: var(--control-radius) !important;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform var(--motion-fast) ease, box-shadow var(--motion-fast) ease, filter var(--motion-fast) ease,
+    background-color var(--motion-fast) ease;
+
+  header,
+  h2 {
+    font: inherit;
+    line-height: 1.25;
+    color: inherit;
+  }
+
+  &:focus-visible {
+    outline: 2px solid theme(colors.focus) !important;
+    outline-offset: 2px;
+  }
+}
+
+.selector-button-primary,
+.selector-button-border,
+.selector-button-primary-disabled,
+.jk-digit-primary-btn,
+.jk-digit-secondary-btn,
+.digit-button-primary,
+.digit-button-secondary,
+.profile-save-btn,
+.generic-button,
+button.clear-search {
+  height: var(--control-height);
+  padding: 0 24px;
+}
+
+.jk-digit-primary-btn,
+.jk-digit-secondary-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- Buttons: primary ---------- */
+
+.submit-bar,
+.selector-button-primary,
+.jk-digit-primary-btn,
+.digit-button-primary,
+.profile-save-btn {
+  border: 1px solid transparent;
+  background: var(--button-primary);
+  background-origin: border-box;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(11, 46, 91, 0.25);
+
+  &:hover:not(:disabled) {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(11, 46, 91, 0.3);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+  }
+}
+
+/* ---------- Buttons: secondary and danger ---------- */
+
+.selector-button-border,
+.jk-digit-secondary-btn,
+.digit-button-secondary,
+.clear-search.generic-button,
+button.clear-search,
+.submit-bar.secondary,
+.submit-bar.danger {
+  border: 1px solid #1f5fa8 !important;
+  background: #ffffff;
+  color: #1f5fa8;
+  box-shadow: none;
+
+  &:hover:not(:disabled) {
+    background: #eff6ff;
+    color: #0b2e5b;
+    box-shadow: none;
+    filter: none;
+  }
+}
+
+.submit-bar.danger {
+  border-color: #b91c1c !important;
+  color: #b91c1c;
+
+  &:hover:not(:disabled) {
+    background: #fef2f2;
+    color: #991b1b;
+  }
+}
+
+/* As wide as its text; small is for buttons inside table rows */
+.submit-bar.fit,
+.submit-bar.small {
+  width: auto;
+  padding: 0 24px;
+  white-space: nowrap;
+}
+
+.submit-bar.small {
+  height: 32px !important;
+  padding: 0 14px;
+  font-size: 0.875rem;
+}
+
+/* The link inside a clear button is its text, not a second button */
+.clear-search.generic-button .link-label {
+  min-width: 0;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+/* ---------- Buttons: disabled ---------- */
+
+.submit-bar-disabled,
+.submit-bar:disabled,
+.selector-button-primary-disabled,
+.jk-digit-disabled-btn,
+.digit-button-primary.disabled {
+  border: 1px solid transparent !important;
+  background: #cbd5e1;
+  color: #475569;
+  box-shadow: none;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+/* ---------- Cards ---------- */
+
+.card,
+.employeeCard,
+.filter-card,
+.inboxLinks,
+.summary-card,
+.ws-doc-card,
+.profile-card,
+.static-card,
+.new-employee-card,
+.engagement-panel,
+.citizen-service-card,
+.CitizenHomeCard,
+.WhatsNewCard {
+  border: 1px solid var(--surface-border);
+  border-radius: var(--surface-radius);
+  box-shadow: var(--surface-shadow);
+}
+
+.WhatsNewCard {
+  padding: 12px 16px;
+}
+
+.popup-module {
+  border-radius: var(--surface-radius);
+}
+
+/* ---------- Messages ---------- */
+
+.toast-success,
+.toast-error,
+.toast-warning {
+  z-index: 100000;
+  gap: 12px;
+  padding: 10px 8px 10px 16px;
+  border-radius: var(--control-radius);
+  color: #ffffff;
+  box-shadow: 0 10px 30px rgba(11, 12, 12, 0.22);
+
+  h2 {
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 1rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    color: #ffffff;
+  }
+
+  > svg {
+    flex: none;
+  }
+}
+
+/* Dark enough for white text to be read easily */
+.toast-success {
+  background: linear-gradient(135deg, #15803d, #166534);
+}
+
+.toast-error {
+  background: linear-gradient(135deg, #dc2626, #b91c1c);
+}
+
+.toast-warning {
+  flex-wrap: wrap;
+  background: #b45309;
+}
+
+.toast-close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-left: auto;
+  border-radius: 6px;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #ffffff;
+  }
+}
+
+.toast-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  width: 100%;
+}
+
+.info-banner-wrap {
+  border: 1px solid #bfdbfe;
+  border-radius: var(--control-radius);
+  background: #eff6ff;
+}

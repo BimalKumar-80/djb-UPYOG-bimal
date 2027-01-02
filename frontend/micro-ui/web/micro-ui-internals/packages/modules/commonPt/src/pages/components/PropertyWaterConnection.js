@@ -2010,15 +2010,7 @@ const PropertyWaterConnection = ({ t, config, onSelect, formData, formState, set
                             setEditingRowIndex(null);
                             setMixedForm({ propertyType: null, builtUpArea: "", heightOfTheBuilding: "" });
                           }}
-                          style={{
-                            padding: "8px 16px",
-                            backgroundColor: "#fff",
-                            border: "1px solid #d6d5d4",
-                            borderRadius: "4px",
-                            cursor: "pointer",
-                            fontSize: "14px",
-                            fontWeight: "600",
-                          }}
+                          className="submit-bar secondary fit"
                         >
                           {t("CS_COMMON_CANCEL") || "Cancel"}
                         </button>
@@ -2062,16 +2054,7 @@ const PropertyWaterConnection = ({ t, config, onSelect, formData, formState, set
                           setValue("useDetails.mixedOccupancyDetails", updatedRows, { shouldDirty: true });
                           setMixedForm({ propertyType: null, builtUpArea: "", heightOfTheBuilding: "" });
                         }}
-                        style={{
-                          padding: "8px 18px",
-                          backgroundColor: "#00703c",
-                          color: "#fff",
-                          border: "none",
-                          borderRadius: "4px",
-                          cursor: "pointer",
-                          fontSize: "14px",
-                          fontWeight: "600",
-                        }}
+                        className="submit-bar fit"
                       >
                         {editingRowIndex !== null ? `✓ ${t("CS_COMMON_UPDATE") || "Update Usage"}` : `+ ${t("WS_ADD_USAGE") || "Add Usage"}`}
                       </button>

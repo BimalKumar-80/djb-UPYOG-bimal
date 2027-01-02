@@ -406,7 +406,7 @@ const BillDetails = ({ paymentRules, businessService }) => {
             {isConnectionActive && (
               <SubmitBar
                 submit={false}
-                style={{ backgroundColor: "transparent", color: "#a82227", border: "1px solid #a82227" }}
+                className="secondary"
                 onSubmit={async () => {
                   const sType = serviceType;
                   const bService = sType === "SEWERAGE" ? "SW" : "WS";

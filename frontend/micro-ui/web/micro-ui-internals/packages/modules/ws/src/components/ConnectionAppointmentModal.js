@@ -403,18 +403,8 @@ const ConnectionAppointmentModal = ({ application, t, onClose, onSuccess }) => {
         <button
           type="submit"
           disabled={isSubmitting}
-          style={{
-            width: "100%",
-            padding: "12px 20px",
-            borderRadius: "24px",
-            border: "none",
-            backgroundColor: isSubmitting ? "#6B7280" : "#0B0C0C",
-            color: "#FFFFFF",
-            fontSize: "14px",
-            fontWeight: "700",
-            cursor: isSubmitting ? "not-allowed" : "pointer",
-            marginTop: "4px",
-          }}
+          className="submit-bar"
+          style={{ width: "100%", marginTop: "4px" }}
         >
           {isSubmitting ? t("Submitting...") : t("Submit Request")}
         </button>

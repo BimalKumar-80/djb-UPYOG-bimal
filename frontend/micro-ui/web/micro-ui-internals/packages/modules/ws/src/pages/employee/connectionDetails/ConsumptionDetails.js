@@ -736,8 +736,6 @@ const ConsumptionDetails = ({ view }) => {
         Cell: ({ row }) => (
           <SubmitBar
             style={{
-              backgroundColor: "#0A4275",
-              color: "#FFFFFF",
               minWidth: "auto",
               padding: "6px 14px",
               fontSize: "12px",

@@ -347,11 +347,10 @@ const AddVendor = () => {
           <Toast
             error={showToast.key === "error"}
             label={
-              showToast.message
-              // ? showToast.message
-              // : showToast.action === "INVALID_CONTRACT_DATE"
-              // ? `${t("ES_VENDOR_CONTRACT_END_DATE")} cannot be earlier than ${t("ES_VENDOR_CONTRACT_START_DATE")}`
-              // : t(showToast.key === "success" ? `ES_FSM_REGISTRY_${showToast.action}_SUCCESS` : showToast.action)
+              showToast.message ||
+              (showToast.action === "INVALID_CONTRACT_DATE"
+                ? `${t("ES_VENDOR_CONTRACT_END_DATE")} cannot be earlier than ${t("ES_VENDOR_CONTRACT_START_DATE")}`
+                : t(showToast.action))
             }
             onClose={closeToast}
             duration={showToast.duration || 5000}

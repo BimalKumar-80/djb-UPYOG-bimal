@@ -195,18 +195,8 @@ const WSDisconnectionKNumber = ({ userType, flow = "disconnection" }) => {
             <button
               onClick={handleProceed}
               disabled={isLoading}
-              style={{
-                padding: isMobileView ? "12px 16px" : "10px 28px",
-                backgroundColor: isLoading ? "#6C6C6C" : "#1f5fa8",
-                color: "#fff",
-                border: "none",
-                borderRadius: "4px",
-                cursor: isLoading ? "not-allowed" : "pointer",
-                fontWeight: "bold",
-                fontSize: isMobileView ? "14px" : "15px",
-                width: isMobileView ? "100%" : "auto",
-                transition: "background-color 0.2s",
-              }}
+              className="submit-bar fit"
+              style={{ width: isMobileView ? "100%" : "auto" }}
             >
               {isLoading ? "Searching..." : "Proceed \u2192"}
             </button>

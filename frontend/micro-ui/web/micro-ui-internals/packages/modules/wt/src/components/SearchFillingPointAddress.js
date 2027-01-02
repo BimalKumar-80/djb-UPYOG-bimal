@@ -538,27 +538,13 @@ const SearchFillingPointAddress = () => {
                   <React.Fragment>
                     <button
                       onClick={() => handleLocalityAdd(row, "VIEW")}
-                      style={{
-                        cursor: "pointer",
-                        background: "#fff",
-                        border: "1px solid #1D4E7F",
-                        color: "#1D4E7F",
-                        borderRadius: "4px",
-                        padding: "4px 12px",
-                      }}
+                      className="submit-bar secondary small"
                     >
                       {t("CS_COMMON_VIEW")}
                     </button>
                     <button
                       onClick={() => handleLocalityAdd(row, "UPDATE")}
-                      style={{
-                        cursor: "pointer",
-                        background: "#1D4E7F",
-                        color: "#fff",
-                        border: "none",
-                        borderRadius: "4px",
-                        padding: "4px 12px",
-                      }}
+                      className="submit-bar small"
                     >
                       {t("CS_COMMON_UPDATE")}
                     </button>

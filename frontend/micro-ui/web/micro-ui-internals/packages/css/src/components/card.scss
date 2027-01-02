@@ -179,9 +179,8 @@
 .submit-bar {
   @apply h-10 text-center outline-none;
   background: linear-gradient(135deg, #1f5fa8, #0b2e5b);
-  box-shadow: inset 0px -2px 0px theme(colors.text.primary);
   cursor: pointer;
-  height: 36px !important;
+  height: 40px !important;
   border: none !important;
 
   &:focus {

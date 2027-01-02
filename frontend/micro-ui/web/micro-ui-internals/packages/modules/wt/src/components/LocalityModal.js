@@ -198,27 +198,14 @@ const LocalityModal = ({ t, closeModal, onSubmit, initialValues, tenantId, modal
         >
           <button
             onClick={closeModal}
-            style={{
-              padding: "8px 20px",
-              border: "1px solid #ccc",
-              background: "#f4f4f4",
-              borderRadius: "4px",
-              cursor: "pointer",
-            }}
+            className="submit-bar secondary fit"
           >
             {t("CS_COMMON_CANCEL")}
           </button>
           {!isView && (
             <button
               onClick={onFormSubmit}
-              style={{
-                padding: "8px 20px",
-                background: "#1D4E7F",
-                color: "#fff",
-                border: "none",
-                borderRadius: "4px",
-                cursor: "pointer",
-              }}
+              className="submit-bar fit"
             >
               {t("CS_COMMON_SAVE")}
             </button>

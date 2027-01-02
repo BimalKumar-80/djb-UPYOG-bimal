@@ -3419,18 +3419,7 @@ const WSApplicationDetails = () => {
                           <button
                             type="button"
                             disabled={isMeterDisabled}
-                            style={{
-                              padding: "12px 24px",
-                              background: isMeterDisabled ? "#9CA3AF" : "#1f5fa8",
-                              color: "#ffffff",
-                              border: "none",
-                              borderRadius: "4px",
-                              fontWeight: 700,
-                              fontSize: "14px",
-                              letterSpacing: "0.04em",
-                              cursor: isMeterDisabled ? "not-allowed" : "pointer",
-                              display: "inline-block",
-                            }}
+                            className="submit-bar fit"
                             onClick={() => {
                               if (isMeterDisabled) return;
                               const currentAction = isPendingMeter ? "ENTER_METER_DETAILS" : "ACTIVATE_CONNECTION";

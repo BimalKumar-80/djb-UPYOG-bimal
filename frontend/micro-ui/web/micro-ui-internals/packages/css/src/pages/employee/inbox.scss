@@ -103,7 +103,6 @@
 .filter-form {
   flex: 1;
   .filter-card {
-    border-radius: 6px;
     @apply bg-white min-h-full;
     padding: 10px;
 
@@ -156,7 +155,6 @@
 
     .filter {
       .filter-card {
-        border-radius: 6px;
         @apply bg-white;
         padding: 10px;
 

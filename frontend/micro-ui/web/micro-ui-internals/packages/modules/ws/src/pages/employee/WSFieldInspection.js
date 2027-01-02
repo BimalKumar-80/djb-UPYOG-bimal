@@ -1333,7 +1333,8 @@ const WSFieldInspection = () => {
               <SubmitBar
                 label={t("WS_PRINT_FORM")}
                 onSubmit={handlePrint}
-                style={{ backgroundColor: "#e6f4ff", color: "#0b2e5b", border: "1px solid #91caff", marginRight: "12px" }}
+                className="secondary"
+                style={{ marginRight: "12px" }}
               />
               <SubmitBar
                 label={t("WS_INSPECT_ANOTHER_KNO")}
@@ -1938,12 +1939,14 @@ const WSFieldInspection = () => {
           <SubmitBar
             label={t("WS_PRINT_FORM")}
             onSubmit={handlePrint}
-            style={{ backgroundColor: "#e6f4ff", color: "#0b2e5b", border: "1px solid #91caff", marginRight: "12px", width: "auto", padding: "0 16px", whiteSpace: "nowrap" }}
+            className="secondary"
+            style={{ marginRight: "12px", width: "auto", padding: "0 16px", whiteSpace: "nowrap" }}
           />
           <SubmitBar
             label={t("WS_RESET")}
             onSubmit={handleReset}
-            style={{ backgroundColor: "#fff1f0", color: "#cf1322", border: "1px solid #ffa39e", marginRight: "12px", width: "auto", padding: "0 16px", whiteSpace: "nowrap" }}
+            className="danger"
+            style={{ marginRight: "12px", width: "auto", padding: "0 16px", whiteSpace: "nowrap" }}
           />
           <SubmitBar
             label={isSubmitting ? t("WS_SUBMITTING") : t("WS_SUBMIT_SITE_INSPECTION")}
