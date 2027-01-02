@@ -1,4 +1,4 @@
-/* Small wait: the coin where the content will be. It comes in late, so a quick answer shows no flash */
+/* Small wait: the logo where the content will be. It comes in late, so a quick answer shows no flash */
 .module-loader {
   display: flex;
   align-items: center;
@@ -8,7 +8,7 @@
   animation: loader-in 0.2s ease-out 0.15s both;
 }
 
-/* A whole page that waits: the coin is larger and in the middle of the page area */
+/* A whole page that waits: the logo is larger and in the middle of the page area */
 .app-container > .module-loader:only-child,
 .app-wrapper > .module-loader:only-child,
 .employee-form > .module-loader:only-child,
@@ -44,7 +44,7 @@
   }
 }
 
-/* A coin with the logo on both faces. The font size is its diameter, every other size follows from it */
+/* A lens with the logo. The font size is its diameter, every other size follows from it */
 .loader-mark {
   position: relative;
   display: block;
@@ -56,7 +56,7 @@
   line-height: 1;
   perspective: 5em;
 
-  /* Shadow on the ground, narrow while the coin stands on its edge */
+  /* Shadow on the ground, narrow while the lens stands on its edge */
   &::after {
     position: absolute;
     bottom: -0.24em;
@@ -69,46 +69,40 @@
   }
 }
 
-.loader-coin {
+.loader-lens {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
   animation: loader-turn 2.4s linear infinite;
 }
 
+/* Shine, then the logo (moved a little: the picture has empty space on its right), then the white body */
 .loader-face {
   position: absolute;
   inset: 0;
-  box-sizing: border-box;
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  padding: 0.1em;
-  object-fit: contain;
-  /* The picture has empty space on its right, this brings the emblem to the middle */
-  object-position: 0.105em 0.013em;
-  background: radial-gradient(circle at 32% 26%, #ffffff 45%, #d7e5f5);
-  border: 1px solid theme(colors.primary.main);
+  background: radial-gradient(circle at 27% 20%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 22%),
+    var(--loader-logo) calc(50% + 0.06em) calc(50% + 0.012em) / auto 72% no-repeat, radial-gradient(circle at 36% 28%, #ffffff 42%, #c3daf2);
   border-radius: 50%;
-  backface-visibility: hidden;
-  transform: translateZ(0.06em);
 }
 
+/* The flat side */
 .loader-face--back {
-  transform: rotateY(180deg) translateZ(0.06em);
+  backface-visibility: hidden;
+  transform: rotateY(180deg) translateZ(0.17em);
 }
 
-/* Thin discs between the two faces make the edge of the coin */
+/* Thin discs between the flat side and the dome make the edge */
 .loader-edge,
 .loader-edge::before,
 .loader-edge::after {
   position: absolute;
   inset: 0;
-  background: #a9cbee;
+  background: #e4edf7;
   border-radius: 50%;
 }
 
 .loader-edge {
+  transform: translateZ(-0.135em);
   transform-style: preserve-3d;
 
   &::before,
@@ -117,11 +111,11 @@
   }
 
   &::before {
-    transform: translateZ(0.03em);
+    transform: translateZ(0.018em);
   }
 
   &::after {
-    transform: translateZ(-0.03em);
+    transform: translateZ(-0.018em);
   }
 }
 
@@ -299,7 +293,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .loader-coin,
+  .loader-lens,
   .loader-mark::after,
   .placeholder-bar,
   .placeholder-icon,
