@@ -143,7 +143,7 @@ const WNSMyBills = ({ actionButtonLabel, onCountChange }) => {
   const paginatedData = searchResults.slice(pageOffset, pageOffset + pageSize);
 
   return (
-    <div style={{ marginTop: "16px" }}>
+    <div>
       <WSInfoLabel t={t} />
       <div>
         {searchResults?.length > 0 ? (

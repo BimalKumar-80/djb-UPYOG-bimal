@@ -196,7 +196,7 @@ const MyConnections = ({ view }) => {
           const sewerageCount = sortedConnections.filter((app) => app?.applicationNo?.includes("SW")).length;
 
           const cards = [
-            { label: "TOTAL_CONNECTIONS", count: sortedConnections?.length || 0, color: "#0b2e5b" },
+            { label: "TOTAL_CONNECTIONS", name: "Total Connections", count: sortedConnections?.length || 0, color: "#0b2e5b" },
             { label: "WATER", count: waterCount, color: "#3B82F6" },
             { label: "SEWERAGE", count: sewerageCount, color: "#F59E0B" },
             ...Object.entries(statusCounts).map(([status, count], idx) => {

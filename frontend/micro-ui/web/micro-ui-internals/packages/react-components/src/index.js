@@ -130,6 +130,7 @@ import DynamicForm from "./molecules/DynamicForm";
 import { ImageUploadHandler } from "./atoms/ImageUploadHandler";
 import { Loader } from "./atoms/Loader";
 import EmptyState from "./atoms/EmptyState";
+import ModuleNav from "./atoms/ModuleNav";
 import PrivateRoute from "./atoms/PrivateRoute";
 import { LastRow, MediaRow, Row, StatusTable } from "./atoms/StatusTable";
 export { default as useDynamicRouteConfig } from "./utilities/useDynamicRouteConfig";
@@ -490,6 +491,7 @@ export {
   LinkLabel,
   Loader,
   EmptyState,
+  ModuleNav,
   Localities,
   LocationIcon,
   LocationSearch,

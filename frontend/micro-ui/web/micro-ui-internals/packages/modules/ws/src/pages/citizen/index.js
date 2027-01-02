@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Routes, useLocation, Route } from "react-router-dom";
-import { PrivateRoute, BackButton, LayoutWrapper, ModuleHeader, ArrowLeft, AppContainer } from "@djb25/digit-ui-react-components";
+import { PrivateRoute, BackButton, LayoutWrapper, ModuleHeader, ArrowLeft, AppContainer, ModuleNav } from "@djb25/digit-ui-react-components";
 import TestAcknowledgment from "./TestAcknowledgment";
 import { WSMyApplications } from "./WSMyApplications";
 import WSResponse from "../employee/WSResponse";
@@ -10,6 +10,7 @@ import ResponseBillAmend from "../employee/ResponseBillAmend";
 import ApplicationBillAmendment from "../employee/ApplicationBillAmendment";
 import ApplicationDetailsBillAmendment from "../employee/ApplicationDetailsBillAmendment";
 import RequiredDocuments from "../employee/RequiredDocuments";
+import { getCitizenLinks } from "../../config/citizenLinks";
 import { HomeIcon } from "@djb25/digit-ui-react-components";
 
 const App = ({ path }) => {
@@ -241,7 +242,8 @@ const App = ({ path }) => {
             onLeftClick={() => window.history.back()}
             breadcrumbs={getDynamicBreadcrumbs()}
           />
-          <div className="employee-form">
+          <div className="employee-form employee-form--with-nav">
+            <ModuleNav label={t("ES_TITLE_WATER_AND_SEWERAGE")} links={getCitizenLinks(t, "/digit-ui/citizen/ws")} />
             <div className="employee-form-content">
               <Routes>
                 <Route
