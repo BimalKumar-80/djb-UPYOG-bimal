@@ -79,9 +79,9 @@
       left: 0;
       width: 60%;
       height: 140%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9) 50%, transparent);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85) 40%, rgba(255, 255, 255, 0.85) 60%, transparent);
       transform: translateX(-180%) rotate(20deg);
-      animation: topbar-logo-shine 5s ease-in-out 1s infinite;
+      animation: topbar-logo-shine 7s ease-in-out 1s infinite;
       content: "";
     }
 
@@ -523,13 +523,13 @@ video::-webkit-media-controls-panel {
   }
 }
 
-/* Crosses in about a second, then rests */
+/* Crosses in about two and a half seconds, then rests */
 @keyframes topbar-logo-shine {
   0% {
     transform: translateX(-180%) rotate(20deg);
   }
 
-  25%,
+  36%,
   100% {
     transform: translateX(260%) rotate(20deg);
   }
