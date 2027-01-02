@@ -333,7 +333,7 @@ const ApplicationDetails = (props) => {
   };
 
   if (isLoading || isEnableLoader) {
-    return <Loader />;
+    return <Loader type="details" />;
   }
 
   return (

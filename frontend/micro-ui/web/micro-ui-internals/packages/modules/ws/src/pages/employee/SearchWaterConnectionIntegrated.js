@@ -254,7 +254,7 @@ const SearchWaterConnectionIntegrated = ({ tenantId, onSubmit, data, count, resu
       <SearchForm className="ws-custom-wrapper" onSubmit={onSubmit} handleSubmit={handleSubmit}>
         <SearchFields {...{ register, control, reset, tenantId, t }} />
       </SearchForm>
-      {isLoading ? <Loader /> : null}
+      {isLoading ? <Loader type="table" /> : null}
       {data?.display && !resultOk ? (
         <Card style={{ marginTop: 20 }}>
           {t(data?.display)

@@ -210,7 +210,7 @@ const PTApplicationDetails = () => {
   docs = application?.documents;
 
   if (isLoading || auditDataLoading) {
-    return <Loader />;
+    return <Loader type="details" />;
   }
 
   let flrno,

@@ -73,7 +73,7 @@ const RecentActivity = () => {
   const closeModal = () => setIsModalOpen(false);
 
   const renderCardBody = () => {
-    if (isLoading) return <Loader />;
+    if (isLoading) return <Loader type="list" rows={3} />;
     if (!activities.length) return <div className="ra-empty">{t("ES_COMMON_NO_DATA")}</div>;
     return activities.slice(0, CARD_LIMIT).map((activity) => <ActivityItem key={activity.id} activity={activity} t={t} onClick={openModal} />);
   };

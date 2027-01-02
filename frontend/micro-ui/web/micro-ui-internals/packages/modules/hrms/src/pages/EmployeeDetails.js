@@ -59,7 +59,7 @@ const Details = () => {
   }, [selectedAction]);
 
   if (isLoading) {
-    return <Loader />;
+    return <Loader type="details" />;
   }
 
   return (

@@ -257,7 +257,7 @@ const UlbAssesmentSearch = ({ tenantId, isLoading, t, onSubmit, data, count, set
               sortParams={[{ id: getValues("sortBy"), desc: getValues("sortOrder") === "DESC" ? true : false }]}
             />
           ) : (
-            data !== "" || (isLoading && <Loader />)
+            data !== "" || (isLoading && <Loader type="table" />)
           )}
         </div>
       )}

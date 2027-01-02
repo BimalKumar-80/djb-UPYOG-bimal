@@ -32,6 +32,12 @@ const CustomUserDropdown = ({ userOptions = [], profilePic, userName, designatio
     option.func?.();
   };
 
+  const avatar = profilePic ? (
+    <img className="topbar-profile-img" src={profilePic} alt="" />
+  ) : (
+    <span className="topbar-profile-avatar">{userName?.[0]?.toUpperCase() || "E"}</span>
+  );
+
   return (
     <div className="topbar-profile" ref={wrapperRef}>
       <button
@@ -43,11 +49,7 @@ const CustomUserDropdown = ({ userOptions = [], profilePic, userName, designatio
         aria-expanded={isOpen}
         aria-label={`${t("CS_COMMON_MY_ACCOUNT", "My account")}: ${userName}`}
       >
-        {!profilePic ? (
-          <span className="topbar-profile-avatar">{userName?.[0]?.toUpperCase() || "E"}</span>
-        ) : (
-          <img className="topbar-profile-img" src={profilePic} alt="" />
-        )}
+        {avatar}
         <span className="topbar-profile-info">
           <span className="topbar-profile-name">{userName}</span>
           <span className="topbar-profile-details">
@@ -61,8 +63,11 @@ const CustomUserDropdown = ({ userOptions = [], profilePic, userName, designatio
       {isOpen && (
         <div className="topbar-profile-dropdown" role="menu">
           <div className="topbar-profile-dropdown__who">
-            <span className="topbar-profile-name">{userName}</span>
-            <span className="topbar-profile-details">{userCode}</span>
+            {avatar}
+            <span className="topbar-profile-info">
+              <span className="topbar-profile-name">{userName}</span>
+              <span className="topbar-profile-details">{designation || userCode}</span>
+            </span>
           </div>
           {userOptions.map((option, index) => {
             const Icon = OPTION_ICONS[index];

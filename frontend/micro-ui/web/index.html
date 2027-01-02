@@ -12,17 +12,29 @@
   <link rel="stylesheet" href="https://unpkg.com/@djb25/digit-ui-css@1.0.119/dist/index.css" />
   <!-- <link rel="stylesheet" href="https://unpkg.com/@egovernments/digit-ui-css/dist/index.css"/> -->
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#00bcd1" />
+  <meta name="theme-color" content="#0b2e5b" />
   <!-- <script src="https://objectstorage.ap-mumbai-1.oraclecloud.com/n/bmycsh2g2wu7/b/DJB-EDP-LZ-UPYOG-DEV-ASSET-BUCKET-BOM/o/globalConfigsDev.js"></script> -->
   <!-- <script src="https://pgtest.atomtech.in/staticdata/ots/js/atomcheckout.js"></script> -->
   <!-- <script src="https://www.google.com/recaptcha/api.js" async defer></script> -->
   <title>Delhi Jal Board | DJB</title>
+  <style>
+    /* Shown until the application starts */
+    .app-start { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; background: #f4f7fb; font-family: Roboto, sans-serif; color: #0b2e5b; }
+    .app-start__ring { box-sizing: border-box; width: 48px; height: 48px; border: 3px solid #dbe7f5; border-top-color: #1f5fa8; border-radius: 50%; animation: app-start-spin 0.8s linear infinite; }
+    .app-start__name { font-size: 20px; font-weight: 700; }
+    @keyframes app-start-spin { to { transform: rotate(360deg); } }
+  </style>
   <!-- <script src="https://s3.ap-south-1.amazonaws.com/egov-dev-assets/globalConfigs.js"></script> -->
 </head>
 
 <body>
   <noscript>You need to enable JavaScript to run this app.</noscript>
-  <div id="root"></div>
+  <div id="root">
+    <div class="app-start" role="status" aria-label="Loading">
+      <span class="app-start__ring"></span>
+      <span class="app-start__name">Delhi Jal Board</span>
+    </div>
+  </div>
   <!--
       Vite requires the entry script here in index.html as type="module"
       CRA injected this automatically — Vite requires it explicitly

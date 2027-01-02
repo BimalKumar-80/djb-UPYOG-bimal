@@ -51,7 +51,7 @@ const BillDetails = () => {
   }, []);
 
   if (isLoading) {
-    return <Loader />;
+    return <Loader type="details" />;
   }
   const PaymentReceipt = !isLoading && data?.Payments?.length > 0 ? data.Payments[0] : {};
 

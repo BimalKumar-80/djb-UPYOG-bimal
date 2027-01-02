@@ -106,7 +106,7 @@ const MTApplicationDetails = () => {
   });
 
   if (isLoading) {
-    return <Loader />;
+    return <Loader type="details" />;
   }
 
   if (!mt_details || !mt_details?.bookingNo) {

@@ -111,7 +111,7 @@ const ApplicationDetails = () => {
   }, [workflowDetails.data]);
   const PT_CEMP = Digit.UserService.hasAccess(["PT_CEMP"]) || false;
   if (isLoading) {
-    return <Loader />;
+    return <Loader type="details" />;
   }
   if (appDetailsToShow?.applicationData?.status === "ACTIVE" && PT_CEMP) {
     workflowDetails = {

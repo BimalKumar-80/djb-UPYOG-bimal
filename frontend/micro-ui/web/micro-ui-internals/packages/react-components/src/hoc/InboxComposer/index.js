@@ -183,7 +183,7 @@ const InboxComposer = ({
         ) : null}
         {/* {isInboxLoading ? <Loader /> : <DetailsCard {...propsForInboxMobileCards} />} */}
         {isInboxLoading ? (
-          <Loader />
+          <Loader type="table" />
         ) : (
           <div>
             {forceTable ? (
@@ -264,7 +264,7 @@ const InboxComposer = ({
           </SearchForm>
           <div className="result" style={{ marginLeft: "24px", flex: 1 }}>
             {isInboxLoading ? (
-              <Loader />
+              <Loader type="table" />
             ) : (
               <div>
                 {propsForInboxTable?.data?.length < 1 ? (
@@ -320,7 +320,7 @@ const InboxComposer = ({
           </SearchForm>
 
           {isInboxLoading ? (
-            <Loader />
+            <Loader type="table" />
           ) : (
             <div className="result">
               <div style={{ background: "#fff", height: "inherit", borderRadius: "12px" }}>
@@ -379,7 +379,7 @@ const InboxComposer = ({
           </div>
         </SearchForm>
         {isInboxLoading ? (
-          <Loader />
+          <Loader type="table" />
         ) : propsForInboxTable?.data?.length < 1 ? (
           <Card className="margin-unset text-align-center">
             {propsForInboxTable.noResultsMessage ? t(propsForInboxTable.noResultsMessage) : t("CS_MYAPPLICATIONS_NO_APPLICATION")}

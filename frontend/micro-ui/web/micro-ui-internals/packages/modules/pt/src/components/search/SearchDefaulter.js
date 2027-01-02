@@ -244,7 +244,7 @@ const SearchPTID = ({ tenantId, t, payload, showToast, setShowToast, ptSearchCon
   let isMobile = window.Digit.Utils.browser.isMobile();
   if (isLoading) {
     showToast && setShowToast(null);
-    return <Loader />;
+    return <Loader type="table" />;
   }
   //   if (error) {
   //     !showToast && setShowToast({ error: true, label: error?.response?.data?.Errors?.[0]?.code || error });

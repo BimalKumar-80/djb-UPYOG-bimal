@@ -62,7 +62,7 @@ export const ApplicationCard = ({
   };
 
   if (isLoading) {
-    return <Loader />;
+    return <Loader type="list" />;
   }
 
   let result;

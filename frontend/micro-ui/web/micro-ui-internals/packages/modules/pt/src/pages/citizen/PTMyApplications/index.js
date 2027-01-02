@@ -125,7 +125,7 @@ export const PTMyApplications = () => {
   }
 
   if ((isLoading || serviceloading) && applications.length === 0) {
-    return <Loader />;
+    return <Loader type="list" />;
   }
 
   return (

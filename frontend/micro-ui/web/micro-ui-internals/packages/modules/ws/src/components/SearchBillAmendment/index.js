@@ -176,7 +176,7 @@ const SearchBillAmendment = () => {
         </form>
       </Card>
 
-      {isLoading && <Loader />}
+      {isLoading && <Loader type="table" />}
 
       {!isLoading && searchResult && (
         <Card style={{ padding: "16px" }}>

@@ -73,7 +73,7 @@ const DesktopInbox = ({
   let result;
 
   if (isLoading) {
-    result = <Loader />;
+    result = <Loader type="table" />;
   } else if (data?.length > 0) {
     result = (
       <ApplicationTable

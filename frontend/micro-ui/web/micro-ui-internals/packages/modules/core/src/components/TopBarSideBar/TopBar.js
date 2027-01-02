@@ -1,6 +1,7 @@
 import React from "react";
 import { HamburgerIcon, Calender } from "@djb25/digit-ui-react-components";
 import { Link } from "react-router-dom";
+import { useIsFetching } from "@tanstack/react-query";
 import ChangeCity from "../ChangeCity";
 import ChangeLanguage from "../ChangeLanguage";
 import CustomUserDropdown from "./CustomUserDropdown";
@@ -16,6 +17,18 @@ const Brand = ({ homeLink }) => (
     </span>
   </Link>
 );
+
+/* Only what the page is still waiting for: a silent refresh of data already shown does not count */
+const isFirstLoad = (query) => query.state.status === "pending";
+
+const LoadingLine = () => (useIsFetching({ predicate: isFirstLoad }) > 0 ? <div className="topbar-progress" aria-hidden="true" /> : null);
+
+const skipToContent = (event) => {
+  event.preventDefault();
+  const content = document.querySelector(".main");
+  content?.setAttribute("tabindex", "-1");
+  content?.focus();
+};
 
 const TopBar = ({
   t,
@@ -126,6 +139,9 @@ const TopBar = ({
 
   return (
     <header className="topbar">
+      <a className="topbar-skip" href="#content" onClick={skipToContent}>
+        {t("CS_COMMON_SKIP_TO_CONTENT", "Skip to main content")}
+      </a>
       {mobileView && (
         <button
           type="button"
@@ -147,15 +163,17 @@ const TopBar = ({
       )}
 
       <div className="topbar-right-section">
-        {!mobileView && <AccessibilityWidget />}
-        {!mobileView && !CITIZEN && !isLoginPage && <ChangeCity dropdown={true} t={t} />}
-        {!mobileView && (
-          <div className="topbar-control topbar-control--text topbar-year">
-            <Calender width="18" height="18" />
-            <span>{getFinancialYear()}</span>
-          </div>
-        )}
-        {showLanguageChange && <ChangeLanguage dropdown={true} />}
+        <div className="topbar-tools">
+          {!mobileView && (
+            <div className="topbar-control topbar-control--text topbar-year">
+              <Calender width="18" height="18" />
+              <span>{getFinancialYear()}</span>
+            </div>
+          )}
+          {!mobileView && !CITIZEN && !isLoginPage && <ChangeCity dropdown={true} t={t} />}
+          {showLanguageChange && <ChangeLanguage dropdown={true} />}
+          {!mobileView && <AccessibilityWidget />}
+        </div>
         {loggedIn &&
           (CITIZEN ? (
             <CustomUserDropdown
@@ -170,6 +188,7 @@ const TopBar = ({
           ))}
         <img className="topbar-emblem" src={SWACHH_BHARAT_LOGO} alt="Swachh Bharat" width="96" height="42" />
       </div>
+      <LoadingLine />
     </header>
   );
 };

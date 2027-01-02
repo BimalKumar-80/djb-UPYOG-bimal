@@ -451,7 +451,7 @@ export const WSMyApplications = () => {
   };
 
   if (isLoading || isSWLoading || PTisLoading || isBillAmendLoading || isConnectionsFetching) {
-    return <Loader />;
+    return <Loader type="list" />;
   }
   let { WaterConnection: WSapplicationsList = [] } = data || {};
   let { SewerageConnections: SWapplicationsList = [] } = SWdata || {};

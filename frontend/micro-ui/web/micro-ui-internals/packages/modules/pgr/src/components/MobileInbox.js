@@ -24,7 +24,7 @@ const MobileInbox = ({ data, onFilterChange, onSearch, isLoading, searchParams }
 
   let result;
   if (isLoading) {
-    result = <Loader />;
+    result = <Loader type="list" />;
   } else {
     result = (
       <ComplaintCard

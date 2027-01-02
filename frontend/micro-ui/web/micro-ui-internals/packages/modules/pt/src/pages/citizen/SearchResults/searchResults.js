@@ -92,7 +92,7 @@ const PropertySearchResults = ({ template, header, actionButtonLabel, isMutation
     navigate(`/digit-ui/citizen/payment/my-bills/PT/${data.property_id}`, { tenantId });
   };
   if (paymentDetails.isLoading || result.isLoading) {
-    return <Loader />;
+    return <Loader type="list" />;
   }
   if (result.error || !consumerCode) {
     return (

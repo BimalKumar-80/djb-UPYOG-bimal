@@ -297,7 +297,7 @@ const PaymentDetails = () => {
     }
   }, [data]);
   if (isLoading) {
-    return <Loader />;
+    return <Loader type="details" />;
   }
   return (
     <React.Fragment>

@@ -159,7 +159,7 @@ const WSMyPayments = ({ onCountChange }) => {
   );
 
   if (isDataLoading) {
-    return <Loader />;
+    return <Loader type="list" />;
   }
 
   const paginatedData = applicationsList.slice(pageOffset, pageOffset + pageSize);

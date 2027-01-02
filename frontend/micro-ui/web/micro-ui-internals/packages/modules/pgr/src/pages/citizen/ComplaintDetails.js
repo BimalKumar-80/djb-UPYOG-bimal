@@ -131,7 +131,7 @@ const ComplaintDetailsPage = (props) => {
   };
 
   if (isLoading || loader) {
-    return <Loader />;
+    return <Loader type="details" />;
   }
 
   if (isError) {

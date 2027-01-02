@@ -1,4 +1,4 @@
-import { Dropdown, ArrowDown } from "@djb25/digit-ui-react-components";
+import { Dropdown, ArrowDown, LocationIcon } from "@djb25/digit-ui-react-components";
 import React, { useState, useEffect } from "react";
 import { CustomButton, Menu } from "@djb25/digit-ui-react-components";
 import { useNavigate } from "react-router-dom";
@@ -67,6 +67,7 @@ const ChangeCity = (prop) => {
         showArrow={false}
         customSelector={
           <div className="topbar-control">
+            <LocationIcon className="topbar-pin" />
             <span className="city-label">{prop?.t(`TENANT_TENANTS_DL_DJB`)}</span>
             <ArrowDown className="chevron-icon" />
           </div>

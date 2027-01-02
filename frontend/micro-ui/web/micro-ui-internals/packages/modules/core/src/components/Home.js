@@ -178,7 +178,7 @@ const CitizenHome = ({ modules, getCitizenMenu, fetchedCitizen, isLoading }) => 
   const { t } = useTranslation();
 
   if (isLoading) {
-    return <Loader />;
+    return <Loader type="cards" rows={8} />;
   }
 
   const paymentModule = modules.find(({ code }) => code === "Payment");

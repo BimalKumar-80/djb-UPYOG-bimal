@@ -85,7 +85,7 @@ const DocumentDesktopInbox = ({
 
   let result;
   if (isLoading) {
-    result = <Loader />;
+    result = <Loader type="table" />;
   } else if (!data || data?.length === 0) {
     result = (
       <Card className="eng-application-card-flex-row">

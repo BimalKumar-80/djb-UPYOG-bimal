@@ -118,7 +118,7 @@ const WTApplicationDetails = () => {
   };
 
   if (isLoading) {
-    return <Loader />;
+    return <Loader type="details" />;
   }
 
   if (!wt_details || !wt_details?.bookingNo) {

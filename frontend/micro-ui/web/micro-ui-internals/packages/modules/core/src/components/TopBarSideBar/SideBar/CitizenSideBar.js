@@ -1,4 +1,4 @@
-import { Loader, NavBar } from "@djb25/digit-ui-react-components";
+import { NavBar } from "@djb25/digit-ui-react-components";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -108,7 +108,7 @@ export const CitizenSideBar = ({
     closeSidebar();
   };
   if (islinkDataLoading || isLoading || !isFetched) {
-    return <Loader />;
+    return null;
   }
   const filteredTenantContact = storeData?.tenants?.filter((e) => e.code === tenantId)[0]?.contactNumber || storeData?.tenants?.[0]?.contactNumber;
 

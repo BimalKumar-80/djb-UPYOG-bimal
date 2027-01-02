@@ -137,7 +137,7 @@ export const WSModule = ({ stateCode, userType, tenants }) => {
   initWSComponents();
 
   if (isLoading) {
-    return <Loader />;
+    return <Loader type="page" />;
   }
 
   if (userType === "citizen") {

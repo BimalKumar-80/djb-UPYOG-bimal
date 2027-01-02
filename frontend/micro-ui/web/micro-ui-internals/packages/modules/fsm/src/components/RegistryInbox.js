@@ -603,7 +603,7 @@ const RegisryInbox = (props) => {
 
   let result;
   if (props.isLoading) {
-    result = <Loader />;
+    result = <Loader type="table" />;
   } else if (tableData.length === 0) {
     let emptyCardText = "";
     let emptyButtonText = "";

@@ -52,7 +52,7 @@ export const EkycModule = ({ stateCode, userType, tenants }) => {
   }, []);
 
   if (isLoading) {
-    return <Loader page={true} />;
+    return <Loader type="page" />;
   }
 
   if (userType === "employee") {

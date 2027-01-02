@@ -185,7 +185,7 @@ const ReportSearchApplication = ({
     );
 
     if (isLoading) {
-      return <Loader />;
+      return <Loader type="table" />;
     }
     return (
       <React.Fragment>

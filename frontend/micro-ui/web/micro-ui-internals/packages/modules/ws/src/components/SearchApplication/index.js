@@ -319,7 +319,7 @@ const SearchApplication = ({ tenantId, onSubmit, data, count, resultOk, business
           </form>
         )}
       </CollapsibleCardPage>
-      {isLoading ? <Loader /> : null}
+      {isLoading ? <Loader type="table" /> : null}
       {data?.display && !resultOk ? (
         <Card style={{ marginTop: 20 }}>
           {t(data?.display)

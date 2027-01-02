@@ -161,7 +161,7 @@ const SearchPTID = ({ tenantId, t, payload, showToast, setShowToast, ptSearchCon
   let isMobile = window.Digit.Utils.browser.isMobile();
   if (isLoading) {
     showToast && setShowToast(null);
-    return <Loader />;
+    return <Loader type="table" />;
   }
   const tableData = Object.values(data?.FormattedData || {}) || [];
   if (error && tableData.length === 0) {

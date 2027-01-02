@@ -88,7 +88,7 @@ const FSMModule = ({ stateCode, userType, tenants }) => {
   });
 
   if (isLoading) {
-    return <Loader />;
+    return <Loader type="page" />;
   }
 
   Digit.SessionStorage.set("FSM_TENANTS", tenants);

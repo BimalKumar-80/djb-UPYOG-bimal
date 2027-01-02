@@ -355,7 +355,7 @@ const MutationApplicationDetails = ({ propertyId, acknowledgementIds, workflowDe
   let docs = [];
   docs = application?.documents;
   if (isLoading || auditDataLoading || isEnableLoader) {
-    return <Loader />;
+    return <Loader type="details" />;
   }
   let flrno,
     i = 0;

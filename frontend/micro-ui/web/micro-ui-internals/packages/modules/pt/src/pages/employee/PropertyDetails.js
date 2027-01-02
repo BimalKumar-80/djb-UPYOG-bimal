@@ -336,7 +336,7 @@ const PropertyDetails = () => {
   }
 
   if (fetchBillLoading || mutation.isPending) {
-    return <Loader />;
+    return <Loader type="details" />;
   }
   const UpdatePropertyNumberComponent = Digit?.ComponentRegistryService?.getComponent("EmployeeUpdateOwnerNumber");
   appDetailsToShow?.applicationData?.owners.sort((item, item2) => {

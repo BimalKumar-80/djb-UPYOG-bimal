@@ -75,7 +75,7 @@ const Inbox = () => {
       );
     }
   } else {
-    return <Loader />;
+    return <Loader type="table" />;
   }
 };
 

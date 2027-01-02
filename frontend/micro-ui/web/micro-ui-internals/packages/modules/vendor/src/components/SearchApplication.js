@@ -256,7 +256,7 @@ const VendorSearchApplication = ({ tenantId, isLoading, t, onSubmit, data, count
             sortParams={[{ id: getValues("sortBy"), desc: getValues("sortOrder") === "DESC" ? true : false }]}
           />
         ) : (
-          data !== "" || (isLoading && <Loader />)
+          data !== "" || (isLoading && <Loader type="table" />)
         )}
       </div>
     </React.Fragment>

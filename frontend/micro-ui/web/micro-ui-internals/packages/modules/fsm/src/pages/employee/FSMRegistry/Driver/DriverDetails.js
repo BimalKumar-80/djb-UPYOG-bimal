@@ -316,7 +316,7 @@ const DriverDetails = (props) => {
   };
 
   if (isLoading) {
-    return <Loader />;
+    return <Loader type="details" />;
   }
 
   return !isLoading ? (

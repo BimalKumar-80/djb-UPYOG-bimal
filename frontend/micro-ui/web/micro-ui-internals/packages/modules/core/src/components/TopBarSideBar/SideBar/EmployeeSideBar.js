@@ -1,6 +1,6 @@
 import React, { useRef, useEffect, useState } from "react";
 import SubMenu from "./SubMenu";
-import { Loader, SearchIcon } from "@djb25/digit-ui-react-components";
+import { SearchIcon } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import NavItem from "./NavItem";
 import _, { findIndex } from "lodash";
@@ -153,7 +153,7 @@ const EmployeeSideBar = () => {
   };
 
   if (isLoading) {
-    return <Loader />;
+    return null;
   }
   if (!res) {
     return "";

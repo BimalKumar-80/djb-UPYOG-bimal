@@ -25,7 +25,7 @@ export const PTMyPayments = () => {
   );
 
   if (isLoading || result?.isLoading) {
-    return <Loader />;
+    return <Loader type="list" />;
   }
 
   const applicationsList = (data && data?.Payments) || [];

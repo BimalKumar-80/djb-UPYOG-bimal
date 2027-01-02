@@ -141,7 +141,7 @@ const PropertySearchResults = ({
   };
 
   if (paymentDetails.isLoading || result.isLoading) {
-    return <Loader />;
+    return <Loader type="list" />;
   }
 
   if (result.error || (result.isSuccess && (!properties || properties.length === 0))) {

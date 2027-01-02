@@ -143,7 +143,7 @@ const SearchPTID = ({ tenantId, t, payload, showToast, setShowToast, ptSearchCon
 
   if (isLoading) {
     showToast && setShowToast(null);
-    return <Loader />;
+    return <Loader type="table" />;
   }
 
   if (error) {

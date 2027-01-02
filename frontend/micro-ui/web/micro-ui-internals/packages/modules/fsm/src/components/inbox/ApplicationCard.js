@@ -81,7 +81,7 @@ export const ApplicationCard = ({
   };
 
   if (isLoading || !isRoleStatusFetched) {
-    return <Loader />;
+    return <Loader type="list" />;
   }
 
   let result;

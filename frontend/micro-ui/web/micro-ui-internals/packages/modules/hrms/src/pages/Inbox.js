@@ -132,7 +132,7 @@ const Inbox = ({ parentRoute, businessService = "HRMS", initialStates = {}, filt
   };
 
   if (isLoading) {
-    return <Loader />;
+    return <Loader type="table" />;
   }
 
   if (data?.length !== null) {

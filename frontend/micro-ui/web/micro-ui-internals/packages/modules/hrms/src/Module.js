@@ -47,7 +47,7 @@ export const HRMSModule = ({ stateCode, userType, tenants }) => {
     return null;
   }
   if (isLoading) {
-    return <Loader />;
+    return <Loader type="page" />;
   }
   if (userType === "employee") {
     return <EmployeeApp path={path} url={url} />;

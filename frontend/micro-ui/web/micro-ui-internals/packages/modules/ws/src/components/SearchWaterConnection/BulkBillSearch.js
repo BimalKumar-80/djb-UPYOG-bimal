@@ -347,7 +347,7 @@ const BulkBillSearch = ({ tenantId, onSubmit, data, count, resultOk, businessSer
       <SearchForm className="ws-custom-wrapper" onSubmit={onSubmit} handleSubmit={handleSubmit}>
         <BulkBillSearchFields {...{ register, control, reset, tenantId, t, setValue }} />
       </SearchForm>
-      {isLoading ? <Loader /> : null}
+      {isLoading ? <Loader type="table" /> : null}
       {isLoadingBulkMeterReading && <Loader />}
       {data?.display && !resultOk ? (
         <Card style={{ marginTop: 20 }}>

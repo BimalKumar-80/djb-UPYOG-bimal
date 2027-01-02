@@ -745,7 +745,7 @@ const WSApplicationDetails = () => {
   }
 
   if (isLoading || isAppDetailsLoading) {
-    return <Loader />;
+    return <Loader type="details" />;
   }
 
   const handleDownloadPdf = async () => {

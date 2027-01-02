@@ -278,7 +278,7 @@ const DesktopInbox = (props) => {
 
   let result;
   if (props.isLoading) {
-    result = <Loader />;
+    result = <Loader type="table" />;
   } else if ((props.isSearch && !props.shouldSearch) || props?.data?.table?.length === 0) {
     result = (
       <Card style={{ marginTop: 20 }}>

@@ -328,7 +328,7 @@ const BillDetails = ({ businessService, consumerCode, _amount, onChange }) => {
     changeAmount(value);
   };
 
-  if (isLoading || mdmsLoading) return <Loader />;
+  if (isLoading || mdmsLoading) return <Loader type="details" />;
 
   const getFinancialYear = (_bill) => {
     const { fromPeriod, toPeriod } = _bill;

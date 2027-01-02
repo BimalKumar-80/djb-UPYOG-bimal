@@ -38,7 +38,7 @@ export const ApplicationCard = ({
     setSortParams(sortParams);
   };
   if (isLoading) {
-    return <Loader />;
+    return <Loader type="list" />;
   }
   let result;
   if (!data || data?.length === 0) {

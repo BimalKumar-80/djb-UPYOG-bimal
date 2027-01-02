@@ -79,7 +79,7 @@ const WSZROVerificationDetails = () => {
   const caseDetails = caseDataFromState || data;
 
   if (isLoading) {
-    return <Loader />;
+    return <Loader type="details" />;
   }
 
   if (!caseDetails) {

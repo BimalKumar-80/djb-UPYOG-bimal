@@ -104,7 +104,7 @@ const ApplicationDetails = (props) => {
   }
 
   if (isLoading || isDataLoading) {
-    return <Loader />;
+    return <Loader type="details" />;
   }
 
   if (!applicationDetails || !applicationDetails?.applicationDetails || applicationDetails?.applicationDetails?.length === 0) {

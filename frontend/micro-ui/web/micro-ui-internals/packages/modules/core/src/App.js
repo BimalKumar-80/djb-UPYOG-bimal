@@ -1,3 +1,4 @@
+import { Loader } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useRef } from "react";
 import { Navigate, Route, Routes, useNavigate, useLocation } from "react-router-dom";
 
@@ -167,16 +168,14 @@ export const DigitApp = ({ stateCode, modules, appTenants, logoUrl, initData }) 
         <div style={{ padding: 20, textAlign: "center" }}>
           <p>Unable to initialize your session.</p>
 
-          <button onClick={fetchUser}>Retry</button>
+          <button type="button" className="submit-bar fit" onClick={fetchUser}>
+            Retry
+          </button>
         </div>
       );
     }
 
-    return (
-      <div style={{ padding: 20, textAlign: "center" }}>
-        <p>Initializing user session...</p>
-      </div>
-    );
+    return <Loader page={true} />;
   };
 
   // --------------------------------------------------

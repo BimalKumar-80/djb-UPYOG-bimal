@@ -11,8 +11,37 @@
   height: 72px;
   padding: 0 24px 0 16px;
   background: theme(colors.white);
-  border-bottom: 2px solid theme(colors.primary.main);
-  box-shadow: 0 2px 8px rgba(11, 46, 91, 0.08);
+  border-bottom: 1px solid #dfe7f1;
+  box-shadow: 0 1px 2px rgba(11, 46, 91, 0.04), 0 4px 16px rgba(11, 46, 91, 0.06);
+
+  /* Board colours along the top edge */
+  &::before {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, #0b2e5b, theme(colors.primary.main) 55%, #2b7cc9);
+    content: "";
+  }
+
+  .topbar-skip {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    z-index: 1;
+    padding: 10px 16px;
+    color: theme(colors.white);
+    font-size: 0.875rem;
+    font-weight: 600;
+    background: #0b2e5b;
+    border-radius: 8px;
+    transform: translateY(-80px);
+
+    &:focus {
+      transform: none;
+    }
+  }
 
   .topbar-brand {
     display: flex;
@@ -36,14 +65,17 @@
 
   .topbar-brand__title {
     color: #0b2e5b;
-    font-size: 1.5rem;
+    font-size: 1.375rem;
     font-weight: 700;
+    letter-spacing: -0.01em;
   }
 
   .topbar-brand__tagline {
-    color: #475569;
+    margin-top: 3px;
+    color: #55657a;
     font-size: 0.75rem;
     font-weight: 500;
+    letter-spacing: 0.01em;
   }
 
   .ulb {
@@ -141,6 +173,55 @@
   min-width: 0;
 }
 
+/* Year, city, language and accessibility: one group, parted by thin lines */
+.topbar-tools {
+  display: flex;
+  align-items: center;
+  height: 42px;
+  background: #f7f9fc;
+  border: 1px solid #e2e9f2;
+  border-radius: 12px;
+
+  > * + * {
+    position: relative;
+
+    &::before {
+      position: absolute;
+      top: 11px;
+      left: 0;
+      width: 1px;
+      height: 18px;
+      background: #d5dfeb;
+      content: "";
+    }
+  }
+
+  .topbar-control {
+    height: 40px;
+  }
+
+  .topbar-pin {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+
+    path {
+      fill: inherit;
+    }
+  }
+
+  @media (max-width: 1000px) {
+    .topbar-year + *::before {
+      display: none;
+    }
+  }
+
+  @media (max-width: 780px) {
+    background: transparent;
+    border: 0;
+  }
+}
+
 /* One plain look for every control in the header: no box until it is pointed at */
 .topbar-control {
   display: flex;
@@ -170,10 +251,10 @@
 
   &:not(.topbar-control--text):hover {
     color: theme(colors.primary.main);
-    background: #f1f6fc;
+    background: #e9f1fa;
   }
 
-  @media (max-width: 1280px) {
+  @media (max-width: 1440px) {
     .topbar-control__label {
       display: none;
     }
@@ -200,8 +281,10 @@
 
 .topbar-emblem {
   width: auto;
-  height: 42px;
+  height: 40px;
   margin-left: 12px;
+  padding-left: 16px;
+  border-left: 1px solid #dfe7f1;
 
   @media (max-width: 1100px) {
     display: none;
@@ -262,7 +345,11 @@ video::-webkit-media-controls-panel {
 
 .topbar-profile {
   position: relative;
-  margin-left: 4px;
+  margin-left: 12px;
+
+  @media (max-width: 780px) {
+    margin-left: 0;
+  }
 }
 
 .topbar-profile-pill {
@@ -309,8 +396,9 @@ video::-webkit-media-controls-panel {
   color: theme(colors.white);
   font-weight: 700;
   object-fit: cover;
-  background: theme(colors.primary.main);
+  background: linear-gradient(135deg, theme(colors.primary.main), #0b2e5b);
   border-radius: 50%;
+  box-shadow: 0 0 0 2px theme(colors.white), 0 0 0 3px #cfdff1;
 }
 
 .topbar-profile-info {
@@ -344,7 +432,7 @@ video::-webkit-media-controls-panel {
   right: 0;
   display: flex;
   flex-direction: column;
-  min-width: 220px;
+  min-width: 248px;
   padding: 6px;
   background: theme(colors.white);
   border: 1px solid #e2e8f0;
@@ -353,9 +441,10 @@ video::-webkit-media-controls-panel {
 
   .topbar-profile-dropdown__who {
     display: flex;
-    flex-direction: column;
+    align-items: center;
+    gap: 12px;
     margin-bottom: 6px;
-    padding: 8px 12px 10px;
+    padding: 10px 12px 12px;
     border-bottom: 1px solid #e2e8f0;
   }
 
@@ -374,6 +463,17 @@ video::-webkit-media-controls-panel {
       color: theme(colors.primary.main);
       background: #f1f6fc;
       outline: none;
+    }
+
+    /* Sign out is the last one */
+    &:last-child {
+      color: #b42318;
+
+      &:hover,
+      &:focus-visible {
+        color: #b42318;
+        background: #fef3f2;
+      }
     }
   }
 

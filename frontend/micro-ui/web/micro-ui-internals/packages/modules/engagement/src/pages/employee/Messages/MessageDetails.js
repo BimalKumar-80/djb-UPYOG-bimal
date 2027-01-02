@@ -147,7 +147,7 @@ const MessageDetails = () => {
   };
 
   if (isLoading || updateEventMutation.isPending) {
-    return <Loader />;
+    return <Loader type="details" />;
   }
 
   return (

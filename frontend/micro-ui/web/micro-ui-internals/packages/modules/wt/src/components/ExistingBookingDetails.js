@@ -74,7 +74,7 @@ export const ExistingBookingDetails = ({ onSubmit, setExistingDataSet }) => {
   const { isLoading, data } = Digit.Hooks.wt.useTankerSearchAPI({ filters });
 
   if (isLoading) {
-    return <Loader />;
+    return <Loader type="details" />;
   }
 
   const filteredApplications = data?.waterTankerBookingDetail || [];

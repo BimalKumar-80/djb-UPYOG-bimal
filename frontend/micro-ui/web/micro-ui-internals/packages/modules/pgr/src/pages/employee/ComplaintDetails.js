@@ -355,7 +355,7 @@ export const ComplaintDetails = (props) => {
   }
 
   if (isLoading || workflowDetails.isLoading || loader) {
-    return <Loader />;
+    return <Loader type="details" />;
   }
   const toggleTimeline = () => {
     setShowAllTimeline((prev) => !prev);

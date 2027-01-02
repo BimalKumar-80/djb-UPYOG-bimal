@@ -193,7 +193,7 @@ const SurveyorDetails = (props) => {
   };
 
   if (isLoading) {
-    return <Loader />;
+    return <Loader type="details" />;
   }
 
   return (

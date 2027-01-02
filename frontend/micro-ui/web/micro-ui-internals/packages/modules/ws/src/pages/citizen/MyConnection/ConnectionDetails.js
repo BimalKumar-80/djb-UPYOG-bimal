@@ -350,7 +350,7 @@ const ConnectionDetails = () => {
   };
 
   if (isLoading || isPTLoading) {
-    return <Loader />;
+    return <Loader type="details" />;
   }
   sessionStorage.setItem("ApplicationNoState", state?.applicationNo);
 

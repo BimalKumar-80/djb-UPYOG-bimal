@@ -360,7 +360,7 @@ const WorkerDetails = (props) => {
   const isMobile = window.Digit.Utils.browser.isMobile();
 
   if (isWorkerLoading) {
-    return <Loader />;
+    return <Loader type="details" />;
   }
 
   return (

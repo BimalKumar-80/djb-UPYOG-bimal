@@ -35,7 +35,7 @@ export const BillsModule = ({ stateCode, userType, tenants }) => {
   Digit.SessionStorage.set("BILLS_TENANTS", tenants);
 
   if (isLoading) {
-    return <Loader />;
+    return <Loader type="page" />;
   }
 
   if (userType === "employee") {

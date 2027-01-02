@@ -47,7 +47,7 @@ export const MyProperties = () => {
   );
 
   if (isLoading) {
-    return <Loader />;
+    return <Loader type="list" />;
   }
 
   const { Properties: applicationsList } = data || {};

@@ -375,7 +375,7 @@ const PTSearchApplication = ({ tenantId, isLoading, t, onSubmit, onClear, data, 
               />
             </div>
           ) : (
-            (data !== "" || isLoading) && <Loader />
+            (data !== "" || isLoading) && <Loader type="table" />
           )}
         </div>
       )}

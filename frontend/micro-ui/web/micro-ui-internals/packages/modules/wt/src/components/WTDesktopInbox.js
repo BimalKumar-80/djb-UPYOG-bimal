@@ -230,7 +230,7 @@ const WTDesktopInbox = ({ tableConfig, filterComponent, ...props }) => {
 
   let result;
   if (props.isLoading) {
-    result = <Loader />;
+    result = <Loader type="table" />;
   } else if (clearSearchCalled) {
     result = null;
   } else if (!data || data?.length === 0 || (useNewInboxAPI && data?.[0]?.dataEmpty)) {
@@ -249,7 +249,7 @@ const WTDesktopInbox = ({ tableConfig, filterComponent, ...props }) => {
         </Card>
       );
     } else {
-      result = <Loader />;
+      result = <Loader type="table" />;
     }
   } else if (data?.length > 0) {
     result = (

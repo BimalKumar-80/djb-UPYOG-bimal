@@ -461,7 +461,7 @@ const SearchWaterConnection = ({ tenantId, onSubmit, data, count, resultOk, busi
             )}
           </CollapsibleCardPage>
         )}
-        {isLoading ? <Loader /> : null}
+        {isLoading ? <Loader type="table" /> : null}
         {data?.display && !resultOk ? (
           <Card style={{ marginTop: 20 }}>
             {t(data?.display)

@@ -536,7 +536,7 @@ const ASSETSearchApplication = ({
             ]}
           />
         ) : (
-          data !== "" || (isLoading && <Loader />)
+          data !== "" || (isLoading && <Loader type="table" />)
         )}
       </div>
     </React.Fragment>

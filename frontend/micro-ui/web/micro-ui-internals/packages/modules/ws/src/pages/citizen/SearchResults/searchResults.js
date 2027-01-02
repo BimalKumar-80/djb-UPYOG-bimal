@@ -50,7 +50,7 @@ const ChallanSearchResults = ({ template, header, actionButtonLabel }) => {
   );
 
   if (isWSLoading || isSWLoading) {
-    return <Loader />;
+    return <Loader type="list" />;
   }
 
   const onSubmit = (data) => {

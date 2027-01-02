@@ -30,7 +30,7 @@ const EventDetails = () => {
     [EventsDataLoading, EventsData],
   );
 
-  if (EventsDataLoading) return <Loader />;
+  if (EventsDataLoading) return <Loader type="details" />;
   return (
     <div className="CitizenEngagementNotificationWrapper">
       <Header>{t("ES_TITLE_APPLICATION_DETAILS")}</Header>

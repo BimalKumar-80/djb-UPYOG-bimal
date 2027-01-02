@@ -188,7 +188,7 @@ const SupervisorDetails = (props) => {
   }, [dashboardData?.surveyors]);
 
   if (isLoading) {
-    return <Loader />;
+    return <Loader type="details" />;
   }
 
   const totalRecords = dashboardData?.dashboardInfo?.totalRecords || dashboardData?.totalCount || 0;

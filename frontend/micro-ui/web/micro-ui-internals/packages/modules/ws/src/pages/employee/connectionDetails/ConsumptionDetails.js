@@ -753,7 +753,7 @@ const ConsumptionDetails = ({ view }) => {
   );
 
   if (isLoading || isConnectionDetailsLoading) {
-    return <Loader />;
+    return <Loader type="details" />;
   }
   let { meterReadings } = response || {};
   const connObj =

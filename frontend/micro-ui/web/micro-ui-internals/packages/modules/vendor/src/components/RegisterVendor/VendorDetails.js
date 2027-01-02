@@ -376,7 +376,7 @@ const VendorDetails = () => {
   );
 
   if (isLoading) {
-    return <Loader />;
+    return <Loader type="details" />;
   }
 
   // Fields to exclude from the Additional Details UI rendering

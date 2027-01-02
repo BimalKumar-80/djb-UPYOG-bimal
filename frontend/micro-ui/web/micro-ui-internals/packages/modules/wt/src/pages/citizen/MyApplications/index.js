@@ -109,7 +109,7 @@ export const WTMyApplications = () => {
   };
 
   if (isLoading) {
-    return <Loader />;
+    return <Loader type="list" />;
   }
 
   const serviceOptions = [

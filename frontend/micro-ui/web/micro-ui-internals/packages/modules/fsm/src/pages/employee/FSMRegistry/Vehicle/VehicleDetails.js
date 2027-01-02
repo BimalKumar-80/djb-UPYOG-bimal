@@ -298,7 +298,7 @@ const VehicleDetails = (props) => {
   };
 
   if (isLoading) {
-    return <Loader />;
+    return <Loader type="details" />;
   }
 
   return !isLoading ? (

@@ -3,7 +3,6 @@ import {
   HomeIcon,
   EditPencilIcon,
   LogoutIcon,
-  Loader,
   AddressBookIcon,
   PropertyHouse,
   CaseIcon,
@@ -102,7 +101,7 @@ const StaticCitizenSideBar = ({ linkData, islinkDataLoading, logout }) => {
   const [isCollapsed, setIsCollapsed] = useState(() => !Digit.SessionStorage.get(MENU_OPEN_KEY));
 
   if (islinkDataLoading || !isFetched) {
-    return <Loader />;
+    return null;
   }
 
   const goTo = (path) => () => navigate(`${APPLICATION_PATH}/citizen/${path}`);

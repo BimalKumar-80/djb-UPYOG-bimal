@@ -429,7 +429,7 @@ const WTSearchApplication = ({ tenantId, isLoading, t, onSubmit, data, count, se
             sortParams={[{ id: getValues("sortBy"), desc: getValues("sortOrder") === "DESC" }]}
           />
         ) : (
-          (data !== "" || isLoading) && <Loader />
+          (data !== "" || isLoading) && <Loader type="table" />
         )}
       </div>
       {showImageModal && (

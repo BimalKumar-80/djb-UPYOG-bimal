@@ -139,7 +139,7 @@ const MyConnections = ({ view }) => {
   };
 
   if (isLoading || PTisLoading || isSWLoading) {
-    return <Loader />;
+    return <Loader type="list" />;
   }
 
   const getConnectionTime = (item) =>

@@ -106,7 +106,7 @@ const TPApplicationDetails = () => {
   });
 
   if (isLoading) {
-    return <Loader />;
+    return <Loader type="details" />;
   }
 
   if (!tp_details || !tp_details?.bookingNo) {

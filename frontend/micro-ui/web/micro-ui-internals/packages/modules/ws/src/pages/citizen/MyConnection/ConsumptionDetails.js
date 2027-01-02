@@ -165,7 +165,7 @@ const ConsumptionDetails = ({ view }) => {
   );
 
   if (isLoading) {
-    return <Loader />;
+    return <Loader type="details" />;
   }
 
   let { meterReadings } = data || {};

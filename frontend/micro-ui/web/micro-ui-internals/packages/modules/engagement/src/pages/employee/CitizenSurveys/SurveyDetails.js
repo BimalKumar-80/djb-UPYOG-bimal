@@ -374,7 +374,7 @@ const SurveyDetails = ({ location, match }) => {
     return options;
   }, [isSurveyActive, surveyData?.status]);
 
-  if (isLoading || updateMutation.isPending) return <Loader />;
+  if (isLoading || updateMutation.isPending) return <Loader type="details" />;
 
   return (
     <Fragment>

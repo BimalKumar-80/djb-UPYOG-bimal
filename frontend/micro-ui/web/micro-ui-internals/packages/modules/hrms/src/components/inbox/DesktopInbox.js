@@ -200,7 +200,7 @@ const DesktopInbox = ({ tableConfig, filterComponent, getCSVExportData: getCSVEx
 
   let result;
   if (props.isLoading) {
-    result = <Loader />;
+    result = <Loader type="table" />;
   } else if (data?.length === 0) {
     result = (
       <Card style={{ marginTop: 20 }}>

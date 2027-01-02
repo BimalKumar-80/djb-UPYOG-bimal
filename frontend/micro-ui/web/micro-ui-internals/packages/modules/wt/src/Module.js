@@ -195,7 +195,7 @@ export const WTModule = ({ stateCode, userType, tenants }) => {
   }, [userType]);
 
   if (isLoading) {
-    return <Loader />;
+    return <Loader type="page" />;
   }
 
   if (userType === "employee") {

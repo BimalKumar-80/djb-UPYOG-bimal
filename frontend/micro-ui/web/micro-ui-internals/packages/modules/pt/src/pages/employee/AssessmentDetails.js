@@ -146,7 +146,7 @@ const AssessmentDetails = () => {
     navigate(`/digit-ui/employee/payment/collect/PT/${propertyId}`);
   };
   if (ptCalculationEstimateLoading || assessmentLoading || !applicationDetails?.applicationDetails) {
-    return <Loader />;
+    return <Loader type="details" />;
   }
   let address_to_display = applicationDetails?.applicationData?.address;
   if (address_to_display?.doorNo) {

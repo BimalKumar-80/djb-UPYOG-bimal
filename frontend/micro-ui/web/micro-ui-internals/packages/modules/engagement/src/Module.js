@@ -222,7 +222,7 @@ const EngagementModule = ({ stateCode, userType, tenants }) => {
   const { isLoading, data: store } = Digit.Services.useStore({ stateCode, moduleCode, language });
 
   if (isLoading) {
-    return <Loader />;
+    return <Loader type="page" />;
   }
   Digit.SessionStorage.set("ENGAGEMENT_TENANTS", tenants);
 

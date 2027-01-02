@@ -231,7 +231,7 @@ export const PTModule = ({ stateCode, userType, tenants }) => {
   }, []);
 
   if (isLoading) {
-    return <Loader />;
+    return <Loader type="page" />;
   }
 
   if (userType === "employee") {
